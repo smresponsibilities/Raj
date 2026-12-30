@@ -610,7 +610,9 @@ def add_crate(b, group, name, cx, cy, cz, size, zone="wood", gold="gold_trim", m
               gold, smooth=False, matrix=matrix)
 
 
-def add_pot(b, group, name, cx, cy, cz, radius, zone, height=None):
+def add_pot(b, group, name, pos, radius, zone="terracotta", height=None):
+    c = Vector(pos)
+    cx, cy, cz = c.x, c.y, c.z
     h = height or radius * 1.6
     prof = [(cz, radius * 0.55), (cz + h * 0.12, radius * 0.86), (cz + h * 0.46, radius), (cz + h * 0.78, radius * 0.72),
             (cz + h * 0.94, radius * 0.50), (cz + h, radius * 0.58)]

@@ -2888,7 +2888,7 @@ def build_spider(b):
         (0.165, -0.150, 0.135, 0.022, 0.020, "Tiny"),
     ]
     for sx, nm in ((1, "L"), (-1, "R")):
-        for k, (xf, yf, zf, ryf, rzf) in enumerate(eye_data):
+        for k, (xf, yf, zf, ryf, rzf, _eye_tag) in enumerate(eye_data):
             c = V(sx * xf * s, hc.y + yf * s, hc.z + zf * s)
             b.add(f"SpiderEye.{nm}{k}", ellipsoid(c, (ryf * s, 0.030 * s, rzf * s), sides=9, rings=5),
                   eye, bone="Head", smooth=True)
