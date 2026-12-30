@@ -92,6 +92,8 @@ def bake_clip(arm, name, frames, keys):
                 pass
 
     slot = getattr(anim, "action_slot", None) if hasattr(anim, "action_slot") else None
+    if slot is None and hasattr(action, "slots") and len(action.slots) > 0:
+        slot = action.slots[0]
     track = anim.nla_tracks.new()
     track.name = name
     strip = track.strips.new(name, 0, action)

@@ -54,7 +54,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/blender
-          key: blender-5.2.6-linux-x64-v1
+          key: blender-5.2.6-linux-x64-v2
 
       - name: Download, verify and unpack Blender 5.2.6 LTS
         if: steps.cache-blender.outputs.cache-hit != 'true'
@@ -62,8 +62,32 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .cache
-          curl -fL --retry 3 --retry-delay 3 -o /tmp/blender.tar.xz "$BLENDER_URL"
-          echo "${BLENDER_SHA256}  /tmp/blender.tar.xz" | sha256sum -c -
+          urls=(
+            "$BLENDER_URL"
+            "https://mirrors.ocf.berkeley.edu/blender/release/Blender5.2/blender-5.2.6-linux-x64.tar.xz"
+            "https://ftp.halifax.rwth-aachen.de/blender/release/Blender5.2/blender-5.2.6-linux-x64.tar.xz"
+            "https://ftp.nluug.nl/pub/graphics/blender/release/Blender5.2/blender-5.2.6-linux-x64.tar.xz"
+          )
+          ok=0
+          for url in "${urls[@]}"; do
+            echo "Fetching Blender 5.2.6 LTS from ${url}"
+            rm -f /tmp/blender.tar.xz
+            if ! curl -fL --retry 2 --retry-delay 3 --connect-timeout 25 \
+                 -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36" \
+                 -o /tmp/blender.tar.xz "$url"; then
+              echo "Download failed from ${url}; trying next mirror"
+              continue
+            fi
+            if echo "${BLENDER_SHA256}  /tmp/blender.tar.xz" | sha256sum -c -; then
+              ok=1
+              break
+            fi
+            echo "Checksum mismatch from ${url}; trying next mirror"
+          done
+          if [ "$ok" != "1" ]; then
+            echo "All Blender download mirrors failed" >&2
+            exit 1
+          fi
           mkdir -p "$BLENDER_DIR"
           tar -xJf /tmp/blender.tar.xz --strip-components=1 -C "$BLENDER_DIR"
           rm -f /tmp/blender.tar.xz
@@ -88,12 +112,13 @@ jobs:
           set -euo pipefail
           npm install --no-audit --no-fund
 
-      - name: Syntax-check Python pipeline
+      - name: Syntax-check Python and Node pipeline
         shell: bash
         run: |
           set -euo pipefail
           python3 -m compileall -q tools/blender
-          echo "Python compileall OK"
+          node --check scripts/validate-assets.mjs
+          echo "Python compileall and Node syntax check OK"
 
       - name: Build 13 characters and Mystic City raw GLBs
         shell: bash
