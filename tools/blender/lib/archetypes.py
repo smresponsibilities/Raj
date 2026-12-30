@@ -1340,19 +1340,22 @@ def build_pauldron(b, side):
 
     if style in ("spiked", "huge", "bone"):
         spike_zone = _z(b, lk, "spike", _z(b, lk, "horn", trim))
-        base = V(cx + sgn * rx0 * 0.48, 0.0, sh.z + ar * (0.64 + ext * 0.86))
+        bone_mul = 0.72 if style == "bone" else 1.0
+        base = V(cx + sgn * rx0 * (0.40 if style == "bone" else 0.48), 0.0,
+                 sh.z + ar * ((0.68 if style == "bone" else 0.64) + ext * 0.86))
         b.add(f"PauldronSpike.{side}",
-              spike_geom(base, (sgn * 0.74, 0.0, 0.68), ar * (1.55 + ext * 1.1), ar * 0.36,
-                         curve=(sgn * ar * 0.35, 0.0, ar * 0.15), sides=9, segments=4),
+              spike_geom(base, (sgn * (0.55 if style == "bone" else 0.74), 0.0, 0.84 if style == "bone" else 0.68),
+                         ar * (1.55 + ext * 1.1) * bone_mul, ar * 0.36,
+                         curve=(sgn * ar * 0.35 * bone_mul, 0.0, ar * 0.15), sides=9, segments=4),
               spike_zone, bone=bone, smooth=True)
         base2 = V(cx + sgn * rx0 * 0.30, ry0 * 0.42, sh.z + ar * (0.48 + ext * 0.62))
         b.add(f"PauldronSpikeBack.{side}",
-              spike_geom(base2, (sgn * 0.52, 0.48, 0.70), ar * (1.25 + ext * 0.7), ar * 0.28,
+              spike_geom(base2, (sgn * 0.52, 0.48, 0.70), ar * (1.25 + ext * 0.7) * bone_mul, ar * 0.28,
                          curve=(sgn * ar * 0.18, ar * 0.20, 0.0), sides=8, segments=3),
               spike_zone, bone=bone, smooth=True)
         base3 = V(cx + sgn * rx0 * 0.26, -ry0 * 0.46, sh.z + ar * (0.42 + ext * 0.56))
         b.add(f"PauldronSpikeFront.{side}",
-              spike_geom(base3, (sgn * 0.46, -0.46, 0.76), ar * (1.05 + ext * 0.55), ar * 0.24,
+              spike_geom(base3, (sgn * 0.46, -0.46, 0.76), ar * (1.05 + ext * 0.55) * bone_mul, ar * 0.24,
                          curve=(sgn * ar * 0.14, -ar * 0.14, 0.0), sides=8, segments=3),
               spike_zone, bone=bone, smooth=True)
 

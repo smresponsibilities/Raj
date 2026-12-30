@@ -56,7 +56,7 @@ SPEC = {
         "hand_style": "skin", "hand_scale": 1.22,
         "sleeve_style": "robe", "sleeve": "robe_alt",
         "bracer": "cowl_alt", "bracer_style": "rune",
-        "pauldron_style": "bone", "pauldron": "cowl", "pauldron_scale": 0.88, "spike": "skull", "armor": "cowl",
+        "pauldron_style": "bone", "pauldron": "cowl_alt", "pauldron_scale": 0.88, "spike": "crown", "armor": "cowl",
         "collar_style": "none",
         "belt": "belt", "buckle": "crown", "gem": "glow", "pouch": "belt", "buckle_scale": 1.0,
         "skirt_style": "robe_strips", "skirt": "robe", "skirt_alt": "robe_alt",
