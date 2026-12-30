@@ -127,12 +127,16 @@ jobs:
           mkdir -p build/raw build/stats artifacts/asset-sheets
           for id in $CHARACTER_IDS; do
             echo "::group::Build character ${id}"
-            "$BLENDER_BIN" --background --factory-startup --python "tools/blender/characters/${id}.py" -- --out build/raw
+            "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 --python "tools/blender/characters/${id}.py" -- --out build/raw
+            test -f "build/raw/${id}.glb" || { echo "Missing build/raw/${id}.glb after ${id} build"; exit 1; }
             echo "::endgroup::"
           done
-          echo "::group::Build Mystic City kit"
-          "$BLENDER_BIN" --background --factory-startup --python tools/blender/city/mystic_city.py -- --out build/raw
-          echo "::endgroup::"
+          for id in $CITY_IDS; do
+            echo "::group::Build city ${id}"
+            "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 --python tools/blender/city/mystic_city.py -- --out build/raw --only "$id"
+            test -f "build/raw/${id}.glb" || { echo "Missing build/raw/${id}.glb after ${id} build"; exit 1; }
+            echo "::endgroup::"
+          done
           ls -lh build/raw
 
       - name: Gate C (raw) — structure, clips, skins, NaN check
@@ -177,7 +181,7 @@ jobs:
           mkdir -p artifacts/asset-sheets
           for id in $CHARACTER_IDS; do
             echo "::group::Contact sheet ${id}"
-            xvfb-run -a -s "-screen 0 2560x1600x24" "$BLENDER_BIN" --background --factory-startup \
+            xvfb-run -a -s "-screen 0 2560x1600x24" "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
               --python tools/blender/lib/render_qa.py -- \
               --glb "build/raw/${id}.glb" --out "artifacts/asset-sheets/${id}.png" --label "$id" --engine auto
             echo "::endgroup::"
@@ -186,7 +190,7 @@ jobs:
             echo "::group::Contact sheet ${id}"
             extra=""
             if [ "$id" != "temple_spire" ]; then extra="--wide"; fi
-            xvfb-run -a -s "-screen 0 2560x1600x24" "$BLENDER_BIN" --background --factory-startup \
+            xvfb-run -a -s "-screen 0 2560x1600x24" "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
               --python tools/blender/lib/render_qa.py -- \
               --glb "build/raw/${id}.glb" --out "artifacts/asset-sheets/${id}.png" --label "$id" --engine auto $extra
             echo "::endgroup::"
@@ -204,6 +208,7 @@ jobs:
             public/assets/models/characters/*.glb
             public/assets/models/city/*.glb
             artifacts/asset-sheets/*.png
+            build/raw/*.glb
             build/stats/*.json
 
       - name: Commit optimized GLBs and contact sheets
