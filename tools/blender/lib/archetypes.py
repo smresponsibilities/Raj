@@ -12,7 +12,7 @@ from mathutils import Vector, Euler
 
 from geom_lib import (
     V, TAU, clamp, lerp, smoothstep,
-    loft_z, ellipsoid, tube, flat_ribbon, catmull_rom, prism, plate, rect_outline,
+    loft_z, loft_path, ellipsoid, tube, flat_ribbon, catmull_rom, prism, plate, rect_outline,
     shield_outline, spike_geom, torus, combine_geoms, rotate_geom, translate_geom,
     scale_geom, mirror_x_geom, half_arch_points, bounds_of_geoms,
 )
