@@ -15,7 +15,7 @@ SPEC = {
     "style": "lich_robed",
     "height": 2.50,
     "seed": 1111,
-    "emission_strength": 5.0,
+    "emission_strength": 2.8,
     "tris_min": 7500,
     "tris_max": 13800,
     "extras": ["cape"],

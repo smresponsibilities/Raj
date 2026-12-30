@@ -15,7 +15,7 @@ SPEC = {
     "style": "raj_tunic",
     "height": 1.68,
     "seed": 101,
-    "emission_strength": 5.0,
+    "emission_strength": 2.8,
     "tris_min": 9500,
     "tris_max": 15500,
     "extras": [],

@@ -15,7 +15,7 @@ SPEC = {
     "style": "bhasma_magma",
     "height": 1.90,
     "seed": 303,
-    "emission_strength": 5.0,
+    "emission_strength": 2.8,
     "tris_min": 9000,
     "tris_max": 15500,
     "extras": [],

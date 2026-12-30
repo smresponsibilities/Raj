@@ -327,7 +327,7 @@ def _temple_tower_radius(f):
 
 def build_temple_spire(out_dir):
     clear_scene()
-    b = StaticBuilder("TempleSpire", TEMPLE_ZONES, seed=4201, emission_strength=3.8, texture_prefix="CityTempleAtlas")
+    b = StaticBuilder("TempleSpire", TEMPLE_ZONES, seed=4201, emission_strength=2.4, texture_prefix="CityTempleAtlas")
     g = "temple"
     sd, sdark, terra, gold, gbright, marble, dial, emerald, shadow = (
         "sandstone", "sandstone_dark", "terracotta", "gold", "gold_bright", "marble", "dial_glow", "emerald", "shadow",
@@ -891,7 +891,7 @@ def build_block_tower(b):
 
 def build_city_blocks(out_dir):
     clear_scene()
-    b = StaticBuilder("CityBlocks", CITY_ZONES, seed=4302, emission_strength=3.2, texture_prefix="CityBlocksAtlas")
+    b = StaticBuilder("CityBlocks", CITY_ZONES, seed=4302, emission_strength=2.2, texture_prefix="CityBlocksAtlas")
     build_block_haveli(b)
     build_block_haat(b)
     build_block_tower(b)
@@ -980,7 +980,7 @@ def build_pillar_intact(b, g="intact"):
 
 def build_destructible_pillar(out_dir):
     clear_scene()
-    b = StaticBuilder("DestructiblePillar", PILLAR_ZONES, seed=4403, emission_strength=4.0, texture_prefix="CityPillarAtlas")
+    b = StaticBuilder("DestructiblePillar", PILLAR_ZONES, seed=4403, emission_strength=2.6, texture_prefix="CityPillarAtlas")
     # intact version
     build_pillar_intact(b, "intact")
     # volumetric convex primitives describing the pillar for Voronoi splitting
@@ -1330,7 +1330,7 @@ def loft_shard(pts, radius, sides=6):
 
 def build_city_props(out_dir):
     clear_scene()
-    b = StaticBuilder("CityProps", PROP_ZONES, seed=4504, emission_strength=3.8, texture_prefix="CityPropsAtlas")
+    b = StaticBuilder("CityProps", PROP_ZONES, seed=4504, emission_strength=2.4, texture_prefix="CityPropsAtlas")
     build_prop_arch_gate(b, "prop_arch_gate")
     build_prop_lantern_a(b, "prop_lantern_a")
     build_prop_lantern_b(b, "prop_lantern_b")

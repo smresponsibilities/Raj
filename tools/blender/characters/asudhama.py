@@ -15,7 +15,7 @@ SPEC = {
     "style": "demon_armor",
     "height": 2.40,
     "seed": 1010,
-    "emission_strength": 5.0,
+    "emission_strength": 3.0,
     "tris_min": 7500,
     "tris_max": 13800,
     "extras": ["cape"],

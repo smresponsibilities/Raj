@@ -16,7 +16,7 @@ SPEC = {
     "height": 1.40,
     "rig_height": 1.40,
     "seed": 505,
-    "emission_strength": 5.5,
+    "emission_strength": 2.8,
     "tris_min": 9000,
     "tris_max": 15500,
     "extras": [],

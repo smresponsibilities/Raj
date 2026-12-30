@@ -15,7 +15,7 @@ SPEC = {
     "style": "peacock_plumage",
     "height": 1.95,
     "seed": 707,
-    "emission_strength": 4.5,
+    "emission_strength": 2.8,
     "tris_min": 9000,
     "tris_max": 15500,
     "extras": ["fan", "tail"],

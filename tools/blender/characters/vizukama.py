@@ -15,7 +15,7 @@ SPEC = {
     "style": "chimera_harness",
     "height": 2.60,
     "seed": 1212,
-    "emission_strength": 4.8,
+    "emission_strength": 3.0,
     "tris_min": 7800,
     "tris_max": 13800,
     "extras": ["tail", "arm2"],

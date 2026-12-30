@@ -17,7 +17,7 @@ SPEC = {
     "raw_height": 2.05,
     "length": 3.20,
     "seed": 606,
-    "emission_strength": 5.0,
+    "emission_strength": 2.8,
     "tris_min": 8500,
     "tris_max": 15500,
     "extras": [],

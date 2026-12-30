@@ -1063,24 +1063,24 @@ def build_lich_head(b):
     crown_zone = _z(b, lk, "crown", "trim")
     trim = _z(b, lk, "trim", "trim")
 
-    # cowl hood behind and around the skull
+    # cowl hood sits behind and around the back of the skull, leaving the face open
     cowl_secs = [
-        {"z": hc.z - hh * 1.10, "rx": hw * 1.45, "ry": hd * 1.28, "cy": hc.y + hd * 0.32},
-        {"z": hc.z - hh * 0.60, "rx": hw * 1.42, "ry": hd * 1.30, "cy": hc.y + hd * 0.24},
-        {"z": hc.z + hh * 0.10, "rx": hw * 1.38, "ry": hd * 1.28, "cy": hc.y + hd * 0.20},
-        {"z": hc.z + hh * 0.76, "rx": hw * 1.12, "ry": hd * 1.08, "cy": hc.y + hd * 0.20},
-        {"z": hc.z + hh * 1.16, "rx": hw * 0.62, "ry": hd * 0.68, "cy": hc.y + hd * 0.30},
+        {"z": hc.z - hh * 1.14, "rx": hw * 1.40, "ry": hd * 1.02, "cy": hc.y + hd * 0.74},
+        {"z": hc.z - hh * 0.56, "rx": hw * 1.34, "ry": hd * 0.98, "cy": hc.y + hd * 0.72},
+        {"z": hc.z + hh * 0.14, "rx": hw * 1.26, "ry": hd * 0.94, "cy": hc.y + hd * 0.68},
+        {"z": hc.z + hh * 0.82, "rx": hw * 1.04, "ry": hd * 0.82, "cy": hc.y + hd * 0.52},
+        {"z": hc.z + hh * 1.24, "rx": hw * 0.50, "ry": hd * 0.48, "cy": hc.y + hd * 0.38},
     ]
     b.add("LichCowl", loft_z(cowl_secs, sides=12), cowl, bone="Head", smooth=True, mods=[("SUBSURF", 1)])
-    # cowl rim framing the face
+    # cowl rim framing the open face
     for sx, nm in ((1, "L"), (-1, "R")):
         ctrl = [
-            V(sx * hw * 1.26, hc.y - hd * 0.25, hc.z - hh * 0.95),
-            V(sx * hw * 1.22, hc.y - hd * 0.56, hc.z - hh * 0.34),
-            V(sx * hw * 1.10, hc.y - hd * 0.66, hc.z + hh * 0.36),
-            V(sx * hw * 0.62, hc.y - hd * 0.30, hc.z + hh * 1.10),
+            V(sx * hw * 1.02, hc.y + hd * 0.28, hc.z - hh * 0.98),
+            V(sx * hw * 1.20, hc.y - hd * 0.10, hc.z - hh * 0.30),
+            V(sx * hw * 1.16, hc.y - hd * 0.20, hc.z + hh * 0.42),
+            V(sx * hw * 0.70, hc.y - hd * 0.02, hc.z + hh * 1.08),
         ]
-        b.add(f"LichCowlRim.{nm}", tube(ctrl, [0.060 * H, 0.075 * H, 0.072 * H, 0.045 * H], sides=8, samples=12, ref=(0, -1, 0)),
+        b.add(f"LichCowlRim.{nm}", tube(ctrl, [0.050 * H, 0.060 * H, 0.056 * H, 0.034 * H], sides=8, samples=12, ref=(0, -1, 0)),
               cowl_alt if nm == "L" else cowl, bone="Head", smooth=True)
 
     # gaunt skull face
@@ -1271,14 +1271,14 @@ def build_pauldron(b, side):
     trim = _z(b, lk, "trim", "trim")
 
     table = {
-        "small": (1.05, 0.25, 1.35),
-        "cloth": (0.95, 0.15, 1.20),
-        "layered": (1.38, 0.55, 1.55),
-        "spiked": (1.55, 0.62, 1.62),
-        "huge": (1.92, 0.92, 1.80),
-        "rock": (1.62, 0.62, 1.55),
-        "feather": (1.12, 0.35, 1.40),
-        "bone": (1.45, 0.60, 1.55),
+        "small": (0.86, 0.16, 1.30),
+        "cloth": (0.78, 0.10, 1.18),
+        "layered": (1.02, 0.34, 1.45),
+        "spiked": (1.08, 0.36, 1.50),
+        "huge": (1.22, 0.52, 1.62),
+        "rock": (1.08, 0.38, 1.45),
+        "feather": (0.86, 0.20, 1.33),
+        "bone": (1.00, 0.38, 1.45),
         "none": (0, 0, 0),
     }
     scale_r, ext, _ = table.get(style, table["small"])
@@ -1288,10 +1288,10 @@ def build_pauldron(b, side):
     s = L["H"] / 1.68
     cx = sgn * (sh.x + ar * 0.22 * scale_r)
     z0 = sh.z - ar * 0.16
-    z1 = sh.z + ar * (0.82 + ext)
+    z1 = sh.z + ar * (0.62 + ext)
     lift = s * 0.25
-    rx0 = ar * 1.52 * scale_r
-    ry0 = ar * 1.26 * scale_r
+    rx0 = ar * 1.25 * scale_r
+    ry0 = ar * 1.02 * scale_r
     prof = [(0.00, 1.00), (0.24, 1.06), (0.52, 1.00), (0.78, 0.80), (1.00, 0.40)]
     secs = []
     for f, p in prof:
@@ -1299,7 +1299,7 @@ def build_pauldron(b, side):
             "z": z0 + (z1 - z0) * f,
             "rx": rx0 * p,
             "ry": ry0 * p,
-            "cx": cx + sgn * ar * 0.16 * (f ** 1.4) * scale_r,
+            "cx": cx + sgn * ar * 0.14 * (f ** 1.4) * scale_r,
             "cy": 0.0,
             "exp": 2.15,
         })
@@ -1594,31 +1594,36 @@ def _build_foot(b, side, foot_type):
 
     # standard boot / armored boot / clawed boot
     ctrl = [
-        an + V(0.0, 0.022 * H, 0.012 * H),
-        an + V(0.0, -0.020 * H, -0.010 * H),
-        ball + V(0.0, 0.016 * H, 0.012 * H),
-        toe + V(0.0, -0.004 * H, 0.014 * H),
+        an + V(0.0, 0.020 * H, 0.016 * H),
+        an + V(0.0, -0.022 * H, -0.004 * H),
+        ball + V(0.0, 0.014 * H, 0.020 * H),
+        toe + V(0.0, -0.004 * H, 0.018 * H),
     ]
-    radii = [(sr * 0.68, sr * 0.60), (sr * 0.92, sr * 0.78), (sr * 0.66, sr * 0.86), (sr * 0.40, sr * 0.56)]
-    b.add(f"Boot.{side}", tube(ctrl, radii, sides=10, samples=10), z_boot, weights_fn=w_foot_toe, smooth=True,
-          mods=[("SUBSURF", 1)])
+    radii = [(sr * 0.62, sr * 0.60), (sr * 0.74, sr * 0.78), (sr * 0.62, sr * 0.88), (sr * 0.40, sr * 0.58)]
+    b.add(f"Boot.{side}", tube(ctrl, radii, sides=10, samples=10), z_boot, weights_fn=w_foot_toe, smooth=True)
+    # heel counter and rounded toe box give the boot a readable silhouette
+    b.add(f"BootHeel.{side}", ellipsoid(an + V(0.0, 0.020 * H, -sr * 0.26), (sr * 0.68, sr * 0.56, sr * 0.68),
+                                       sides=9, rings=5, exp=2.3), z_boot, bone=foot_bone, smooth=True)
+    b.add(f"BootToe.{side}", ellipsoid(ball.lerp(toe, 0.56) + V(0.0, 0.004 * H, sr * 0.48),
+                                       (sr * 0.64, abs(toe.y - ball.y) * 0.80 + 0.018 * H, sr * 0.42),
+                                       sides=9, rings=5, exp=2.5), z_boot, bone=toe_bone, smooth=True)
     # sole slab
-    sole_c = V((ball.x + toe.x) * 0.5, (an.y + toe.y) * 0.5 - 0.018 * H, 0.016 * H)
-    sole_w = sr * 1.72
-    sole_len = abs(an.y - toe.y) * 1.02 + 0.055 * H
-    b.add(f"Sole.{side}", plate(sole_c, sole_w, sole_len, 0.030 * H,
+    sole_c = V((ball.x + toe.x) * 0.5, (an.y + toe.y) * 0.5 - 0.020 * H, 0.011 * H)
+    sole_w = sr * 1.92
+    sole_len = abs(an.y - toe.y) * 1.00 + 0.060 * H
+    b.add(f"Sole.{side}", plate(sole_c, sole_w, sole_len, 0.022 * H,
                                 outline=rect_outline(sole_w, sole_len, sole_w * 0.28), plane="XY", front_scale=0.92),
-          z_sole, weights_fn=w_foot_toe, smooth=False, mods=[("BEVEL", 0.010 * H, 2)])
+          z_sole, weights_fn=w_foot_toe, smooth=False, mods=[("BEVEL", 0.008 * H, 2)])
     # ankle cuff / trim
     b.add(f"AnkleCuff.{side}", tube([an + V(0, 0.015 * H, 0.024 * H), an + V(0, 0.004 * H, 0.062 * H)],
                                     [(sr * 0.88, sr * 0.82), (sr * 0.82, sr * 0.76)], sides=10, samples=4),
           z_trim, bone=foot_bone, smooth=True)
     if lk.get("leg_armor", "greave") in ("greave", "armored", "energy"):
-        # armored toe cap
-        tc = ball.lerp(toe, 0.62) + V(0.0, 0.0, sr * 0.34)
-        b.add(f"ToeCap.{side}", ellipsoid(tc, (sr * 0.58, abs(toe.y - ball.y) * 0.72 + 0.02 * H, sr * 0.30), sides=9, rings=5, exp=2.5),
+        # armored toe cap + band
+        tc = ball.lerp(toe, 0.58) + V(0.0, 0.002 * H, sr * 0.50)
+        b.add(f"ToeCap.{side}", ellipsoid(tc, (sr * 0.68, abs(toe.y - ball.y) * 0.82 + 0.022 * H, sr * 0.44), sides=9, rings=5, exp=2.5),
               _z(b, lk, "armor", z_trim), bone=toe_bone, smooth=True)
-        b.add(f"ToeBand.{side}", ellipsoid(tc + V(0, 0.04 * H, -sr * 0.10), (sr * 0.62, sr * 0.18, sr * 0.12), sides=9, rings=4),
+        b.add(f"ToeBand.{side}", ellipsoid(tc + V(0, 0.040 * H, -sr * 0.06), (sr * 0.70, sr * 0.18, sr * 0.16), sides=9, rings=4),
               z_trim, bone=toe_bone, smooth=True)
     if foot_type == "clawed":
         for k, ang in enumerate((-0.42, 0.0, 0.42)):

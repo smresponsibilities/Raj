@@ -15,7 +15,7 @@ SPEC = {
     "style": "bull_tribal",
     "height": 2.45,
     "seed": 202,
-    "emission_strength": 5.0,
+    "emission_strength": 3.0,
     "tris_min": 9500,
     "tris_max": 15500,
     "extras": ["tail"],
