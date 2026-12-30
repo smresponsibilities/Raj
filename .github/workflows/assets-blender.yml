@@ -1,0 +1,199 @@
+name: Build 3D Assets (Blender 5.2 LTS)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/blender/**'
+      - 'scripts/**'
+      - 'assets/raw/**'
+      - 'package.json'
+      - '.github/workflows/assets-blender.yml'
+  workflow_dispatch:
+    inputs:
+      commit_assets:
+        description: 'Commit optimized GLBs and QA contact sheets back to main'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: assets-blender-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-assets:
+    name: Build, optimize and QA 13 characters + Mystic City kit
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      BLENDER_VERSION: '5.2.6'
+      BLENDER_URL: 'https://download.blender.org/release/Blender5.2/blender-5.2.6-linux-x64.tar.xz'
+      BLENDER_SHA256: 'cb46b4a3f2cb033e4a1813d024ca5b184bd8738194e5aca8e6d313cd8a4cde4e'
+      BLENDER_DIR: '${{ github.workspace }}/.cache/blender'
+      BLENDER_BIN: '${{ github.workspace }}/.cache/blender/blender'
+      CHARACTER_IDS: 'raj mahi bhasma kaka makad_singh naga mayur avasta demon_scout asudhama kaalicharan vizukama zohak'
+      CITY_IDS: 'temple_spire city_blocks destructible_pillar city_props'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache official Blender 5.2 LTS Linux tarball
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: .cache/blender
+          key: blender-5.2.6-linux-x64-v1
+
+      - name: Download, verify and unpack Blender 5.2.6 LTS
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .cache
+          curl -fL --retry 3 --retry-delay 3 -o /tmp/blender.tar.xz "$BLENDER_URL"
+          echo "${BLENDER_SHA256}  /tmp/blender.tar.xz" | sha256sum -c -
+          mkdir -p "$BLENDER_DIR"
+          tar -xJf /tmp/blender.tar.xz --strip-components=1 -C "$BLENDER_DIR"
+          rm -f /tmp/blender.tar.xz
+          chmod +x "$BLENDER_BIN" || true
+
+      - name: Report Blender version
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$BLENDER_BIN" --version | head -n 4
+
+      - name: Install xvfb and software GL libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libgl1 libegl1 libglx-mesa0 libxrender1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libgomp1
+
+      - name: Install Node dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+
+      - name: Syntax-check Python pipeline
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m compileall -q tools/blender
+          echo "Python compileall OK"
+
+      - name: Build 13 characters and Mystic City raw GLBs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/raw build/stats artifacts/asset-sheets
+          for id in $CHARACTER_IDS; do
+            echo "::group::Build character ${id}"
+            "$BLENDER_BIN" --background --factory-startup --python "tools/blender/characters/${id}.py" -- --out build/raw
+            echo "::endgroup::"
+          done
+          echo "::group::Build Mystic City kit"
+          "$BLENDER_BIN" --background --factory-startup --python tools/blender/city/mystic_city.py -- --out build/raw
+          echo "::endgroup::"
+          ls -lh build/raw
+
+      - name: Gate C (raw) — structure, clips, skins, NaN check
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/validate-assets.mjs --characters build/raw --city build/raw --raw
+
+      - name: Optimize every GLB with gltf-transform 4.5.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public/assets/models/characters public/assets/models/city
+          GLTF="./node_modules/.bin/gltf-transform"
+          for id in $CHARACTER_IDS; do
+            echo "::group::Optimize character ${id}"
+            "$GLTF" optimize "build/raw/${id}.glb" "public/assets/models/characters/${id}.glb" \
+              --compress meshopt --texture-compress webp --texture-size 1024 \
+              --flatten false --join false --instance false --simplify false --palette false --resample true
+            echo "::endgroup::"
+          done
+          for id in $CITY_IDS; do
+            echo "::group::Optimize city ${id}"
+            "$GLTF" optimize "build/raw/${id}.glb" "public/assets/models/city/${id}.glb" \
+              --compress meshopt --texture-compress webp --texture-size 1024 \
+              --flatten false --join false --instance false --simplify false --palette false --resample false
+            echo "::endgroup::"
+          done
+          ls -lh public/assets/models/characters public/assets/models/city
+
+      - name: Gate C — final optimized GLB validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/validate-assets.mjs --characters public/assets/models/characters --city public/assets/models/city
+
+      - name: Render 4-view orthographic studio contact sheets
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LIBGL_ALWAYS_SOFTWARE=1
+          mkdir -p artifacts/asset-sheets
+          for id in $CHARACTER_IDS; do
+            echo "::group::Contact sheet ${id}"
+            xvfb-run -a -s "-screen 0 2560x1600x24" "$BLENDER_BIN" --background --factory-startup \
+              --python tools/blender/lib/render_qa.py -- \
+              --glb "build/raw/${id}.glb" --out "artifacts/asset-sheets/${id}.png" --label "$id" --engine auto
+            echo "::endgroup::"
+          done
+          for id in $CITY_IDS; do
+            echo "::group::Contact sheet ${id}"
+            extra=""
+            if [ "$id" != "temple_spire" ]; then extra="--wide"; fi
+            xvfb-run -a -s "-screen 0 2560x1600x24" "$BLENDER_BIN" --background --factory-startup \
+              --python tools/blender/lib/render_qa.py -- \
+              --glb "build/raw/${id}.glb" --out "artifacts/asset-sheets/${id}.png" --label "$id" --engine auto $extra
+            echo "::endgroup::"
+          done
+          ls -lh artifacts/asset-sheets
+
+      - name: Upload GLB bundle, QA sheets and build stats
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raj-glb-bundle-contact-sheets
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            public/assets/models/characters/*.glb
+            public/assets/models/city/*.glb
+            artifacts/asset-sheets/*.png
+            build/stats/*.json
+
+      - name: Commit optimized GLBs and contact sheets
+        if: success() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.commit_assets != 'false'))
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -B main
+          git add -f public/assets/models/characters public/assets/models/city artifacts/asset-sheets
+          if git diff --cached --quiet; then
+            echo "No optimized asset or sheet changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(assets): rebuild optimized glb roster and QA contact sheets [skip ci]"
+          git pull --rebase origin main
+          git push origin main
