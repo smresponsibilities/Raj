@@ -149,7 +149,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node scripts/validate-assets.mjs --characters build/raw --city build/raw --raw
+          node scripts/validate-assets.mjs --characters build/raw --city build/raw --raw | tee artifacts/gate-c-raw.txt
 
       - name: Optimize every GLB with gltf-transform 4.5.1
         shell: bash
@@ -177,7 +177,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node scripts/validate-assets.mjs --characters public/assets/models/characters --city public/assets/models/city
+          node scripts/validate-assets.mjs --characters public/assets/models/characters --city public/assets/models/city | tee artifacts/gate-c-final.txt
 
       - name: Render 4-view orthographic studio contact sheets
         shell: bash
@@ -214,6 +214,7 @@ jobs:
             public/assets/models/characters/*.glb
             public/assets/models/city/*.glb
             artifacts/asset-sheets/*.png
+            artifacts/gate-c-*.txt
             build/raw/*.glb
             build/stats/*.json
 
@@ -225,7 +226,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git checkout -B main
-          git add -f public/assets/models/characters public/assets/models/city artifacts/asset-sheets
+          git add -f public/assets/models/characters public/assets/models/city artifacts/asset-sheets artifacts/gate-c-raw.txt artifacts/gate-c-final.txt
           if git diff --cached --quiet; then
             echo "No optimized asset or sheet changes to commit."
             exit 0
