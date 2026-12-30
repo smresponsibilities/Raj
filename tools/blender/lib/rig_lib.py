@@ -66,8 +66,8 @@ def _extra_rig(spec, L):
     """Create extra appendage bones requested in spec['extras'] and record rest geometry landmarks."""
     H = L["H"]
     b = spec.get("body", {})
-    sx = L["shoulder_x"]
-    hx = L["hip_x"]
+    sx = L["shoulder_w"]
+    hx = L["hip_w"]
     back_y = L["back_y"]
     chest_z = L["chest_z"]
     chest_top = L["chest_top_z"]
