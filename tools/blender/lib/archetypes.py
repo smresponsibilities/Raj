@@ -1095,27 +1095,27 @@ def build_lich_head(b):
     b.add("LichSkull", loft_z(skull_secs, sides=12), bone_z, bone="Head", smooth=True)
     # cheekbones
     for sx, nm in ((1, "L"), (-1, "R")):
-        b.add(f"LichCheek.{nm}", ellipsoid(V(sx * hw * 0.64, hc.y - hd * 0.68, hc.z - hh * 0.18),
-                                         (hw * 0.32, hd * 0.26, hh * 0.22), sides=9, rings=5), bone_z, bone="Head", smooth=True)
+        b.add(f"LichCheek.{nm}", ellipsoid(V(sx * hw * 0.64, hc.y - hd * 0.84, hc.z - hh * 0.18),
+                                         (hw * 0.32, hd * 0.24, hh * 0.22), sides=9, rings=5), bone_z, bone="Head", smooth=True)
         # dark hollow eye socket
-        sc = V(sx * hw * 0.40, hc.y - hd * 0.88, hc.z + hh * 0.12)
-        b.add(f"LichSocket.{nm}", ellipsoid(sc + V(0, 0.03 * hd, 0), (hw * 0.30, hd * 0.20, hh * 0.30), sides=9, rings=5),
+        sc = V(sx * hw * 0.40, hc.y - hd * 0.94, hc.z + hh * 0.12)
+        b.add(f"LichSocket.{nm}", ellipsoid(sc, (hw * 0.30, hd * 0.20, hh * 0.30), sides=9, rings=5),
               _z(b, lk, "socket", cowl), bone="Head", smooth=True)
-        ec = V(sx * hw * 0.40, hc.y - hd * 0.98, hc.z + hh * 0.12)
-        eg = ellipsoid(ec, (hw * 0.15, hd * 0.08, hh * 0.16), sides=9, rings=5)
+        ec = V(sx * hw * 0.40, hc.y - hd * 1.10, hc.z + hh * 0.12)
+        eg = ellipsoid(ec, (hw * 0.17, hd * 0.10, hh * 0.18), sides=9, rings=5)
         eg = rotate_geom(eg, ec, (0.0, -sx * 14.0, 0.0))
         b.add(f"LichEye.{nm}", eg, glow, bone="Head", smooth=True)
     # nasal cavity
-    b.add("LichNoseCavity", unit_plate(V(0.0, hc.y - hd * 0.92, hc.z - hh * 0.14), hw * 0.22, hh * 0.26, hd * 0.10,
+    b.add("LichNoseCavity", unit_plate(V(0.0, hc.y - hd * 1.00, hc.z - hh * 0.14), hw * 0.22, hh * 0.26, hd * 0.10,
                                   outline=[(0.0, -0.5), (0.5, -0.15), (0.32, 0.5), (-0.32, 0.5), (-0.5, -0.15)], plane="XZ"),
           _z(b, lk, "socket", cowl), bone="Head", smooth=False)
     # teeth / jawless grin
-    mouth_c = V(0.0, hc.y - hd * 0.80, hc.z - hh * 0.54)
+    mouth_c = V(0.0, hc.y - hd * 1.00, hc.z - hh * 0.54)
     b.add("LichMouth", plate(mouth_c, hw * 0.62, hh * 0.13, hd * 0.12, outline=rect_outline(hw * 0.62, hh * 0.13, hh * 0.03), plane="XZ"),
           _z(b, lk, "socket", cowl), bone="Head", smooth=False)
     for i in range(5):
         xf = (i - 2) / 2.0
-        tc = mouth_c + V(xf * hw * 0.24, -hd * 0.07, 0.0)
+        tc = mouth_c + V(xf * hw * 0.24, -hd * 0.10, 0.0)
         b.add(f"LichTooth{i}", spike_geom(tc, (0, -0.15, -1), hh * 0.15, hw * 0.055, sides=6, segments=2),
               bone_z, bone="Head", smooth=True)
     # bone-gold crown: band with tall irregular jagged points
@@ -1126,11 +1126,11 @@ def build_lich_head(b):
     for i in range(n_pts):
         a = -math.pi * 0.5 + (i / n_pts) * TAU
         frontness = max(0.0, -math.sin(a))
-        h_pt = hh * (0.52 + 0.72 * frontness + 0.24 * (i % 2) + 0.10 * math.sin(i * 2.1))
+        h_pt = hh * (0.60 + 0.66 * frontness + 0.20 * (i % 2) + 0.08 * math.sin(i * 2.1))
         base = V(math.cos(a) * crown_R, hc.y + hd * 0.05 + math.sin(a) * crown_R, hc.z + hh * 0.86)
-        tip = base + V(math.cos(a) * hw * 0.25, math.sin(a) * hd * 0.25, h_pt)
-        ctrl = [base, base + V(math.cos(a) * hw * 0.10, math.sin(a) * hd * 0.10, h_pt * 0.48),
-                tip + V(-math.cos(a) * hw * 0.12 * (i % 2), 0, 0)]
+        tip = base + V(math.cos(a) * hw * 0.10, math.sin(a) * hd * 0.10, h_pt)
+        ctrl = [base, base + V(math.cos(a) * hw * 0.05, math.sin(a) * hd * 0.05, h_pt * 0.48),
+                tip + V(-math.cos(a) * hw * 0.07 * (i % 2), 0, 0)]
         b.add(f"LichCrownPoint{i}", tube(ctrl, [hw * 0.20, hw * 0.14, 0.003], sides=7, samples=8),
               crown_zone if i % 2 == 0 else trim, bone="Head", smooth=True)
     # forehead gem

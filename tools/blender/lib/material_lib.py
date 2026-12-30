@@ -412,13 +412,13 @@ def _tile_pattern(pattern, u, v, base, accent, seed, roughness, metallic, emissi
             rough = np.clip(rough + (wisp - 0.5) * 0.25, 0.25, 0.95)
             height = 0.5 + (wisp - 0.5) * 0.2
         elif pattern == "cloth":
-            weave = np.sin(u * TAU * 16.0 + n_big * 2.0) * 0.5 + np.sin(v * TAU * 16.0) * 0.5
             folds = np.sin(u * TAU * 5.0 + (n_big - 0.5) * 4.0)
-            albedo = _mix(base * 0.80, base, np.clip(0.5 + 0.22 * folds + 0.06 * weave, 0.0, 1.0))
-            albedo = _mix(albedo, accent, np.clip((n_big - 0.62) * 0.8, 0.0, 0.4))
+            soft = fbm(u, v, 6, seed + 1.7, octaves=3, stretch_y=2.0)
+            albedo = _mix(base * 0.86, base, np.clip(0.5 + 0.20 * folds + 0.30 * (soft - 0.5), 0.0, 1.0))
+            albedo = _mix(albedo, accent, np.clip((n_big - 0.64) * 0.8, 0.0, 0.35))
             rough = np.clip(rough + (n_med - 0.5) * 0.12, 0.35, 1.0)
-            height = 0.5 + 0.12 * folds + 0.05 * weave
-            n_strength = 1.3
+            height = 0.5 + 0.10 * folds + 0.10 * (soft - 0.5)
+            n_strength = 1.2
         elif pattern == "teeth":
             albedo = _mix(base, accent, np.clip((v - 0.55) * 1.2 + (n_med - 0.5) * 0.5, 0.0, 0.75))
             albedo = np.clip(albedo * (0.92 + 0.12 * n_fine[..., None]), 0.0, 1.0)

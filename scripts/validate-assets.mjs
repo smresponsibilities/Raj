@@ -232,7 +232,7 @@ function validateCityReport(id, spec, stat, info, rawMode) {
     if (!nodeSet.has(expected)) fails.push(`expected named node '${expected}' missing (gltf-transform flatten/join must be disabled)`);
   }
   if (spec.minNodes && info.nodes.length < spec.minNodes) fails.push(`expected >= ${spec.minNodes} named nodes, found ${info.nodes.length}`);
-  if (info.textures.length !== 1) warns.push(`expected 1 shared atlas texture, found ${info.textures.length}`);
+  if (info.materials.length !== 1) warns.push(`expected 1 shared atlas material across all city nodes, found ${info.materials.length}`);
   return { fails, warns, sizeMiB: stat.size / MB };
 }
 
