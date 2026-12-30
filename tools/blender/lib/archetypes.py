@@ -1065,11 +1065,11 @@ def build_lich_head(b):
 
     # cowl hood sits behind and around the back of the skull, leaving the face open
     cowl_secs = [
-        {"z": hc.z - hh * 1.14, "rx": hw * 1.40, "ry": hd * 1.02, "cy": hc.y + hd * 0.74},
-        {"z": hc.z - hh * 0.56, "rx": hw * 1.34, "ry": hd * 0.98, "cy": hc.y + hd * 0.72},
-        {"z": hc.z + hh * 0.14, "rx": hw * 1.26, "ry": hd * 0.94, "cy": hc.y + hd * 0.68},
-        {"z": hc.z + hh * 0.82, "rx": hw * 1.04, "ry": hd * 0.82, "cy": hc.y + hd * 0.52},
-        {"z": hc.z + hh * 1.24, "rx": hw * 0.50, "ry": hd * 0.48, "cy": hc.y + hd * 0.38},
+        {"z": hc.z - hh * 1.14, "rx": hw * 1.34, "ry": hd * 1.00, "cy": hc.y + hd * 0.86},
+        {"z": hc.z - hh * 0.56, "rx": hw * 1.28, "ry": hd * 0.96, "cy": hc.y + hd * 0.84},
+        {"z": hc.z + hh * 0.14, "rx": hw * 1.18, "ry": hd * 0.90, "cy": hc.y + hd * 0.78},
+        {"z": hc.z + hh * 0.82, "rx": hw * 0.98, "ry": hd * 0.78, "cy": hc.y + hd * 0.60},
+        {"z": hc.z + hh * 1.24, "rx": hw * 0.48, "ry": hd * 0.44, "cy": hc.y + hd * 0.44},
     ]
     b.add("LichCowl", loft_z(cowl_secs, sides=12), cowl, bone="Head", smooth=True, mods=[("SUBSURF", 1)])
     # cowl rim framing the open face
@@ -1095,46 +1095,51 @@ def build_lich_head(b):
     b.add("LichSkull", loft_z(skull_secs, sides=12), bone_z, bone="Head", smooth=True)
     # cheekbones
     for sx, nm in ((1, "L"), (-1, "R")):
-        b.add(f"LichCheek.{nm}", ellipsoid(V(sx * hw * 0.64, hc.y - hd * 0.84, hc.z - hh * 0.18),
-                                         (hw * 0.32, hd * 0.24, hh * 0.22), sides=9, rings=5), bone_z, bone="Head", smooth=True)
+        b.add(f"LichCheek.{nm}", ellipsoid(V(sx * hw * 0.64, hc.y - hd * 0.88, hc.z - hh * 0.18),
+                                         (hw * 0.34, hd * 0.24, hh * 0.24), sides=9, rings=5), bone_z, bone="Head", smooth=True)
         # dark hollow eye socket
-        sc = V(sx * hw * 0.40, hc.y - hd * 0.94, hc.z + hh * 0.12)
-        b.add(f"LichSocket.{nm}", ellipsoid(sc, (hw * 0.30, hd * 0.20, hh * 0.30), sides=9, rings=5),
+        sc = V(sx * hw * 0.40, hc.y - hd * 0.98, hc.z + hh * 0.12)
+        b.add(f"LichSocket.{nm}", ellipsoid(sc, (hw * 0.36, hd * 0.22, hh * 0.36), sides=9, rings=5),
               _z(b, lk, "socket", cowl), bone="Head", smooth=True)
-        ec = V(sx * hw * 0.40, hc.y - hd * 1.10, hc.z + hh * 0.12)
-        eg = ellipsoid(ec, (hw * 0.17, hd * 0.10, hh * 0.18), sides=9, rings=5)
+        ec = V(sx * hw * 0.40, hc.y - hd * 1.15, hc.z + hh * 0.12)
+        eg = ellipsoid(ec, (hw * 0.20, hd * 0.10, hh * 0.20), sides=9, rings=5)
         eg = rotate_geom(eg, ec, (0.0, -sx * 14.0, 0.0))
         b.add(f"LichEye.{nm}", eg, glow, bone="Head", smooth=True)
+        # heavy brow ridge over the socket
+        brc = V(sx * hw * 0.42, hc.y - hd * 0.98, hc.z + hh * 0.38)
+        brg = ellipsoid(brc, (hw * 0.38, hd * 0.13, hh * 0.11), sides=9, rings=4)
+        brg = rotate_geom(brg, brc, (0.0, -sx * 18.0, 0.0))
+        b.add(f"LichBrow.{nm}", brg, bone_z, bone="Head", smooth=True)
     # nasal cavity
-    b.add("LichNoseCavity", unit_plate(V(0.0, hc.y - hd * 1.00, hc.z - hh * 0.14), hw * 0.22, hh * 0.26, hd * 0.10,
+    b.add("LichNoseCavity", unit_plate(V(0.0, hc.y - hd * 1.04, hc.z - hh * 0.16), hw * 0.26, hh * 0.32, hd * 0.10,
                                   outline=[(0.0, -0.5), (0.5, -0.15), (0.32, 0.5), (-0.32, 0.5), (-0.5, -0.15)], plane="XZ"),
           _z(b, lk, "socket", cowl), bone="Head", smooth=False)
     # teeth / jawless grin
-    mouth_c = V(0.0, hc.y - hd * 1.00, hc.z - hh * 0.54)
-    b.add("LichMouth", plate(mouth_c, hw * 0.62, hh * 0.13, hd * 0.12, outline=rect_outline(hw * 0.62, hh * 0.13, hh * 0.03), plane="XZ"),
+    mouth_c = V(0.0, hc.y - hd * 1.00, hc.z - hh * 0.56)
+    b.add("LichMouth", plate(mouth_c, hw * 0.72, hh * 0.16, hd * 0.12, outline=rect_outline(hw * 0.72, hh * 0.16, hh * 0.03), plane="XZ"),
           _z(b, lk, "socket", cowl), bone="Head", smooth=False)
-    for i in range(5):
-        xf = (i - 2) / 2.0
-        tc = mouth_c + V(xf * hw * 0.24, -hd * 0.10, 0.0)
-        b.add(f"LichTooth{i}", spike_geom(tc, (0, -0.15, -1), hh * 0.15, hw * 0.055, sides=6, segments=2),
+    for i in range(6):
+        xf = (i - 2.5) / 2.5
+        tc = mouth_c + V(xf * hw * 0.56, -hd * 0.14, 0.0)
+        b.add(f"LichTooth{i}", spike_geom(tc, (0, -0.15, -1), hh * 0.19, hw * 0.065, sides=6, segments=2),
               bone_z, bone="Head", smooth=True)
-    # bone-gold crown: band with tall irregular jagged points
-    crown_c = V(0.0, hc.y + hd * 0.05, hc.z + hh * 0.80)
-    crown_R = hw * 0.92
+    # bone-gold crown: band seated on the skull with tall irregular jagged points
+    crown_c = V(0.0, hc.y + hd * 0.05, hc.z + hh * 0.62)
+    crown_R = hw * 0.84
     b.add("LichCrownBand", torus(crown_c, crown_R, hh * 0.14, 20, 7, "Z"), crown_zone, bone="Head", smooth=True)
     n_pts = 8
     for i in range(n_pts):
         a = -math.pi * 0.5 + (i / n_pts) * TAU
         frontness = max(0.0, -math.sin(a))
-        h_pt = hh * (0.60 + 0.66 * frontness + 0.20 * (i % 2) + 0.08 * math.sin(i * 2.1))
-        base = V(math.cos(a) * crown_R, hc.y + hd * 0.05 + math.sin(a) * crown_R, hc.z + hh * 0.86)
+        h_pt = hh * (0.50 + 0.62 * frontness + 0.18 * (i % 2) + 0.08 * math.sin(i * 2.1))
+        base = V(math.cos(a) * crown_R, hc.y + hd * 0.05 + math.sin(a) * crown_R, hc.z + hh * 0.70)
         tip = base + V(math.cos(a) * hw * 0.10, math.sin(a) * hd * 0.10, h_pt)
         ctrl = [base, base + V(math.cos(a) * hw * 0.05, math.sin(a) * hd * 0.05, h_pt * 0.48),
                 tip + V(-math.cos(a) * hw * 0.07 * (i % 2), 0, 0)]
         b.add(f"LichCrownPoint{i}", tube(ctrl, [hw * 0.20, hw * 0.14, 0.003], sides=7, samples=8),
               crown_zone if i % 2 == 0 else trim, bone="Head", smooth=True)
     # forehead gem
-    gem_c = V(0.0, hc.y + hd * 0.05 - crown_R - hh * 0.02, hc.z + hh * 0.83)
+    gem_c = V(0.0, hc.y + hd * 0.05 - crown_R - hh * 0.02, hc.z + hh * 0.68)
     b.add("LichCrownGem", ellipsoid(gem_c, (hw * 0.22, hd * 0.16, hh * 0.24), sides=9, rings=5, exp=1.4),
           glow, bone="Head", smooth=True)
 

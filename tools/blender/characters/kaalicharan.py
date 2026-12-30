@@ -29,7 +29,7 @@ SPEC = {
         "thigh_len": 0.230, "shin_len": 0.215,
     },
     "zones": {
-        "skull": {"color": "#d0bf98", "accent": "#8e7b62", "pattern": "skin", "roughness": 0.44, "metallic": 0.05},
+        "skull": {"color": "#e0c48f", "accent": "#a88252", "pattern": "skin", "roughness": 0.44, "metallic": 0.05},
         "cowl": {"color": "#14101f", "accent": "#2a2042", "pattern": "cloth", "roughness": 0.80},
         "cowl_alt": {"color": "#2b1c43", "accent": "#5c3a88", "pattern": "cloth", "roughness": 0.74},
         "robe": {"color": "#120f1e", "accent": "#2a1c42", "pattern": "cloth", "roughness": 0.80},
