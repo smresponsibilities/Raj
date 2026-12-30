@@ -16,7 +16,7 @@ city dir:       build/raw  (raw mode)
 [PASS] char:demon_scout        2.97MB tris=12972 joints=22 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
 [PASS] char:asudhama           3.07MB tris=12972 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
          warn: raw file size 3.07 MB > 3.00 MB (final optimized gate applies later)
-[PASS] char:kaalicharan        3.03MB tris=12972 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
+[PASS] char:kaalicharan        3.03MB tris=12971 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
          warn: raw file size 3.03 MB > 3.00 MB (final optimized gate applies later)
 [PASS] char:vizukama           2.85MB tris=12972 joints=32 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
 [PASS] char:zohak              3.29MB tris=13159 joints=32 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
