@@ -144,9 +144,14 @@ async function inspectGlb(io, filePath) {
   // Emissive check
   let emissiveMaterials = 0;
   let emissiveStrength = 0;
+  const pbrSlots = { baseColor: 0, metallicRoughness: 0, normal: 0, emissive: 0 };
   for (const mat of root.listMaterials()) {
     const factor = mat.getEmissiveFactor();
     if (mat.getEmissiveTexture() || (factor[0] + factor[1] + factor[2]) > 0) emissiveMaterials += 1;
+    if (mat.getBaseColorTexture()) pbrSlots.baseColor += 1;
+    if (mat.getMetallicRoughnessTexture()) pbrSlots.metallicRoughness += 1;
+    if (mat.getNormalTexture()) pbrSlots.normal += 1;
+    if (mat.getEmissiveTexture()) pbrSlots.emissive += 1;
     const strength = mat.getExtension('KHR_materials_emissive_strength');
     if (strength) {
       const s = strength.getEmissiveStrength();
@@ -169,6 +174,7 @@ async function inspectGlb(io, filePath) {
     materials,
     emissiveMaterials,
     emissiveStrength,
+    pbrSlots,
     extensionsUsed,
   };
 }
@@ -203,6 +209,9 @@ function validateCharacterReport(id, spec, stat, info, rawMode) {
     fails.push(`only ${info.animations.length} clips, expected >= ${requiredClips.length}`);
   }
   if (info.textures.length < 2) warns.push(`only ${info.textures.length} embedded texture(s)`);
+  if (info.pbrSlots.baseColor < 1) warns.push('no baseColorTexture bound on any material');
+  if (info.pbrSlots.metallicRoughness < 1) warns.push('no metallicRoughnessTexture bound on any material');
+  if (info.pbrSlots.normal < 1) warns.push('no normalTexture bound on any material');
   if (info.primitiveCount > 8) warns.push(`${info.primitiveCount} primitives (consider merging)`);
   return { fails, warns, sizeMiB };
 }
@@ -255,7 +264,7 @@ async function main() {
       if (warns.length) warned += 1;
       rows.push({
         kind: 'char', id: spec.id, status: fails.length ? 'FAIL' : 'PASS',
-        detail: `${sizeMiB.toFixed(2)}MB tris=${info.triangles} joints=${info.maxJoints} clips=${info.animations.length} skins=${info.skins}`,
+        detail: `${sizeMiB.toFixed(2)}MB tris=${info.triangles} joints=${info.maxJoints} clips=${info.animations.length} skins=${info.skins} pbr=${info.pbrSlots.baseColor}/${info.pbrSlots.metallicRoughness}/${info.pbrSlots.normal}/${info.pbrSlots.emissive} emis=${info.emissiveStrength.toFixed(1)}x`,
         fails, warns,
       });
     } catch (err) {

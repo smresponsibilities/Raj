@@ -37,6 +37,7 @@ jobs:
       BLENDER_URL: 'https://download.blender.org/release/Blender5.2/blender-5.2.6-linux-x64.tar.xz'
       BLENDER_SHA256: 'cb46b4a3f2cb033e4a1813d024ca5b184bd8738194e5aca8e6d313cd8a4cde4e'
       BLENDER_DIR: '${{ github.workspace }}/.cache/blender'
+      BLENDER_TARBALL: '${{ github.workspace }}/.cache/blender-5.2.6-linux-x64.tar.xz'
       BLENDER_BIN: '${{ github.workspace }}/.cache/blender/blender'
       CHARACTER_IDS: 'raj mahi bhasma kaka makad_singh naga mayur avasta demon_scout asudhama kaalicharan vizukama zohak'
       CITY_IDS: 'temple_spire city_blocks destructible_pillar city_props'
@@ -49,14 +50,14 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Cache official Blender 5.2 LTS Linux tarball
+      - name: Cache official Blender 5.2 LTS Linux .tar.xz
         id: cache-blender
         uses: actions/cache@v4
         with:
-          path: .cache/blender
-          key: blender-5.2.6-linux-x64-v2
+          path: .cache/blender-5.2.6-linux-x64.tar.xz
+          key: blender-5.2.6-linux-x64-tar-v1
 
-      - name: Download, verify and unpack Blender 5.2.6 LTS
+      - name: Download Blender 5.2.6 LTS .tar.xz (mirror fallback)
         if: steps.cache-blender.outputs.cache-hit != 'true'
         shell: bash
         run: |
@@ -71,26 +72,31 @@ jobs:
           ok=0
           for url in "${urls[@]}"; do
             echo "Fetching Blender 5.2.6 LTS from ${url}"
-            rm -f /tmp/blender.tar.xz
-            if ! curl -fL --retry 2 --retry-delay 3 --connect-timeout 25 \
+            rm -f "$BLENDER_TARBALL"
+            if curl -fL --retry 2 --retry-delay 3 --connect-timeout 25 \
                  -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36" \
-                 -o /tmp/blender.tar.xz "$url"; then
+                 -o "$BLENDER_TARBALL" "$url"; then
+              if echo "${BLENDER_SHA256}  ${BLENDER_TARBALL}" | sha256sum -c -; then
+                ok=1
+                break
+              fi
+              echo "Checksum mismatch from ${url}; trying next mirror"
+            else
               echo "Download failed from ${url}; trying next mirror"
-              continue
             fi
-            if echo "${BLENDER_SHA256}  /tmp/blender.tar.xz" | sha256sum -c -; then
-              ok=1
-              break
-            fi
-            echo "Checksum mismatch from ${url}; trying next mirror"
           done
           if [ "$ok" != "1" ]; then
             echo "All Blender download mirrors failed" >&2
             exit 1
           fi
+
+      - name: Verify and unpack Blender 5.2.6 LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "${BLENDER_SHA256}  ${BLENDER_TARBALL}" | sha256sum -c -
           mkdir -p "$BLENDER_DIR"
-          tar -xJf /tmp/blender.tar.xz --strip-components=1 -C "$BLENDER_DIR"
-          rm -f /tmp/blender.tar.xz
+          tar -xJf "$BLENDER_TARBALL" --strip-components=1 -C "$BLENDER_DIR"
           chmod +x "$BLENDER_BIN" || true
 
       - name: Report Blender version
