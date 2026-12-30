@@ -4,31 +4,27 @@ characters dir: build/raw
 city dir:       build/raw  (raw mode)
 [PASS] char:raj                3.70MB tris=14570 joints=22 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
          warn: raw file size 3.70 MB > 3.00 MB (final optimized gate applies later)
-[PASS] char:mahi               2.59MB tris=14570 joints=26 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
+[PASS] char:mahi               2.55MB tris=14570 joints=26 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
 [PASS] char:bhasma             2.93MB tris=14569 joints=22 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
 [PASS] char:kaka               2.60MB tris=14570 joints=32 clips=12 skins=1 pbr=1/1/1/1 emis=2.6x
 [PASS] char:makad_singh        2.48MB tris=14569 joints=33 clips=12 skins=1 pbr=1/1/1/1 emis=2.8x
 [PASS] char:naga               2.78MB tris=10774 joints=21 clips=12 skins=1 pbr=1/1/1/1 emis=2.8x
-[PASS] char:mayur              3.25MB tris=14570 joints=35 clips=11 skins=1 pbr=1/1/1/1 emis=2.8x
-         warn: raw file size 3.25 MB > 3.00 MB (final optimized gate applies later)
-[PASS] char:avasta             3.61MB tris=14569 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=2.6x
-         warn: raw file size 3.61 MB > 3.00 MB (final optimized gate applies later)
-[PASS] char:demon_scout        2.99MB tris=12972 joints=22 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
-[PASS] char:asudhama           3.14MB tris=12972 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
-         warn: raw file size 3.14 MB > 3.00 MB (final optimized gate applies later)
-[PASS] char:kaalicharan        3.16MB tris=12972 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
-         warn: raw file size 3.16 MB > 3.00 MB (final optimized gate applies later)
+[PASS] char:mayur              3.23MB tris=14570 joints=35 clips=11 skins=1 pbr=1/1/1/1 emis=2.8x
+         warn: raw file size 3.23 MB > 3.00 MB (final optimized gate applies later)
+[PASS] char:avasta             3.59MB tris=14569 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=2.6x
+         warn: raw file size 3.59 MB > 3.00 MB (final optimized gate applies later)
+[PASS] char:demon_scout        2.97MB tris=12972 joints=22 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
+[PASS] char:asudhama           3.07MB tris=12972 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
+         warn: raw file size 3.07 MB > 3.00 MB (final optimized gate applies later)
+[PASS] char:kaalicharan        3.03MB tris=12971 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
+         warn: raw file size 3.03 MB > 3.00 MB (final optimized gate applies later)
 [PASS] char:vizukama           2.85MB tris=12972 joints=32 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
-[PASS] char:zohak              3.33MB tris=13159 joints=32 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
-         warn: raw file size 3.33 MB > 3.00 MB (final optimized gate applies later)
+[PASS] char:zohak              3.29MB tris=13159 joints=32 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
+         warn: raw file size 3.29 MB > 3.00 MB (final optimized gate applies later)
 [PASS] city:temple_spire       3.53MB tris=55196 nodes=1 tex=4
-         warn: expected 1 shared atlas texture, found 4
 [PASS] city:city_blocks        4.60MB tris=73020 nodes=3 tex=4
-         warn: expected 1 shared atlas texture, found 4
 [PASS] city:destructible_pillar 1.40MB tris=10296 nodes=9 tex=4
-         warn: expected 1 shared atlas texture, found 4
 [PASS] city:city_props         4.65MB tris=46882 nodes=8 tex=4
-         warn: expected 1 shared atlas texture, found 4
 
-Summary: 17/17 passed, 0 failed, 10 with warnings.
+Summary: 17/17 passed, 0 failed, 6 with warnings.
 GATE C PASSED.
