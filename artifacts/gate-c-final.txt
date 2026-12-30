@@ -12,7 +12,7 @@ city dir:       public/assets/models/city
 [PASS] char:avasta             0.57MB tris=14569 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=2.6x
 [PASS] char:demon_scout        0.44MB tris=12972 joints=22 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
 [PASS] char:asudhama           0.50MB tris=12972 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
-[PASS] char:kaalicharan        0.47MB tris=12971 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
+[PASS] char:kaalicharan        0.47MB tris=12972 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
 [PASS] char:vizukama           0.49MB tris=12972 joints=32 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
 [PASS] char:zohak              0.49MB tris=13159 joints=32 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
 [PASS] city:temple_spire       0.59MB tris=55196 nodes=1 tex=4
