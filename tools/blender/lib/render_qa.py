@@ -159,7 +159,7 @@ def _configure_engine(scene, engine):
 
     if scene.render.engine in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
         try:
-            scene.eevee.taa_render_samples = 16
+            scene.eevee.taa_render_samples = 8
         except Exception:
             pass
         for attr, val in (("use_gtao", True), ("use_bloom", True), ("use_ssr", False), ("use_shadows", True)):
@@ -195,7 +195,7 @@ def _configure_engine(scene, engine):
         except Exception:
             scene.view_settings.view_transform = "Standard"
     try:
-        scene.view_settings.exposure = 0.25
+        scene.view_settings.exposure = 0.05
         scene.view_settings.gamma = 1.0
     except Exception:
         pass
@@ -326,10 +326,10 @@ def render_contact_sheet(glb_path, out_path, label="", engine="auto"):
     key_pos = Vector((-span * 1.1, -span * 1.8, span * 1.6))
     fill_pos = Vector((span * 1.7, -span * 1.2, span * 0.7))
     rim_pos = Vector((span * 0.6, span * 2.0, span * 1.8))
-    key_e = 160.0 * dist * dist
+    key_e = 115.0 * dist * dist
     _make_area_light("QA_Key", key_pos + center, center + Vector((0, 0, span * 0.08)), key_e, (1.0, 0.94, 0.86), span * 0.85)
-    _make_area_light("QA_Fill", fill_pos + center, center, key_e * 0.38, (0.72, 0.84, 1.0), span * 1.1)
-    _make_area_light("QA_Rim", rim_pos + center, center + Vector((0, 0, span * 0.15)), key_e * 0.75, (0.55, 0.72, 1.0), span * 0.7)
+    _make_area_light("QA_Fill", fill_pos + center, center, key_e * 0.35, (0.72, 0.84, 1.0), span * 1.1)
+    _make_area_light("QA_Rim", rim_pos + center, center + Vector((0, 0, span * 0.15)), key_e * 0.62, (0.55, 0.72, 1.0), span * 0.7)
 
     tmp_dir = os.path.join(os.path.dirname(os.path.abspath(out_path)), "_qa_tmp")
     os.makedirs(tmp_dir, exist_ok=True)

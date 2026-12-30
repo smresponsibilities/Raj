@@ -21,7 +21,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")
 sys.path.insert(0, os.path.join(ROOT, "tools", "blender", "lib"))
 
 from geom_lib import (
-    V, TAU, loft_z, ellipsoid, tube, flat_ribbon, prism, plate, rect_outline, shield_outline,
+    V, TAU, loft_z, ellipsoid, tube, flat_ribbon, prism, plate, unit_plate, rect_outline, shield_outline,
     spike_geom, torus, combine_geoms, rotate_geom, translate_geom, transform_geom, half_arch_points,
     boulder_geom,
 )
@@ -953,10 +953,10 @@ def build_pillar_intact(b, g="intact"):
         for k, ang in enumerate((-28, 28)):
             c = V(0.0, sy * 0.355, 2.54)
             c2 = c + V(math.sin(math.radians(ang)) * 0.0 + (k - 0.5) * 0.14, sy * 0.025, 0.0)
-            plate_g = plate(c2, 0.17, 0.30, 0.06, outline=[(0.0, -0.5), (0.46, -0.06), (0.26, 0.5), (-0.26, 0.5), (-0.46, -0.06)],
+            plate_g = unit_plate(c2, 0.17, 0.30, 0.06, outline=[(0.0, -0.5), (0.46, -0.06), (0.26, 0.5), (-0.26, 0.5), (-0.46, -0.06)],
                             plane="XZ", rot=(0.0, 0.0, math.radians(ang * 0.0 + (10 if k == 0 else -10))))
             b.add(g, f"PillarMedallionFrame.{nm}{k}", plate_g, gold, smooth=True, mods=[("BEVEL", 0.02, 2)])
-            inner = plate(c2 + V(0.0, sy * 0.03, 0.0), 0.11, 0.21, 0.055, outline=[(0.0, -0.5), (0.46, -0.06), (0.26, 0.5), (-0.26, 0.5), (-0.46, -0.06)],
+            inner = unit_plate(c2 + V(0.0, sy * 0.03, 0.0), 0.11, 0.21, 0.055, outline=[(0.0, -0.5), (0.46, -0.06), (0.26, 0.5), (-0.26, 0.5), (-0.46, -0.06)],
                           plane="XZ")
             b.add(g, f"PillarMedallionGlow.{nm}{k}", inner, glow, smooth=False)
     # capital

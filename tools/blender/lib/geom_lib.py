@@ -458,6 +458,12 @@ def plate(center, width, height, thickness, outline=None, plane="XZ", rot=(0.0, 
     return g
 
 
+def unit_plate(center, width, height, thickness, outline, plane="XZ", rot=(0.0, 0.0, 0.0), chamfer=0.02, front_scale=1.0):
+    """Plate from an outline authored in normalized [-0.5, 0.5] design units."""
+    scaled = [(float(x) * width, float(y) * height) for x, y in outline]
+    return plate(center, width, height, thickness, outline=scaled, plane=plane, rot=rot, chamfer=chamfer, front_scale=front_scale)
+
+
 def spike_geom(base, direction, length, radius, curve=(0.0, 0.0, 0.0), sides=8, segments=4, taper=0.08):
     b = _to_vec(base)
     d = _to_vec(direction).normalized()

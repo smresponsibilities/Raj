@@ -12,7 +12,7 @@ from mathutils import Vector, Euler
 
 from geom_lib import (
     V, TAU, clamp, lerp, smoothstep,
-    loft_z, loft_path, ellipsoid, tube, flat_ribbon, catmull_rom, prism, plate, rect_outline,
+    loft_z, loft_path, ellipsoid, tube, flat_ribbon, catmull_rom, prism, plate, unit_plate, rect_outline,
     shield_outline, spike_geom, torus, combine_geoms, rotate_geom, translate_geom,
     scale_geom, mirror_x_geom, half_arch_points, bounds_of_geoms,
 )
@@ -165,7 +165,7 @@ def build_belt(b):
     for sx in (-1, 1):
         sc = V(sx * bw * 1.05, front_y + 0.012 * H, bz + 0.002 * H)
         b.add(f"BuckleWing{'L' if sx > 0 else 'R'}",
-              plate(sc, bw * 0.85, bh * 0.62, 0.022 * H,
+              unit_plate(sc, bw * 0.85, bh * 0.62, 0.022 * H,
                     outline=[(-0.5, 0.0), (-0.15, 0.5), (0.5, 0.30), (0.42, -0.5), (-0.25, -0.42)], plane="XZ"),
               _z(b, lk, "trim", "trim"), weights_fn=wt, smooth=False, mods=[("BEVEL", 0.005 * H, 2)])
     # side pouches / canisters
@@ -586,7 +586,7 @@ def build_bull_head(b):
     b.add("BullSkull", loft_z(skull_secs, sides=14), hide, bone="Head", smooth=True)
     # heavy brow
     brow_c = V(0.0, hc.y - hd * 0.86, hc.z + hh * 0.34)
-    b.add("BrowPlate", plate(brow_c, hw * 2.05, hh * 0.32, hd * 0.30,
+    b.add("BrowPlate", unit_plate(brow_c, hw * 2.05, hh * 0.32, hd * 0.30,
                              outline=[(-0.5, -0.18), (-0.36, 0.5), (0.0, 0.62), (0.36, 0.5), (0.5, -0.18), (0.30, -0.5), (0.0, -0.38), (-0.30, -0.5)],
                              plane="XZ"), hide, bone="Head", smooth=True)
     # muzzle
@@ -685,12 +685,12 @@ def build_magma_head(b):
     ], sides=9), rock, bone="Head", smooth=True)
     for sx, nm in ((1, "L"), (-1, "R")):
         cc = V(sx * hw * 0.72, hc.y - hd * 0.55, hc.z - hh * 0.16)
-        g = plate(cc, hw * 0.48, hh * 0.62, hd * 0.40, outline=[(-0.5, -0.4), (0.1, -0.5), (0.5, 0.2), (0.2, 0.5), (-0.4, 0.36)],
+        g = unit_plate(cc, hw * 0.48, hh * 0.62, hd * 0.40, outline=[(-0.5, -0.4), (0.1, -0.5), (0.5, 0.2), (0.2, 0.5), (-0.4, 0.36)],
                   plane="XZ", rot=(0.0, sx * 18.0, 0.0), front_scale=0.75)
         b.add(f"MagmaCheek.{nm}", g, obsidian, bone="Head", smooth=False, mods=[("BEVEL", 0.008 * H, 2)])
         # brow shards
         bc = V(sx * hw * 0.48, hc.y - hd * 0.90, hc.z + hh * 0.36)
-        g = plate(bc, hw * 0.72, hh * 0.18, hd * 0.20, outline=[(-0.5, 0.0), (-0.1, 0.5), (0.5, 0.36), (0.35, -0.28), (-0.25, -0.4)],
+        g = unit_plate(bc, hw * 0.72, hh * 0.18, hd * 0.20, outline=[(-0.5, 0.0), (-0.1, 0.5), (0.5, 0.36), (0.35, -0.28), (-0.25, -0.4)],
                   plane="XZ", rot=(0.0, -sx * 20.0, 0.0), front_scale=0.8)
         b.add(f"MagmaBrow.{nm}", g, obsidian, bone="Head", smooth=False, mods=[("BEVEL", 0.006 * H, 2)])
     # glowing eyes
@@ -709,7 +709,7 @@ def build_magma_head(b):
     b.add("MagmaMouthCrack", tube(mouth_ctrl, [hw * 0.10, hw * 0.13, hw * 0.11, hw * 0.08], sides=7, samples=10, ref=(0, 1, 0)),
           glow, bone="Head", smooth=True)
     # forehead core crack
-    b.add("MagmaForeheadCrack", plate(V(0.0, hc.y - hd * 0.97, hc.z + hh * 0.50), hw * 0.22, hh * 0.34, hd * 0.08,
+    b.add("MagmaForeheadCrack", unit_plate(V(0.0, hc.y - hd * 0.97, hc.z + hh * 0.50), hw * 0.22, hh * 0.34, hd * 0.08,
                                       outline=[(0.0, -0.5), (0.5, 0.0), (0.2, 0.5), (-0.35, 0.2), (-0.4, -0.2)], plane="XZ"),
           glow, bone="Head", smooth=False)
     # flame crown: ring of rising curved magma flames
@@ -927,7 +927,7 @@ def build_demon_head(b, variant="scout"):
     ]
     b.add("DemonSkull", loft_z(skull_secs, sides=12), face, bone="Head", smooth=True)
     # angular face plate / muzzle
-    b.add("DemonFacePlate", plate(V(0.0, hc.y - hd * 0.82, hc.z - hh * 0.12), hw * 1.30, hh * 0.95, hd * 0.28,
+    b.add("DemonFacePlate", unit_plate(V(0.0, hc.y - hd * 0.82, hc.z - hh * 0.12), hw * 1.30, hh * 0.95, hd * 0.28,
                                   outline=[(-0.45, 0.5), (0.0, 0.62), (0.45, 0.5), (0.5, -0.06), (0.22, -0.5), (0.0, -0.34), (-0.22, -0.5), (-0.5, -0.06)],
                                   plane="XZ", front_scale=0.86), armor, bone="Head", smooth=False,
           mods=[("BEVEL", 0.010 * H, 2)])
@@ -944,7 +944,7 @@ def build_demon_head(b, variant="scout"):
         g = rotate_geom(g, c, (0.0, -sx * 22.0, 0.0))
         b.add(f"DemonEye.{nm}", g, glow, bone="Head", smooth=True)
         bc = V(sx * hw * 0.45, hc.y - hd * 0.97, hc.z + hh * 0.34)
-        bg = plate(bc, hw * 0.62, hh * 0.16, hd * 0.20, outline=[(-0.5, 0.1), (-0.1, 0.5), (0.5, 0.32), (0.3, -0.35), (-0.28, -0.45)],
+        bg = unit_plate(bc, hw * 0.62, hh * 0.16, hd * 0.20, outline=[(-0.5, 0.1), (-0.1, 0.5), (0.5, 0.32), (0.3, -0.35), (-0.28, -0.45)],
                    plane="XZ", rot=(0.0, -sx * 25.0, 0.0), front_scale=0.8)
         b.add(f"DemonBrow.{nm}", bg, trim if variant != "scout" else armor, bone="Head", smooth=False,
               mods=[("BEVEL", 0.006 * H, 2)])
@@ -989,7 +989,7 @@ def build_demon_head(b, variant="scout"):
                       trim, bone="Head", smooth=True)
         # crimson forehead mark
         mark_c = V(0.0, hc.y - hd * 1.02, hc.z + hh * 0.34)
-        b.add("WarlordForeheadMark", plate(mark_c, hw * 0.46, hh * 0.44, hd * 0.12,
+        b.add("WarlordForeheadMark", unit_plate(mark_c, hw * 0.46, hh * 0.44, hd * 0.12,
                                            outline=[(0.0, -0.5), (0.42, 0.0), (0.16, 0.5), (-0.16, 0.5), (-0.42, 0.0)], plane="XZ"),
               glow, bone="Head", smooth=False, mods=[("BEVEL", 0.004 * H, 2)])
         # add jagged side cheek tusks
@@ -1037,7 +1037,7 @@ def build_demon_head(b, variant="scout"):
                                                        sides=9, samples=3), crown_zone, bone="Head", smooth=True)
         # full-face dark visor mask with molten eye slits
         mask_c = V(0.0, hc.y - hd * 0.88, hc.z - hh * 0.08)
-        b.add("EmperorMask", plate(mask_c, hw * 1.42, hh * 1.02, hd * 0.36,
+        b.add("EmperorMask", unit_plate(mask_c, hw * 1.42, hh * 1.02, hd * 0.36,
                                    outline=[(-0.46, 0.48), (0.0, 0.58), (0.46, 0.48), (0.5, -0.02), (0.20, -0.5), (0.0, -0.30), (-0.20, -0.5), (-0.5, -0.02)],
                                    plane="XZ", front_scale=0.84), armor, bone="Head", smooth=False,
               mods=[("BEVEL", 0.012 * H, 2)])
@@ -1106,7 +1106,7 @@ def build_lich_head(b):
         eg = rotate_geom(eg, ec, (0.0, -sx * 14.0, 0.0))
         b.add(f"LichEye.{nm}", eg, glow, bone="Head", smooth=True)
     # nasal cavity
-    b.add("LichNoseCavity", plate(V(0.0, hc.y - hd * 0.92, hc.z - hh * 0.14), hw * 0.22, hh * 0.26, hd * 0.10,
+    b.add("LichNoseCavity", unit_plate(V(0.0, hc.y - hd * 0.92, hc.z - hh * 0.14), hw * 0.22, hh * 0.26, hd * 0.10,
                                   outline=[(0.0, -0.5), (0.5, -0.15), (0.32, 0.5), (-0.32, 0.5), (-0.5, -0.15)], plane="XZ"),
           _z(b, lk, "socket", cowl), bone="Head", smooth=False)
     # teeth / jawless grin
@@ -1200,11 +1200,11 @@ def build_chimera_head(b):
         b.add(f"ChimeraEyeSmall.{nm}", g2, glow, bone="Head", smooth=True)
         # bone brow armor
         bc = V(sx * hw * 0.48, hc.y - hd * 0.96, hc.z + hh * 0.42)
-        bg = plate(bc, hw * 0.66, hh * 0.18, hd * 0.22, outline=[(-0.5, 0.0), (-0.1, 0.5), (0.5, 0.34), (0.3, -0.36), (-0.28, -0.42)],
+        bg = unit_plate(bc, hw * 0.66, hh * 0.18, hd * 0.22, outline=[(-0.5, 0.0), (-0.1, 0.5), (0.5, 0.34), (0.3, -0.36), (-0.28, -0.42)],
                    plane="XZ", rot=(0.0, -sx * 24.0, 0.0), front_scale=0.8)
         b.add(f"ChimeraBrowArmor.{nm}", bg, armor, bone="Head", smooth=False, mods=[("BEVEL", 0.008 * H, 2)])
     # heavy brow crash plate
-    b.add("ChimeraForeheadPlate", plate(V(0.0, hc.y - hd * 0.90, hc.z + hh * 0.56), hw * 0.78, hh * 0.34, hd * 0.26,
+    b.add("ChimeraForeheadPlate", unit_plate(V(0.0, hc.y - hd * 0.90, hc.z + hh * 0.56), hw * 0.78, hh * 0.34, hd * 0.26,
                                         outline=[(-0.45, -0.2), (-0.25, 0.5), (0.25, 0.5), (0.45, -0.2), (0.0, -0.5)], plane="XZ"),
           armor, bone="Head", smooth=False, mods=[("BEVEL", 0.010 * H, 2)])
     # cyber-mystic optic band and antenna
@@ -2326,7 +2326,7 @@ def build_style_torso(b):
         rune = _z(b, lk, "rune_glow", glow)
         for k, (x, z, ang) in enumerate(((-0.42, 0.10, 28), (-0.16, 0.035, 12), (0.24, 0.085, -20), (0.50, 0.02, -32))):
             c = V(x * cw, -cd * 1.035 if z > 0.06 else -wd * 1.04, cz + z * H)
-            b.add(f"BullChestRune{k}", plate(c, cw * 0.16, 0.055 * H, 0.016 * H,
+            b.add(f"BullChestRune{k}", unit_plate(c, cw * 0.16, 0.055 * H, 0.016 * H,
                                              outline=[(0.0, -0.5), (0.45, -0.1), (0.25, 0.5), (-0.32, 0.25), (-0.42, -0.25)], plane="XZ",
                                              rot=(0.0, 0.0, math.radians(ang))), rune, weights_fn=wt, smooth=False)
         # heavy bronze torc around the neck
@@ -2361,12 +2361,12 @@ def build_style_torso(b):
             ("AbB", (-cw * 0.22, -wd * 1.045, sz + 0.050 * H), cw * 0.50, 0.085 * H, [(-0.5, -0.25), (-0.2, 0.46), (0.44, 0.42), (0.5, -0.16), (0.05, -0.5)], (0.0, -4.0, -9.0)),
         ]
         for nm, c, w, hgt, outline, rot in slabs:
-            b.add(f"MagmaChestPlate{nm}", plate(c, w, hgt, 0.038 * H, outline=outline, plane="XZ", rot=rot, front_scale=0.84),
+            b.add(f"MagmaChestPlate{nm}", unit_plate(c, w, hgt, 0.038 * H, outline=outline, plane="XZ", rot=rot, front_scale=0.84),
                   rock, weights_fn=wt, smooth=True, mods=[("BEVEL", 0.010 * H, 2)])
         # shoulder-to-chest obsidian clavicle shards
         for sx, nm in ((1, "L"), (-1, "R")):
             c = (sx * cw * 0.68, -cd * 0.72, top - 0.040 * H)
-            b.add(f"MagmaClavicle.{nm}", plate(c, cw * 0.60, 0.055 * H, 0.036 * H,
+            b.add(f"MagmaClavicle.{nm}", unit_plate(c, cw * 0.60, 0.055 * H, 0.036 * H,
                                                outline=[(-0.5, -0.2), (-0.2, 0.42), (0.45, 0.5), (0.5, -0.06), (0.1, -0.46)], plane="XZ",
                                                rot=(0.0, -sx * 20.0, -sx * 14.0)), rock, weights_fn=wt, smooth=True,
                   mods=[("BEVEL", 0.010 * H, 2)])
@@ -2461,7 +2461,7 @@ def build_style_torso(b):
             for sx, nm in ((1, "L"), (-1, "R")):
                 c = (sx * rxf * 0.34, -ryf * 1.02, zbase)
                 out = [(-0.44, 0.4), (0.0, 0.5), (0.44, 0.4), (0.34, -0.14), (0.0, -0.5), (-0.34, -0.14)]
-                b.add(f"PlumeAb.{row}.{nm}", plate(c, rxf * 0.62, 0.050 * H, 0.024 * H, outline=out, plane="XZ",
+                b.add(f"PlumeAb.{row}.{nm}", unit_plate(c, rxf * 0.62, 0.050 * H, 0.024 * H, outline=out, plane="XZ",
                                                   rot=(0.0, 0.0, sx * 10.0)), fg if row == 1 else fe, weights_fn=wt, smooth=True,
                       mods=[("BEVEL", 0.006 * H, 2)])
                 b.add(f"PlumeAbTrim.{row}.{nm}", ellipsoid(V(c[0], c[1] - 0.018 * H, c[2] - 0.010 * H),
@@ -2506,7 +2506,7 @@ def build_style_torso(b):
                 b.add(f"ScoutChestPlate.{nm}", plate((sx * cw * 0.62, -cd * 0.82, cz + 0.030 * H), cw * 0.62, 0.115 * H, 0.030 * H,
                                                      outline=out2, plane="XZ", rot=(0.0, -sx * 16.0, sx * 6.0)), rav, weights_fn=wt,
                       smooth=False, mods=[("BEVEL", 0.008 * H, 2)])
-            b.add("ScoutChestRune", plate(V(0.0, -cd * 1.035, cz + 0.052 * H), cw * 0.34, 0.085 * H, 0.024 * H,
+            b.add("ScoutChestRune", unit_plate(V(0.0, -cd * 1.035, cz + 0.052 * H), cw * 0.34, 0.085 * H, 0.024 * H,
                                           outline=[(0.0, -0.5), (0.44, -0.05), (0.24, 0.5), (-0.30, 0.3), (-0.44, -0.2)], plane="XZ"),
                   crimson, weights_fn=wt, smooth=False)
             for row in range(2):
@@ -2547,7 +2547,7 @@ def build_style_torso(b):
             # central sigil / molten core
             sig_c = V(0.0, -cd * 1.045, cz + 0.060 * H)
             b.add("RoyalSigilRing", torus(sig_c + V(0, 0.012 * H, 0), cw * 0.27, 0.028 * H, 22, 8, "Y"), trimz, weights_fn=wt, smooth=True)
-            b.add("RoyalSigil", plate(sig_c, cw * 0.40, 0.105 * H, 0.028 * H,
+            b.add("RoyalSigil", unit_plate(sig_c, cw * 0.40, 0.105 * H, 0.028 * H,
                                       outline=[(0.0, -0.5), (0.48, -0.12), (0.30, 0.42), (0.0, 0.5), (-0.30, 0.42), (-0.48, -0.12)], plane="XZ"),
                   crimson, weights_fn=wt, smooth=False, mods=[("BEVEL", 0.006 * H, 2)])
             # heavy gorget collar
@@ -2650,7 +2650,7 @@ def build_style_torso(b):
         # organic chitin chest plates over the upper torso
         for sx, nm in ((1, "L"), (-1, "R")):
             c = (sx * cw * 0.48, -cd * 0.94, cz + 0.070 * H)
-            b.add(f"ChimeraChitin.{nm}", plate(c, cw * 0.80, 0.115 * H, 0.034 * H,
+            b.add(f"ChimeraChitin.{nm}", unit_plate(c, cw * 0.80, 0.115 * H, 0.034 * H,
                                                outline=[(-0.5, -0.15), (-0.22, 0.46), (0.36, 0.5), (0.5, 0.02), (0.22, -0.48), (-0.32, -0.42)],
                                                plane="XZ", rot=(0.0, -sx * 14.0, sx * 5.0), front_scale=0.82),
                   armor, weights_fn=wt, smooth=True, mods=[("BEVEL", 0.010 * H, 2)])
@@ -2715,12 +2715,12 @@ def build_style_extras(b):
                                                        rot=(0.0, 0.0, sgn * 14.0)), magma, bone=f"Forearm.{side}", smooth=False)
             kn, an = L[f"knee_{side}"], L[f"ankle_{side}"]
             c = kn.lerp(an, 0.42) + V(0.0, -L["shin_r"] * 1.16, 0.0)
-            b.add(f"MagmaShinCrack.{side}", plate(c, L["shin_r"] * 0.82, (an - kn).length * 0.36, 0.016 * H,
+            b.add(f"MagmaShinCrack.{side}", unit_plate(c, L["shin_r"] * 0.82, (an - kn).length * 0.36, 0.016 * H,
                                                   outline=[(0.0, -0.5), (0.42, -0.1), (0.22, 0.5), (-0.3, 0.25), (-0.4, -0.25)], plane="XZ"),
                   magma, bone=f"Shin.{side}", smooth=False)
             hp, kp = L[f"hip_{side}"], L[f"knee_{side}"]
             c = hp.lerp(kp, 0.50) + V(sgn * L["thigh_r"] * 0.86, -L["thigh_r"] * 0.86, 0.0)
-            b.add(f"MagmaThighShard.{side}", plate(c, L["thigh_r"] * 1.05, 0.060 * H, 0.028 * H,
+            b.add(f"MagmaThighShard.{side}", unit_plate(c, L["thigh_r"] * 1.05, 0.060 * H, 0.028 * H,
                                                    outline=[(-0.5, -0.25), (-0.25, 0.42), (0.36, 0.5), (0.5, 0.0), (0.15, -0.48)], plane="XZ",
                                                    rot=(0.0, -sgn * 12.0, sgn * 8.0)), obs, bone=f"Thigh.{side}", smooth=True,
                   mods=[("BEVEL", 0.008 * H, 2)])
@@ -2744,7 +2744,7 @@ def build_style_extras(b):
         for side, sgn in (("L", 1.0), ("R", -1.0)):
             kn, an = L[f"knee_{side}"], L[f"ankle_{side}"]
             # molten crack running down the greave
-            b.add(f"EmperorGreaveCrack.{side}", plate(kn.lerp(an, 0.56) + V(0.0, -L["shin_r"] * 1.20, 0.0),
+            b.add(f"EmperorGreaveCrack.{side}", unit_plate(kn.lerp(an, 0.56) + V(0.0, -L["shin_r"] * 1.20, 0.0),
                                                       L["shin_r"] * 0.46, (an - kn).length * 0.34, 0.020 * H,
                                                       outline=[(0.0, -0.5), (0.45, -0.15), (0.20, 0.5), (-0.34, 0.2), (-0.42, -0.25)], plane="XZ"),
                   lava, bone=f"Shin.{side}", smooth=False)
@@ -2867,7 +2867,7 @@ def build_spider(b):
     for sx, nm in ((1, "L"), (-1, "R")):
         for k in range(2):
             c = V(sx * 0.30 * s, body_c.y - 0.08 * s + 0.20 * s * k, body_c.z + 0.20 * s)
-            b.add(f"ThoraxNeonMark.{nm}{k}", plate(c, 0.085 * s, 0.18 * s, 0.030 * s,
+            b.add(f"ThoraxNeonMark.{nm}{k}", unit_plate(c, 0.085 * s, 0.18 * s, 0.030 * s,
                                                    outline=[(-0.5, -0.42), (0.35, -0.5), (0.5, 0.35), (-0.2, 0.5)], plane="XZ",
                                                    rot=(0.0, 0.0, sx * 28.0)), neon, bone="Body", smooth=False)
 
@@ -2942,7 +2942,7 @@ def build_spider(b):
         for sx, nm in ((1, "L"), (-1, "R")):
             for k in range(2):
                 c = V(sx * radii[0] * (0.42 + 0.10 * k), ac.y + (k - 0.5) * 0.22 * s, ac.z + radii[2] * 0.72)
-                b.add(f"{bone}NeonMark.{nm}{k}", plate(c, 0.10 * s, 0.075 * s, 0.028 * s,
+                b.add(f"{bone}NeonMark.{nm}{k}", unit_plate(c, 0.10 * s, 0.075 * s, 0.028 * s,
                                                        outline=[(-0.5, 0.0), (0.0, -0.5), (0.5, 0.0), (0.0, 0.5)], plane="XZ",
                                                        rot=(0.0, sx * 26.0, 0.0)), neon, bone=bone, smooth=False)
         # side armor spikes
@@ -3202,7 +3202,7 @@ def build_naga(b):
     # dark brow ridges / plate over the eyes
     for sx, nm in ((1, "L"), (-1, "R")):
         bc = top + hdir * (0.135 * scale) + V(sx * 0.125 * scale, 0.0, 0.070 * scale)
-        bg = plate(bc, 0.13 * scale, 0.060 * scale, 0.18 * scale,
+        bg = unit_plate(bc, 0.13 * scale, 0.060 * scale, 0.18 * scale,
                    outline=[(-0.5, -0.15), (-0.2, 0.46), (0.42, 0.34), (0.5, -0.2), (0.1, -0.46)], plane="XZ",
                    rot=(math.radians(34.0), -sx * 14.0, 0.0))
         b.add(f"NagaBrow.{nm}", bg, armor, bone="Head", smooth=True, mods=[("BEVEL", 0.012 * scale, 2)])
@@ -3216,7 +3216,7 @@ def build_naga(b):
               _z(b, lk, "socket", scale_alt), bone="Head", smooth=True)
         # golden brow crown plate with gem
         gc = top + hdir * (0.085 * scale) + V(sx * 0.055 * scale, 0.0, 0.100 * scale)
-        b.add(f"NagaBrowCrown.{nm}", plate(gc, 0.10 * scale, 0.065 * scale, 0.075 * scale,
+        b.add(f"NagaBrowCrown.{nm}", unit_plate(gc, 0.10 * scale, 0.065 * scale, 0.075 * scale,
                                            outline=[(-0.5, -0.3), (0.0, 0.5), (0.5, -0.2), (0.2, -0.5)], plane="XZ",
                                            rot=(math.radians(28.0), -sx * 10.0, sx * 12.0)), trim, bone="Head", smooth=False,
               mods=[("BEVEL", 0.010 * scale, 2)])
