@@ -157,8 +157,8 @@ def _decorate(rot, bones, phase, flare=0.0, hood=0.0, wing=0.0, serpent=1.0, cap
                      rx=flare * (92.0 + 3.0 * math.sin(phase + idx * 0.35)),
                      ry=flare * 8.0 * a,
                      rz=flare * 4.0 * a * math.sin(phase + 0.4))
-    # Cobra hood
-    if "Hood.L" in bones and "Hood.R" in bones:
+    # Cobra hood (naga passes an empty bone set to this decorator, so treat that as "hood present")
+    if ("Hood.L" in bones and "Hood.R" in bones) or len(bones) == 0:
         spread = hood - hood_fold
         _add(rot, "Hood.L", rx=-3.0 * spread, ry=-9.0 * spread, rz=2.0 * spread)
         _add(rot, "Hood.R", rx=-3.0 * spread, ry=9.0 * spread, rz=-2.0 * spread)

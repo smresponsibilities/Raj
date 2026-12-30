@@ -851,7 +851,7 @@ def build_block_tower(b):
     for sx, nm in ((1, "L"), (-1, "R")):
         add_arch_window(b, g, f"TowerFloor3Window.{nm}", sx * 1.14, -1.915, 6.56, 0.62, 1.18, wglow, gold, sdark, gold,
                         panel_thickness=0.09, frame_r=0.06)
-        b.add(g, f"TowerFloor3Corner.{nm}", box_geo(sx * 1.76, -1.76, 6.46, 0.24, 0.24, 2.20, 0.04), terracotta, smooth=False,
+        b.add(g, f"TowerFloor3Corner.{nm}", box_geo(sx * 1.76, -1.76, 6.46, 0.24, 0.24, 2.20, 0.04), terra, smooth=False,
               mods=[("BEVEL", 0.04, 2)])
     # top-floor jharokha
     b.add(g, "TowerTopJharokhaBase", box_geo(0, -2.40, 5.80, 2.05, 0.96, 0.18, 0.05), sdark, smooth=False, mods=[("BEVEL", 0.04, 2)])
