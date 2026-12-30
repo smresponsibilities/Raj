@@ -1,0 +1,664 @@
+"""Armature construction, skinning helpers and the assets/raw hybrid import hook."""
+
+import os
+import math
+import bpy
+import bmesh
+from mathutils import Vector, Matrix
+
+from geom_lib import V, clamp, smoothstep, catmull_rom
+
+
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+
+
+def clear_scene():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.fps = 30
+    scene.render.fps_base = 1.0
+    try:
+        scene.unit_settings.system = "METRIC"
+        scene.unit_settings.scale_length = 1.0
+    except Exception:
+        pass
+    return scene
+
+
+def create_armature(name, bone_specs):
+    arm_data = bpy.data.armatures.new(name + "_RigData")
+    arm_obj = bpy.data.objects.new(name + "_Rig", arm_data)
+    bpy.context.collection.objects.link(arm_obj)
+    bpy.context.view_layer.objects.active = arm_obj
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    arm_obj.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    ebones = {}
+    for spec in bone_specs:
+        eb = arm_data.edit_bones.new(spec["name"])
+        head = Vector(spec["head"])
+        tail = Vector(spec["tail"])
+        if (tail - head).length < 1e-4:
+            tail = head + Vector((0.0, 0.0, 0.02))
+        eb.head = head
+        eb.tail = tail
+        eb.use_deform = True
+        eb.roll = float(spec.get("roll", 0.0))
+        if spec.get("parent"):
+            ebones[spec["name"]] = eb
+    for spec in bone_specs:
+        if spec.get("parent"):
+            eb = arm_data.edit_bones.get(spec["name"])
+            parent = arm_data.edit_bones.get(spec["parent"])
+            if eb is not None and parent is not None:
+                eb.parent = parent
+                eb.use_connect = bool(spec.get("connect", False))
+    bpy.ops.object.mode_set(mode="OBJECT")
+    arm_obj.show_in_front = True
+    arm_data.display_type = "OCTAHEDRAL"
+    for pb in arm_obj.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+    return arm_obj
+
+
+def _extra_rig(spec, L):
+    """Create extra appendage bones requested in spec['extras'] and record rest geometry landmarks."""
+    H = L["H"]
+    b = spec.get("body", {})
+    sx = L["shoulder_x"]
+    hx = L["hip_x"]
+    back_y = L["back_y"]
+    chest_z = L["chest_z"]
+    chest_top = L["chest_top_z"]
+    pelvis_z = L["pelvis_z"]
+    extras = spec.get("extras", [])
+    out_bones = []
+    L["extras"] = {}
+
+    if "cape" in extras:
+        chains = []
+        for suffix, offx in (("C", 0.0), ("L", sx * 0.55), ("R", -sx * 0.55)):
+            p0 = V(offx * 0.75, back_y * 0.82, chest_top - 0.015 * H)
+            p1 = V(offx * 1.05, back_y * 1.20 + 0.015 * H, chest_top - 0.10 * H)
+            p2 = V(offx * 1.28, back_y * 1.20 + 0.050 * H, chest_top - 0.23 * H)
+            p3 = V(offx * 1.42, back_y * 1.20 + 0.105 * H, max(0.10 * H, chest_top - 0.39 * H))
+            pts = [p0, p1, p2, p3]
+            chains.append({"suffix": suffix, "points": pts})
+            parent = "Chest"
+            for i in range(3):
+                name = f"Cape{i + 1}.{suffix}"
+                out_bones.append({"name": name, "head": pts[i], "tail": pts[i + 1], "parent": parent})
+                parent = name
+        L["extras"]["cape"] = chains
+
+    if "wing" in extras:
+        wings = {}
+        for side, sign in (("L", 1.0), ("R", -1.0)):
+            p0 = V(sign * sx * 0.55, back_y * 0.92, chest_top - 0.01 * H)
+            p1 = V(p0.x + sign * sx * 0.52, p0.y + 0.028 * H, p0.z - 0.075 * H)
+            p2 = V(p1.x + sign * sx * 0.22, p1.y + 0.044 * H, p1.z - 0.135 * H)
+            p3 = V(p2.x - sign * sx * 0.02, p2.y + 0.035 * H, p2.z - 0.185 * H)
+            pts = [p0, p1, p2, p3]
+            wings[side] = pts
+            out_bones.append({"name": f"Wing1.{side}", "head": pts[0], "tail": pts[1], "parent": "Chest"})
+            out_bones.append({"name": f"Wing2.{side}", "head": pts[1], "tail": pts[2], "parent": f"Wing1.{side}"})
+            out_bones.append({"name": f"Wing3.{side}", "head": pts[2], "tail": pts[3], "parent": f"Wing2.{side}"})
+        L["extras"]["wings"] = wings
+
+    if "fan" in extras:
+        root = V(0.0, back_y * 0.92, pelvis_z + 0.025 * H)
+        feathers = []
+        for i in range(9):
+            a = math.radians(((i - 4) / 4.0) * 58.0)
+            length = (0.52 - 0.035 * abs((i - 4) / 4.0)) * H
+            direction = V(math.sin(a), 0.34, -0.90).normalized()
+            mid = root + direction * (length * 0.5)
+            tip = root + direction * length
+            name = f"Fan_{i + 1:02d}"
+            feathers.append({"name": name, "root": root.copy(), "mid": mid, "tip": tip, "angle": a, "index": i})
+            out_bones.append({"name": name, "head": root.copy(), "tail": tip.copy(), "parent": "Hips"})
+        L["extras"]["fan"] = feathers
+
+    if "tail" in extras:
+        p0 = V(0.0, back_y * 0.88, pelvis_z + 0.005 * H)
+        p1 = V(0.0, back_y * 0.88 + 0.085 * H, pelvis_z - 0.035 * H)
+        p2 = V(0.0, back_y * 0.88 + 0.155 * H, pelvis_z - 0.115 * H)
+        p3 = V(0.0, back_y * 0.88 + 0.205 * H, pelvis_z - 0.225 * H)
+        p4 = V(0.0, back_y * 0.88 + 0.225 * H, pelvis_z - 0.34 * H)
+        pts = [p0, p1, p2, p3, p4]
+        L["extras"]["tail"] = pts
+        parent = "Hips"
+        for i in range(4):
+            name = f"Tail{i + 1}"
+            out_bones.append({"name": name, "head": pts[i], "tail": pts[i + 1], "parent": parent})
+            parent = name
+
+    if "serpent" in extras:
+        serpents = {}
+        for key, sign in (("A", 1.0), ("B", -1.0)):
+            p0 = V(sign * sx * 0.68, back_y * 0.80, chest_top + 0.005 * H)
+            pts = [
+                p0,
+                V(p0.x + sign * sx * 0.28, p0.y + 0.045 * H, p0.z + 0.075 * H),
+                V(p0.x + sign * sx * 0.50, p0.y - 0.020 * H, p0.z + 0.165 * H),
+                V(p0.x + sign * sx * 0.42, p0.y - 0.125 * H, p0.z + 0.245 * H),
+                V(p0.x + sign * sx * 0.22, p0.y - 0.105 * H, p0.z + 0.285 * H),
+                V(p0.x + sign * sx * 0.02, p0.y - 0.185 * H, p0.z + 0.300 * H),
+            ]
+            serpents[key] = pts
+            parent = "Chest"
+            for i in range(5):
+                name = f"Serpent{key}{i + 1}"
+                out_bones.append({"name": name, "head": pts[i], "tail": pts[i + 1], "parent": parent})
+                parent = name
+        L["extras"]["serpents"] = serpents
+
+    if "arm2" in extras:
+        arms = {}
+        cw = L["chest_w"]
+        for side, sign in (("L", 1.0), ("R", -1.0)):
+            p0 = V(sign * cw * 0.62, back_y * 0.68, chest_z + 0.005 * H)
+            p1 = V(p0.x + sign * cw * 0.62, p0.y + 0.045 * H, p0.z + 0.055 * H)
+            p2 = V(p1.x + sign * cw * 0.22, p1.y - 0.090 * H, p1.z - 0.080 * H)
+            p3 = V(p2.x + sign * cw * 0.02, p2.y - 0.085 * H, p2.z - 0.055 * H)
+            arms[side] = [p0, p1, p2, p3]
+            out_bones.append({"name": f"Arm2_Upper.{side}", "head": p0, "tail": p1, "parent": "Chest"})
+            out_bones.append({"name": f"Arm2_Fore.{side}", "head": p1, "tail": p2, "parent": f"Arm2_Upper.{side}"})
+            out_bones.append({"name": f"Arm2_Hand.{side}", "head": p2, "tail": p3, "parent": f"Arm2_Fore.{side}"})
+        L["extras"]["arm2"] = arms
+
+    return out_bones
+
+
+def make_biped_rig(spec):
+    """Create the canonical 22+ joint biped armature and return (armature, landmarks)."""
+    name = spec["id"]
+    H = float(spec.get("rig_height", spec["height"]))
+    b = spec.get("body", {})
+    b = {
+        "shoulder_w": b.get("shoulder_w", 0.118),
+        "hip_w": b.get("hip_w", 0.068),
+        "chest_w": b.get("chest_w", 0.105),
+        "waist_w": b.get("waist_w", 0.086),
+        "hip_body_w": b.get("hip_body_w", 0.092),
+        "chest_d": b.get("chest_d", 0.085),
+        "waist_d": b.get("waist_d", 0.068),
+        "hip_d": b.get("hip_d", 0.075),
+        "arm_r": b.get("arm_r", 0.038),
+        "forearm_r": b.get("forearm_r", 0.034),
+        "thigh_r": b.get("thigh_r", 0.056),
+        "shin_r": b.get("shin_r", 0.044),
+        "neck_r": b.get("neck_r", 0.034),
+        "head_w": b.get("head_w", 0.050),
+        "head_d": b.get("head_d", 0.056),
+        "head_h": b.get("head_h", 0.070),
+        "arm_out": b.get("arm_out", 0.30),
+        "upper_arm_len": b.get("upper_arm_len", 0.155),
+        "forearm_len": b.get("forearm_len", 0.145),
+        "hand_len": b.get("hand_len", 0.082),
+        "thigh_len": b.get("thigh_len", 0.23),
+        "shin_len": b.get("shin_len", 0.215),
+        "pelvis_z": b.get("pelvis_z", 0.50),
+        "spine_z": b.get("spine_z", 0.585),
+        "chest_z": b.get("chest_z", 0.675),
+        "neck_z": b.get("neck_z", 0.825),
+        "head_base_z": b.get("head_base_z", 0.865),
+        "head_center_z": b.get("head_center_z", 0.925),
+        "head_top_z": b.get("head_top_z", 1.0),
+    }
+    shoulder_x = b["shoulder_w"] * H
+    hip_x = b["hip_w"] * H
+    pelvis_z = b["pelvis_z"] * H
+    spine_z = b["spine_z"] * H
+    chest_z = b["chest_z"] * H
+    chest_top_z = b["neck_z"] * H
+    neck_z = b["neck_z"] * H
+    head_base_z = b["head_base_z"] * H
+    head_center_z = b["head_center_z"] * H
+    head_top_z = b["head_top_z"] * H
+
+    L = {
+        "H": H, "name": name, "body": b,
+        "shoulder_w": shoulder_x, "hip_w": hip_x, "chest_w": b["chest_w"] * H,
+        "waist_w": b["waist_w"] * H, "hip_body_w": b["hip_body_w"] * H,
+        "chest_d": b["chest_d"] * H, "waist_d": b["waist_d"] * H, "hip_d": b["hip_d"] * H,
+        "arm_r": b["arm_r"] * H, "forearm_r": b["forearm_r"] * H,
+        "thigh_r": b["thigh_r"] * H, "shin_r": b["shin_r"] * H,
+        "neck_r": b["neck_r"] * H,
+        "head_w": b["head_w"] * H, "head_d": b["head_d"] * H, "head_h": b["head_h"] * H,
+        "head_len": b.get("head_len", b["head_h"]) * H,
+        "pelvis_z": pelvis_z, "spine_z": spine_z, "chest_z": chest_z,
+        "chest_top_z": chest_top_z, "neck_z": neck_z,
+        "head_base_z": head_base_z, "head_center_z": head_center_z, "head_top_z": head_top_z,
+        "back_y": b["chest_d"] * H,
+        "waist_z": (b["spine_z"] + 0.02) * H if "waist_z" not in b else b["waist_z"] * H,
+    }
+    L["shoulder_L"] = V(shoulder_x, 0.0, chest_top_z - 0.005 * H)
+    L["shoulder_R"] = V(-shoulder_x, 0.0, chest_top_z - 0.005 * H)
+
+    upper_len = b["upper_arm_len"] * H
+    fore_len = b["forearm_len"] * H
+    hand_len = b["hand_len"] * H
+    arm_out = b["arm_out"]
+    for side, sign in (("L", 1.0), ("R", -1.0)):
+        sh = L[f"shoulder_{side}"]
+        d1 = V(sign * arm_out, 0.0, -1.0).normalized()
+        elbow = sh + d1 * upper_len
+        d2 = V(sign * arm_out * 0.72, -0.10, -1.0).normalized()
+        wrist = elbow + d2 * fore_len
+        hand_tip = wrist + d2 * hand_len
+        L[f"elbow_{side}"] = elbow
+        L[f"wrist_{side}"] = wrist
+        L[f"hand_tip_{side}"] = hand_tip
+        L[f"arm_dir_upper_{side}"] = d1
+        L[f"arm_dir_fore_{side}"] = d2
+
+    thigh_len = b["thigh_len"] * H
+    shin_len = b["shin_len"] * H
+    for side, sign in (("L", 1.0), ("R", -1.0)):
+        hip = V(sign * hip_x, 0.0, pelvis_z)
+        knee = V(sign * hip_x * 1.04, -0.012 * H, pelvis_z - thigh_len)
+        ankle = V(sign * hip_x * 1.04, 0.004 * H, max(0.04 * H, pelvis_z - thigh_len - shin_len))
+        ball = V(sign * hip_x * 1.04, ankle.y - 0.05 * H, max(0.018 * H, ankle.z * 0.35))
+        toe = V(sign * hip_x * 1.04, ball.y - 0.06 * H, max(0.012 * H, ankle.z * 0.25))
+        L[f"hip_{side}"] = hip
+        L[f"knee_{side}"] = knee
+        L[f"ankle_{side}"] = ankle
+        L[f"ball_{side}"] = ball
+        L[f"toe_{side}"] = toe
+        L[f"hip_x_{side}"] = sign * hip_x * 1.04
+        L[f"leg_dir_thigh_{side}"] = (knee - hip).normalized()
+        L[f"leg_dir_shin_{side}"] = (ankle - knee).normalized()
+
+    bones = [
+        {"name": "Root", "head": V(0, 0, 0), "tail": V(0, 0, 0.10 * H), "parent": None},
+        {"name": "Hips", "head": V(0, 0, pelvis_z), "tail": V(0, 0, spine_z), "parent": "Root"},
+        {"name": "Spine", "head": V(0, 0, spine_z), "tail": V(0, 0, chest_z), "parent": "Hips"},
+        {"name": "Chest", "head": V(0, 0, chest_z), "tail": V(0, 0, chest_top_z), "parent": "Spine"},
+        {"name": "Neck", "head": V(0, 0, neck_z), "tail": V(0, 0, head_base_z), "parent": "Chest"},
+        {"name": "Head", "head": V(0, 0, head_base_z), "tail": V(0, 0, head_top_z), "parent": "Neck"},
+    ]
+    for side, sign in (("L", 1.0), ("R", -1.0)):
+        sh = L[f"shoulder_{side}"]
+        elbow = L[f"elbow_{side}"]
+        wrist = L[f"wrist_{side}"]
+        hand_tip = L[f"hand_tip_{side}"]
+        clav_head = V(sign * 0.022 * H, 0.0, chest_top_z - 0.015 * H)
+        bones.extend([
+            {"name": f"Shoulder.{side}", "head": clav_head, "tail": sh, "parent": "Chest"},
+            {"name": f"UpperArm.{side}", "head": sh, "tail": elbow, "parent": f"Shoulder.{side}"},
+            {"name": f"Forearm.{side}", "head": elbow, "tail": wrist, "parent": f"UpperArm.{side}"},
+            {"name": f"Hand.{side}", "head": wrist, "tail": hand_tip, "parent": f"Forearm.{side}"},
+            {"name": f"Thigh.{side}", "head": L[f"hip_{side}"], "tail": L[f"knee_{side}"], "parent": "Hips"},
+            {"name": f"Shin.{side}", "head": L[f"knee_{side}"], "tail": L[f"ankle_{side}"], "parent": f"Thigh.{side}"},
+            {"name": f"Foot.{side}", "head": L[f"ankle_{side}"], "tail": L[f"ball_{side}"], "parent": f"Shin.{side}"},
+            {"name": f"Toe.{side}", "head": L[f"ball_{side}"], "tail": L[f"toe_{side}"], "parent": f"Foot.{side}"},
+        ])
+    extra_bones = _extra_rig(spec, L)
+    bones.extend(extra_bones)
+    arm = create_armature(name, bones)
+    L["torso_centers"] = [
+        ("Hips", (pelvis_z + spine_z) * 0.5),
+        ("Spine", (spine_z + chest_z) * 0.5),
+        ("Chest", (chest_z + chest_top_z) * 0.5),
+        ("Neck", (neck_z + head_base_z) * 0.5),
+    ]
+    return arm, L
+
+
+def make_spider_rig(spec):
+    name = spec["id"]
+    H = float(spec.get("rig_height", spec["height"]))
+    s = H / 1.40
+    body_c = V(0.0, -0.05 * s, 0.68 * s)
+    L = {
+        "H": H, "name": name, "scale": s,
+        "body_center": body_c,
+        "abdomen_1": V(0.0, 0.43 * s, 0.74 * s),
+        "abdomen_2": V(0.0, 0.78 * s, 0.78 * s),
+        "abdomen_3": V(0.0, 1.15 * s, 0.72 * s),
+        "head_center": V(0.0, -0.50 * s, 0.69 * s),
+        "legs": [],
+        "extras": {},
+        "body": spec.get("body", {}),
+    }
+    bones = [
+        {"name": "Root", "head": V(0, 0, 0), "tail": V(0, 0, 0.15 * s), "parent": None},
+        {"name": "Body", "head": body_c - V(0, 0, 0.15 * s), "tail": body_c + V(0, 0, 0.15 * s), "parent": "Root"},
+        {"name": "Abdomen1", "head": V(0.0, 0.22 * s, 0.70 * s), "tail": V(0.0, 0.56 * s, 0.76 * s), "parent": "Body"},
+        {"name": "Abdomen2", "head": V(0.0, 0.56 * s, 0.76 * s), "tail": V(0.0, 0.94 * s, 0.78 * s), "parent": "Abdomen1"},
+        {"name": "Abdomen3", "head": V(0.0, 0.94 * s, 0.78 * s), "tail": V(0.0, 1.32 * s, 0.70 * s), "parent": "Abdomen2"},
+        {"name": "Head", "head": V(0.0, -0.28 * s, 0.70 * s), "tail": V(0.0, -0.72 * s, 0.66 * s), "parent": "Body"},
+        {"name": "Spinneret", "head": V(0.0, 1.30 * s, 0.66 * s), "tail": V(0.0, 1.50 * s, 0.56 * s), "parent": "Abdomen3"},
+    ]
+    y_roots = [-0.46, -0.18, 0.10, 0.36]
+    dy_offsets = [-0.36, -0.13, 0.17, 0.40]
+    z_knee = [1.33, 1.40, 1.39, 1.32]
+    for side, sign in (("L", 1.0), ("R", -1.0)):
+        for i in range(4):
+            y0 = y_roots[i] * s
+            dy = dy_offsets[i] * s
+            root = V(sign * 0.30 * s, y0, 0.68 * s)
+            upper = V(sign * (0.76 + 0.03 * i) * s, y0 + dy * 0.22, z_knee[i] * s)
+            mid = V(sign * (1.30 + 0.04 * i) * s, y0 + dy * 0.72, 1.02 * s)
+            foot = V(sign * (1.62 + 0.03 * i) * s, y0 + dy * 1.02, 0.03 * s)
+            leg = {
+                "index": i + 1, "side": side, "sign": sign,
+                "root": root, "upper": upper, "mid": mid, "foot": foot,
+                "names": (f"Leg{i + 1}_Upper.{side}", f"Leg{i + 1}_Mid.{side}", f"Leg{i + 1}_Lower.{side}"),
+            }
+            L["legs"].append(leg)
+            bones.extend([
+                {"name": leg["names"][0], "head": root, "tail": upper, "parent": "Body"},
+                {"name": leg["names"][1], "head": upper, "tail": mid, "parent": leg["names"][0]},
+                {"name": leg["names"][2], "head": mid, "tail": foot, "parent": leg["names"][1]},
+            ])
+    for side, sign in (("L", 1.0), ("R", -1.0)):
+        head = V(sign * 0.15 * s, -0.66 * s, 0.63 * s)
+        mid = V(sign * 0.24 * s, -0.84 * s, 0.53 * s)
+        tip = V(sign * 0.10 * s, -0.99 * s, 0.43 * s)
+        L[f"mandible_{side}"] = [head, mid, tip]
+        bones.append({"name": f"Mandible.{side}", "head": head, "tail": tip, "parent": "Head"})
+    arm = create_armature(name, bones)
+    return arm, L
+
+
+def make_naga_rig(spec):
+    name = spec["id"]
+    target_len = float(spec.get("length", 3.2))
+    controls = [
+        V(0.00, 1.32, 0.07),
+        V(0.26, 1.02, 0.11),
+        V(0.05, 0.72, 0.12),
+        V(-0.24, 0.48, 0.13),
+        V(-0.08, 0.22, 0.16),
+        V(0.02, 0.10, 0.42),
+        V(0.05, 0.18, 0.78),
+        V(-0.05, 0.18, 1.12),
+        V(0.00, 0.05, 1.45),
+        V(0.00, -0.02, 1.75),
+    ]
+    raw = catmull_rom(controls, 97)
+    arc = 0.0
+    for i in range(1, len(raw)):
+        arc += (raw[i] - raw[i - 1]).length
+    scale = target_len / max(1e-6, arc)
+    dense = [p * scale for p in raw]
+    # Uniformly sample 65 points along the already smooth curve.
+    samples = []
+    n_dense = len(dense)
+    for k in range(65):
+        f = k / 64.0 * (n_dense - 1)
+        i = min(int(f), n_dense - 2)
+        t = f - i
+        samples.append(dense[i].lerp(dense[i + 1], t))
+    top = samples[-1]
+    head_dir = V(0.0, -0.985, -0.17).normalized()
+    snout = top + head_dir * (0.24 * scale) + V(0.0, 0.0, -0.015 * scale)
+    jaw_head = top + V(0.0, -0.07 * scale, -0.075 * scale)
+    jaw_tip = top + V(0.0, -0.29 * scale, -0.155 * scale)
+    hood_base = samples[52]
+    hood_l_tip = V(0.52 * scale, top.y + 0.16 * scale, top.z - 0.16 * scale)
+    hood_r_tip = V(-0.52 * scale, top.y + 0.16 * scale, top.z - 0.16 * scale)
+    L = {
+        "H": 1.97 * scale, "name": name, "scale": scale, "target_length": target_len,
+        "naga_points": samples, "naga_top": top, "head_dir": head_dir, "snout": snout,
+        "jaw_head": jaw_head, "jaw_tip": jaw_tip, "hood_base": hood_base, "top_z": top.z,
+        "extras": {},
+    }
+    bones = [{"name": "Root", "head": V(0, 0, 0), "tail": V(0, 0, 0.15), "parent": None}]
+    prev = "Root"
+    for i in range(16):
+        bname = f"NagaSpine{i + 1:02d}"
+        head = samples[i * 4]
+        tail = samples[(i + 1) * 4]
+        if i == 0:
+            head = samples[0]
+        bones.append({"name": bname, "head": head, "tail": tail, "parent": prev})
+        prev = bname
+    bones.append({"name": "Head", "head": top, "tail": snout, "parent": "NagaSpine16"})
+    bones.append({"name": "Jaw", "head": jaw_head, "tail": jaw_tip, "parent": "Head"})
+    bones.append({"name": "Hood.L", "head": hood_base, "tail": hood_l_tip, "parent": "NagaSpine16"})
+    bones.append({"name": "Hood.R", "head": hood_base, "tail": hood_r_tip, "parent": "NagaSpine16"})
+    arm = create_armature(name, bones)
+    return arm, L
+
+
+def make_rig(spec):
+    arche = spec.get("archetype", "biped")
+    if arche == "spider":
+        return make_spider_rig(spec)
+    if arche == "naga":
+        return make_naga_rig(spec)
+    return make_biped_rig(spec)
+
+
+# ---------------------------------------------------------------------------
+# Weight helpers
+# ---------------------------------------------------------------------------
+
+def rigid_weights(bone):
+    def fn(co):
+        return {bone: 1.0}
+    return fn
+
+
+def line_weights(bone_a, bone_b, point_a, point_b):
+    pa = V(point_a[0], point_a[1], point_a[2]) if not isinstance(point_a, Vector) else point_a
+    pb = V(point_b[0], point_b[1], point_b[2]) if not isinstance(point_b, Vector) else point_b
+    d = pb - pa
+    l2 = max(1e-9, d.length_squared)
+
+    def fn(co):
+        t = smoothstep(clamp((co - pa).dot(d) / l2, 0.0, 1.0))
+        if t <= 1e-4:
+            return {bone_a: 1.0}
+        if t >= 1.0 - 1e-4:
+            return {bone_b: 1.0}
+        return {bone_a: 1.0 - t, bone_b: t}
+    return fn
+
+
+def _piecewise_centers_weights(centers):
+    centers = sorted(centers, key=lambda item: item[1])
+
+    def fn(value):
+        if value <= centers[0][1]:
+            return {centers[0][0]: 1.0}
+        for i in range(len(centers) - 1):
+            z0 = centers[i][1]
+            z1 = centers[i + 1][1]
+            if value <= z1:
+                t = smoothstep(clamp((value - z0) / max(1e-9, z1 - z0), 0.0, 1.0))
+                if t <= 1e-4:
+                    return {centers[i][0]: 1.0}
+                if t >= 1.0 - 1e-4:
+                    return {centers[i + 1][0]: 1.0}
+                return {centers[i][0]: 1.0 - t, centers[i + 1][0]: t}
+        return {centers[-1][0]: 1.0}
+    return fn
+
+
+def torso_weights(L):
+    centers = L["torso_centers"]
+    piece = _piecewise_centers_weights(centers)
+
+    def fn(co):
+        return piece(co.z)
+    return fn
+
+
+def z_chain_weights(L, bone_names, z_low, z_high, axis="z"):
+    """Blend along a scalar coordinate between an ordered list of bones."""
+    idx = {"x": 0, "y": 1, "z": 2}[axis]
+
+    def fn(co):
+        v = co[idx]
+        t = clamp((v - z_low) / max(1e-6, z_high - z_low), 0.0, 1.0)
+        n = len(bone_names)
+        pos = t * (n - 1)
+        i = min(int(pos), n - 2) if n > 1 else 0
+        f = smoothstep(pos - i)
+        if n == 1:
+            return {bone_names[0]: 1.0}
+        if f <= 1e-4:
+            return {bone_names[i]: 1.0}
+        if f >= 1.0 - 1e-4:
+            return {bone_names[i + 1]: 1.0}
+        return {bone_names[i]: 1.0 - f, bone_names[i + 1]: f}
+    return fn
+
+
+def path_chain_weights(path_points, bone_names):
+    """Bind vertices to the nearest path fraction, blended across adjacent chain bones."""
+    pts = [Vector(p) for p in path_points]
+    centers = [((i + 0.5) / len(bone_names)) for i in range(len(bone_names))]
+    piece = _piecewise_centers_weights(list(zip(bone_names, centers)))
+    n = len(pts)
+
+    def fn(co):
+        best_i = 0
+        best_d = 1e18
+        for i, p in enumerate(pts):
+            d = (co - p).length_squared
+            if d < best_d:
+                best_d = d
+                best_i = i
+        f = best_i / max(1, n - 1)
+        return piece(f)
+    return fn
+
+
+def nearest_bone_name(arm, co):
+    best = None
+    best_d = 1e18
+    for b in arm.data.bones:
+        h = b.head_local
+        t = b.tail_local
+        ab = t - h
+        s = clamp((co - h).dot(ab) / max(1e-9, ab.length_squared), 0.0, 1.0)
+        p = h + ab * s
+        d = (co - p).length_squared
+        if d < best_d:
+            best_d = d
+            best = b.name
+    return best or "Root"
+
+
+# ---------------------------------------------------------------------------
+# Hybrid raw asset hook
+# ---------------------------------------------------------------------------
+
+def raw_asset_path(character_id):
+    return os.path.join(ROOT_DIR, "assets", "raw", character_id + ".glb")
+
+
+def raw_asset_exists(character_id):
+    return os.path.isfile(raw_asset_path(character_id))
+
+
+def _clean_raw_mesh(obj, do_quad_remesh=False):
+    bpy.context.view_layer.objects.active = obj
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    obj.select_set(True)
+    if do_quad_remesh:
+        try:
+            bpy.ops.object.quadriflow_remesh(target_faces=9000, use_mesh_symmetry=True, preserve_sharp=True)
+        except Exception as exc:
+            print("[raw] quadriflow remesh skipped:", exc)
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    bmesh.ops.dissolve_degenerate(bm, dist=1e-5, edges=bm.edges)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+
+
+def import_raw_and_bind(arm, glb_path, target_height, character_name, quad_remesh=False):
+    """Import assets/raw/<id>.glb, normalize, clean, and bind automatic weights to the skeleton."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=glb_path)
+    imported = [o for o in bpy.data.objects if o not in before]
+    meshes = [o for o in imported if o.type == "MESH"]
+    if not meshes:
+        raise RuntimeError("Raw GLB contains no mesh objects: " + glb_path)
+
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    for o in meshes:
+        mw = o.matrix_world.copy()
+        o.parent = None
+        o.matrix_world = mw
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    if len(meshes) > 1:
+        bpy.ops.object.join()
+    raw = bpy.context.view_layer.objects.active
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+
+    # glTF import maps +Z forward to Blender -Y, which is the pipeline's facing convention.
+    # Normalize height and place feet at Z=0, centered in X/Y.
+    coords = [raw.matrix_world @ v.co for v in raw.data.vertices]
+    mn = Vector((min(p.x for p in coords), min(p.y for p in coords), min(p.z for p in coords)))
+    mx = Vector((max(p.x for p in coords), max(p.y for p in coords), max(p.z for p in coords)))
+    height = max(1e-5, mx.z - mn.z)
+    scale = float(target_height) / height
+    raw.scale = (scale, scale, scale)
+    bpy.context.view_layer.objects.active = raw
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    coords = [raw.matrix_world @ v.co for v in raw.data.vertices]
+    mn = Vector((min(p.x for p in coords), min(p.y for p in coords), min(p.z for p in coords)))
+    mx = Vector((max(p.x for p in coords), max(p.y for p in coords), max(p.z for p in coords)))
+    raw.location = (-(mn.x + mx.x) * 0.5, -(mn.y + mx.y) * 0.5, -mn.z)
+    bpy.context.view_layer.objects.active = raw
+    bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
+    raw.name = f"{character_name}_Body"
+    raw.data.name = f"{character_name}_BodyMesh"
+
+    _clean_raw_mesh(raw, do_quad_remesh=quad_remesh)
+
+    # Remove imported root empties / old armatures that are not our target rig.
+    for o in imported:
+        if o is raw or o is arm:
+            continue
+        if o.type in {"ARMATURE", "EMPTY"}:
+            try:
+                bpy.data.objects.remove(o, do_unlink=True)
+            except Exception:
+                pass
+
+    # Automatic weights with a deterministic nearest-bone fallback.
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    raw.select_set(True)
+    arm.select_set(True)
+    bpy.context.view_layer.objects.active = arm
+    bound = False
+    try:
+        bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+        bound = bool(raw.vertex_groups)
+    except Exception as exc:
+        print("[raw] automatic weights failed, using nearest-bone fallback:", exc)
+    if not bound:
+        raw.parent = arm
+        mod = raw.modifiers.new("Armature", "ARMATURE")
+        mod.object = arm
+        groups = {}
+        for v in raw.data.vertices:
+            bn = nearest_bone_name(arm, v.co)
+            vg = groups.get(bn)
+            if vg is None:
+                vg = raw.vertex_groups.get(bn) or raw.vertex_groups.new(name=bn)
+                groups[bn] = vg
+            vg.add([v.index], 1.0, "REPLACE")
+    else:
+        if raw.parent is not arm:
+            raw.parent = arm
+        if not any(m.type == "ARMATURE" for m in raw.modifiers):
+            mod = raw.modifiers.new("Armature", "ARMATURE")
+            mod.object = arm
+    return raw

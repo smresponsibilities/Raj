@@ -1,0 +1,22 @@
+{
+  "name": "raj-asset-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic Blender -> glTF asset pipeline for MY NAME IS RAJ (Three.js r188)",
+  "scripts": {
+    "validate": "node scripts/validate-assets.mjs",
+    "validate:raw": "node scripts/validate-assets.mjs --characters build/raw/characters --city build/raw/city",
+    "inspect": "gltf-transform inspect",
+    "optimize": "gltf-transform optimize"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "4.5.1",
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "meshoptimizer": "1.2.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
