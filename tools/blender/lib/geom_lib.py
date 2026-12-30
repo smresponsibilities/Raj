@@ -34,7 +34,17 @@ def _sign(x):
 
 
 def _to_vec(p):
-    return p.copy() if isinstance(p, Vector) else Vector((float(p[0]), float(p[1]), float(p[2])))
+    if isinstance(p, Vector):
+        return p.copy()
+    if len(p) == 3 and any(isinstance(item, Vector) for item in p):
+        out = Vector((0.0, 0.0, 0.0))
+        for i, item in enumerate(p):
+            if isinstance(item, Vector):
+                out += item
+            else:
+                out[i] += float(item)
+        return out
+    return Vector((float(p[0]), float(p[1]), float(p[2])))
 
 
 def _normalize_radii(radii, count):
