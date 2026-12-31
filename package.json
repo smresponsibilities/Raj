@@ -14,6 +14,7 @@
     "validate": "node scripts/validate-assets.mjs",
     "validate:lods": "node scripts/validate-lods.mjs",
     "validate:raw": "node scripts/validate-assets.mjs --characters build/raw/characters --city build/raw/city",
+    "preflight:raw": "node scripts/preflight-raw-assets.mjs",
     "inspect": "gltf-transform inspect",
     "optimize": "gltf-transform optimize",
     "test": "vitest run",

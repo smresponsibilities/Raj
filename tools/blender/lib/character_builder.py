@@ -330,6 +330,8 @@ def build_from_spec(spec, out_dir=None):
         body = import_raw_and_bind(
             arm, raw_path, float(spec.get("raw_height", spec["height"])), idn,
             quad_remesh=bool(spec.get("raw_quadremesh", False)),
+            yaw_deg=float(spec.get("raw_yaw_deg", 0.0)),
+            tris_max=int(spec.get("raw_tris_max", 15500)),
         )
         tris = tri_count_object(body)
         body["raj_source"] = "raw"

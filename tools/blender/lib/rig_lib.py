@@ -578,14 +578,69 @@ def _clean_raw_mesh(obj, do_quad_remesh=False):
     obj.data.update()
 
 
-def import_raw_and_bind(arm, glb_path, target_height, character_name, quad_remesh=False):
-    """Import assets/raw/<id>.glb, normalize, clean, and bind automatic weights to the skeleton."""
+def _raw_triangle_count(obj):
+    return sum(max(0, len(p.vertices) - 2) for p in obj.data.polygons)
+
+
+def _raw_budget(obj, tris_max=15500):
+    """Decimate dense sculpts down to the Gate C triangle budget.
+
+    Multi-view / AI sculpts (Hunyuan3D-2, TRELLIS.2) commonly arrive at 40k-300k
+    triangles, which Gate C rejects (cap 18,000). Collapse decimation keeps the
+    authored silhouette and UVs while landing under the cap.
+    """
+    tris = _raw_triangle_count(obj)
+    if tris <= tris_max:
+        print("[raw] triangle budget OK:", tris, "<=", tris_max)
+        return tris
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    mod = obj.modifiers.new("RawBudgetDecimate", "DECIMATE")
+    mod.decimate_type = "COLLAPSE"
+    mod.ratio = min(0.98, float(tris_max) / max(1, tris))
+    try:
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    except Exception as exc:
+        print("[raw] budget decimate failed, keeping source topology:", exc)
+        try:
+            obj.modifiers.remove(mod)
+        except Exception:
+            pass
+    final = _raw_triangle_count(obj)
+    print(f"[raw] decimated {tris} -> {final} triangles (budget {tris_max})")
+    return final
+
+
+def import_raw_and_bind(
+    arm,
+    glb_path,
+    target_height,
+    character_name,
+    quad_remesh=False,
+    yaw_deg=0.0,
+    tris_max=15500,
+):
+    """Import assets/raw/<id>.glb, normalize, clean, budget, and bind automatic weights."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=glb_path)
     imported = [o for o in bpy.data.objects if o not in before]
     meshes = [o for o in imported if o.type == "MESH"]
     if not meshes:
         raise RuntimeError("Raw GLB contains no mesh objects: " + glb_path)
+
+    # A dropped sculpt may arrive already skinned to its own rig; strip that rig
+    # so the canonical armature below is the only source of skin weights.
+    for o in meshes:
+        for m in list(o.modifiers):
+            if m.type == "ARMATURE":
+                o.modifiers.remove(m)
+        try:
+            if len(o.vertex_groups):
+                o.vertex_groups.clear()
+        except Exception as exc:
+            print("[raw] vertex group clear skipped:", exc)
 
     for o in bpy.context.view_layer.objects:
         o.select_set(False)
@@ -599,6 +654,14 @@ def import_raw_and_bind(arm, glb_path, target_height, character_name, quad_remes
         bpy.ops.object.join()
     raw = bpy.context.view_layer.objects.active
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+
+    # Optional yaw correction for generators that export facing -Z (or sideways)
+    # instead of the pipeline's +Z-forward glTF convention.
+    if abs(float(yaw_deg)) > 1e-6:
+        raw.rotation_mode = "XYZ"
+        raw.rotation_euler[2] = math.radians(float(yaw_deg))
+        bpy.context.view_layer.objects.active = raw
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
 
     # glTF import maps +Z forward to Blender -Y, which is the pipeline's facing convention.
     # Normalize height and place feet at Z=0, centered in X/Y.
@@ -620,6 +683,7 @@ def import_raw_and_bind(arm, glb_path, target_height, character_name, quad_remes
     raw.data.name = f"{character_name}_BodyMesh"
 
     _clean_raw_mesh(raw, do_quad_remesh=quad_remesh)
+    _raw_budget(raw, tris_max=int(tris_max))
 
     # Remove imported root empties / old armatures that are not our target rig.
     for o in imported:
