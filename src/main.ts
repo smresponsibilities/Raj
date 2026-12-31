@@ -3,9 +3,12 @@ import type { RajDebugGlobal } from './types/debug';
 
 const VERSION = '2.0.0';
 
-function detectMode(): 'viewer' | 'game' {
+function detectMode(): 'viewer' | 'game' | 'audit' {
   const params = new URLSearchParams(window.location.search);
-  return params.get('mode') === 'viewer' ? 'viewer' : 'game';
+  const mode = params.get('mode');
+  if (mode === 'viewer') return 'viewer';
+  if (mode === 'audit') return 'audit';
+  return 'game';
 }
 
 function setLoading(label: string, progress: number): void {
@@ -47,6 +50,19 @@ async function boot(): Promise<void> {
     const viewer = new Viewer(canvas, viewerRoot);
     globalDebug.viewer = viewer.getDebugApi();
     await viewer.init();
+    setLoading('Ready', 1);
+    hideLoading();
+    return;
+  }
+
+  if (mode === 'audit') {
+    setLoading('Curating audit sheets…', 0.4);
+    const { AuditApp } = await import('./audit/AuditApp');
+    const auditRoot = document.getElementById('viewer-root') as HTMLElement;
+    canvas.style.visibility = 'hidden';
+    const audit = new AuditApp(auditRoot);
+    audit.init();
+    globalDebug.ready = true;
     setLoading('Ready', 1);
     hideLoading();
     return;

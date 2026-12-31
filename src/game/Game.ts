@@ -165,6 +165,7 @@ export class Game {
   private transformCineDuration = 0.55;
   private audioLoopTimer = 0;
   private snapshotRequested = false;
+  private frameCaptureQueue: ((url: string) => void)[] = [];
   private arenaMode = false;
   private arenaUiTimer = 0;
   private arenaAspect916 = false;
@@ -196,6 +197,11 @@ export class Game {
       spawnEnemy: (kind, count) => this.debugSpawnEnemy(kind, count),
       clearEnemies: () => this.clearEnemies(),
       clearCombat: () => this.combat.clearCombat(),
+      captureFrame: () =>
+        new Promise<string>((resolve) => {
+          this.frameCaptureQueue.push(resolve);
+          this.snapshotRequested = true;
+        }),
       setLighting: (mode) => this.setLighting(mode as LightingMode),
       setWeather: (mode) => this.setWeather(mode as WeatherMode),
       setAscended: (on) => this.setAscended(on),
@@ -1499,6 +1505,11 @@ export class Game {
   private performSnapshot(): void {
     try {
       const url = this.canvas.toDataURL('image/png');
+      if (this.frameCaptureQueue.length > 0) {
+        const pending = this.frameCaptureQueue.splice(0);
+        for (const resolve of pending) resolve(url);
+        return;
+      }
       const comma = url.indexOf(',');
       const bytes = comma >= 0 ? Math.round((url.length - comma - 1) * 0.75) : 0;
       this.photo.noteSnapshot(bytes);
@@ -1512,6 +1523,10 @@ export class Game {
       this.hud.toast(`Snapshot saved (${Math.round(bytes / 1024)} KB)`);
     } catch (err) {
       console.warn('[Game] snapshot failed', err);
+      if (this.frameCaptureQueue.length > 0) {
+        const pending = this.frameCaptureQueue.splice(0);
+        for (const resolve of pending) resolve('');
+      }
     }
   }
 

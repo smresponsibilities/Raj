@@ -28,6 +28,8 @@ export default defineConfig({
         '**/game-heroes.spec.ts',
         '**/game-mobile.spec.ts',
         '**/v2-features.spec.ts',
+        '**/v3-features.spec.ts',
+        '**/audit-mode.spec.ts',
       ],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
     },

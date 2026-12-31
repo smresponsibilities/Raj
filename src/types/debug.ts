@@ -54,6 +54,7 @@ export interface GameDebugApi {
   spawnEnemy(kind: string, count?: number): void;
   clearEnemies(): void;
   clearCombat(): void;
+  captureFrame(): Promise<string>;
   setLighting(mode: string): void;
   setWeather(mode: string): void;
   setAscended(on: boolean): boolean;
@@ -126,7 +127,7 @@ export interface GameDebugApi {
 
 export interface RajDebugGlobal {
   version: string;
-  mode: 'viewer' | 'game';
+  mode: 'viewer' | 'game' | 'audit';
   ready: boolean;
   error: string | null;
   renderer: string;

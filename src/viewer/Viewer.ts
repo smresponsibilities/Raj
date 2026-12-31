@@ -161,6 +161,7 @@ export class Viewer {
           <div class="viewer-topbar glass">
             <div class="viewer-asset-title" id="viewer-asset-title">Loading…</div>
             <div class="viewer-asset-meta" id="viewer-asset-meta"></div>
+            <a class="btn btn-small viewer-audit-link" id="viewer-audit-link" href="?mode=audit">Audit Sheets</a>
           </div>
           <div class="viewer-loading glass" id="viewer-loading">Decoding Meshopt GLB…</div>
         </section>

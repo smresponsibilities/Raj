@@ -2412,3 +2412,212 @@ button.settings-row {
     padding: 6px 8px;
   }
 }
+
+
+
+/* ============================================================
+   V3 Audit Mode (?mode=audit) — Blender sheets + live capture
+   ============================================================ */
+.viewer-audit-link {
+  margin-left: auto;
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.audit-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  pointer-events: auto;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(95, 216, 255, 0.12), transparent 45%),
+    radial-gradient(circle at 85% 10%, rgba(244, 196, 105, 0.14), transparent 42%),
+    #0b0814;
+  padding: calc(12px + var(--safe-t)) calc(14px + var(--safe-r)) calc(28px + var(--safe-b)) calc(14px + var(--safe-l));
+}
+
+.audit-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  margin-bottom: 14px;
+}
+
+.audit-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.audit-links a {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+
+.audit-section {
+  margin: 0 auto 22px;
+  max-width: 1200px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(18, 13, 30, 0.66);
+  border: 1px solid rgba(244, 196, 105, 0.18);
+}
+
+.audit-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.audit-section-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.18rem;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+}
+
+.audit-count,
+.audit-hint {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.audit-hint {
+  margin: 0 0 10px;
+  line-height: 1.4;
+}
+
+.audit-status {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(95, 216, 255, 0.08);
+  border: 1px solid rgba(95, 216, 255, 0.25);
+  color: var(--cyan);
+  font-size: 0.84rem;
+  margin-bottom: 12px;
+}
+
+.audit-status.is-warn {
+  color: var(--danger);
+  border-color: rgba(255, 79, 94, 0.4);
+  background: rgba(255, 79, 94, 0.08);
+}
+
+.audit-live-grid,
+.audit-sheet-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.audit-live-card,
+.audit-sheet-card {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(10, 7, 18, 0.85);
+  border: 1px solid rgba(244, 196, 105, 0.22);
+  display: flex;
+  flex-direction: column;
+}
+
+.audit-live-card img,
+.audit-sheet-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #08060f;
+}
+
+.audit-live-card figcaption,
+.audit-sheet-card figcaption {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.audit-live-card b,
+.audit-sheet-card b {
+  color: var(--cream);
+  font-size: 0.9rem;
+}
+
+.audit-sheet-card figcaption span {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.audit-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.audit-badge {
+  font-size: 0.68rem;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(95, 216, 255, 0.12);
+  border: 1px solid rgba(95, 216, 255, 0.28);
+  color: var(--cyan);
+  white-space: nowrap;
+}
+
+.audit-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.audit-card-actions a {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+}
+
+.audit-capture-frame {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 640px;
+  height: 360px;
+  border: 0;
+  opacity: 0.01;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@media (min-width: 640px) {
+  .audit-live-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .audit-sheet-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 980px) {
+  .audit-live-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .audit-sheet-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

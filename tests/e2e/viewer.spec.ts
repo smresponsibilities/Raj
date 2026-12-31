@@ -18,6 +18,7 @@ test('viewer: loads assets, cross-fades clips, toggles lighting/skeleton/wirefra
 
   // --- Raj baseline via debug API ---
   const rajState = await page.evaluate(() => window.__RAJ_DEBUG__!.viewer!.getAssetState());
+  await expect(page.locator('#viewer-audit-link')).toHaveAttribute('href', '?mode=audit');
   expect(rajState.id).toBe('raj');
   expect(rajState.clips).toContain('Idle');
   expect(rajState.clips).toContain('Attack1');

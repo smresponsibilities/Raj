@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -101,6 +101,29 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+      - name: Publish audit preview to orphan audit-preview branch
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v cwebp >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq webp
+          fi
+          node scripts/publish-audit-preview.mjs --audit audit-dist --out .audit-preview
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan audit-preview
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          find . -mindepth 1 -maxdepth 1 ! -name '.git' ! -name '.audit-preview' -exec rm -rf {} +
+          shopt -s dotglob
+          mv .audit-preview/* .
+          rmdir .audit-preview
+          git add -A
+          git commit -q -m "audit preview: ${GITHUB_SHA:0:7}"
+          git push -f origin HEAD:refs/heads/audit-preview
 
   deploy:
     name: Deploy to GitHub Pages

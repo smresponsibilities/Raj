@@ -19,7 +19,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:audit": "playwright test -c playwright.audit.config.ts",
-    "audit:page": "node scripts/build-audit-page.mjs"
+    "audit:page": "node scripts/build-audit-page.mjs",
+    "audit:publish": "node scripts/publish-audit-preview.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
