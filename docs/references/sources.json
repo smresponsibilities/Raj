@@ -1,0 +1,111 @@
+{
+  "schema": "raj-visual-reference-index/v1",
+  "retrieved": "2026-12-31",
+  "notes": "Every URL below was opened or returned during the R0 multi-angle research pass in this chat. Image-search pages were visually inspected through the in-app browser; exact frame timestamps are not archived in the repo. Palettes in CHARACTER_BIBLE.md are visual estimates from those inspected frames and are marked with confidence tags.",
+  "sources": [
+    {
+      "id": "SRC-SW-RAJ",
+      "type": "encyclopedia",
+      "title": "My Name is Raj: Raj aur Asudama Ki Ladal — Simple English Wikipedia",
+      "url": "https://simple.wikipedia.org/wiki/My_Name_is_Raj:_Raj_aur_Asudama_Ki_Ladal",
+      "usedFor": ["Raj origin", "Maharshi belt", "Kaalicharan as Demon King", "2011 film / Cartoon Network India", "sequel list (2012, 2013, 2017, 2018)"],
+      "confidence": "high"
+    },
+    {
+      "id": "SRC-SW-DEMONS",
+      "type": "encyclopedia",
+      "title": "My Name is Raj: Attack of the Demons — Simple English Wikipedia (search result)",
+      "url": "https://simple.wikipedia.org/wiki/My_Name_is_Raj:_Attack_of_the_Demons",
+      "usedFor": ["third film release 2013", "series context"],
+      "confidence": "medium"
+    },
+    {
+      "id": "SRC-GOOGLE-AVATARS",
+      "type": "image-search",
+      "title": "Google Images — My Name Is Raj all avatars Raj Mahi Bhasma Kaka Naga Mayur Avesta",
+      "url": "https://www.google.com/search?tbm=isch&q=My+Name+Is+Raj+all+avatars+Raj+Mahi+Bhasma+Kaka+Naga+Mayur+Avesta",
+      "usedFor": ["Raj blue/white raglan tee, khaki cargo trousers, swept-up brown hair, gold belt (promo poster and Part 13 still)", "Mahi red bull humanoid, cream horns, gold belt/wristbands, maroon trousers (white-background character render)", "Bhasma charcoal body with flame head, tan trousers, black boots (white-background character render)", "Mayur teal peacock humanoid with feather crest/fan and gold jewellery", "Kaka blue-black crow humanoid with white dhoti, layered grey wings, gold chain, talons", "Makad Singh golden multi-armed spider silhouette (poster)", "Naga green cobra hooded silhouette (poster)", "Avesta blue-grey masked suit (poster corner / search card)"],
+      "confidence": "high (visual inspection of thumbnails)"
+    },
+    {
+      "id": "SRC-GOOGLE-VILLAINS",
+      "type": "image-search",
+      "title": "Google Images — My Name Is Raj Asudhama Kaalicharan Vizukama Zohak",
+      "url": "https://www.google.com/search?tbm=isch&q=My+Name+Is+Raj+Asudhama+Kaalicharan+Vizukama+Zohak",
+      "usedFor": ["movie 1–4 poster key art", "giant horned demon face in sky (Vizukama key art)", "Kaalicharan / demon-king ensemble", "Raj 3: Attack of the Demons poster framing"],
+      "confidence": "medium-high (poster art only; boss-specific stills are scarce)"
+    },
+    {
+      "id": "SRC-GOOGLE-MAKAD-NAGA",
+      "type": "image-search",
+      "title": "Google Images — My Name Is Raj Makad Singh Naga avatar",
+      "url": "https://www.google.com/search?tbm=isch&q=My+Name+Is+Raj+Makad+Singh+Naga+avatar",
+      "usedFor": ["Naga green cobra torso, red/maroon hood lining and gold collar (white-background render)", "Makad Singh golden six-armed spider warrior with dark abdomen (thumbnail and white-background render)", "movie poster line-up silhouettes"],
+      "confidence": "high (visual inspection of thumbnails)"
+    },
+    {
+      "id": "SRC-GOOGLE-RAJ-APPEARANCE",
+      "type": "search",
+      "title": "Google — My Name Is Raj Raj character appearance outfit belt hairstyle",
+      "url": "https://www.google.com/search?q=My+Name+Is+Raj+Raj+character+appearance+outfit+belt+hairstyle",
+      "usedFor": ["Raj gold 'divine belt' identification", "franchise overview"],
+      "confidence": "medium"
+    },
+    {
+      "id": "SRC-GOOGLE-FANDOM",
+      "type": "search",
+      "title": "Google — My Name Is Raj wiki fandom Raj Mahi Bhasma Kaka Naga Mayur Avasta",
+      "url": "https://www.google.com/search?q=%22My+Name+Is+Raj%22+wiki+fandom+Raj+Mahi+Bhasma+Kaka+Naga+Mayur+Avasta",
+      "usedFor": ["5 Years later Wiki discussion: Mahi red bull with low intellect and red weakness", "Bhasma humanoid fire creature", "Kaka bulky crow avatar with sunglasses", "Naga cobra form", "Avasta power-suit style later form"],
+      "confidence": "medium (fan wiki)"
+    },
+    {
+      "id": "SRC-GOOGLE-POWERS",
+      "type": "search",
+      "title": "Google — My Name Is Raj characters Raj Mahi Bhasma Kaka Asudhama",
+      "url": "https://www.google.com/search?q=%22My+Name+Is+Raj%22+characters+Raj+Mahi+Bhasma+Kaka+Asudhama",
+      "usedFor": ["roster identification: Raj, Mahi, Bhasma, Kaka, Makad Singh, Naga, Mayur, Avasta/Avesta", "Asudhama and Kaalicharan as early antagonists", "friends Meera and Bala"],
+      "confidence": "medium-high"
+    },
+    {
+      "id": "SRC-GOOGLE-BOSSES",
+      "type": "search",
+      "title": "Google — My Name Is Raj Asudhama Kaalicharan Vizukama Zohak",
+      "url": "https://www.google.com/search?q=%22My+Name+Is+Raj%22+Asudhama+Kaalicharan+Vizukama+Zohak",
+      "usedFor": ["five-film antagonists arc", "Vizzukama Ki Takkar 2017", "Return of Zohak 2018"],
+      "confidence": "medium"
+    },
+    {
+      "id": "SRC-GOOGLE-BHASMA",
+      "type": "search",
+      "title": "Google — My Name Is Raj Bhasma avatar appearance design fire",
+      "url": "https://www.google.com/search?q=My+Name+Is+Raj+Bhasma+avatar+appearance+design+fire",
+      "usedFor": ["Bhasma humanoid fire-based creature (Heatblast-parallel pyrokinesis)", "charcoal body + flame head stills in image results"],
+      "confidence": "medium-high"
+    },
+    {
+      "id": "SRC-GOOGLE-KAKA",
+      "type": "search",
+      "title": "Google — My Name Is Raj Kaka avatar appearance crow sunglasses design",
+      "url": "https://www.google.com/search?q=My+Name+Is+Raj+Kaka+avatar+appearance+crow+sunglasses+design",
+      "usedFor": ["Kaka bulky crow avatar with sunglasses reference (search confirmation)"],
+      "confidence": "medium"
+    },
+    {
+      "id": "SRC-GOOGLE-GALVAN",
+      "type": "search",
+      "title": "Google — Ben 10 Galvan gameplay camera third person screenshot",
+      "url": "https://www.google.com/search?q=Ben+10+Galvan+gameplay+camera+third+person+screenshot",
+      "usedFor": ["over-the-shoulder third-person tracking camera reference for the Galvan-style gameplay bar", "boss framing against open sky / city"],
+      "confidence": "medium"
+    },
+    {
+      "id": "SRC-GOOGLE-WW-HUD",
+      "type": "image-search",
+      "title": "Google Images — Wuthering Waves mobile portrait gameplay HUD",
+      "url": "https://www.google.com/search?tbm=isch&q=Wuthering+Waves+mobile+portrait+gameplay+HUD",
+      "usedFor": ["action-RPG HUD density: small circular minimap, corner status cluster, transparent circular ability buttons, large primary attack button at thumb arc, minimal persistent chrome", "zero rectangular keyboard-grid HUD"],
+      "confidence": "high (visual inspection of thumbnails)"
+    }
+  ]
+}

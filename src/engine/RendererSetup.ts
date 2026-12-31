@@ -26,7 +26,8 @@ interface SkyPreset {
   hemiIntensity: number;
   exposure: number;
   fogColor: number;
-  fogDensity: number;
+  fogNear: number;
+  fogFar: number;
   envIntensity: number;
   bloomStrength: number;
   bloomRadius: number;
@@ -35,27 +36,95 @@ interface SkyPreset {
 
 const PRESETS: Record<LightingMode, SkyPreset> = {
   sunset: {
-    elevation: 11, azimuth: 38, rayleigh: 2.4, mieCoefficient: 0.018, mieDirectionalG: 0.86,
+    elevation: 22, azimuth: 212, rayleigh: 2.4, mieCoefficient: 0.016, mieDirectionalG: 0.84,
     cloudCoverage: 0.42, cloudDensity: 0.36, sunDisc: 1,
-    sunColor: 0xffb066, sunIntensity: 3.4, hemiSky: 0x93b4ff, hemiGround: 0x4b2a1a, hemiIntensity: 0.55,
-    exposure: 1.04, fogColor: 0xd88752, fogDensity: 0.0068, envIntensity: 0.85,
+    sunColor: 0xffb066, sunIntensity: 3.6, hemiSky: 0x93b4ff, hemiGround: 0x5a3320, hemiIntensity: 0.6,
+    exposure: 1.05, fogColor: 0xff9a5a, fogNear: 65, fogFar: 270, envIntensity: 0.85,
     bloomStrength: 0.42, bloomRadius: 0.56, bloomThreshold: 0.82,
   },
   day: {
-    elevation: 54, azimuth: 42, rayleigh: 1.25, mieCoefficient: 0.004, mieDirectionalG: 0.8,
+    elevation: 54, azimuth: 130, rayleigh: 1.25, mieCoefficient: 0.004, mieDirectionalG: 0.8,
     cloudCoverage: 0.28, cloudDensity: 0.3, sunDisc: 1,
-    sunColor: 0xfff1d6, sunIntensity: 3.7, hemiSky: 0xa8caff, hemiGround: 0x54422e, hemiIntensity: 0.5,
-    exposure: 1.0, fogColor: 0xb7d2ee, fogDensity: 0.0042, envIntensity: 0.78,
+    sunColor: 0xfff1d6, sunIntensity: 3.8, hemiSky: 0xa8caff, hemiGround: 0x54422e, hemiIntensity: 0.55,
+    exposure: 1.0, fogColor: 0xb7d2ee, fogNear: 80, fogFar: 320, envIntensity: 0.78,
     bloomStrength: 0.26, bloomRadius: 0.42, bloomThreshold: 0.9,
   },
   night: {
     elevation: -6, azimuth: 310, rayleigh: 0.55, mieCoefficient: 0.002, mieDirectionalG: 0.72,
     cloudCoverage: 0.16, cloudDensity: 0.22, sunDisc: 0,
-    sunColor: 0x9db7ff, sunIntensity: 1.15, hemiSky: 0x253560, hemiGround: 0x0a0d18, hemiIntensity: 0.62,
-    exposure: 1.12, fogColor: 0x0b1326, fogDensity: 0.0085, envIntensity: 0.55,
+    sunColor: 0x9db7ff, sunIntensity: 1.2, hemiSky: 0x253560, hemiGround: 0x0a0d18, hemiIntensity: 0.62,
+    exposure: 1.12, fogColor: 0x0b1630, fogNear: 55, fogFar: 230, envIntensity: 0.55,
     bloomStrength: 0.55, bloomRadius: 0.6, bloomThreshold: 0.78,
   },
 };
+
+/** Vivid sky-dome gradient stops (canvas top = zenith, 0.5 = horizon). */
+const SKY_GRADIENTS: Record<LightingMode, [number, string][]> = {
+  sunset: [
+    [0.0, '#241b58'],
+    [0.26, '#4b2a72'],
+    [0.42, '#9c4a6f'],
+    [0.5, '#ff8a3a'],
+    [0.545, '#ffc56a'],
+    [0.68, '#b85a32'],
+    [1.0, '#24130e'],
+  ],
+  day: [
+    [0.0, '#1c57b8'],
+    [0.32, '#3f8ce0'],
+    [0.5, '#bfe1ff'],
+    [0.58, '#e8f4ff'],
+    [0.72, '#7fa6c9'],
+    [1.0, '#243447'],
+  ],
+  night: [
+    [0.0, '#050818'],
+    [0.34, '#101c3e'],
+    [0.5, '#233a66'],
+    [0.58, '#1b2742'],
+    [0.78, '#0c1222'],
+    [1.0, '#04050b'],
+  ],
+};
+
+function createSkyGradientTexture(stops: [number, string][]): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 8;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    for (const [at, color] of stops) grad.addColorStop(at, color);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  return tex;
+}
+
+function createSunGlowTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    g.addColorStop(0.0, 'rgba(255, 247, 224, 1)');
+    g.addColorStop(0.12, 'rgba(255, 226, 160, 0.95)');
+    g.addColorStop(0.32, 'rgba(255, 168, 84, 0.55)');
+    g.addColorStop(0.62, 'rgba(255, 120, 54, 0.2)');
+    g.addColorStop(1.0, 'rgba(255, 96, 40, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
 
 export interface RenderContext {
   renderer: THREE.WebGPURenderer;
@@ -200,12 +269,55 @@ export async function createRenderContext(
   renderer.setSize(width, height, false);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(options.fov ?? 58, width / height, 0.1, 260);
+  // Deep-indigo clear fallback so a missing sky can never present as grey.
+  renderer.setClearColor(0x1a1340, 1);
+  scene.background = new THREE.Color(0x1a1340);
+  const camera = new THREE.PerspectiveCamera(options.fov ?? 58, width / height, 0.1, 420);
   camera.position.set(0, 3, 7);
 
+  // Fallback gradient dome (always visible if SkyMesh is clipped/unsupported),
+  // sized inside the 420m far plane and kept centred on the camera every frame.
+  const skyGradientTextures: Record<LightingMode, THREE.CanvasTexture> = {
+    sunset: createSkyGradientTexture(SKY_GRADIENTS.sunset),
+    day: createSkyGradientTexture(SKY_GRADIENTS.day),
+    night: createSkyGradientTexture(SKY_GRADIENTS.night),
+  };
+  const skyDomeMat = new THREE.MeshBasicMaterial({
+    map: skyGradientTextures.sunset,
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    toneMapped: false,
+  });
+  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(185, 32, 16), skyDomeMat);
+  skyDome.name = 'sky_gradient_dome';
+  skyDome.renderOrder = -20;
+  skyDome.frustumCulled = false;
+  scene.add(skyDome);
+
+  const sunGlowTex = createSunGlowTexture();
+  const sunGlowMat = new THREE.SpriteMaterial({
+    map: sunGlowTex,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false,
+    toneMapped: false,
+    opacity: 0.95,
+  });
+  const sunGlow = new THREE.Sprite(sunGlowMat);
+  sunGlow.name = 'sun_glow';
+  sunGlow.scale.setScalar(60);
+  sunGlow.renderOrder = -10;
+  scene.add(sunGlow);
+
   const sky = new SkyMesh();
-  sky.scale.setScalar(10000);
+  // r188 SkyMesh is a unit box: scale 360 (half-extent 180m) fits inside the
+  // 420m far plane; the old scale 10000 was clipped by far=260 and vanished.
+  sky.scale.setScalar(360);
   sky.frustumCulled = false;
+  const skyMat = sky.material as THREE.Material & { fog?: boolean };
+  if (skyMat) skyMat.fog = false;
   scene.add(sky);
 
   const envSky = new SkyMesh();
@@ -247,6 +359,7 @@ export async function createRenderContext(
   const sunDirection = new THREE.Vector3(0.4, 0.3, 0.6).normalize();
   let focusX = 0;
   let focusZ = 0;
+  const lastGlowDir = new THREE.Vector3(0.4, 0.4, -0.8).normalize();
 
   const effectivePreset = (mode: LightingMode, weatherMode: WeatherMode): SkyPreset => {
     const base = PRESETS[mode];
@@ -266,7 +379,8 @@ export async function createRenderContext(
         hemiIntensity: base.hemiIntensity * 0.85,
         exposure: base.exposure * mods.exposureMul,
         fogColor: mods.fogColor,
-        fogDensity: Math.max(0.004, base.fogDensity * mods.fogDensityMul),
+        fogNear: Math.max(35, base.fogNear * 0.65),
+        fogFar: Math.max(150, base.fogFar * 0.7),
         envIntensity: base.envIntensity * 0.72,
         bloomStrength: base.bloomStrength * mods.bloomBoost,
       };
@@ -286,7 +400,8 @@ export async function createRenderContext(
       hemiIntensity: Math.max(0.68, base.hemiIntensity),
       exposure: base.exposure * mods.exposureMul,
       fogColor: mods.fogColor,
-      fogDensity: Math.max(0.005, base.fogDensity * mods.fogDensityMul),
+      fogNear: Math.max(30, base.fogNear * 0.6),
+      fogFar: Math.max(140, base.fogFar * 0.65),
       envIntensity: base.envIntensity * 0.62,
       bloomStrength: base.bloomStrength * mods.bloomBoost,
       bloomRadius: 0.68,
@@ -318,9 +433,11 @@ export async function createRenderContext(
     const phi = THREE.MathUtils.degToRad(90 - preset.elevation);
     const theta = THREE.MathUtils.degToRad(preset.azimuth);
     sunDirection.setFromSphericalCoords(1, phi, theta);
+    let glowDir = sunDirection.clone();
     if (mode === 'night' && weather !== 'eclipse') {
-      // Moon key light from above so silhouettes read at night.
+      // Moon key light and glow from above so silhouettes read at night.
       sunDirection.set(0.35, 0.78, 0.52).normalize();
+      glowDir = sunDirection.clone();
     }
     sun.color.setHex(preset.sunColor);
     sun.intensity = preset.sunIntensity;
@@ -331,7 +448,17 @@ export async function createRenderContext(
     hemi.groundColor.setHex(preset.hemiGround);
     hemi.intensity = preset.hemiIntensity;
     renderer.toneMappingExposure = preset.exposure;
-    scene.fog = new THREE.FogExp2(preset.fogColor, preset.fogDensity);
+    // Linear fog: crystal clear 0-65m in clear weather; only the distant skyline hazes.
+    scene.fog = new THREE.Fog(preset.fogColor, preset.fogNear, preset.fogFar);
+    skyDomeMat.map = skyGradientTextures[mode];
+    skyDomeMat.color.setHex(weather === 'monsoon' ? 0xb9c4d6 : weather === 'eclipse' ? 0xff8c7a : 0xffffff);
+    skyDomeMat.needsUpdate = true;
+    const glowColor = weather === 'eclipse' ? 0xff6a48 : mode === 'night' ? 0xbfd4ff : mode === 'day' ? 0xfff0d0 : 0xfff2d6;
+    sunGlowMat.color.setHex(glowColor);
+    sunGlowMat.opacity = weather === 'monsoon' ? 0.28 : weather === 'eclipse' ? 0.55 : mode === 'night' ? 0.5 : 0.95;
+    const glowScale = weather === 'eclipse' ? 50 : mode === 'night' ? 22 : mode === 'day' ? 44 : 60;
+    sunGlow.scale.setScalar(glowScale);
+    lastGlowDir.copy(glowDir).normalize();
     applyBloom(preset);
     const cam = sun.shadow.camera;
     cam.near = 1;
@@ -416,6 +543,11 @@ export async function createRenderContext(
       camera.updateProjectionMatrix();
     },
     render() {
+      // Sky dome, SkyMesh and sun glow stay centred on the camera so their
+      // finite geometry stays inside the far plane and shows no parallax.
+      sky.position.copy(camera.position);
+      skyDome.position.copy(camera.position);
+      sunGlow.position.copy(camera.position).addScaledVector(lastGlowDir, 220);
       let measured = false;
       if (gpuTimer && !gpuPending) {
         try {
@@ -472,6 +604,11 @@ export async function createRenderContext(
       pipeline.dispose();
       sky.dispose();
       envSky.dispose();
+      skyDome.geometry.dispose();
+      skyDomeMat.dispose();
+      for (const tex of Object.values(skyGradientTextures)) tex.dispose();
+      sunGlowTex.dispose();
+      sunGlowMat.dispose();
       void renderer.dispose();
     },
   };

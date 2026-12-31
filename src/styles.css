@@ -2896,3 +2896,617 @@ body {
     transform: scale(0.8);
   }
 }
+
+
+
+/* ============================================================
+   V4 VISUAL EMERGENCY RESET — zero-overlap HUD + radial touch arc
+   ============================================================ */
+.hud {
+  font-size: 13px;
+}
+
+.right-rail {
+  position: absolute;
+  top: calc(14px + var(--safe-t));
+  right: calc(14px + var(--safe-r));
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.right-rail .radar-cluster {
+  position: static;
+  top: auto;
+  right: auto;
+  left: auto;
+  transform: none;
+  padding: 8px;
+  border-radius: 16px;
+}
+
+.drawer-toggle {
+  pointer-events: auto;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, rgba(38, 26, 60, 0.9), rgba(12, 8, 22, 0.9));
+  color: var(--gold);
+  font-size: 19px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  touch-action: manipulation;
+}
+
+.drawer-toggle.is-active {
+  border-color: var(--gold);
+  box-shadow: 0 0 14px rgba(255, 154, 60, 0.45);
+}
+
+.utility-drawer {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 14px;
+  min-width: 158px;
+  pointer-events: auto;
+  z-index: 9;
+}
+
+.utility-drawer.is-open {
+  display: flex;
+}
+
+.drawer-item {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cream);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+}
+
+.drawer-item span {
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.drawer-item:active {
+  border-color: var(--gold);
+  background: rgba(255, 154, 60, 0.18);
+}
+
+.style-rank {
+  margin-left: auto;
+  padding: 2px 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #d8cfe6;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.style-rank[data-rank='C'] {
+  color: #ffd27a;
+  border-color: rgba(255, 210, 122, 0.5);
+}
+
+.style-rank[data-rank='B'] {
+  color: #8be8ff;
+  border-color: rgba(139, 232, 255, 0.55);
+}
+
+.style-rank[data-rank='A'],
+.style-rank[data-rank='S'] {
+  color: #fff2cc;
+  border-color: var(--gold);
+  background: linear-gradient(135deg, rgba(255, 154, 60, 0.5), rgba(255, 90, 138, 0.42));
+  box-shadow: 0 0 10px rgba(255, 154, 60, 0.45);
+}
+
+/* Boss health bar sits below the top row on every viewport. */
+.boss-cluster {
+  top: calc(88px + var(--safe-t));
+  width: min(520px, 46vw);
+}
+
+/* Notification band: mission banner + toasts, upper-middle safe zone. */
+.notification-band {
+  position: absolute;
+  left: 50%;
+  top: calc(180px + var(--safe-t));
+  transform: translateX(-50%);
+  width: min(62vw, 460px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.mission-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  max-width: 100%;
+  padding: 6px 16px;
+  border-radius: 99px;
+  background: rgba(12, 8, 22, 0.86);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateY(-5px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.mission-banner.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.mission-banner .mission-title {
+  font-size: 13px;
+}
+
+.mission-banner .mission-sub {
+  margin-top: 0;
+  font-size: 9px;
+}
+
+.notification-band .toast-stack {
+  position: static;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.notification-band .toast {
+  max-width: 72vw;
+  text-align: center;
+  font-size: 11px;
+  padding: 6px 14px;
+}
+
+/* ---------- Radial touch pad (max 6 combat buttons + utility pills) ---------- */
+.touch-layer .touch-actions {
+  position: absolute;
+  right: calc(10px + var(--safe-r));
+  bottom: calc(12px + var(--safe-b));
+  width: 250px;
+  height: 212px;
+  display: block;
+  padding: 0;
+  margin: 0;
+  gap: 0;
+  border-radius: 0;
+  background: none;
+  pointer-events: none;
+  grid-template-columns: none;
+  grid-template-rows: none;
+  grid-template-areas: none;
+}
+
+.touch-layer .touch-actions::before {
+  content: '';
+  position: absolute;
+  inset: 18px 6px 2px 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 72% 74%, rgba(255, 154, 60, 0.16), rgba(244, 196, 105, 0.04) 52%, transparent 72%);
+  pointer-events: none;
+}
+
+.touch-layer .touch-btn {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 196, 105, 0.5);
+  background: linear-gradient(160deg, rgba(34, 24, 54, 0.72), rgba(12, 8, 22, 0.66));
+  color: #fff1d2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  touch-action: none;
+  overflow: visible;
+}
+
+.touch-layer .touch-btn .t-icon {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.touch-layer .touch-btn .t-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.touch-layer .touch-btn .touch-label {
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: rgba(247, 236, 216, 0.9);
+  white-space: nowrap;
+}
+
+.touch-layer .touch-btn:active,
+.touch-layer .touch-btn.is-held {
+  transform: scale(0.93);
+  border-color: var(--gold);
+  background: linear-gradient(160deg, rgba(86, 52, 90, 0.9), rgba(24, 14, 34, 0.9));
+}
+
+.touch-layer .touch-btn.is-cooling {
+  filter: saturate(0.5);
+  opacity: 0.78;
+}
+
+.touch-layer .touch-btn.is-locked {
+  opacity: 0.42;
+}
+
+.touch-layer .touch-btn.touch-primary {
+  width: 68px;
+  height: 68px;
+  left: 176px;
+  top: 140px;
+  border-width: 2px;
+  border-color: rgba(255, 205, 130, 0.9);
+  background: radial-gradient(circle at 38% 32%, rgba(255, 196, 112, 0.62), rgba(190, 78, 40, 0.86) 62%, rgba(88, 32, 26, 0.92));
+  box-shadow: 0 0 22px rgba(255, 154, 60, 0.42), 0 8px 18px rgba(0, 0, 0, 0.4);
+}
+
+.touch-layer .touch-btn.touch-primary .t-icon {
+  width: 25px;
+  height: 25px;
+}
+
+.touch-layer .touch-btn.touch-primary .touch-label {
+  font-size: 9px;
+  color: #fff7e6;
+}
+
+/* Stair-stepped thumb arc: circular buttons stay visually radial around Strike
+   while every axis-aligned bounding box keeps a >=4px gap (R4 zero-overlap gate). */
+.touch-layer .touch-btn[data-touch='dodge'] { left: 132px; top: 164px; }
+.touch-layer .touch-btn[data-touch='attack2'] { left: 132px; top: 120px; border-color: rgba(255, 170, 110, 0.62); }
+.touch-layer .touch-btn[data-touch='special'] { left: 88px; top: 120px; border-color: rgba(95, 216, 255, 0.62); color: #c8f2ff; }
+.touch-layer .touch-btn[data-touch='ultimate'] { left: 88px; top: 76px; border-color: rgba(255, 90, 138, 0.66); color: #ffd3df; }
+.touch-layer .touch-btn[data-touch='jump'] { left: 132px; top: 76px; border-color: rgba(99, 240, 200, 0.55); }
+.touch-layer .touch-btn.is-flight { border-color: rgba(99, 240, 200, 0.8); }
+
+/* Utility pills above the arc: Belt (glowing buckle), Lock-On, Ascend. */
+.touch-layer .touch-btn.touch-util {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(14, 10, 24, 0.72);
+}
+
+.touch-layer .touch-btn.touch-util .t-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.touch-layer .touch-btn.touch-util .touch-label {
+  font-size: 0;
+  letter-spacing: 0;
+}
+
+.touch-layer .touch-btn.touch-util[data-touch='belt'] {
+  left: 1px;
+  top: 1px;
+  width: 36px;
+  height: 36px;
+  border-color: rgba(255, 209, 102, 0.9);
+  color: #ffe9b0;
+  box-shadow: 0 0 16px rgba(244, 196, 105, 0.55), inset 0 0 10px rgba(95, 216, 255, 0.28);
+}
+
+.touch-layer .touch-btn.touch-util[data-touch='lockOn'] {
+  left: 42px;
+  top: 2px;
+  color: #bfefff;
+}
+
+.touch-layer .touch-btn.touch-util[data-touch='ascend'] {
+  left: 82px;
+  top: 2px;
+  display: none;
+  color: #fff0b8;
+}
+
+.touch-layer .touch-btn.touch-util[data-touch='ascend'].is-unlocked {
+  display: flex;
+  border-color: rgba(255, 209, 102, 0.75);
+}
+
+.touch-layer .touch-btn.touch-util[data-touch='ascend'].is-on {
+  border-color: #ffd166;
+  background: linear-gradient(160deg, rgba(122, 76, 20, 0.9), rgba(40, 18, 10, 0.9));
+  box-shadow: 0 0 16px rgba(255, 209, 102, 0.6);
+}
+
+.joystick-zone {
+  left: calc(14px + var(--safe-l));
+  bottom: calc(18px + var(--safe-b));
+  width: 112px;
+  height: 112px;
+  background: radial-gradient(circle, rgba(244, 196, 105, 0.14), rgba(12, 9, 22, 0.42));
+  border: 1px solid rgba(244, 196, 105, 0.42);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.joystick-zone.is-sprinting {
+  border-color: rgba(95, 216, 255, 0.8);
+  box-shadow: 0 0 18px rgba(95, 216, 255, 0.35);
+}
+
+.joystick-knob {
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+}
+
+/* Hide desktop-only chrome on touch / narrow screens. */
+@media (max-width: 860px), (pointer: coarse) {
+  .ability-dock,
+  .quick-actions,
+  .controls-hint,
+  .combo-cluster,
+  .objective-cluster {
+    display: none !important;
+  }
+  .hero-cluster {
+    top: calc(10px + var(--safe-t));
+    left: calc(10px + var(--safe-l));
+    min-width: 0;
+    max-width: 44vw;
+    padding: 6px 8px 6px 6px;
+    gap: 7px;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .hero-portrait {
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+    border-radius: 10px;
+  }
+  .hero-name {
+    font-size: 13px;
+    max-width: 66px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hero-tag {
+    display: none;
+  }
+  .hero-substats {
+    font-size: 8px;
+    margin-top: 2px;
+    gap: 4px;
+  }
+  .meter {
+    height: 7px;
+  }
+  .meter + .meter {
+    margin-top: 3px;
+  }
+  .right-rail {
+    top: calc(10px + var(--safe-t));
+    right: calc(10px + var(--safe-r));
+    gap: 6px;
+  }
+  .right-rail .radar-cluster {
+    padding: 5px;
+    border-radius: 14px;
+  }
+  .radar-canvas {
+    width: 88px;
+    height: 88px;
+  }
+  .radar-meta,
+  .master-badge {
+    display: none;
+  }
+  .drawer-toggle {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    font-size: 17px;
+  }
+  .quest-tracker {
+    top: calc(84px + var(--safe-t));
+    left: calc(10px + var(--safe-l));
+    transform: none;
+    width: 42vw;
+    padding: 5px 8px 6px;
+  }
+  .boss-cluster {
+    top: calc(126px + var(--safe-t));
+    width: calc(100vw - 20px);
+    padding: 6px 11px 7px;
+  }
+  .boss-name {
+    font-size: 13px;
+  }
+  .boss-phase {
+    font-size: 9px;
+  }
+  .boss-hp {
+    height: 9px;
+  }
+  .boss-weakness {
+    font-size: 8px;
+    margin-top: 2px;
+  }
+  .boss-weakness > span:first-child {
+    display: none;
+  }
+  .notification-band {
+    top: calc(192px + var(--safe-t));
+    width: min(78vw, 340px);
+  }
+  .mission-banner {
+    padding: 5px 13px;
+  }
+  .mission-banner .mission-title {
+    font-size: 12px;
+  }
+  .mission-banner .mission-sub {
+    font-size: 8px;
+  }
+}
+
+/* Hide the utility drawer toggle on fine-pointer desktop (quick actions exist there). */
+@media (min-width: 861px) and (pointer: fine) {
+  .drawer-toggle {
+    display: none;
+  }
+}
+
+/* Landscape phones (844x390): compact scaled radial arc + tightened top row. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero-cluster {
+    top: calc(8px + var(--safe-t));
+    left: calc(8px + var(--safe-l));
+    max-width: 30vw;
+    padding: 4px 7px 4px 5px;
+    gap: 6px;
+  }
+  .hero-portrait {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+  }
+  .hero-substats {
+    display: none;
+  }
+  .hero-name {
+    font-size: 12px;
+  }
+  .right-rail {
+    top: calc(8px + var(--safe-t));
+    right: calc(8px + var(--safe-r));
+    gap: 4px;
+  }
+  .right-rail .radar-cluster {
+    padding: 4px;
+  }
+  .radar-canvas {
+    width: 72px;
+    height: 72px;
+  }
+  .drawer-toggle {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    font-size: 15px;
+  }
+  .boss-cluster {
+    top: calc(62px + var(--safe-t));
+    width: min(56vw, 472px);
+    padding: 4px 10px 5px;
+  }
+  .boss-name {
+    font-size: 11px;
+  }
+  .boss-hp {
+    height: 7px;
+  }
+  .boss-weakness {
+    display: none;
+  }
+  .notification-band {
+    top: calc(108px + var(--safe-t));
+    width: 40vw;
+  }
+  .mission-banner {
+    padding: 4px 12px;
+  }
+  .mission-banner .mission-title {
+    font-size: 11px;
+  }
+  .mission-banner .mission-sub {
+    display: none;
+  }
+  .quest-tracker {
+    top: calc(112px + var(--safe-t));
+    left: calc(8px + var(--safe-l));
+    width: 26vw;
+  }
+  .joystick-zone {
+    left: calc(12px + var(--safe-l));
+    bottom: calc(12px + var(--safe-b));
+    width: 104px;
+    height: 104px;
+  }
+  .joystick-knob {
+    width: 42px;
+    height: 42px;
+    margin: -21px 0 0 -21px;
+  }
+  .touch-layer .touch-actions {
+    right: calc(8px + var(--safe-r));
+    bottom: calc(8px + var(--safe-b));
+    transform: scale(0.88);
+    transform-origin: bottom right;
+  }
+}

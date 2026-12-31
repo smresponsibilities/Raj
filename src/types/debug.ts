@@ -83,6 +83,25 @@ export interface GameDebugApi {
     registryGeometries: number;
     registryTextures: number;
   };
+  setCameraOrbit(yawDeg: number, pitchDeg: number): void;
+  toast(message: string): void;
+  banner(title: string, sub: string): void;
+  getCameraState(): {
+    pitchDeg: number;
+    paramPitchDeg: number;
+    yaw: number;
+    fov: number;
+    distance: number;
+    position: [number, number, number];
+    lookTarget: [number, number, number];
+    heroFootY: number;
+    heroGrounded: boolean;
+    heroHeight: number;
+    bossFootY: number | null;
+    bossActive: boolean;
+    bossId: string | null;
+    bossPos: [number, number] | null;
+  };
   getEnemyStates(): { id: number; state: string; hp: number; alive: boolean; x: number; z: number; controlled: boolean; airborne: boolean }[];
   getBossState(): {
     active: boolean;

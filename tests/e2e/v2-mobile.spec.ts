@@ -15,10 +15,14 @@ async function bootMobile(page: Page, hero = 'raj'): Promise<void> {
   await page.waitForTimeout(350);
 }
 
-async function tapTouch(page: Page, action: string): Promise<void> {
-  const box = await page.locator(`.touch-btn[data-touch="${action}"]`).boundingBox();
-  expect(box, `touch button ${action}`).not.toBeNull();
-  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+async function tapDrawer(page: Page, action: string): Promise<void> {
+  const toggle = await page.locator('[data-ref="drawer-toggle"]').boundingBox();
+  expect(toggle, 'utility drawer toggle').not.toBeNull();
+  await page.mouse.click(toggle!.x + toggle!.width / 2, toggle!.y + toggle!.height / 2);
+  await expect(page.locator('[data-ref="utility-drawer"]')).toHaveClass(/is-open/, { timeout: 3000 });
+  const item = await page.locator(`[data-drawer="${action}"]`).boundingBox();
+  expect(item, `drawer item ${action}`).not.toBeNull();
+  await page.mouse.click(item!.x + item!.width / 2, item!.y + item!.height / 2);
 }
 
 test('V2 mobile touch HUD: new combat buttons and quests overlay start a side quest', async ({ page }) => {
@@ -43,13 +47,14 @@ test('V2 mobile touch HUD: new combat buttons and quests overlay start a side qu
   expect(layout.viewportW).toBe(390);
   expect(layout.viewportH).toBe(844);
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewportW + 1);
-  expect(layout.touchButtons).toBeGreaterThanOrEqual(16);
-  for (const action of ['lockOn', 'dodge', 'guard', 'ascend', 'photo', 'quests']) {
+  expect(layout.touchButtons).toBeGreaterThanOrEqual(6);
+  expect(layout.touchButtons).toBeLessThanOrEqual(9);
+  for (const action of ['attack1', 'attack2', 'special', 'ultimate', 'dodge', 'jump', 'lockOn', 'belt', 'ascend']) {
     expect(layout.actions).toContain(action);
   }
   expect(layout.outOfBounds, JSON.stringify(layout.outOfBounds)).toEqual([]);
 
-  await tapTouch(page, 'quests');
+  await tapDrawer(page, 'quests');
   await expect(page.locator('[data-overlay="quests"]')).toHaveClass(/is-open/, { timeout: 5000 });
   await page.locator('[data-quest-pick="bounty"]').click();
   await page.waitForFunction(
@@ -69,7 +74,7 @@ test('V2 mobile photo mode: touch Photo button opens director, 9:16 mask and PNG
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   await bootMobile(page, 'mahi');
-  await tapTouch(page, 'photo');
+  await tapDrawer(page, 'photo');
   await page.waitForFunction(
     () => (window.__RAJ_DEBUG__!.game!.getState().photo as { mode: string }).mode === 'photo',
     undefined,

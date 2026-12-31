@@ -147,7 +147,7 @@ export class AuditApp {
 
         <section class="audit-section">
           <div class="audit-section-head">
-            <h2>Blender 4-View Sheets</h2>
+            <h2>Blender 6-Angle Turnaround Sheets</h2>
             <span class="audit-count">${SHEET_ORDER.length} assets</span>
           </div>
           <div class="audit-sheet-grid" data-ref="audit-sheet-grid">

@@ -50,6 +50,15 @@ def _hlp(L, name):
     return obj.copy() if obj is not None else None
 
 
+def _round_outline(width, height, segments=20):
+    """Circular / oval outline used for the canon round Mystical Belt buckle."""
+    hw, hh = width * 0.5, height * 0.5
+    return [
+        (math.cos(TAU * i / segments) * hw, math.sin(TAU * i / segments) * hh)
+        for i in range(segments)
+    ]
+
+
 # ---------------------------------------------------------------------------
 # Torso / pelvis / belt / skirt core
 # ---------------------------------------------------------------------------
@@ -143,13 +152,13 @@ def build_belt(b):
     bh = 0.095 * H * scale
     front_y = -(ry + 0.012 * H)
     center = V(0.0, front_y, bz + 0.002 * H)
-    # outer ornate buckle frame
-    outer = shield_outline(bw * 1.22, bh * 1.22)
+    # outer round Mystical Belt buckle frame (canon circular medallion, not a shield)
+    outer = _round_outline(bw * 1.24, bh * 1.24)
     b.add("BuckleFrame", plate(center, bw, bh, 0.030 * H, outline=outer, plane="XZ", front_scale=0.90),
           _z(b, lk, "buckle", "trim"), weights_fn=wt, smooth=False,
-          mods=[("BEVEL", 0.008 * H, 2)])
-    # inner emblem plate, slightly proud of the frame
-    inner = shield_outline(bw * 0.80, bh * 0.80)
+          mods=[("BEVEL", 0.006 * H, 2)])
+    # inner emblem disc, slightly proud of the frame
+    inner = _round_outline(bw * 0.82, bh * 0.82)
     inner_c = center + V(0.0, -0.012 * H, 0.0)
     b.add("BuckleEmblem", plate(inner_c, bw * 0.8, bh * 0.8, 0.024 * H, outline=inner, plane="XZ", front_scale=0.82),
           _z(b, lk, "emblem", "trim"), weights_fn=wt, smooth=False,
@@ -398,49 +407,60 @@ def build_skirt(b):
 # ---------------------------------------------------------------------------
 
 def add_spiky_hair(b, hc, hw, hd, hh, zone, length_scale=1.0, count_scale=1.0):
+    """Layered stylized quiff hair: smooth sculpted waves and ribbon locks (never cone spikes).
+
+    Replaces the old sea-urchin spike crown with the canon swept-up pompadour:
+    a fitted hair cap, three overlapping quiff volumes, a swept fringe lock and
+    smooth sideburns.
+    """
     H = b.L["H"]
-    # base slicked-back hair cap
+    ls = float(length_scale)
     cap_secs = [
-        {"z": hc.z + hh * 0.22, "rx": hw * 0.99, "ry": hd * 1.00, "cy": hc.y + 0.03 * hh},
-        {"z": hc.z + hh * 0.58, "rx": hw * 1.03, "ry": hd * 1.04, "cy": hc.y + 0.05 * hh},
-        {"z": hc.z + hh * 0.88, "rx": hw * 0.88, "ry": hd * 0.94, "cy": hc.y + 0.07 * hh},
-        {"z": hc.z + hh * 1.06, "rx": hw * 0.56, "ry": hd * 0.66, "cy": hc.y + 0.06 * hh},
+        {"z": hc.z + hh * 0.12, "rx": hw * 1.00, "ry": hd * 1.02, "cy": hc.y + 0.025 * hh},
+        {"z": hc.z + hh * 0.52, "rx": hw * 1.05, "ry": hd * 1.06, "cy": hc.y + 0.045 * hh},
+        {"z": hc.z + hh * 0.84, "rx": hw * 0.95, "ry": hd * 0.99, "cy": hc.y + 0.055 * hh},
+        {"z": hc.z + hh * 1.02, "rx": hw * 0.66, "ry": hd * 0.74, "cy": hc.y + 0.045 * hh},
     ]
-    b.add("HairCap", loft_z(cap_secs, sides=12), zone, bone="Head", smooth=True)
-    # back/nape volume
-    b.add("HairNape", ellipsoid(V(0.0, hc.y + hd * 0.55, hc.z + hh * 0.20),
-                               (hw * 0.88, hd * 0.48, hh * 0.56), sides=10, rings=5),
+    b.add("HairCap", loft_z(cap_secs, sides=16), zone, bone="Head", smooth=True, mods=[("SUBSURF", 1)])
+    # back / nape hair volume
+    b.add("HairNape", ellipsoid(V(0.0, hc.y + hd * 0.50, hc.z + hh * 0.16),
+                                (hw * 0.90, hd * 0.50, hh * 0.52), sides=12, rings=6),
           zone, bone="Head", smooth=True)
-
-    def lock(name, base, direction, length, base_r, curve, sides=6):
-        d = Vector(direction).normalized()
-        cv = Vector(curve)
-        controls = [base, base + d * length * 0.45 + cv * 0.35, base + d * length * 0.82 + cv * 0.85, base + d * length + cv * 1.25]
-        radii = [base_r, base_r * 0.86, base_r * 0.54, 0.0025 * H]
-        g = tube(controls, radii, sides=sides, samples=7, ref=(0, 1, 0))
-        b.add(name, g, zone, bone="Head", smooth=True)
-
-    # crown upswept spikes
-    for i, xf in enumerate((-0.62, -0.30, 0.0, 0.30, 0.62)):
-        base = V(xf * hw, hc.y - hd * 0.10, hc.z + hh * 0.84)
-        d = Vector((xf * 0.62, -0.20 + 0.18 * (i % 2), 1.0))
-        lock(f"HairCrown{i}", base, d, (0.105 - abs(xf) * 0.03) * H * length_scale, 0.026 * H, (xf * 0.03 * H, 0.060 * H, -0.02 * H))
-    # front swept bangs
-    for i, xf in enumerate((-0.66, -0.24, 0.22, 0.64)):
-        base = V(xf * hw, hc.y - hd * 0.74, hc.z + hh * 0.66)
-        d = Vector((xf * 0.55, -0.68, 0.52))
-        lock(f"HairBang{i}", base, d, (0.070 - abs(xf) * 0.012) * H * length_scale, 0.024 * H, (xf * 0.035 * H, -0.022 * H, 0.040 * H))
-    # sideburn / temple locks
+    # swept-up quiff wave built from three overlapping smooth volumes
+    b.add("HairQuiffFront", ellipsoid(V(-hw * 0.12, hc.y - hd * 0.58, hc.z + hh * (0.96 + 0.06 * (ls - 1.0))),
+                                     (hw * 0.78, hd * 0.58, hh * 0.34 * ls), sides=12, rings=7, exp=2.2),
+          zone, bone="Head", smooth=True)
+    b.add("HairQuiffCrest", ellipsoid(V(hw * 0.16, hc.y - hd * 0.24, hc.z + hh * (1.16 + 0.08 * (ls - 1.0))),
+                                      (hw * 0.66, hd * 0.54, hh * 0.32 * ls), sides=12, rings=7, exp=2.2),
+          zone, bone="Head", smooth=True)
+    b.add("HairQuiffBack", ellipsoid(V(hw * 0.42, hc.y + hd * 0.24, hc.z + hh * 0.94),
+                                     (hw * 0.52, hd * 0.52, hh * 0.33 * ls), sides=12, rings=6, exp=2.2),
+          zone, bone="Head", smooth=True)
+    # swept fringe lock across the forehead with a rounded (not needle) tip
+    ctrl = [
+        V(-hw * 0.72, hc.y - hd * 0.48, hc.z + hh * 0.76),
+        V(-hw * 0.22, hc.y - hd * 0.82, hc.z + hh * 0.88),
+        V(hw * 0.36, hc.y - hd * 0.80, hc.z + hh * 0.76),
+        V(hw * 0.82, hc.y - hd * 0.44, hc.z + hh * 0.48),
+    ]
+    b.add("HairSweep", flat_ribbon(ctrl, [hw * 0.28, hw * 0.42, hw * 0.38, hw * 0.20],
+                                   hd * 0.30, normal_hint=(0, 1, 0), sides=10, samples=14),
+          zone, bone="Head", smooth=True)
+    # secondary layered lock on the left temple
+    ctrl2 = [
+        V(-hw * 0.86, hc.y - hd * 0.08, hc.z + hh * 0.56),
+        V(-hw * 0.70, hc.y + hd * 0.30, hc.z + hh * 0.72),
+        V(-hw * 0.32, hc.y + hd * 0.62, hc.z + hh * 0.74),
+    ]
+    b.add("HairLock.L", flat_ribbon(ctrl2, [hw * 0.18, hw * 0.28, hw * 0.16],
+                                    hd * 0.24, normal_hint=(0, 1, 0), sides=8, samples=10),
+          zone, bone="Head", smooth=True)
+    # smooth teardrop sideburns
     for sx, nm in ((1, "L"), (-1, "R")):
-        base = V(sx * hw * 0.92, hc.y - hd * 0.18, hc.z + hh * 0.48)
-        lock(f"HairSide.{nm}", base, (sx * 1.0, 0.18, -0.28), 0.060 * H * length_scale, 0.024 * H, (sx * 0.015 * H, -0.01 * H, -0.025 * H))
-        base2 = V(sx * hw * 0.86, hc.y + hd * 0.20, hc.z + hh * 0.72)
-        lock(f"HairTemple.{nm}", base2, (sx * 0.9, 0.36, 0.42), 0.068 * H * length_scale, 0.023 * H, (sx * 0.03 * H, 0.02 * H, -0.01 * H))
-    # back spikes
-    for i, xf in enumerate((-0.58, -0.20, 0.20, 0.58)):
-        base = V(xf * hw, hc.y + hd * 0.66, hc.z + hh * 0.50)
-        d = Vector((xf * 0.45, 0.92, 0.34))
-        lock(f"HairBack{i}", base, d, (0.095 - abs(xf) * 0.018) * H * length_scale, 0.026 * H, (xf * 0.02 * H, 0.03 * H, -0.045 * H))
+        b.add(f"HairSideburn.{nm}",
+              ellipsoid(V(sx * hw * 0.93, hc.y - hd * 0.10, hc.z + hh * 0.06),
+                        (hw * 0.14, hd * 0.22, hh * 0.36), sides=8, rings=5),
+              zone, bone="Head", smooth=True)
 
 
 # ---------------------------------------------------------------------------
@@ -527,36 +547,11 @@ def build_human_head(b, variant="default"):
           skin, bone="Head", smooth=True)
 
     if variant == "raj":
+        # Canon Raj: thick swept-up dark-brown quiff, no headband, clean sides.
         add_spiky_hair(b, hc, hw, hd, hh, hair, length_scale=1.0)
-        # saffron headband accent with navy knot and trailing tails
-        band_c = hc.z + hh * 0.56
-        for i in range(13):
-            a = TAU * i / 12.0
-            if math.sin(a) < -0.35:
-                continue
-        pts = []
-        for i in range(15):
-            a = math.pi * 0.10 + math.pi * 0.80 * (i / 14.0)
-            # forehead arc from left temple to right temple across the front
-            x = math.cos(a) * hw * 1.01
-            z = band_c - 0.02 * hh
-            y = hc.y - math.sin(a) * hd * 0.93
-            pts.append(V(x, y, z))
-        if len(pts) >= 2:
-            b.add("Headband", tube(pts, hh * 0.085, sides=6, samples=18), _z(b, lk, "trim", "trim"),
-                  bone="Head", smooth=True)
-            # navy tails trailing behind the left temple
-            for k in range(2):
-                tail_ctrl = [
-                    pts[0] + V(0, 0.02 * hd, 0),
-                    pts[0] + V(-hw * 0.28, hd * (0.55 + 0.2 * k), -hh * 0.20),
-                    pts[0] + V(-hw * 0.44, hd * (0.95 + 0.25 * k), -hh * (0.48 + 0.12 * k)),
-                ]
-                g = flat_ribbon(tail_ctrl, [0.035 * hw, 0.040 * hw, 0.012 * hw], hd * 0.10, normal_hint=(0, 1, 0), sides=6, samples=8)
-                b.add(f"HeadbandTail{k}", g, _z(b, lk, "band_tail", "trim"), bone="Head", smooth=True)
     elif variant == "avasta":
-        add_spiky_hair(b, hc, hw, hd, hh, hair, length_scale=1.08)
-        # celestial circlet across the forehead
+        # Shorter swept helmet-compatible quiff + celestial circlet.
+        add_spiky_hair(b, hc, hw, hd, hh, hair, length_scale=0.86)
         pts = []
         for i in range(15):
             a = math.pi * 0.12 + math.pi * 0.76 * (i / 14.0)
@@ -1416,13 +1411,14 @@ def build_arm(b, side):
 
     sleeve = lk.get("sleeve_style", "none")
     z_sleeve = _z(b, lk, "sleeve", z_trim)
-    if sleeve in ("tunic", "robe", "armor"):
-        sctrl = [sh.lerp(el, 0.06), sh.lerp(el, 0.30), sh.lerp(el, 0.58), sh.lerp(el, 0.68)]
-        srad = [(ar * 1.22, ar * 1.24), (ar * 1.28, ar * 1.30), (ar * 1.24, ar * 1.26), (ar * 1.16, ar * 1.18)]
-        b.add(f"Sleeve.{side}", tube(sctrl, srad, sides=10, samples=8), z_sleeve, bone=upper_bone, smooth=True)
-        c = sh.lerp(el, 0.64)
+    if sleeve in ("short", "tunic", "robe", "armor"):
+        end_t = 0.46 if sleeve == "short" else (0.86 if sleeve == "robe" else (0.78 if sleeve == "armor" else 0.68))
+        sctrl = [sh.lerp(el, 0.04), sh.lerp(el, end_t * 0.45), sh.lerp(el, end_t * 0.85), sh.lerp(el, end_t)]
+        srad = [(ar * 1.22, ar * 1.24), (ar * 1.30, ar * 1.32), (ar * 1.30, ar * 1.32), (ar * 1.24, ar * 1.26)]
+        b.add(f"Sleeve.{side}", tube(sctrl, srad, sides=12, samples=9), z_sleeve, bone=upper_bone, smooth=True)
+        c = sh.lerp(el, end_t - 0.03)
         tang = (el - sh).normalized()
-        b.add(f"SleeveCuff.{side}", tube([c - tang * ar * 0.18, c + tang * ar * 0.18], [ar * 1.26, ar * 1.30], sides=10, samples=3),
+        b.add(f"SleeveCuff.{side}", tube([c - tang * ar * 0.12, c + tang * ar * 0.12], [ar * 1.28, ar * 1.30], sides=12, samples=3),
               z_trim, bone=upper_bone, smooth=True)
     elif sleeve == "armor":
         pass
@@ -2198,49 +2194,23 @@ def build_style_torso(b):
     skin = _z(b, lk, "upper", "skin")
 
     if style == "raj_tunic":
-        navy = _z(b, lk, "tunic_alt", _z(b, lk, "skirt_alt", "trim"))
-        # front placket ribbon
-        pts = [
-            (0.0, -cd * 0.92, top - 0.028 * H),
-            (0.0, -cd * 0.99, cz + 0.052 * H),
-            (0.0, -cd * 1.01, cz - 0.010 * H),
-            (0.0, -wd * 1.02, sz + 0.040 * H),
-            (0.0, -wd * 0.99, sz + 0.012 * H),
-        ]
-        _front_ribbon(b, "TunicPlacket", pts, [0.034 * H, 0.044 * H, 0.042 * H, 0.036 * H, 0.030 * H],
-                      0.016 * H, navy, wt, samples=11)
+        # Canon Raj: clean royal-blue raglan tee. White sleeves/collar are built by
+        # build_arm/build_torso; here add only the small chest emblem and a tidy hem seam.
+        white = _z(b, lk, "collar", trim)
+        bc = V(cw * 0.40, -cd * 1.00, cz + 0.080 * H)
+        b.add("TeeEmblemRing", torus(bc, 0.024 * H, 0.007 * H, 16, 6, "Y"), trim, weights_fn=wt, smooth=True)
+        b.add("TeeEmblemCore", ellipsoid(bc + V(0.0, -0.004 * H, 0.0),
+                                         (0.015 * H, 0.010 * H, 0.015 * H), sides=8, rings=4),
+              _z(b, lk, "emblem", glow), weights_fn=wt, smooth=True)
+        # subtle white raglan stitch lines from collar down to each sleeve seam
         for sx, nm in ((1, "L"), (-1, "R")):
-            edge = [(p[0] + sx * 0.038 * H, p[1] - 0.010 * H, p[2]) for p in pts]
-            _front_ribbon(b, f"TunicPlacketTrim.{nm}", edge,
-                          [0.010 * H, 0.013 * H, 0.012 * H, 0.010 * H, 0.008 * H], 0.012 * H, trim, wt, samples=11, sides=5)
-        # lapel / chest panels (navy with saffron/gold trim)
-        for sx, nm in ((1, "L"), (-1, "R")):
-            c = (sx * cw * 0.52, -cd * 0.96, cz + 0.070 * H)
-            out = shield_outline(cw * 0.56, 0.115 * H, 0.25)
-            _plate_stack(b, f"TunicLapel.{nm}", c, cw * 0.56, 0.115 * H, out, trim, navy, wt,
-                         thick=0.020, bevel=0.006, rot=(0.0, -sx * 12.0, sx * 8.0), inner_scale=0.82)
-        # diagonal satchel strap with gold hardware
-        spts = [
-            (cw * 0.60, -cd * 0.78, top - 0.060 * H),
-            (cw * 0.34, -cd * 0.99, cz + 0.040 * H),
-            (0.02 * H, -cd * 1.01, cz - 0.010 * H),
-            (-cw * 0.42, -wd * 1.03, sz + 0.070 * H),
-            (-cw * 0.62, -wd * 0.88, sz + 0.040 * H),
-        ]
-        _front_ribbon(b, "SatchelStrap", spts, [0.030 * H, 0.032 * H, 0.032 * H, 0.030 * H, 0.026 * H],
-                      0.020 * H, _z(b, lk, "belt", "belt"), wt, samples=11)
-        for k, t in enumerate((0.22, 0.45, 0.68)):
-            idx = int(t * (len(spts) - 1))
-            f = t * (len(spts) - 1) - idx
-            p = V(*spts[idx]).lerp(V(*spts[idx + 1]), f)
-            b.add(f"SatchelStrapStud{k}", plate(p + V(0, -0.015 * H, 0), 0.030 * H, 0.030 * H, 0.014 * H,
-                                                outline=rect_outline(0.030 * H, 0.030 * H, 0.007 * H), plane="XZ",
-                                                rot=(0, 0, 0.785)), trim, weights_fn=wt, smooth=False)
-        # chest emblem brooch
-        bc = V(cw * 0.34, -cd * 1.03, cz + 0.095 * H)
-        b.add("TunicBrooch", torus(bc, 0.026 * H, 0.009 * H, 14, 6, "Y"), trim, weights_fn=wt, smooth=True)
-        b.add("TunicBroochGem", ellipsoid(bc + V(0, -0.004 * H, 0), (0.020 * H, 0.016 * H, 0.020 * H), sides=8, rings=4),
-              glow, weights_fn=wt, smooth=True)
+            seam = [
+                (sx * cw * 0.26, -cd * 0.96, top - 0.022 * H),
+                (sx * cw * 0.56, -cd * 0.86, cz + 0.090 * H),
+                (sx * cw * 0.80, -cd * 0.64, cz + 0.045 * H),
+            ]
+            _front_ribbon(b, f"TeeRaglanSeam.{nm}", seam,
+                          [0.010 * H, 0.012 * H, 0.010 * H], 0.008 * H, white, wt, samples=8, sides=5)
 
     elif style == "avasta_suit":
         gold = _z(b, lk, "trim", "trim")

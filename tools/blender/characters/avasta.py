@@ -1,4 +1,4 @@
-"""Avasta — helmetless celestial gold-and-indigo power-suit warrior (2.05 m), Raj's peak form."""
+"""Avasta — 1.95 m armored cosmic hero: navy bodysuit, silver-white plates, cyan chest core, gold trim and a swept hair tuft."""
 
 import os
 import sys
@@ -13,12 +13,12 @@ SPEC = {
     "name": "Avasta",
     "archetype": "biped",
     "style": "avasta_suit",
-    "height": 2.05,
+    "height": 1.95,
     "seed": 808,
     "emission_strength": 2.6,
     "tris_min": 9000,
     "tris_max": 15500,
-    "extras": ["cape"],
+    "extras": [],
     "extras_clips": [],
     "weapon": "none",
     "body": {
@@ -29,25 +29,25 @@ SPEC = {
         "thigh_len": 0.230, "shin_len": 0.215,
     },
     "zones": {
-        "skin": {"color": "#8f5a3a", "accent": "#c98f67", "pattern": "skin", "roughness": 0.55},
-        "hair": {"color": "#0a0b14", "accent": "#2c2f4c", "pattern": "generic", "roughness": 0.28, "metallic": 0.15},
-        "suit_plate": {"color": "#162050", "accent": "#3858c0", "pattern": "metal", "roughness": 0.28, "metallic": 0.72},
-        "suit_fabric": {"color": "#0e1438", "accent": "#1e2c70", "pattern": "fabric", "roughness": 0.50, "metallic": 0.20},
-        "gold_trim": {"color": "#e4b34a", "accent": "#fff3bc", "pattern": "ornate_metal", "roughness": 0.22, "metallic": 0.92},
-        "cyan_glow": {"color": "#38f6ff", "accent": "#c2feff", "pattern": "emissive", "emission": "#30edff", "roughness": 0.18, "metallic": 0.22},
-        "aura_emblem": {"color": "#5548d8", "accent": "#9fdcff", "pattern": "aura", "emission": "#6a5cff", "roughness": 0.38, "metallic": 0.12},
-        "eye": {"color": "#f0e6d2", "accent": "#33251a", "pattern": "eye", "roughness": 0.22},
+        "skin": {"color": "#8b5e3c", "accent": "#c98f67", "pattern": "skin", "roughness": 0.55},
+        "hair": {"color": "#3a2416", "accent": "#7a4e2e", "pattern": "hair", "roughness": 0.32, "metallic": 0.10},
+        "suit_plate": {"color": "#9fb6d0", "accent": "#eef4fb", "pattern": "metal", "roughness": 0.26, "metallic": 0.76},
+        "suit_fabric": {"color": "#253653", "accent": "#3a5278", "pattern": "fabric", "roughness": 0.50, "metallic": 0.16},
+        "gold_trim": {"color": "#e7b84f", "accent": "#fff3bc", "pattern": "ornate_metal", "roughness": 0.22, "metallic": 0.92},
+        "cyan_glow": {"color": "#49e6ff", "accent": "#d2fbff", "pattern": "emissive", "emission": "#38dcff", "roughness": 0.18, "metallic": 0.22},
+        "aura_emblem": {"color": "#49c8e8", "accent": "#d0f4ff", "pattern": "aura", "emission": "#49e6ff", "roughness": 0.38, "metallic": 0.12},
+        "eye": {"color": "#e8f2ff", "accent": "#2a3d5c", "pattern": "eye", "roughness": 0.22},
         "socket": {"color": "#3a2015", "accent": "#20110b", "pattern": "skin", "roughness": 0.62},
         "lip": {"color": "#5a2f24", "accent": "#7d4737", "pattern": "skin", "roughness": 0.48},
-        "belt": {"color": "#161c44", "accent": "#e3b34c", "pattern": "leather", "roughness": 0.42, "metallic": 0.25},
-        "pants": {"color": "#0f1538", "accent": "#22307a", "pattern": "fabric", "roughness": 0.50, "metallic": 0.18},
-        "boots": {"color": "#1c265c", "accent": "#e4b34a", "pattern": "metal", "roughness": 0.28, "metallic": 0.75},
-        "cape": {"color": "#10194c", "accent": "#2a3e94", "pattern": "cloth", "roughness": 0.70, "metallic": 0.05},
+        "belt": {"color": "#1c2b45", "accent": "#e7b84f", "pattern": "leather", "roughness": 0.42, "metallic": 0.25},
+        "pants": {"color": "#253653", "accent": "#3a5278", "pattern": "fabric", "roughness": 0.50, "metallic": 0.16},
+        "boots": {"color": "#c9d2de", "accent": "#49e6ff", "pattern": "metal", "roughness": 0.26, "metallic": 0.78},
+        "cape": {"color": "#1c2b45", "accent": "#3a5278", "pattern": "cloth", "roughness": 0.70, "metallic": 0.05},
     },
     "look": {
         "head_type": "human", "human_variant": "avasta",
         "skin": "skin", "hair": "hair", "eye": "eye", "brow": "hair", "lip": "lip", "socket": "socket",
-        "upper": "suit_fabric", "pelvis": "suit_plate", "pants": "pants", "thigh": "pants", "shin": "pants",
+        "upper": "suit_fabric", "pelvis": "suit_plate", "pants": "pants", "thigh": "pants", "shin": "suit_plate",
         "upper_arm": "suit_fabric", "forearm": "suit_fabric", "hand": "suit_plate", "glove": "suit_plate",
         "hand_style": "gauntlet", "hand_scale": 1.05,
         "sleeve_style": "none", "collar_style": "armored", "collar": "suit_plate",
@@ -59,8 +59,7 @@ SPEC = {
         "skirt_style": "armor_tassets", "skirt": "suit_plate", "skirt_alt": "gold_trim", "tasset": "suit_plate",
         "thigh_armor": "energy", "leg_armor": "energy", "knee_guard": "gold_trim", "knee_guard_style": "plate",
         "knee_spike": True, "foot_type": "boot", "boots": "boots", "sole": "suit_plate",
-        "cape_style": "hero", "cape": "cape", "cape_trim": "gold_trim", "cape_alt": "suit_plate",
-        "tail_style": "tuft",
+        "cape_style": "none", "tail_style": "none",
     },
 }
 

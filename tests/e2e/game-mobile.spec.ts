@@ -46,8 +46,11 @@ test('mobile 390x844 touch HUD, joystick movement and ability input stay in view
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewportW + 1);
   expect(layout.hero).not.toBeNull();
   expect(layout.hero!.right).toBeLessThanOrEqual(layout.viewportW + 1);
+  expect(layout.hero!.right - layout.hero!.left).toBeLessThanOrEqual(layout.viewportW * 0.44 + 1);
+  expect(layout.radar).not.toBeNull();
   expect(layout.radar!.right).toBeLessThanOrEqual(layout.viewportW + 1);
-  expect(layout.touchButtons).toBeGreaterThanOrEqual(10);
+  expect(layout.touchButtons).toBeGreaterThanOrEqual(6);
+  expect(layout.touchButtons).toBeLessThanOrEqual(9);
   if (isMobileProject) {
     expect(layout.viewportW).toBe(390);
     expect(layout.viewportH).toBe(844);

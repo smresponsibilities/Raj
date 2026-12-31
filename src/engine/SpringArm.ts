@@ -24,6 +24,7 @@ const _offset = new THREE.Vector3();
  */
 export class SpringArm {
   yaw = 0;
+  /** Elevation angle above horizontal in radians (0.24 rad = 13.75°, Galvan-style hero cam). */
   pitch = 0.24;
   baseDistance = 5.8;
   baseHeight = 2.1;
@@ -35,13 +36,17 @@ export class SpringArm {
   targetFov = 58;
   currentFov = 58;
   sensitivity = 0.0042;
-  minPitch = -0.32;
-  maxPitch = 1.12;
+  minPitch = -0.12;
+  maxPitch = 0.5;
   readonly camera: THREE.PerspectiveCamera;
   readonly lookTarget = new THREE.Vector3();
   readonly currentPosition = new THREE.Vector3();
   private obstacles: THREE.Box3[] = [];
   private ready = false;
+  private readonly framingPoint = new THREE.Vector3();
+  private framingEnabled = false;
+  private framingWeight = 0;
+  private readonly framingScratch = new THREE.Vector3();
 
   constructor(camera: THREE.PerspectiveCamera) {
     this.camera = camera;
@@ -79,6 +84,20 @@ export class SpringArm {
     this.targetDistance = this.baseDistance * multiplier;
   }
 
+  /**
+   * Smooth lock-on framing: biases the look point 30% toward the target's
+   * chest and eases the camera back (+22% distance, +3° FOV) while keeping
+   * the low 12–16° pitch. Pass null to release.
+   */
+  setLockFraming(target: { x: number; y: number; z: number } | null): void {
+    if (target) {
+      this.framingPoint.set(target.x, target.y, target.z);
+      this.framingEnabled = true;
+    } else {
+      this.framingEnabled = false;
+    }
+  }
+
   addLook(dx: number, dy: number): void {
     this.yaw -= dx * this.sensitivity;
     this.pitch = clamp(this.pitch + dy * this.sensitivity, this.minPitch, this.maxPitch);
@@ -100,25 +119,34 @@ export class SpringArm {
       input.consumeLook();
     }
 
-    this.distance = damp(this.distance, this.targetDistance, 7.5, dt);
+    this.framingWeight = damp(this.framingWeight, this.framingEnabled ? 1 : 0, 5.5, dt);
+    const frameDist = this.targetDistance * (1 + 0.22 * this.framingWeight);
+    this.distance = damp(this.distance, frameDist, 7.5, dt);
     this.currentHeight = damp(this.currentHeight, this.targetHeight, 7.5, dt);
-    this.currentFov = damp(this.currentFov, this.targetFov, 6.5, dt);
+    this.currentFov = damp(this.currentFov, this.targetFov + 3 * this.framingWeight, 6.5, dt);
     if (Math.abs(this.camera.fov - this.currentFov) > 0.01) {
       this.camera.fov = this.currentFov;
       this.camera.updateProjectionMatrix();
     }
 
-    _target.set(feetTarget.x, feetTarget.y + this.currentHeight, feetTarget.z);
+    // Look slightly above the hero's head (85% of spec height) so Raj sits
+    // lower-centre with the sky/spires filling the upper third of the frame.
+    _target.set(feetTarget.x, feetTarget.y + this.currentHeight * 0.85, feetTarget.z);
+    if (this.framingWeight > 0.001) {
+      this.framingScratch.copy(this.framingPoint);
+      _target.lerp(this.framingScratch, 0.3 * this.framingWeight);
+    }
     this.lookTarget.lerp(_target, this.ready ? 1 - Math.exp(-16 * dt) : 1);
     if (!this.ready) {
       this.lookTarget.copy(_target);
       this.ready = true;
     }
 
+    // True elevation angle: pitch is the camera's height above horizontal.
     const cosPitch = Math.cos(this.pitch);
     const sinYaw = Math.sin(this.yaw);
     const cosYaw = Math.cos(this.yaw);
-    _offset.set(sinYaw * cosPitch, Math.sin(this.pitch) + 0.22, cosYaw * cosPitch);
+    _offset.set(sinYaw * cosPitch, Math.sin(this.pitch), cosYaw * cosPitch);
     _offset.normalize();
     _desired.copy(this.lookTarget).addScaledVector(_offset, this.distance);
 
@@ -148,7 +176,7 @@ export class SpringArm {
       this.currentPosition.z + shakeZ,
     );
     _look.copy(this.lookTarget);
-    _look.y += 0.35;
+    _look.y += 0.15;
     this.camera.lookAt(_look);
     this.camera.updateMatrixWorld();
   }

@@ -109,6 +109,10 @@ export class Game {
   private clipRecorder!: ClipRecorder;
   private lockReticle!: THREE.Mesh;
   private lockReticleMat!: THREE.MeshBasicMaterial;
+  private playerContactShadow!: THREE.Mesh;
+  private bossContactShadow!: THREE.Mesh;
+  private contactShadowTexture!: THREE.CanvasTexture;
+  private lastGroundY = 0;
   private heroInstances = new Map<HeroId, CharacterInstance>();
 
   private state: 'menu' | 'playing' | 'result' = 'menu';
@@ -213,6 +217,10 @@ export class Game {
       lockOn: () => this.cycleLockTarget(),
       vramSnapshot: () => this.vramSnapshot(),
       getTelemetry: () => this.getTelemetry(),
+      getCameraState: () => this.getCameraState(),
+      setCameraOrbit: (yawDeg, pitchDeg) => this.setCameraOrbit(yawDeg, pitchDeg),
+      toast: (message) => this.hud?.toast(message),
+      banner: (title, sub) => this.hud?.setObjective(title, sub),
       getEnemyStates: () => this.enemies.getStates(),
       getBossState: () => this.bosses.getBossState(),
       getPillars: () => this.city.getPillarStates(),
@@ -297,6 +305,7 @@ export class Game {
     });
     for (const mat of this.city.wetMaterials) this.weather.bindWetMaterial(mat);
     this.buildLockReticle();
+    this.buildContactShadows();
 
     report('Loading the 8 hero forms…', 0.42);
     for (let i = 0; i < HERO_ORDER.length; i++) {
@@ -840,6 +849,8 @@ export class Game {
     this.springArm.setSpec(ASSETS[hero].camera, true);
     this.springArm.yaw = 0;
     this.springArm.pitch = 0.24;
+    this.springArm.setLockFraming(null);
+    this.lastGroundY = 0;
     this.ctx.setShadowFocus(startX, startZ);
     this.input.flushPresses();
     this.input.setMoveAxis(0, 0);
@@ -1044,6 +1055,65 @@ export class Game {
     this.ctx.scene.add(this.lockReticle);
   }
 
+  /** Soft contact-shadow blobs under the hero and the active boss so they never look airborne on mobile. */
+  private buildContactShadows(): void {
+    const canvas = document.createElement('canvas');
+    canvas.width = 128;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+      g.addColorStop(0, 'rgba(0, 0, 0, 0.72)');
+      g.addColorStop(0.45, 'rgba(0, 0, 0, 0.42)');
+      g.addColorStop(0.78, 'rgba(0, 0, 0, 0.14)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+    }
+    this.contactShadowTexture = new THREE.CanvasTexture(canvas);
+    this.loader.trackGenerated(this.contactShadowTexture);
+    const geo = new THREE.PlaneGeometry(1, 1);
+    this.loader.trackGenerated(geo);
+    const mat = new THREE.MeshBasicMaterial({
+      map: this.contactShadowTexture,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.78,
+      toneMapped: false,
+    });
+    this.loader.trackGenerated(mat);
+    this.playerContactShadow = new THREE.Mesh(geo, mat);
+    this.playerContactShadow.name = 'hero_contact_shadow';
+    this.playerContactShadow.rotation.x = -Math.PI / 2;
+    this.playerContactShadow.renderOrder = 2;
+    this.playerContactShadow.frustumCulled = false;
+    this.ctx.scene.add(this.playerContactShadow);
+    this.bossContactShadow = new THREE.Mesh(geo, mat);
+    this.bossContactShadow.name = 'boss_contact_shadow';
+    this.bossContactShadow.rotation.x = -Math.PI / 2;
+    this.bossContactShadow.renderOrder = 2;
+    this.bossContactShadow.frustumCulled = false;
+    this.bossContactShadow.visible = false;
+    this.ctx.scene.add(this.bossContactShadow);
+  }
+
+  private updateContactShadows(): void {
+    if (!this.playerContactShadow || !this.player) return;
+    if (this.player.grounded) this.lastGroundY = this.player.pos.y;
+    const groundY = this.player.grounded ? this.player.pos.y : this.lastGroundY;
+    const s = Math.max(0.7, this.player.getCapsuleRadius() * this.player.formScale * 4.6);
+    this.playerContactShadow.position.set(this.player.pos.x, groundY + 0.036, this.player.pos.z);
+    this.playerContactShadow.scale.set(s, s, 1);
+    const boss = this.bosses?.active ?? null;
+    const showBoss = !!boss && boss.alive && !boss.dead && boss.instance?.root.visible === true;
+    this.bossContactShadow.visible = showBoss;
+    if (showBoss && boss) {
+      const bs = Math.max(2.0, boss.radius * 3.4);
+      this.bossContactShadow.position.set(boss.pos.x, (boss.instance?.root.position.y ?? 0) + 0.038, boss.pos.z);
+      this.bossContactShadow.scale.set(bs, bs, 1);
+    }
+  }
+
   private resetV2State(): void {
     this.mahiRage = 0;
     this.mahiRaging = false;
@@ -1119,12 +1189,14 @@ export class Game {
   private clearLock(): void {
     this.lockTargetId = null;
     this.player?.setLockTarget(null);
+    this.springArm?.setLockFraming(null);
     if (this.lockReticle) this.lockReticle.visible = false;
   }
 
   private updateLockOn(dtReal: number): void {
     if (this.lockTargetId === null || this.arenaMode) {
       if (this.lockReticle) this.lockReticle.visible = false;
+      this.springArm.setLockFraming(null);
       return;
     }
     let target: Damageable | null = null;
@@ -1148,6 +1220,13 @@ export class Game {
       this.lockTargetId = found.targetId;
     }
     this.player.setLockTarget(this.lockTargetId, target.position.x, target.position.z);
+    // Smooth boss framing: ease the look point toward the target's chest and
+    // pull the camera back slightly without ever tilting top-down.
+    this.springArm.setLockFraming({
+      x: target.position.x,
+      y: target.position.y + Math.max(0.9, target.height * 0.42),
+      z: target.position.z,
+    });
     const topY = target.position.y + target.height * 0.62;
     this.lockReticle.visible = true;
     this.lockReticle.position.set(target.position.x, topY, target.position.z);
@@ -1720,6 +1799,57 @@ export class Game {
     return this.belt.setAscended(on);
   }
 
+  private setCameraOrbit(yawDeg: number, pitchDeg: number): void {
+    if (!this.springArm) return;
+    this.springArm.yaw = (yawDeg * Math.PI) / 180;
+    this.springArm.pitch = clamp((pitchDeg * Math.PI) / 180, this.springArm.minPitch, this.springArm.maxPitch);
+  }
+
+  private getCameraState(): {
+    pitchDeg: number;
+    paramPitchDeg: number;
+    yaw: number;
+    fov: number;
+    distance: number;
+    position: [number, number, number];
+    lookTarget: [number, number, number];
+    heroFootY: number;
+    heroGrounded: boolean;
+    heroHeight: number;
+    bossFootY: number | null;
+    bossActive: boolean;
+    bossId: string | null;
+    bossPos: [number, number] | null;
+  } {
+    const cam = this.ctx.camera;
+    const dir = new THREE.Vector3();
+    cam.getWorldDirection(dir);
+    const pitchDeg = (Math.asin(clamp(-dir.y, -1, 1)) * 180) / Math.PI;
+    const boss = this.bosses?.active ?? null;
+    const heroId = this.player?.heroId ?? 'raj';
+    const heroScale = this.player?.formScale ?? 1;
+    return {
+      pitchDeg: Number(pitchDeg.toFixed(2)),
+      paramPitchDeg: Number((((this.springArm?.pitch ?? 0) * 180) / Math.PI).toFixed(2)),
+      yaw: Number((this.springArm?.yaw ?? 0).toFixed(3)),
+      fov: Number(cam.fov.toFixed(2)),
+      distance: Number((this.springArm?.distance ?? 0).toFixed(2)),
+      position: [Number(cam.position.x.toFixed(2)), Number(cam.position.y.toFixed(2)), Number(cam.position.z.toFixed(2))],
+      lookTarget: [
+        Number((this.springArm?.lookTarget.x ?? 0).toFixed(2)),
+        Number((this.springArm?.lookTarget.y ?? 0).toFixed(2)),
+        Number((this.springArm?.lookTarget.z ?? 0).toFixed(2)),
+      ],
+      heroFootY: Number((this.player?.pos.y ?? 0).toFixed(3)),
+      heroGrounded: this.player?.grounded ?? false,
+      heroHeight: Number((ASSETS[heroId].height * heroScale).toFixed(2)),
+      bossFootY: boss ? Number((boss.instance?.root.position.y ?? boss.pos.y).toFixed(3)) : null,
+      bossActive: !!boss && boss.alive && !boss.dead,
+      bossId: boss?.id ?? null,
+      bossPos: boss ? [Number(boss.pos.x.toFixed(2)), Number(boss.pos.z.toFixed(2))] : null,
+    };
+  }
+
   private getTelemetry(): {
     backend: string;
     calls: number;
@@ -2144,6 +2274,7 @@ export class Game {
       this.weather.update(dtReal, this.ctx.camera.position);
       this.sideQuests.fixedUpdate(dtReal, this.player.pos, 'raj');
       this.vfx.update(dtReal);
+      this.updateContactShadows();
       this.ctx.render();
       return;
     }
@@ -2185,6 +2316,7 @@ export class Game {
       this.enemies.syncRender(1, this.ctx.camera.position, this.ctx.camera);
       this.bosses.syncRender(1);
       this.combat.syncRender(1);
+      this.updateContactShadows();
       this.hud.updateDamageNumbers(this.ctx.camera, dtReal);
       this.ctx.camera.updateMatrixWorld();
       this.city.updateLods(this.ctx.camera);
@@ -2231,6 +2363,7 @@ export class Game {
     this.bosses.syncRender(this.alpha);
     this.combat.syncRender(this.alpha);
     this.arena.syncRender(this.alpha);
+    this.updateContactShadows();
     if (!this.photo.active) this.springArm.applyToCamera();
     if (this.transformCineTimer > 0 && !this.arenaMode && !this.photo.active) {
       this.applyTransformCinematicCamera();

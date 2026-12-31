@@ -1,6 +1,6 @@
 # MY NAME IS RAJ — 3D Asset Pipeline + Mystic City Action Game
 
-100% free, zero-API-key, deterministic 3D asset production pipeline (Blender 5.2 LTS + `@gltf-transform/cli@4.5.1`) and a playable Three.js r188 + Rapier3D action game built from the verified 17 GLBs, now on the V3 edition: live visual audit gallery, in-app `?mode=audit` sheets, async shader pre-warm, GPUTimer telemetry, iOS touch hardening and a 1-tap 9:16 YT Shorts recorder with game audio.
+100% free, zero-API-key, deterministic 3D asset production pipeline (Blender 5.2 LTS + `@gltf-transform/cli@4.5.1`) and a playable Three.js r188 + Rapier3D action game built from the verified 17 GLBs, now on the **V4 Visual Emergency Reset** edition: visible sunset sky dome + linear horizon fog, 13.75° third-person action camera, zero-overlap layered mobile HUD, 6-button radial touch arc, canon multi-angle character rebuilds with 6-angle turnaround sheets, and strict anti-grey-void / HUD-overlap Playwright gates with six live in-game camera angles in `/audit/`.
 
 - **Play the game:** https://shivammahajan.com/Raj/ (also https://smresponsibilities.github.io/Raj/)
 - **Live visual audit gallery (desktop 1280×720 + mobile 390×844):** https://shivammahajan.com/Raj/audit/
@@ -17,7 +17,7 @@
 - **Canon belt mechanics**: cinematic transformation sequence, toggleable instant quick-swap, active-form timer with pulsing warning + revert, optional 15% mistransformation glitch (Settings/Sandbox).
 - **Photo & 9:16 YT Shorts Director (`P`)**: freeze-frame or 0.2× slow-mo, orbit/dolly free-cam, 9:16 mask, hide-HUD, 1-tap PNG snapshot, and 1-tap **Record Clip** (canvas + AudioEngine SFX via `MediaRecorder`, MP4 on iOS Safari / WebM fallback) with live timer and Save/Share.
 - **V3 engine & iOS**: async `renderer.compileAsync()` shader pre-warm across city, all 8 heroes and VFX pools with loading progress; r188 `GPUTimer` frame-ms telemetry (graceful `null`); TSL depth-faded soft particles on Desktop/High only; physical clearcoat Temple Kund water; iOS-safe touch/overscroll/safe-area CSS; Settings toggles for Renderer (Auto WebGPU / Compatibility WebGL2) and Resolution Scale (0.75x / 1.0x / Native); portrait + landscape adaptive touch arc.
-- **Audit mode (`?mode=audit`, linked from the viewer top bar)**: bundled Blender 4-view sheets (`public/audit-sheets/`) plus an in-browser **Capture Live Gallery** runner that renders 6 live scenes with telemetry and PNG downloads.
+- **Audit mode (`?mode=audit`, linked from the viewer top bar)**: bundled Blender 6-angle turnaround sheets (`public/audit-sheets/`) plus an in-browser **Capture Live Gallery** runner that renders 6 live scenes with telemetry and PNG downloads, and a `/audit/` gallery that includes six V4 live-angle gameplay captures.
 - **AI vs AI Battle Arena** (Sandbox `M` → VS Battle): pick Team A vs Team B (hero/boss/squad, Normal/Ascended), watch autonomous combat with spectator free-cam, 9:16 framing, split health bars and winner banner.
 - **Living city**: Temple Kund & canal with animated water, 4 side quests (Rooftop Speed Rings, Villager Rescue, Mini-Boss Bounty, Pillar Smash Blitz), ambient guards & floating lanterns, dynamic weather (Clear / Monsoon Rain / Demon Eclipse), pooled 48-slot ground decals, layered foley audio and persistent `localStorage` save.
 - Controls: `WASD` move · `Shift` sprint · `Space` jump ×2 · `E` dash · `Ctrl` dodge · `X` guard/parry · `J`/LMB attack · `K`/RMB heavy · `C` special · `R` ultimate · `F` lock-on · `U` ascend · `G` flight/form/traverse · `Q`/Tab belt wheel · `V` quick-swap · `T` Master Control · `M` world menu · `P` photo mode · `Esc` pause.
@@ -41,7 +41,7 @@
 | `src/audio/`, `src/state/` | Layered Web Audio foley (`FoleySpecs` + `AudioEngine` loops) and `SaveManager` persistent save |
 | `src/state/SaveManager.ts` | Versioned `localStorage` save (v1 migration, unlocks, medals, best combo/DPS, settings) |
 | `src/enemies/`, `src/bosses/`, `src/cinematics/` | Pooled demon_scout squad AI (mind control, airborne juggle, DoT), 4 multi-phase bosses, skippable boss intro director |
-| `src/ui/Hud.ts`, `src/styles.css` | Responsive HUD/menus/touch controls (16 touch buttons), world/VS/quests/settings/photo overlays, minimap radar, arena health bars |
+| `src/ui/Hud.ts`, `src/styles.css` | Responsive HUD/menus/touch controls (radial 6-button arc + utility pills + ≡ drawer), world/VS/quests/settings/photo overlays, minimap radar, arena health bars |
 | `tests/unit/`, `tests/e2e/` | 140+ Vitest unit tests and 30+ Playwright E2E cases (desktop + 390×844 mobile + 844×390 landscape) + 2 visual-audit capture runs |
 | `.github/workflows/deploy-pages.yml` | Builds the bundle, runs the Playwright visual audit, generates `dist/audit/`, publishes the orphan `audit-preview` branch, deploys to GitHub Pages and verifies the live URLs on `shivammahajan.com/Raj/` (non-blocking) |
 
@@ -51,7 +51,7 @@
 | --- | --- |
 | `public/assets/models/characters/` | 13 rigged, PBR-textured, animated characters (Meshopt + WebP, <= 3 MB hard gate, 2.5 MB target) |
 | `public/assets/models/city/` | `temple_spire.glb`, `city_blocks.glb`, `destructible_pillar.glb`, `city_props.glb` (<= 5 MB each) |
-| `artifacts/asset-sheets/` | 4-view orthographic studio contact sheets for every GLB (committed by CI and uploaded as workflow artifact) |
+| `artifacts/asset-sheets/` | 6-angle character turnaround sheets (Front / 3-4 / Left / Right / Back / Hero Low-Angle + 0.5 m scale ruler) and city contact sheets (committed by CI and uploaded as workflow artifact) |
 | `docs/RESEARCH_LOG.md` | Verified Blender / glTF-Transform / Three.js facts and URLs |
 
 ## Character roster
@@ -73,7 +73,7 @@ tools/blender/lib/
   character_builder.py skinning, auto triangle budget, budget overflow clamping, GLB export + stats
   static_builder.py    static city mesh builder
   archetypes.py        sculpted geometry for all 13 characters
-  render_qa.py         headless 4-view orthographic QA contact sheet renderer
+  render_qa.py         headless 6-angle turnaround + city contact-sheet renderer (studio, scale ruler, labels)
   fracture_lib.py      convex half-space clipping for the 8-chunk Voronoi pillar fracture
 tools/blender/characters/*.py   one generator module per canon character
 tools/blender/city/mystic_city.py   Mystic City modular kit generator

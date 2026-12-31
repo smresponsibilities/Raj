@@ -1,4 +1,4 @@
-"""Makad Singh — radioactive neon-yellow and black armored spider with 8 articulated legs."""
+"""Makad Singh — golden chitin spider-warrior with four red eyes, slate bracer plates and a dark red-marked abdomen."""
 
 import os
 import sys
@@ -16,7 +16,7 @@ SPEC = {
     "height": 1.40,
     "rig_height": 1.40,
     "seed": 505,
-    "emission_strength": 2.8,
+    "emission_strength": 2.6,
     "tris_min": 9000,
     "tris_max": 15500,
     "extras": [],
@@ -24,14 +24,14 @@ SPEC = {
     "weapon": "none",
     "body": {},
     "zones": {
-        "chitin": {"color": "#0b0c12", "accent": "#2b2e3d", "pattern": "obsidian", "roughness": 0.24, "metallic": 0.38},
-        "armor": {"color": "#20232e", "accent": "#5e6479", "pattern": "metal", "roughness": 0.30, "metallic": 0.78},
-        "neon": {"color": "#f4f51a", "accent": "#ffffd0", "pattern": "emissive", "emission": "#f2ff16", "roughness": 0.22, "metallic": 0.25},
-        "eye": {"color": "#ffd41a", "accent": "#1a1600", "pattern": "eye", "emission": "#ffcf18", "roughness": 0.10},
-        "mandible": {"color": "#1e2029", "accent": "#4a4f61", "pattern": "claws", "roughness": 0.28, "metallic": 0.45},
-        "joint": {"color": "#3a3d4c", "accent": "#8c92a4", "pattern": "metal", "roughness": 0.34, "metallic": 0.82},
-        "belly": {"color": "#14151c", "accent": "#2e3140", "pattern": "scales", "roughness": 0.44, "metallic": 0.32},
-        "claw": {"color": "#111116", "accent": "#eaea1c", "pattern": "claws", "roughness": 0.22, "metallic": 0.42},
+        "chitin": {"color": "#e2b53b", "accent": "#b8821e", "pattern": "obsidian", "roughness": 0.32, "metallic": 0.18},
+        "armor": {"color": "#4b566d", "accent": "#8a96b0", "pattern": "metal", "roughness": 0.30, "metallic": 0.78},
+        "neon": {"color": "#e63a2e", "accent": "#ffb0a0", "pattern": "emissive", "emission": "#e63a2e", "roughness": 0.22, "metallic": 0.25},
+        "eye": {"color": "#e63a2e", "accent": "#ffd0c0", "pattern": "eye", "emission": "#ff3a2e", "roughness": 0.10},
+        "mandible": {"color": "#262a35", "accent": "#4b566d", "pattern": "claws", "roughness": 0.28, "metallic": 0.45},
+        "joint": {"color": "#4b566d", "accent": "#9aa6c0", "pattern": "metal", "roughness": 0.34, "metallic": 0.82},
+        "belly": {"color": "#262a35", "accent": "#e2b53b", "pattern": "scales", "roughness": 0.44, "metallic": 0.30},
+        "claw": {"color": "#1c1d24", "accent": "#e2b53b", "pattern": "claws", "roughness": 0.22, "metallic": 0.42},
     },
     "look": {
         "chitin": "chitin", "armor": "armor", "emblem": "neon", "neon": "neon", "eye": "eye",

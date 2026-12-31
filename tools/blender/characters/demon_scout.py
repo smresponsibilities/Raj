@@ -1,4 +1,4 @@
-"""Demon Scout — jagged charcoal-purple horned foot soldier (1.75 m) with red eyes and curved blade."""
+"""Demon Scout — 1.75 m charcoal-purple horned foot soldier with red slit eyes, jagged hide armor and a curved scimitar."""
 
 import os
 import sys
@@ -29,15 +29,15 @@ SPEC = {
         "thigh_len": 0.232, "shin_len": 0.216,
     },
     "zones": {
-        "skin": {"color": "#2a2138", "accent": "#4d3a66", "pattern": "rock", "roughness": 0.58, "metallic": 0.15},
-        "armor": {"color": "#1c1928", "accent": "#4a4464", "pattern": "obsidian", "roughness": 0.28, "metallic": 0.58},
-        "cloth": {"color": "#2c1c3d", "accent": "#5c2c66", "pattern": "cloth", "roughness": 0.76},
-        "trim": {"color": "#5a493c", "accent": "#b09a78", "pattern": "metal", "roughness": 0.38, "metallic": 0.78},
-        "glow": {"color": "#ff3724", "accent": "#ffa070", "pattern": "rune", "emission": "#ff2a1a", "roughness": 0.28, "metallic": 0.22},
-        "eye": {"color": "#ff2e1e", "accent": "#ffb89c", "pattern": "eye", "emission": "#ff2416", "roughness": 0.12},
-        "horn": {"color": "#15131c", "accent": "#4a4258", "pattern": "claws", "roughness": 0.26, "metallic": 0.35},
+        "skin": {"color": "#3b2f4a", "accent": "#5e4c7a", "pattern": "rock", "roughness": 0.58, "metallic": 0.15},
+        "armor": {"color": "#241e33", "accent": "#4a4464", "pattern": "obsidian", "roughness": 0.28, "metallic": 0.58},
+        "cloth": {"color": "#4a1c24", "accent": "#7a2a34", "pattern": "cloth", "roughness": 0.76},
+        "trim": {"color": "#8a7a66", "accent": "#d0b88e", "pattern": "metal", "roughness": 0.38, "metallic": 0.78},
+        "glow": {"color": "#ff3b2e", "accent": "#ffa070", "pattern": "rune", "emission": "#ff2a1a", "roughness": 0.28, "metallic": 0.22},
+        "eye": {"color": "#ff3b2e", "accent": "#ffccb0", "pattern": "eye", "emission": "#ff2416", "roughness": 0.12},
+        "horn": {"color": "#6e5e7a", "accent": "#c8b8d4", "pattern": "claws", "roughness": 0.26, "metallic": 0.24},
         "belt": {"color": "#1f1727", "accent": "#4d2a2f", "pattern": "leather", "roughness": 0.56},
-        "blade": {"color": "#343240", "accent": "#b7b3cc", "pattern": "metal", "roughness": 0.22, "metallic": 0.92},
+        "blade": {"color": "#6d7280", "accent": "#d4d8e6", "pattern": "metal", "roughness": 0.22, "metallic": 0.92},
         "socket": {"color": "#120d18", "accent": "#2a2033", "pattern": "generic", "roughness": 0.60},
         "sole": {"color": "#130f18", "accent": "#2c2435", "pattern": "generic", "roughness": 0.82},
         "boots": {"color": "#1b1625", "accent": "#4b3d5e", "pattern": "leather", "roughness": 0.48, "metallic": 0.20},

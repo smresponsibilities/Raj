@@ -212,10 +212,11 @@ function createHazeTexture(assets: AssetLoader): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createLinearGradient(0, 0, 0, 128);
-    grad.addColorStop(0, 'rgba(255, 140, 80, 0)');
-    grad.addColorStop(0.34, 'rgba(255, 132, 74, 0.4)');
-    grad.addColorStop(0.52, 'rgba(255, 110, 60, 0.55)');
-    grad.addColorStop(1, 'rgba(70, 34, 40, 0)');
+    grad.addColorStop(0, 'rgba(255, 150, 86, 0)');
+    grad.addColorStop(0.38, 'rgba(255, 140, 78, 0.16)');
+    grad.addColorStop(0.5, 'rgba(255, 128, 66, 0.26)');
+    grad.addColorStop(0.68, 'rgba(255, 120, 62, 0.1)');
+    grad.addColorStop(1, 'rgba(90, 44, 38, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 8, 128);
   }
@@ -226,7 +227,8 @@ function createHazeTexture(assets: AssetLoader): THREE.CanvasTexture {
 
 function createSandstoneTexture(assets: AssetLoader): THREE.CanvasTexture {
   const rng = new Rng(9173);
-  const size = 256;
+  const size = 512;
+  const tile = 128;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -236,12 +238,17 @@ function createSandstoneTexture(assets: AssetLoader): THREE.CanvasTexture {
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
         const i = (y * size + x) * 4;
-        const grain = rng.range(-14, 14);
-        const tile = (x % 64 < 2 || y % 64 < 2) ? -26 : 0;
-        const warm = Math.sin((x + y) * 0.05) * 5;
-        img.data[i] = Math.max(0, Math.min(255, 148 + grain + tile + warm));
-        img.data[i + 1] = Math.max(0, Math.min(255, 104 + grain * 0.8 + tile));
-        img.data[i + 2] = Math.max(0, Math.min(255, 68 + grain * 0.6 + tile));
+        const tx = Math.floor(x / tile);
+        const ty = Math.floor(y / tile);
+        const tileShade = ((tx * 7 + ty * 13) % 5) * 5 - 10;
+        const mortar = x % tile < 3 || y % tile < 3;
+        const bevel = x % tile === 3 || y % tile === 3 ? 14 : 0;
+        const grain = rng.range(-9, 9);
+        const band = Math.sin((x + y * 0.6) * 0.035) * 4;
+        const base = mortar ? -58 : bevel + tileShade + band;
+        img.data[i] = Math.max(0, Math.min(255, 198 + base + grain));
+        img.data[i + 1] = Math.max(0, Math.min(255, 142 + base * 0.86 + grain * 0.8));
+        img.data[i + 2] = Math.max(0, Math.min(255, 88 + base * 0.66 + grain * 0.6));
         img.data[i + 3] = 255;
       }
     }
@@ -250,54 +257,169 @@ function createSandstoneTexture(assets: AssetLoader): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(14, 14);
+  tex.repeat.set(28, 28);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 8;
   return assets.trackGenerated(tex);
 }
 
-function createPlazaTexture(assets: AssetLoader): THREE.CanvasTexture {
+function createSandstoneNormalTexture(assets: AssetLoader): THREE.CanvasTexture {
+  const rng = new Rng(5521);
   const size = 512;
+  const tile = 128;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    const g = ctx.createRadialGradient(size / 2, size / 2, 30, size / 2, size / 2, size / 2);
-    g.addColorStop(0, '#e7b56a');
-    g.addColorStop(0.36, '#c08245');
-    g.addColorStop(0.62, '#8e5a34');
-    g.addColorStop(1, '#5d3a24');
+    const img = ctx.createImageData(size, size);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const i = (y * size + x) * 4;
+        let nx = Math.sin(x * 0.08) * 6 + Math.cos(y * 0.045) * 3 + rng.range(-4, 4);
+        let ny = Math.cos(y * 0.075) * 6 + Math.sin(x * 0.035) * 3 + rng.range(-4, 4);
+        if (x % tile < 3) nx = -74;
+        else if (x % tile === 3) nx = 34;
+        if (y % tile < 3) ny = -74;
+        else if (y % tile === 3) ny = 34;
+        img.data[i] = Math.max(0, Math.min(255, 128 + nx));
+        img.data[i + 1] = Math.max(0, Math.min(255, 128 + ny));
+        img.data[i + 2] = 252;
+        img.data[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(28, 28);
+  tex.anisotropy = 8;
+  return assets.trackGenerated(tex);
+}
+
+function createPlazaTexture(assets: AssetLoader): THREE.CanvasTexture {
+  const rng = new Rng(8123);
+  const size = 1024;
+  const c = size / 2;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    // Warm radial sandstone base.
+    const g = ctx.createRadialGradient(c, c, 24, c, c, c);
+    g.addColorStop(0, '#f2cd8b');
+    g.addColorStop(0.3, '#d9a35c');
+    g.addColorStop(0.62, '#b1743e');
+    g.addColorStop(0.86, '#8a5630');
+    g.addColorStop(1, '#61391f');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, size, size);
-    ctx.strokeStyle = 'rgba(255, 214, 128, 0.55)';
-    ctx.lineWidth = 3;
-    for (let r = 48; r < size / 2; r += 44) {
+
+    // Fine stone speckle (no blur, no waffle noise).
+    for (let i = 0; i < 2600; i++) {
+      const x = rng.range(0, size);
+      const y = rng.range(0, size);
+      const light = rng.range(0, 1) > 0.5;
+      ctx.fillStyle = light ? `rgba(255, 232, 184, ${rng.range(0.04, 0.12).toFixed(3)})` : `rgba(60, 30, 12, ${rng.range(0.04, 0.12).toFixed(3)})`;
+      const s = rng.range(1, 3);
+      ctx.fillRect(x, y, s, s);
+    }
+
+    // Concentric carved inlay rings: dark groove + gold leaf band.
+    const rings: [number, number, string, number][] = [
+      [96, 8, '#6b3c1c', 0.9],
+      [106, 5, '#ffd980', 0.9],
+      [170, 10, '#6b3c1c', 0.85],
+      [182, 6, '#ffd27a', 0.95],
+      [268, 4, '#ffcf6e', 0.8],
+      [360, 12, '#5a2f16', 0.85],
+      [376, 7, '#ffd47e', 0.95],
+      [452, 4, '#ffd070', 0.8],
+      [492, 12, '#4d2712', 0.9],
+    ];
+    for (const [r, w, color, a] of rings) {
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = w;
       ctx.beginPath();
-      ctx.arc(size / 2, size / 2, r, 0, Math.PI * 2);
+      ctx.arc(c, c, r, 0, Math.PI * 2);
       ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(52, 27, 15, 0.5)';
-    ctx.lineWidth = 2;
+    ctx.globalAlpha = 1;
+
+    // 16 radial carved spokes with gold accents.
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      ctx.strokeStyle = 'rgba(62, 31, 12, 0.62)';
+      ctx.lineWidth = i % 2 === 0 ? 6 : 3;
       ctx.beginPath();
-      ctx.moveTo(size / 2 + Math.cos(a) * 46, size / 2 + Math.sin(a) * 46);
-      ctx.lineTo(size / 2 + Math.cos(a) * (size / 2 - 4), size / 2 + Math.sin(a) * (size / 2 - 4));
+      ctx.moveTo(c + ca * 108, c + sa * 108);
+      ctx.lineTo(c + ca * 488, c + sa * 488);
       ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 214, 128, 0.72)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(c + ca * 108 + sa * 5, c + sa * 108 - ca * 5);
+      ctx.lineTo(c + ca * 488 + sa * 5, c + sa * 488 - ca * 5);
+      ctx.stroke();
+
+      // Lotus/diamond inlay on the outer band.
+      const r = 428;
+      const px = c + ca * r;
+      const py = c + sa * r;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(a + Math.PI / 4);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 213, 126, 0.85)' : 'rgba(84, 42, 20, 0.8)';
+      ctx.fillRect(-11, -11, 22, 22);
+      ctx.strokeStyle = 'rgba(255, 235, 180, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-15, -15, 30, 30);
+      ctx.restore();
     }
-    ctx.fillStyle = 'rgba(255, 224, 150, 0.85)';
+
+    // Central chakra medallion: 8-petal lotus + 12-point solar disc.
+    ctx.fillStyle = 'rgba(255, 214, 128, 0.28)';
+    ctx.beginPath();
+    ctx.arc(c, c, 92, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#5c3017';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.arc(c, c, 92, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#ffe19a';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(c, c, 82, 0, Math.PI * 2);
+    ctx.stroke();
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2;
-      const r = 196;
+      ctx.save();
+      ctx.translate(c, c);
+      ctx.rotate(a);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 228, 156, 0.86)' : 'rgba(122, 62, 26, 0.8)';
       ctx.beginPath();
-      ctx.arc(size / 2 + Math.cos(a) * r, size / 2 + Math.sin(a) * r, 7, 0, Math.PI * 2);
+      ctx.ellipse(i % 2 === 0 ? 52 : 40, 0, 26, 9, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
     }
+    ctx.fillStyle = '#ffd880';
+    ctx.beginPath();
+    ctx.arc(c, c, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#6f3b19';
+    ctx.beginPath();
+    ctx.arc(c, c, 7, 0, Math.PI * 2);
+    ctx.fill();
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 8;
   return assets.trackGenerated(tex);
 }
 
@@ -415,17 +537,28 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
 
   // ---------- Ground & Golden Temple Plaza ----------
   const sandstoneTex = createSandstoneTexture(assets);
+  const sandstoneNormal = createSandstoneNormalTexture(assets);
   const plazaTex = createPlazaTexture(assets);
   const floorMat = assets.trackGenerated(
-    new THREE.MeshStandardMaterial({ map: sandstoneTex, color: 0xffffff, roughness: 0.94, metalness: 0.02 }),
+    new THREE.MeshStandardMaterial({
+      map: sandstoneTex,
+      normalMap: sandstoneNormal,
+      normalScale: new THREE.Vector2(0.9, 0.9),
+      color: 0xffffff,
+      roughness: 0.86,
+      metalness: 0.03,
+    }),
   );
   const plazaMat = assets.trackGenerated(
     new THREE.MeshStandardMaterial({
       map: plazaTex,
-      roughness: 0.58,
-      metalness: 0.22,
-      emissive: 0x3d2408,
-      emissiveIntensity: 0.55,
+      bumpMap: plazaTex,
+      bumpScale: 0.06,
+      roughness: 0.56,
+      metalness: 0.2,
+      emissive: 0x2a1706,
+      emissiveMap: plazaTex,
+      emissiveIntensity: 0.16,
     }),
   );
   const goldMat = assets.trackGenerated(
@@ -442,23 +575,25 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   // normal map (no removed Water2/Refractor addons; no extra render pass).
   const waterMat = assets.trackGenerated(
     new THREE.MeshPhysicalMaterial({
-      color: 0x1f8fd0,
-      roughness: 0.06,
-      metalness: 0.18,
+      color: 0x1c86aa,
+      roughness: 0.08,
+      metalness: 0.16,
       normalMap: waterTex,
-      normalScale: new THREE.Vector2(1.45, 1.45),
+      normalScale: new THREE.Vector2(1.35, 1.35),
       transparent: true,
-      opacity: 0.86,
+      opacity: 0.88,
       clearcoat: 1.0,
       clearcoatRoughness: 0.06,
-      specularIntensity: 1.2,
-      envMapIntensity: 1.55,
-      emissive: 0x083652,
-      emissiveIntensity: 0.55,
+      specularIntensity: 1.15,
+      envMapIntensity: 1.4,
+      emissive: 0x063242,
+      emissiveIntensity: 0.4,
     }),
   );
   wetMaterials.push(floorMat, plazaMat, waterMat);
-  const glowMat = assets.trackGenerated(new THREE.MeshBasicMaterial({ color: 0x5fd8ff }));
+  const glowMat = assets.trackGenerated(
+    new THREE.MeshBasicMaterial({ color: 0xd6f2ff, transparent: true, opacity: 0.5, depthWrite: false }),
+  );
 
   const groundGeo = assets.trackGenerated(new THREE.CylinderGeometry(60, 60, 0.5, 48));
   const ground = new THREE.Mesh(groundGeo, floorMat);
@@ -967,16 +1102,16 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     new THREE.MeshBasicMaterial({
       map: hazeTex,
       transparent: true,
-      opacity: 0.6,
+      opacity: 0.55,
       depthWrite: false,
       side: THREE.BackSide,
       toneMapped: false,
       fog: false,
     }),
   );
-  const hazeGeo = assets.trackGenerated(new THREE.CylinderGeometry(72, 72, 34, 32, 1, true));
+  const hazeGeo = assets.trackGenerated(new THREE.CylinderGeometry(86, 86, 30, 32, 1, true));
   const horizonHaze = new THREE.Mesh(hazeGeo, hazeMat);
-  horizonHaze.position.y = 14;
+  horizonHaze.position.y = 13;
   horizonHaze.renderOrder = -1;
   horizonHaze.name = 'horizon_haze';
   group.add(horizonHaze);

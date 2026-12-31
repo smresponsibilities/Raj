@@ -72,6 +72,45 @@ jobs:
         shell: bash
         run: node scripts/build-audit-page.mjs --out audit-dist --reports audit-dist/reports --sheets artifacts/asset-sheets
 
+      - name: Verify V4 visual gates (6 live camera angles + zero-overlap + anti-grey-void evidence)
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          const dir = 'audit-dist/reports';
+          if (!fs.existsSync(dir)) { console.error('audit-dist/reports missing'); process.exit(1); }
+          const reports = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+          const shots = reports.flatMap((r) => (r.shots || []).map((s) => ({ ...s, project: r.project })));
+          const need = [
+            'live-angle-behind-shoulder',
+            'live-angle-hero-vs-boss-low',
+            'live-angle-side-combat',
+            'live-angle-city-skyline',
+            'live-angle-portrait-390x844',
+            'live-angle-landscape-844x390',
+          ];
+          const missing = need.filter((id) => !shots.some((s) => s.id === id && s.project.startsWith('v4-gates-') && s.pass));
+          if (missing.length) { console.error('Missing/failed V4 live-angle captures: ' + missing.join(', ')); process.exit(1); }
+          const gateReports = reports.filter((r) => String(r.project || '').startsWith('v4-gates-'));
+          if (gateReports.length < 2) { console.error('Expected V4 gate reports for desktop + mobile, got ' + gateReports.length); process.exit(1); }
+          for (const r of gateReports) {
+            const failed = (r.shots || []).filter((s) => !s.pass);
+            if (failed.length) { console.error('Failed V4 gate shots in ' + r.project + ': ' + failed.map((s) => s.id + ':' + (s.issues || []).join(';')).join(' | ')); process.exit(1); }
+          }
+          for (const f of ['audit-dist/v4-gates-desktop-gates.json', 'audit-dist/v4-gates-mobile-gates.json']) {
+            if (!fs.existsSync(f)) { console.error('Missing V4 gate evidence: ' + f); process.exit(1); }
+            const g = JSON.parse(fs.readFileSync(f, 'utf8'));
+            const hud = g.hud || {};
+            if (!hud.portrait || !hud.landscape) { console.error('Missing HUD zero-overlap evidence in ' + f); process.exit(1); }
+            if ((hud.portrait.overlaps || []).length || (hud.landscape.overlaps || []).length) { console.error('HUD overlap recorded in ' + f); process.exit(1); }
+            if (!g.pixelStats || !g.camera) { console.error('Missing pixel/camera evidence in ' + f); process.exit(1); }
+          }
+          console.log('V4 VISUAL GATES PASS: 6 live angles captured, HUD zero-overlap, camera pitch, grounding and pixel structure verified.');
+          NODE
+
       - name: Upload visual audit gallery
         if: always()
         uses: actions/upload-artifact@v4
@@ -84,6 +123,7 @@ jobs:
             audit-dist/audit-report.json
             audit-dist/reports/**
             audit-dist/shots/**
+            audit-dist/*-gates.json
 
       - name: Upload Playwright evidence
         if: always()

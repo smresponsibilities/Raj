@@ -125,20 +125,41 @@ def _tile_pattern(pattern, u, v, base, accent, seed, roughness, metallic, emissi
     emis = np.zeros_like(u, dtype=np.float32)
     n_strength = 1.0
 
-    if pattern == "skin":
-        albedo = _mix(base, accent, np.clip((n_big - 0.56) * 1.4, 0.0, 0.35))
-        albedo = np.clip(albedo * (0.94 + 0.12 * n_med[..., None]), 0.0, 1.0)
-        rough = rough + (n_fine - 0.5) * 0.14
-        height = 0.5 + (n_fine - 0.5) * 0.22 + (n_med - 0.5) * 0.10
+    if pattern in ("skin", "cel"):
+        # Stylized cel-shaded skin: clean broad form shading, zero waffle noise.
+        band = _smoothstep(0.30, 0.72, n_big)
+        albedo = base[None, None, :] * (0.88 + 0.16 * band[..., None])
+        rim = _smoothstep(0.78, 0.98, n_big)
+        albedo = _mix(albedo, accent[None, None, :], rim * 0.35)
+        albedo = _mix(albedo, base[None, None, :] * 0.86, np.clip((0.35 - n_med) * 0.4, 0.0, 0.12))
+        albedo = np.clip(albedo, 0.0, 1.0)
+        rough = np.full_like(u, float(roughness), dtype=np.float32) + (n_med - 0.5) * 0.04
+        height = 0.5 + (band - 0.5) * 0.05
+        n_strength = 0.35
+
+    elif pattern == "hair":
+        # Crisp stylized hair locks: long smooth strands + polished highlight band.
+        strands = 0.5 + 0.5 * np.sin(u * TAU * 7.0 + 0.35 * np.sin(v * TAU))
+        ridge = _smoothstep(0.45, 0.92, strands)
+        highlight = _smoothstep(0.80, 1.0, strands) * np.exp(-((v - 0.62) / 0.24) ** 2)
+        albedo = base[None, None, :] * (0.80 + 0.26 * ridge[..., None])
+        albedo = _mix(albedo, accent[None, None, :], np.clip(ridge * 0.35 + highlight * 0.55, 0.0, 0.85))
+        albedo = np.clip(albedo, 0.0, 1.0)
+        rough = np.clip(rough - highlight * 0.18 + (1.0 - ridge) * 0.08, 0.12, 0.95)
+        metal = np.clip(metal + highlight * 0.15, 0.0, 1.0)
+        height = 0.5 + ridge * 0.12
+        n_strength = 0.55
 
     elif pattern == "fabric":
-        weave_x = np.sin(u * TAU * 18.0)
-        weave_y = np.sin(v * TAU * 18.0)
-        weave = weave_x * weave_y
-        albedo = np.clip(base[None, None, :] * (0.88 + 0.07 * weave[..., None] + 0.10 * (n_big[..., None] - 0.5)), 0.0, 1.0)
-        albedo = _mix(albedo, accent[None, None, :] * 0.65, np.clip((n_med - 0.72) * 1.5, 0.0, 0.25))
-        rough = np.clip(rough + 0.06 * weave + (n_fine - 0.5) * 0.08, 0.25, 1.0)
-        height = 0.5 + 0.14 * weave + 0.08 * (n_fine - 0.5)
+        folds = np.sin(u * TAU * 3.0 + 0.35 * np.sin(v * TAU))
+        fu = np.mod(u * 2.0, 1.0)
+        seam_u = 1.0 - _smoothstep(0.0, 0.025, np.minimum(fu, 1.0 - fu))
+        albedo = base[None, None, :] * (0.93 + 0.07 * folds[..., None] + 0.05 * (n_big[..., None] - 0.5))
+        albedo = _mix(albedo, accent[None, None, :], np.clip(seam_u * 0.4, 0.0, 0.35))
+        albedo = np.clip(albedo, 0.0, 1.0)
+        rough = np.clip(rough + (n_med - 0.5) * 0.05, 0.35, 1.0)
+        height = 0.5 + 0.06 * folds
+        n_strength = 0.35
 
     elif pattern == "stripes":
         count = 8.0
@@ -159,11 +180,13 @@ def _tile_pattern(pattern, u, v, base, accent, seed, roughness, metallic, emissi
         rough = np.clip(rough + (n_fine - 0.5) * 0.15, 0.25, 1.0)
 
     elif pattern == "leather":
-        pores = value_noise(u, v, 42, 42, seed + 4.2)
-        albedo = _mix(base, accent, np.clip((n_big - 0.55) * 1.1, 0.0, 0.4))
-        albedo = np.clip(albedo * (0.85 + 0.25 * n_med[..., None]) - (pores[..., None] > 0.86) * 0.10, 0.0, 1.0)
-        rough = np.clip(rough + (n_med - 0.5) * 0.22, 0.2, 0.95)
-        height = 0.5 + 0.25 * (n_med - 0.5) - (pores > 0.86) * 0.22
+        # Smooth stylized leather: soft grain, crisp dark edge, no heavy pores.
+        grain = _smoothstep(0.35, 0.75, n_big)
+        albedo = _mix(base, accent, grain * 0.30)
+        albedo = np.clip(albedo * (0.92 + 0.12 * grain[..., None]), 0.0, 1.0)
+        rough = np.clip(rough + (n_med - 0.5) * 0.08, 0.2, 0.95)
+        height = 0.5 + (grain - 0.5) * 0.10
+        n_strength = 0.45
 
     elif pattern == "scales":
         rim, dome = _scale_pattern(u, v, 7, 8)
@@ -179,26 +202,26 @@ def _tile_pattern(pattern, u, v, base, accent, seed, roughness, metallic, emissi
 
     elif pattern == "rock":
         cracks = _crack_mask(u, v, seed)
-        facet = _smoothstep(0.35, 0.65, n_big)
-        albedo = _mix(base * 0.55, accent * 0.9, facet * 0.65)
-        albedo = np.clip(albedo * (0.82 + 0.28 * n_med[..., None]), 0.0, 1.0)
-        albedo = _mix(albedo, dark, cracks * 0.65)
-        height = 0.25 + facet * 0.25 + n_med * 0.18 - cracks * 0.20
-        rough = np.clip(rough + (facet - 0.5) * 0.25, 0.25, 0.98)
+        facet = _smoothstep(0.42, 0.58, n_big)
+        albedo = _mix(base * 0.82, accent * 0.92, facet * 0.45)
+        albedo = np.clip(albedo * (0.94 + 0.10 * n_big[..., None]), 0.0, 1.0)
+        albedo = _mix(albedo, dark, cracks * 0.55)
+        height = 0.5 + (facet - 0.5) * 0.16 - cracks * 0.12
+        rough = np.clip(rough + (facet - 0.5) * 0.14, 0.25, 0.98)
+        n_strength = 0.9
         if emission_color is not None:
             albedo = _mix(albedo, emission_color[None, None, :], cracks * 0.85)
             emis = np.clip(cracks * (0.72 + 0.28 * n_med), 0.0, 1.0)
             rough = np.clip(rough - cracks * 0.2, 0.15, 1.0)
-        n_strength = 2.2
 
     elif pattern == "obsidian":
         ridge = np.abs(fbm(u, v, 5, seed, octaves=3) - 0.5) * 2.0
-        facet = _smoothstep(0.12, 0.42, ridge)
-        albedo = _mix(base * 0.45, accent * 0.85, facet * 0.40)
-        albedo = np.clip(albedo * (0.82 + 0.30 * n_med[..., None]), 0.0, 1.0)
-        rough = np.clip(rough + (facet - 0.5) * 0.18, 0.2, 0.88)
-        height = 0.45 + facet * 0.22 + n_med * 0.10
-        n_strength = 1.6
+        facet = _smoothstep(0.18, 0.46, ridge)
+        albedo = _mix(base * 0.80, accent * 0.92, facet * 0.35)
+        albedo = np.clip(albedo * (0.92 + 0.14 * facet[..., None]), 0.0, 1.0)
+        rough = np.clip(rough + (facet - 0.5) * 0.12, 0.2, 0.88)
+        height = 0.5 + (facet - 0.5) * 0.12
+        n_strength = 0.8
         cracks = _crack_mask(u, v, seed + 3.1, freq=4)
         if emission_color is not None:
             emis = cracks * 0.95
@@ -222,26 +245,27 @@ def _tile_pattern(pattern, u, v, base, accent, seed, roughness, metallic, emissi
         rough = np.full_like(u, 0.35)
 
     elif pattern in ("metal", "gold"):
-        streak_local = fbm(u, v, 8, seed, octaves=3, stretch_x=0.18, stretch_y=1.0)
-        scratches = 1.0 - _smoothstep(0.0, 0.08, np.abs(n_fine - 0.5))
-        albedo = np.clip(base[None, None, :] * (0.74 + 0.42 * streak_local[..., None]), 0.0, 1.0)
-        albedo = _mix(albedo, accent, np.clip((n_big - 0.58) * 0.8 + scratches * 0.12, 0.0, 0.55))
-        albedo = _mix(albedo, dark, scratches * 0.35)
-        rough = np.clip(rough + (streak_local - 0.5) * 0.22, 0.06, 0.95)
-        height = 0.5 + (streak_local - 0.5) * 0.20 - scratches * 0.18
-        n_strength = 1.3
+        # Clean polished stylized metal with a bright cel highlight band.
+        polish = _smoothstep(0.30, 0.72, n_big)
+        band = np.exp(-((u + v - 0.85) / 0.22) ** 2)
+        albedo = base[None, None, :] * (0.84 + 0.20 * polish[..., None])
+        albedo = _mix(albedo, accent[None, None, :], np.clip(polish * 0.35 + band * 0.45, 0.0, 0.85))
+        albedo = np.clip(albedo, 0.0, 1.0)
+        rough = np.clip(rough + (polish - 0.5) * 0.10, 0.06, 0.95)
+        height = 0.5 + (polish - 0.5) * 0.06
+        n_strength = 0.45
 
     elif pattern == "ornate_metal":
-        streak_local = fbm(u, v, 8, seed, octaves=3, stretch_x=0.2, stretch_y=1.0)
+        polish = _smoothstep(0.30, 0.72, n_big)
         swirl = np.sin(u * TAU * 6.0 + 0.6 * np.sin(v * TAU * 4.0)) + np.sin(v * TAU * 6.0 + 0.6 * np.cos(u * TAU * 4.0))
         filigree = _smoothstep(0.55, 0.95, swirl)
-        albedo = np.clip(base[None, None, :] * (0.78 + 0.34 * streak_local[..., None]), 0.0, 1.0)
-        albedo = _mix(albedo, accent, filigree * 0.85)
-        albedo = _mix(albedo, dark, (1.0 - filigree) * 0.35)
-        rough = np.clip(rough + (1.0 - filigree) * 0.18, 0.08, 0.9)
-        metal = np.clip(metal - (1.0 - filigree) * 0.25, 0.0, 1.0)
-        height = 0.42 + filigree * 0.34 + streak_local * 0.08
-        n_strength = 1.8
+        albedo = base[None, None, :] * (0.86 + 0.18 * polish[..., None])
+        albedo = _mix(albedo, accent[None, None, :], filigree * 0.85)
+        albedo = _mix(albedo, dark, (1.0 - filigree) * 0.28)
+        rough = np.clip(rough + (1.0 - filigree) * 0.12, 0.08, 0.9)
+        metal = np.clip(metal - (1.0 - filigree) * 0.18, 0.0, 1.0)
+        height = 0.45 + filigree * 0.28
+        n_strength = 1.0
 
     elif pattern in ("sandstone", "stone"):
         grain = fbm(u, v, 16, seed + 9.1, octaves=3)
@@ -412,13 +436,12 @@ def _tile_pattern(pattern, u, v, base, accent, seed, roughness, metallic, emissi
             rough = np.clip(rough + (wisp - 0.5) * 0.25, 0.25, 0.95)
             height = 0.5 + (wisp - 0.5) * 0.2
         elif pattern == "cloth":
-            folds = np.sin(u * TAU * 5.0 + (n_big - 0.5) * 4.0)
-            soft = fbm(u, v, 6, seed + 1.7, octaves=3, stretch_y=2.0)
-            albedo = _mix(base * 0.86, base, np.clip(0.5 + 0.20 * folds + 0.30 * (soft - 0.5), 0.0, 1.0))
-            albedo = _mix(albedo, accent, np.clip((n_big - 0.64) * 0.8, 0.0, 0.35))
-            rough = np.clip(rough + (n_med - 0.5) * 0.12, 0.35, 1.0)
-            height = 0.5 + 0.10 * folds + 0.10 * (soft - 0.5)
-            n_strength = 1.2
+            folds = np.sin(u * TAU * 4.0 + (n_big - 0.5) * 3.0)
+            albedo = _mix(base * 0.88, base * 1.04, np.clip(0.5 + 0.28 * folds + 0.18 * (n_big - 0.5), 0.0, 1.0))
+            albedo = _mix(albedo, accent, np.clip((n_big - 0.70) * 0.8, 0.0, 0.25))
+            rough = np.clip(rough + (n_med - 0.5) * 0.05, 0.35, 1.0)
+            height = 0.5 + 0.07 * folds
+            n_strength = 0.4
         elif pattern == "teeth":
             albedo = _mix(base, accent, np.clip((v - 0.55) * 1.2 + (n_med - 0.5) * 0.5, 0.0, 0.75))
             albedo = np.clip(albedo * (0.92 + 0.12 * n_fine[..., None]), 0.0, 1.0)
@@ -437,9 +460,13 @@ def _tile_pattern(pattern, u, v, base, accent, seed, roughness, metallic, emissi
             height = 0.5 + (n_aura - 0.5) * 0.15
 
     else:
-        # Generic procedural fallback: blended noise using base and accent.
-        albedo = _mix(base, accent, np.clip((n_big - 0.35) * 0.85, 0.0, 0.85))
-        albedo = np.clip(albedo * (0.85 + 0.25 * n_med[..., None]), 0.0, 1.0)
+        # Crisp stylized fallback: flat base + clean broad gradient, no mottled noise.
+        band = _smoothstep(0.28, 0.74, n_big)
+        albedo = base[None, None, :] * (0.88 + 0.16 * band[..., None])
+        albedo = _mix(albedo, accent[None, None, :], _smoothstep(0.80, 0.98, n_big) * 0.35)
+        albedo = np.clip(albedo, 0.0, 1.0)
+        height = 0.5 + (band - 0.5) * 0.06
+        n_strength = 0.35
 
     rough = np.clip(rough, 0.04, 1.0).astype(np.float32)
     metal = np.clip(metal, 0.0, 1.0).astype(np.float32)
@@ -533,7 +560,7 @@ class AtlasMaterial:
 
             # Normal map from height.
             gy, gx = np.gradient(h_tile.astype(np.float32))
-            strength = float(info.get("normal_strength", 2.6)) * n_strength
+            strength = float(info.get("normal_strength", 1.2)) * n_strength
             nx = -gx * ts * strength * 0.035
             ny = -gy * ts * strength * 0.035
             nz = np.ones_like(nx)

@@ -217,17 +217,17 @@ jobs:
           set -euo pipefail
           node scripts/validate-lods.mjs | tee artifacts/gate-c-lods.txt
 
-      - name: Render 4-view orthographic studio contact sheets
+      - name: Render 6-angle character turnarounds and city contact sheets
         shell: bash
         run: |
           set -euo pipefail
           export LIBGL_ALWAYS_SOFTWARE=1
           mkdir -p artifacts/asset-sheets
           for id in $CHARACTER_IDS; do
-            echo "::group::Contact sheet ${id}"
+            echo "::group::Turnaround sheet ${id}"
             xvfb-run -a -s "-screen 0 2560x1600x24" "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
               --python tools/blender/lib/render_qa.py -- \
-              --glb "build/raw/${id}.glb" --out "artifacts/asset-sheets/${id}.png" --label "$id" --engine auto
+              --glb "build/raw/${id}.glb" --out "artifacts/asset-sheets/${id}.png" --label "$id" --engine auto --turnaround
             echo "::endgroup::"
           done
           for id in $CITY_IDS; do

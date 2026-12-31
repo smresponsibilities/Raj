@@ -143,6 +143,7 @@ export class Hud {
   private lastBeltState: BeltWheelState | null = null;
   private bossIntroOpen = false;
   private beltAngleHandler: ((ev: PointerEvent) => void) | null = null;
+  private missionBannerTimer = 0;
 
   constructor(hudRoot: HTMLElement, uiRoot: HTMLElement, callbacks: HudCallbacks) {
     this.hudRoot = hudRoot;
@@ -167,12 +168,13 @@ export class Hud {
     this.hudRoot.innerHTML = `
       <div class="hud">
         <div class="hud-vignette"></div>
-        <div class="hud-cluster hero-cluster glass">
+        <div class="hud-cluster hero-cluster glass" data-ref="player-hud">
           <div class="hero-portrait" data-ref="hero-glyph">R</div>
           <div class="hero-info">
             <div class="hero-name-row">
               <span class="hero-name" data-ref="hero-name">Raj</span>
               <span class="hero-tag" data-ref="hero-tag">Mystic</span>
+              <span class="style-rank" data-ref="style-rank" data-rank="D">STYLE D</span>
             </div>
             <div class="meter hp-meter"><div class="meter-fill hp-fill" data-ref="hp-fill"></div></div>
             <div class="meter energy-meter"><div class="meter-fill energy-fill" data-ref="energy-fill"></div></div>
@@ -183,11 +185,6 @@ export class Hud {
             </div>
             <div class="canon-timer" data-ref="canon-timer"><div class="canon-timer-fill" data-ref="canon-timer-fill"></div><span class="canon-timer-label" data-ref="canon-timer-label"></span></div>
           </div>
-        </div>
-
-        <div class="hud-cluster objective-cluster glass">
-          <div class="mission-title" data-ref="mission-title">Mystic City</div>
-          <div class="mission-sub" data-ref="mission-sub">Awaiting your command</div>
         </div>
 
         <div class="hud-cluster boss-cluster glass" data-ref="boss-cluster">
@@ -202,10 +199,19 @@ export class Hud {
           </div>
         </div>
 
-        <div class="hud-cluster radar-cluster glass">
-          <canvas class="radar-canvas" width="264" height="264" data-ref="radar"></canvas>
-          <div class="radar-meta" data-ref="radar-meta">Golden Temple Plaza</div>
-          <div class="master-badge is-off" data-ref="master-badge">Master Control</div>
+        <div class="right-rail" data-ref="right-rail">
+          <button class="drawer-toggle" type="button" data-ref="drawer-toggle" aria-label="Utility menu" aria-expanded="false">≡</button>
+          <div class="hud-cluster radar-cluster glass" data-ref="radar-cluster">
+            <canvas class="radar-canvas" width="264" height="264" data-ref="radar"></canvas>
+            <div class="radar-meta" data-ref="radar-meta">Golden Temple Plaza</div>
+            <div class="master-badge is-off" data-ref="master-badge">Master Control</div>
+          </div>
+          <div class="utility-drawer glass" data-ref="utility-drawer">
+            <button class="drawer-item" type="button" data-drawer="menu">Menu<span>Pause &amp; options</span></button>
+            <button class="drawer-item" type="button" data-drawer="photo">Photo / Shorts<span>Director mode</span></button>
+            <button class="drawer-item" type="button" data-drawer="quests">Quests<span>Side trials</span></button>
+            <button class="drawer-item" type="button" data-drawer="settings">Settings<span>World &amp; belt</span></button>
+          </div>
         </div>
 
         <div class="combo-cluster" data-ref="combo-cluster">
@@ -244,7 +250,13 @@ export class Hud {
         </div>
 
         <div class="damage-layer" data-ref="damage-layer"></div>
-        <div class="toast-stack" data-ref="toast-stack"></div>
+        <div class="notification-band" data-ref="notification-band">
+          <div class="mission-banner" data-ref="mission-banner">
+            <span class="mission-title" data-ref="mission-title">Mystic City</span>
+            <span class="mission-sub" data-ref="mission-sub">Awaiting your command</span>
+          </div>
+          <div class="toast-stack" data-ref="toast-stack"></div>
+        </div>
 
         <div class="belt-overlay" data-ref="belt-overlay">
           <div class="time-dilation-badge">Time Dilation · 0.25×</div>
@@ -273,23 +285,16 @@ export class Hud {
           <div class="joystick-zone" data-ref="joystick">
             <div class="joystick-knob" data-ref="joystick-knob"></div>
           </div>
-          <div class="touch-actions">
-            <button class="touch-btn touch-primary" type="button" data-touch="attack1" data-slot="attack1"><span>Strike</span><span class="touch-key">J</span></button>
-            <button class="touch-btn" type="button" data-touch="jump"><span>Jump</span><span class="touch-key">SPACE</span></button>
-            <button class="touch-btn" type="button" data-touch="attack2" data-slot="attack2"><span>Heavy</span><span class="touch-key">K</span></button>
-            <button class="touch-btn touch-belt" type="button" data-touch="belt"><span>Belt</span><span class="touch-key">Q</span></button>
-            <button class="touch-btn" type="button" data-touch="special" data-slot="special"><span>Special</span><span class="touch-key">F</span></button>
-            <button class="touch-btn" type="button" data-touch="ultimate" data-slot="ultimate"><span>Ultimate</span><span class="touch-key">R</span></button>
-            <button class="touch-btn" type="button" data-touch="dash"><span>Dash</span><span class="touch-key">E</span></button>
-            <button class="touch-btn" type="button" data-touch="traversal"><span>Flight / Form</span><span class="touch-key">G</span></button>
-            <button class="touch-btn" type="button" data-touch="sprint"><span>Sprint</span><span class="touch-key">⇧</span></button>
-            <button class="touch-btn" type="button" data-touch="pause"><span>Menu</span><span class="touch-key">☰</span></button>
-            <button class="touch-btn" type="button" data-touch="lockOn"><span>Lock-On</span><span class="touch-key">F</span></button>
-            <button class="touch-btn" type="button" data-touch="dodge"><span>Dodge</span><span class="touch-key">CTRL</span></button>
-            <button class="touch-btn" type="button" data-touch="guard"><span>Guard</span><span class="touch-key">X</span></button>
-            <button class="touch-btn touch-ascend" type="button" data-touch="ascend"><span>Ascend</span><span class="touch-key">U</span></button>
-            <button class="touch-btn" type="button" data-touch="photo"><span>Photo</span><span class="touch-key">P</span></button>
-            <button class="touch-btn" type="button" data-touch="quests"><span>Quests</span><span class="touch-key">Q★</span></button>
+          <div class="touch-actions" data-ref="touch-actions">
+            <button class="touch-btn touch-util touch-belt" type="button" data-touch="belt" aria-label="Mystical Belt"><span class="t-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3"/></svg></span><span class="touch-label">Belt</span></button>
+            <button class="touch-btn touch-util" type="button" data-touch="lockOn" aria-label="Lock on"><span class="t-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.8"/><path d="M12 5V2M12 22v-3M5 12H2M22 12h-3"/></svg></span><span class="touch-label">Lock</span></button>
+            <button class="touch-btn touch-util touch-ascend" type="button" data-touch="ascend" aria-label="Ascend"><span class="t-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/><path d="M6 19l6-6 6 6"/></svg></span><span class="touch-label">Ascend</span></button>
+            <button class="touch-btn touch-primary" type="button" data-touch="attack1" data-slot="attack1" aria-label="Strike"><span class="t-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5"/><path d="M13 5h6v6"/><path d="M5 13l6 6"/></svg></span><span class="touch-label">Strike</span></button>
+            <button class="touch-btn touch-arc" type="button" data-touch="attack2" data-slot="attack2" aria-label="Heavy"><span class="t-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l8-8"/><path d="M11 4l9 9-3 3-9-9z"/></svg></span><span class="touch-label">Heavy</span></button>
+            <button class="touch-btn touch-arc" type="button" data-touch="special" data-slot="special" aria-label="Special"><span class="t-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6L20 11l-5.8 2.2L12 20l-2.2-6.8L4 11l5.8-2z"/></svg></span><span class="touch-label">Special</span></button>
+            <button class="touch-btn touch-arc" type="button" data-touch="ultimate" data-slot="ultimate" aria-label="Ultimate"><span class="t-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/><circle cx="12" cy="12" r="2.2"/></svg></span><span class="touch-label">Ultimate</span></button>
+            <button class="touch-btn touch-arc" type="button" data-touch="dodge" aria-label="Tap to dodge, hold to guard"><span class="t-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6"/><path d="M13 6l6 6-6 6"/></svg></span><span class="touch-label">Dodge</span></button>
+            <button class="touch-btn touch-arc" type="button" data-touch="jump" data-ref="touch-jump" aria-label="Jump or hold to fly"><span class="t-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5"/><path d="M6 11l6-6 6 6"/></svg></span><span class="touch-label">Jump</span></button>
           </div>
         </div>
       </div>
@@ -297,6 +302,8 @@ export class Hud {
     this.refs.heroGlyph = this.q('[data-ref="hero-glyph"]');
     this.refs.heroName = this.q('[data-ref="hero-name"]');
     this.refs.heroTag = this.q('[data-ref="hero-tag"]');
+    this.refs.styleRank = this.q('[data-ref="style-rank"]');
+    this.refs.playerHud = this.q('[data-ref="player-hud"]');
     this.refs.hpFill = this.q('[data-ref="hp-fill"]');
     this.refs.energyFill = this.q('[data-ref="energy-fill"]');
     this.refs.hpText = this.q('[data-ref="hp-text"]');
@@ -342,7 +349,38 @@ export class Hud {
     this.refs.questFill = this.q('[data-ref="quest-fill"]');
     this.refs.quickActions = this.q('[data-ref="quick-actions"]');
     this.refs.ascendBtn = this.q('[data-ref="ascend-btn"]');
+    this.refs.missionBanner = this.q('[data-ref="mission-banner"]');
+    this.refs.drawerToggle = this.q('[data-ref="drawer-toggle"]');
+    this.refs.utilityDrawer = this.q('[data-ref="utility-drawer"]');
+    this.refs.touchActions = this.q('[data-ref="touch-actions"]');
+    this.refs.touchJump = this.q('[data-ref="touch-jump"]');
     this.refs.introSkip.style.pointerEvents = 'auto';
+
+    // Collapsed utility drawer (Menu / Photo / Quests / Settings) — never clutters combat.
+    this.refs.drawerToggle.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.toggleUtilityDrawer(!this.refs.utilityDrawer.classList.contains('is-open'));
+    });
+    for (const item of Array.from(this.hudRoot.querySelectorAll('.drawer-item'))) {
+      item.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const action = (item as HTMLElement).dataset.drawer ?? '';
+        this.toggleUtilityDrawer(false);
+        if (action === 'menu') {
+          this.callbacks.onVirtual('pause', true);
+          window.setTimeout(() => this.callbacks.onVirtual('pause', false), 80);
+        } else if (action === 'photo') {
+          this.callbacks.onVirtual('photo', true);
+          window.setTimeout(() => this.callbacks.onVirtual('photo', false), 80);
+        } else if (action === 'quests') {
+          this.callbacks.onOpenQuests();
+        } else if (action === 'settings') {
+          this.showSettings(true, this.settingsState);
+        }
+      });
+    }
 
     for (const btn of Array.from(this.hudRoot.querySelectorAll('.quick-btn'))) {
       const el = btn as HTMLButtonElement;
@@ -776,6 +814,12 @@ export class Hud {
     return { kind: typedKind, id: id || fallbackId, ascended: Boolean(check?.checked) };
   }
 
+  private toggleUtilityDrawer(open: boolean): void {
+    this.refs.utilityDrawer.classList.toggle('is-open', open);
+    this.refs.drawerToggle.classList.toggle('is-active', open);
+    this.refs.drawerToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
   private bindTouchControls(): void {
     const joystick = this.refs.joystick;
     const knob = this.refs.joystickKnob;
@@ -783,6 +827,13 @@ export class Hud {
     let centerX = 0;
     let centerY = 0;
     let radius = 44;
+    let sprinting = false;
+    const setSprint = (on: boolean): void => {
+      if (on === sprinting) return;
+      sprinting = on;
+      joystick.classList.toggle('is-sprinting', on);
+      this.callbacks.onVirtual('sprint', on);
+    };
     const update = (ev: PointerEvent): void => {
       const dx = ev.clientX - centerX;
       const dy = ev.clientY - centerY;
@@ -792,6 +843,8 @@ export class Hud {
       const ny = len > 0.001 ? (dy / len) * (clamped / radius) : 0;
       knob.style.transform = `translate(${nx * radius}px, ${ny * radius}px)`;
       this.callbacks.onJoystick(nx, -ny);
+      // Push past 80% radius to auto-sprint (no separate Sprint button).
+      setSprint(Math.hypot(nx, ny) >= 0.8);
     };
     joystick.addEventListener('pointerdown', (ev) => {
       activeId = ev.pointerId;
@@ -812,24 +865,47 @@ export class Hud {
       if (activeId !== ev.pointerId) return;
       activeId = null;
       knob.style.transform = 'translate(0px, 0px)';
+      setSprint(false);
       this.callbacks.onJoystick(0, 0);
     };
     joystick.addEventListener('pointerup', endJoy);
     joystick.addEventListener('pointercancel', endJoy);
 
+    const abilitySlots = new Set(['attack1', 'attack2', 'special', 'ultimate']);
     for (const btn of Array.from(this.hudRoot.querySelectorAll('.touch-btn'))) {
       const el = btn as HTMLButtonElement;
       const action = el.dataset.touch as string;
+      let holdTimer = 0;
+      let longFired = false;
+      let guardFired = false;
+      const pulse = (a: GameAction): void => {
+        this.callbacks.onVirtual(a, true);
+        window.setTimeout(() => this.callbacks.onVirtual(a, false), 70);
+      };
       const down = (ev: PointerEvent): void => {
         ev.preventDefault();
         ev.stopPropagation();
         el.classList.add('is-held');
-        if (action === 'quests') {
-          this.callbacks.onOpenQuests();
-        } else if (action === 'attack1' || action === 'attack2' || action === 'special' || action === 'ultimate') {
-          this.callbacks.onAbility(action);
-        } else if (action === 'sprint') {
-          this.callbacks.onVirtual('sprint', true);
+        longFired = false;
+        guardFired = false;
+        if (abilitySlots.has(action)) {
+          this.callbacks.onAbility(action as MoveSlot);
+        } else if (action === 'dodge') {
+          // Tap = dodge; hold = guard (with perfect-parry window).
+          holdTimer = window.setTimeout(() => {
+            guardFired = true;
+            el.classList.add('is-guard');
+            this.callbacks.onVirtual('guard', true);
+          }, 240);
+        } else if (action === 'jump') {
+          // Hold = flight / form traversal (Kaka, Mayur, Bhasma hover/fly), tap = jump.
+          this.callbacks.onVirtual('jump', true);
+          holdTimer = window.setTimeout(() => {
+            longFired = true;
+            this.callbacks.onVirtual('traversal', true);
+          }, 300);
+        } else if (action === 'belt') {
+          this.callbacks.onVirtual('belt', true);
         } else {
           this.callbacks.onVirtual(action as GameAction, true);
         }
@@ -843,8 +919,19 @@ export class Hud {
         ev.preventDefault();
         ev.stopPropagation();
         el.classList.remove('is-held');
-        if (action === 'sprint') this.callbacks.onVirtual('sprint', false);
-        else if (action !== 'quests' && action !== 'attack1' && action !== 'attack2' && action !== 'special' && action !== 'ultimate') {
+        el.classList.remove('is-guard');
+        window.clearTimeout(holdTimer);
+        if (abilitySlots.has(action)) {
+          // ability cast fired on pointerdown
+        } else if (action === 'dodge') {
+          if (guardFired) this.callbacks.onVirtual('guard', false);
+          else pulse('dodge');
+        } else if (action === 'jump') {
+          this.callbacks.onVirtual('jump', false);
+          if (longFired) this.callbacks.onVirtual('traversal', false);
+        } else if (action === 'belt') {
+          this.callbacks.onVirtual('belt', false);
+        } else {
           this.callbacks.onVirtual(action as GameAction, false);
         }
       };
@@ -854,7 +941,7 @@ export class Hud {
       const list = this.touchButtons.get(action) ?? [];
       list.push(el);
       this.touchButtons.set(action, list);
-      if (action === 'attack1' || action === 'attack2' || action === 'special' || action === 'ultimate') {
+      if (abilitySlots.has(action)) {
         this.registerAbilityButton(action as MoveSlot, el);
       }
     }
@@ -943,6 +1030,12 @@ export class Hud {
     else if (state.formScale < 0.7) form = 'Mini';
     else if (state.inWater) form = 'Water';
     this.refs.formText.textContent = form;
+    const jumpLabel = this.refs.touchJump?.querySelector('.touch-label');
+    if (jumpLabel) {
+      const flightHero = state.heroId === 'kaka' || state.heroId === 'mayur' || state.heroId === 'bhasma';
+      jumpLabel.textContent = flightHero ? 'Fly' : 'Jump';
+      this.refs.touchJump.classList.toggle('is-flight', flightHero);
+    }
     this.refs.masterBadge.textContent = state.masterControlUnlocked
       ? state.masterControl
         ? 'Master Control ON'
@@ -962,6 +1055,8 @@ export class Hud {
     for (const el of Array.from(this.hudRoot.querySelectorAll('.touch-btn[data-touch="ascend"]'))) {
       el.classList.toggle('is-on', active);
       el.classList.toggle('is-locked', !unlocked);
+      // Ascend pill is only rendered when unlocked / charged.
+      el.classList.toggle('is-unlocked', unlocked);
     }
   }
 
@@ -1157,6 +1252,16 @@ export class Hud {
   setObjective(title: string, sub: string): void {
     this.refs.missionTitle.textContent = title;
     this.refs.missionSub.textContent = sub;
+    // Mission banner lives in the upper-middle notification safe zone and
+    // fades cleanly after 2.6s so it never sits behind the touch controls.
+    const banner = this.refs.missionBanner;
+    banner.classList.remove('is-visible');
+    void banner.offsetWidth;
+    banner.classList.add('is-visible');
+    window.clearTimeout(this.missionBannerTimer);
+    this.missionBannerTimer = window.setTimeout(() => {
+      banner.classList.remove('is-visible');
+    }, 2600);
   }
 
   setBoss(info: BossBarInfo | null): void {
@@ -1224,6 +1329,13 @@ export class Hud {
     this.refs.comboCluster.classList.toggle('is-visible', visible && count > 0);
     if (count > 0) this.refs.comboCount.textContent = String(count);
     if (typeof dps === 'number') this.refs.dpsReadout.textContent = `DPS ${dps.toFixed(0)}`;
+    const rank = count >= 18 ? 'S' : count >= 12 ? 'A' : count >= 7 ? 'B' : count >= 3 ? 'C' : 'D';
+    const chip = this.refs.styleRank;
+    if (chip) {
+      chip.textContent = `STYLE ${rank}`;
+      chip.dataset.rank = rank;
+      chip.classList.toggle('is-hot', count >= 3);
+    }
   }
 
   spawnDamageNumber(worldPos: Vector3, amount: number, crit: boolean, isPlayer: boolean, weakness: boolean): void {
@@ -1276,7 +1388,8 @@ export class Hud {
 
   toast(message: string, warn = false): void {
     const el = document.createElement('div');
-    el.className = `toast${warn ? ' is-warn' : ''}`;
+    const bossToast = /boss/i.test(message);
+    el.className = `toast${warn ? ' is-warn' : ''}${bossToast ? ' boss-toast' : ''}`;
     el.textContent = message;
     this.refs.toastStack.appendChild(el);
     while (this.refs.toastStack.children.length > 4) {
@@ -1284,7 +1397,7 @@ export class Hud {
     }
     window.setTimeout(() => {
       if (el.parentElement) el.parentElement.removeChild(el);
-    }, 2400);
+    }, 2500);
   }
 
   showBossIntro(name: string, title: string, subtitle: string): void {

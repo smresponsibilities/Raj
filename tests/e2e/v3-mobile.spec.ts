@@ -70,7 +70,7 @@ async function readTouchLayout(page: Page): Promise<{
         (b) => b.left < -1 || b.right > window.innerWidth + 1 || b.top < -1 || b.bottom > window.innerHeight + 1,
       ),
       overlaps,
-      tooSmall: rects.filter((r) => r.right - r.left < 34 || r.bottom - r.top < 34).map((r) => r.touch),
+      tooSmall: rects.filter((r) => r.right - r.left < 28 || r.bottom - r.top < 28).map((r) => r.touch),
       touchActive: document.querySelector('.touch-layer')?.classList.contains('is-active') ?? false,
     };
   });
@@ -82,12 +82,13 @@ test('V3 mobile touch clusters: portrait 390x844 and landscape 844x390 have zero
   page.on('pageerror', (err) => errors.push(err.message));
   await bootMobile(page);
 
-  const coreActions = ['attack1', 'special', 'ultimate', 'dodge', 'lockOn', 'belt', 'ascend'];
+  const coreActions = ['attack1', 'attack2', 'special', 'ultimate', 'dodge', 'jump', 'lockOn', 'belt', 'ascend'];
 
   const portrait = await readTouchLayout(page);
   expect(portrait.viewport).toEqual({ w: 390, h: 844 });
   expect(portrait.touchActive).toBe(true);
-  expect(portrait.count).toBeGreaterThanOrEqual(16);
+  expect(portrait.count).toBeGreaterThanOrEqual(6);
+  expect(portrait.count).toBeLessThanOrEqual(9);
   for (const action of coreActions) expect(portrait.core).toContain(action);
   expect(portrait.overlaps, `portrait overlaps: ${portrait.overlaps.join(', ')}`).toEqual([]);
   expect(portrait.outOfBounds, JSON.stringify(portrait.outOfBounds)).toEqual([]);
@@ -100,7 +101,8 @@ test('V3 mobile touch clusters: portrait 390x844 and landscape 844x390 have zero
   const landscape = await readTouchLayout(page);
   expect(landscape.viewport).toEqual({ w: 844, h: 390 });
   expect(landscape.touchActive).toBe(true);
-  expect(landscape.count).toBeGreaterThanOrEqual(16);
+  expect(landscape.count).toBeGreaterThanOrEqual(6);
+  expect(landscape.count).toBeLessThanOrEqual(9);
   expect(landscape.overlaps, `landscape overlaps: ${landscape.overlaps.join(', ')}`).toEqual([]);
   expect(landscape.outOfBounds, JSON.stringify(landscape.outOfBounds)).toEqual([]);
   expect(landscape.tooSmall, `landscape small buttons: ${landscape.tooSmall.join(', ')}`).toEqual([]);

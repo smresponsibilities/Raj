@@ -4,6 +4,7 @@ import path from 'node:path';
 import { ASSETS, BOSS_IDS, HERO_IDS } from '../../src/assets/manifest';
 import { HERO_ORDER } from '../../src/combat/Movesets';
 import { waitFrames, waitForGameReady } from './helpers';
+import { analyzeScreenshot } from './pngStats';
 
 const AUDIT_DIR = path.join(process.cwd(), 'audit-dist');
 const SHOTS_ROOT = path.join(AUDIT_DIR, 'shots');
@@ -551,7 +552,7 @@ test('visual audit captures across desktop and mobile', async ({ page }, testInf
       'mobile-touch-hud',
       'mobile',
       'Mobile Touch HUD (390×844)',
-      'Full touch layer: joystick, 16 action buttons including Lock-On, Dodge, Guard, Ascend, Photo and Quests, radar and hero cluster fitted to 390×844.',
+      'Radial touch arc (Strike 68px + 5 inner buttons + Belt/Lock/Ascend pills), translucent joystick and compact top row fitted to 390×844.',
     );
     const layout = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
@@ -560,7 +561,8 @@ test('visual audit captures across desktop and mobile', async ({ page }, testInf
       touchActive: document.querySelector('.touch-layer')?.classList.contains('is-active') ?? false,
     }));
     expect(layout.scrollWidth).toBeLessThanOrEqual(layout.innerWidth + 1);
-    expect(layout.touchButtons).toBeGreaterThanOrEqual(16);
+    expect(layout.touchButtons).toBeGreaterThanOrEqual(6);
+    expect(layout.touchButtons).toBeLessThanOrEqual(9);
     expect(layout.touchActive).toBe(true);
   }
 
@@ -611,4 +613,344 @@ test('visual audit captures across desktop and mobile', async ({ page }, testInf
   }
   expect(shots.some((s) => s.pass), `all ${shots.length} shots failed their checks`).toBe(true);
   void HERO_IDS;
+});
+
+
+
+// ============================================================================
+// V4 STRICT GATES — zero HUD overlap, hero camera pitch, foot grounding,
+// anti-grey-void pixel structure and six live in-game camera angles.
+// ============================================================================
+interface HudLayoutResult {
+  rects: { label: string; left: number; top: number; right: number; bottom: number }[];
+  overlaps: string[];
+  outOfBounds: string[];
+}
+
+async function readVisibleHud(page: Page): Promise<HudLayoutResult> {
+  return page.evaluate(() => {
+    const selectors: [string, string][] = [
+      ['player-hud', '[data-ref="player-hud"]'],
+      ['style-rank', '[data-ref="style-rank"]'],
+      ['minimap', '[data-ref="radar-cluster"]'],
+      ['drawer-toggle', '[data-ref="drawer-toggle"]'],
+      ['boss-hud', '[data-ref="boss-cluster"]'],
+      ['mission-banner', '[data-ref="mission-banner"]'],
+      ['toast', '.toast'],
+      ['quest-tracker', '[data-ref="quest-tracker"]'],
+      ['joystick', '[data-ref="joystick"]'],
+      ['touch-btn', '.touch-btn'],
+      ['ability-dock', '[data-ref="ability-dock"]'],
+      ['quick-btn', '.quick-btn'],
+      ['controls-hint', '[data-ref="controls-hint"]'],
+    ];
+    const items: { el: HTMLElement; label: string }[] = [];
+    for (const [name, sel] of selectors) {
+      for (const node of Array.from(document.querySelectorAll(sel))) {
+        const el = node as HTMLElement;
+        const st = getComputedStyle(el);
+        if (st.display === 'none' || st.visibility === 'hidden') continue;
+        if (!(parseFloat(st.opacity || '1') > 0.05)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        const suffix = name === 'touch-btn' ? `:${el.dataset.touch ?? ''}` : name === 'quick-btn' ? `:${el.dataset.quick ?? ''}` : '';
+        items.push({ el, label: `${name}${suffix}` });
+      }
+    }
+    const overlaps: string[] = [];
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i];
+        const b = items[j];
+        if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+        const ra = a.el.getBoundingClientRect();
+        const rb = b.el.getBoundingClientRect();
+        const ox = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+        const oy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+        if (ox > 2 && oy > 2) {
+          overlaps.push(`${a.label} × ${b.label} (${ox.toFixed(1)}x${oy.toFixed(1)}px)`);
+        }
+      }
+    }
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const outOfBounds: string[] = [];
+    for (const item of items) {
+      const r = item.el.getBoundingClientRect();
+      if (r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1) {
+        outOfBounds.push(`${item.label} [${r.left.toFixed(1)},${r.top.toFixed(1)} → ${r.right.toFixed(1)},${r.bottom.toFixed(1)}] in ${vw}x${vh}`);
+      }
+    }
+    return {
+      rects: items.map((item) => {
+        const r = item.el.getBoundingClientRect();
+        return {
+          label: item.label,
+          left: Number(r.left.toFixed(1)),
+          top: Number(r.top.toFixed(1)),
+          right: Number(r.right.toFixed(1)),
+          bottom: Number(r.bottom.toFixed(1)),
+        };
+      }),
+      overlaps,
+      outOfBounds,
+    };
+  });
+}
+
+test('V4 gates: HUD zero-overlap, hero camera pitch, foot grounding, anti-grey-void pixels and 6 live angles', async ({ page }, testInfo: TestInfo) => {
+  test.setTimeout(900_000);
+  const isMobileProject = testInfo.project.name.includes('mobile');
+  const project = isMobileProject ? 'v4-gates-mobile' : 'v4-gates-desktop';
+  const shotsDir = path.join(SHOTS_ROOT, project);
+  fs.mkdirSync(shotsDir, { recursive: true });
+  fs.mkdirSync(REPORTS_DIR, { recursive: true });
+  const nativeViewport = page.viewportSize() ?? { width: 1280, height: 720 };
+  const pageErrors: string[] = [];
+  const consoleErrors: string[] = [];
+  page.on('pageerror', (err) => pageErrors.push(err.message));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text());
+  });
+  const shots: AuditShot[] = [];
+  const gateEvidence: Record<string, unknown> = { project, checks: [] };
+
+  async function captureShot(id: string, category: AuditShot['category'], label: string, description: string): Promise<void> {
+    const relative = `shots/${project}/${id}.png`;
+    const file = path.join(AUDIT_DIR, relative);
+    await page.screenshot({ path: file, animations: 'allow' });
+    const bytes = fs.statSync(file).size;
+    const minBytes = isMobileProject ? 6500 : 13000;
+    const issues = bytes < minBytes ? [`render too small (${bytes} bytes < ${minBytes})`] : [];
+    shots.push({
+      id,
+      category,
+      label,
+      description,
+      path: relative,
+      bytes,
+      pass: issues.length === 0,
+      issues,
+      telemetry: null,
+      state: null,
+    });
+    expect(issues, `${project}/${id} capture issue`).toEqual([]);
+  }
+
+  // ---- Boot Sandbox, sunset lighting ----
+  await page.goto('/?mode=sandbox&hero=raj&lighting=sunset');
+  await waitForGameReady(page);
+  await waitForState(page, (s) => s.mode === 'sandbox' && s.state === 'playing', 30_000);
+  // Let the initial mission banner + sandbox toast fade before pixel sampling.
+  await page.waitForTimeout(3200);
+  await waitFrames(page, 3);
+
+  // ---- Anti-grey-void screenshot pixel gate ----
+  const pixelBuffer = await page.screenshot({ animations: 'allow' });
+  const stats = analyzeScreenshot(pixelBuffer);
+  console.log(`[v4-pixels] ${project}: ${JSON.stringify(stats)}`);
+  gateEvidence.pixelStats = stats;
+  expect(stats.sky.pixels).toBeGreaterThan(500);
+  expect(stats.sky.meanSat, `sky colour washed out: ${JSON.stringify(stats.sky)}`).toBeGreaterThanOrEqual(0.1);
+  expect(stats.sky.lumaSpread, `sky has no gradient/horizon structure: ${JSON.stringify(stats.sky)}`).toBeGreaterThanOrEqual(20);
+  expect(stats.sky.meanLuma).toBeGreaterThanOrEqual(30);
+  expect(stats.sky.meanLuma).toBeLessThanOrEqual(235);
+  expect(stats.ground.lumaStd, `ground/plaza lacks structure: ${JSON.stringify(stats.ground)}`).toBeGreaterThanOrEqual(7);
+  expect(stats.ground.lumaSpread, `ground/plaza washed out: ${JSON.stringify(stats.ground)}`).toBeGreaterThanOrEqual(14);
+  expect(stats.ground.meanSat, `ground/plaza lacks colour: ${JSON.stringify(stats.ground)}`).toBeGreaterThanOrEqual(0.05);
+  expect(stats.ground.meanLuma).toBeGreaterThanOrEqual(20);
+  (gateEvidence.checks as unknown[]).push({ gate: 'anti-grey-void', pass: true });
+
+  // ---- Spawn Asudhama for live boss HUD + framing gates ----
+  await page.evaluate(() => window.__RAJ_DEBUG__!.game!.spawnEnemy('asudhama', 1));
+  await waitForState(page, (s) => Boolean(s.boss && (s.boss as { active?: boolean }).active), 15_000);
+  await page.waitForFunction(() => document.querySelector('[data-ref="boss-cluster"]')?.classList.contains('is-visible'), undefined, {
+    timeout: 8000,
+  });
+
+  // ---- HUD zero-overlap at 390x844 and 844x390 with boss bar + banner + boss toast visible ----
+  async function checkHud(w: number, h: number): Promise<HudLayoutResult> {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(400);
+    await page.evaluate(() => {
+      const g = window.__RAJ_DEBUG__!.game!;
+      g.banner('Mission 1 · Asudhama', "Raj vs Asudhama's Fight");
+      g.toast('Boss Fight!');
+    });
+    await page.waitForTimeout(500);
+    const res = await readVisibleHud(page);
+    expect(res.overlaps, `HUD overlaps at ${w}x${h}: ${res.overlaps.join(' | ')}`).toEqual([]);
+    expect(res.outOfBounds, `HUD clipped at ${w}x${h}: ${res.outOfBounds.join(' | ')}`).toEqual([]);
+    const labels = res.rects.map((r) => r.label);
+    expect(labels).toContain('player-hud');
+    expect(labels).toContain('style-rank');
+    expect(labels).toContain('minimap');
+    expect(labels).toContain('boss-hud');
+    expect(labels).toContain('mission-banner');
+    expect(labels).toContain('toast');
+    if (isMobileProject) {
+      expect(labels.filter((l) => l.startsWith('touch-btn')).length).toBeGreaterThanOrEqual(6);
+      expect(labels).toContain('joystick');
+      expect(labels).toContain('drawer-toggle');
+    }
+    return res;
+  }
+  const hudPortrait = await checkHud(390, 844);
+  const hudLandscape = await checkHud(844, 390);
+  gateEvidence.hud = { portrait: hudPortrait, landscape: hudLandscape };
+  (gateEvidence.checks as unknown[]).push({ gate: 'hud-zero-overlap', pass: true });
+
+  await page.setViewportSize(nativeViewport);
+  await page.waitForTimeout(350);
+
+  // ---- Hero camera pitch + foot grounding + lock-on boss framing ----
+  await page.evaluate(() => {
+    const g = window.__RAJ_DEBUG__!.game!;
+    g.teleport(0, -1.5);
+  });
+  await page.waitForTimeout(600);
+  const camIdle = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getCameraState());
+  expect(camIdle.heroGrounded, 'hero must be grounded for the foot gate').toBe(true);
+  expect(camIdle.pitchDeg, `camera pitch must stay 6-24° (got ${camIdle.pitchDeg})`).toBeGreaterThanOrEqual(6);
+  expect(camIdle.pitchDeg, `camera pitch must stay 6-24° (got ${camIdle.pitchDeg})`).toBeLessThanOrEqual(24);
+  expect(camIdle.paramPitchDeg).toBeGreaterThanOrEqual(10);
+  expect(camIdle.paramPitchDeg).toBeLessThanOrEqual(18);
+  expect(Math.abs(camIdle.heroFootY), `hero floating at y=${camIdle.heroFootY}`).toBeLessThanOrEqual(0.08);
+  expect(camIdle.bossActive).toBe(true);
+  expect(Math.abs(camIdle.bossFootY ?? 99), `boss floating at y=${camIdle.bossFootY}`).toBeLessThanOrEqual(0.08);
+
+  const lockId = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.lockOn());
+  expect(lockId, 'lock-on must acquire Asudhama').not.toBeNull();
+  await page.waitForTimeout(800);
+  const camLocked = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getCameraState());
+  expect(camLocked.pitchDeg, `lock-on camera pitch out of range: ${camLocked.pitchDeg}`).toBeGreaterThanOrEqual(6);
+  expect(camLocked.pitchDeg, `lock-on camera pitch out of range: ${camLocked.pitchDeg}`).toBeLessThanOrEqual(24);
+  expect(camLocked.distance, `lock-on framing should pull back (${camIdle.distance} -> ${camLocked.distance})`).toBeGreaterThan(camIdle.distance * 1.05);
+  const lockedState = await gameState(page);
+  expect(lockedState.lockTarget, 'lockTarget telemetry must be set while locked on').not.toBeNull();
+  const camAfter = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getCameraState());
+  expect(Math.abs(camAfter.heroFootY)).toBeLessThanOrEqual(0.08);
+  expect(Math.abs(camAfter.bossFootY ?? 99)).toBeLessThanOrEqual(0.08);
+  gateEvidence.camera = { idle: camIdle, locked: camLocked };
+  (gateEvidence.checks as unknown[]).push({ gate: 'camera-pitch-and-grounding', pass: true });
+
+  // ---- Live-angle captures #1-#4 (native viewport) ----
+  await page.evaluate(() => window.__RAJ_DEBUG__!.game!.clearEnemies());
+  await page.waitForTimeout(450);
+  await page.evaluate(() => {
+    const g = window.__RAJ_DEBUG__!.game!;
+    g.teleport(0, 11.5);
+    g.setCameraOrbit(0, 13.75);
+  });
+  await page.waitForTimeout(750);
+  await captureShot(
+    'live-angle-behind-shoulder',
+    'world',
+    'Live Camera — Behind-Shoulder Hero Shot',
+    'Real in-game Galvan-style 3rd-person camera: 13.75° pitch, Raj lower-centre, sky and temple spires above.',
+  );
+
+  await page.evaluate(() => window.__RAJ_DEBUG__!.game!.spawnEnemy('asudhama', 1));
+  await waitForState(page, (s) => Boolean(s.boss && (s.boss as { active?: boolean }).active), 15_000);
+  await page.evaluate(() => {
+    const g = window.__RAJ_DEBUG__!.game!;
+    g.teleport(0, -1.2);
+    g.lockOn();
+  });
+  await page.waitForTimeout(900);
+  await captureShot(
+    'live-angle-hero-vs-boss-low',
+    'bosses',
+    'Live Camera — Low-Angle Hero vs Boss',
+    'Lock-on boss framing with Asudhama towering against the sunset sky; camera stays at 12-16° pitch, never top-down.',
+  );
+  await page.evaluate(() => window.__RAJ_DEBUG__!.game!.clearEnemies());
+  await page.waitForTimeout(400);
+
+  await page.evaluate(() => {
+    const g = window.__RAJ_DEBUG__!.game!;
+    g.teleport(0, 4);
+    g.setCameraOrbit(90, 12);
+  });
+  await page.waitForTimeout(500);
+  const castOk = await castMove(page, 'attack1');
+  expect(castOk).toBe(true);
+  await page.waitForTimeout(130);
+  await captureShot(
+    'live-angle-side-combat',
+    'combat',
+    'Live Camera — Side Combat',
+    'Side-on combat angle (90° orbit, 12° pitch) mid-swing with pooled hit VFX and grounded contact shadows.',
+  );
+  await page.waitForTimeout(500);
+
+  await page.evaluate(() => {
+    const g = window.__RAJ_DEBUG__!.game!;
+    g.teleport(0, 10.5);
+    g.setCameraOrbit(0, 10);
+  });
+  await page.waitForTimeout(700);
+  await captureShot(
+    'live-angle-city-skyline',
+    'world',
+    'Live Camera — City Skyline Overview',
+    'Sunlit Mystic City plaza, Golden Temple Spire and perimeter skyline under the warm sunset gradient (clear 0-65m fog).',
+  );
+
+  // ---- Live-angle captures #5-#6: real mobile portrait + landscape (mobile audit project) ----
+  if (isMobileProject) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(600);
+    await page.evaluate(() => {
+      const g = window.__RAJ_DEBUG__!.game!;
+      g.teleport(0, 11.5);
+      g.setCameraOrbit(0, 13.75);
+    });
+    await page.waitForTimeout(700);
+    await captureShot(
+      'live-angle-portrait-390x844',
+      'mobile',
+      'Live Mobile — Portrait 390×844',
+      'Real portrait phone framing: radial touch arc, compact top row, boss-safe notification band and clear sky/plaza world.',
+    );
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(650);
+    await page.evaluate(() => {
+      const g = window.__RAJ_DEBUG__!.game!;
+      g.teleport(0, 9.5);
+      g.setCameraOrbit(12, 12);
+    });
+    await page.waitForTimeout(650);
+    await captureShot(
+      'live-angle-landscape-844x390',
+      'mobile',
+      'Live Mobile — Landscape 844×390',
+      'Real landscape phone framing: compact minimap, boss bar clear of top row, scaled radial arc and open plaza horizon.',
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(350);
+  }
+
+  // ---- Write V4 audit report (picked up by build-audit-page / /audit/ gallery) ----
+  const backendInfo = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getTelemetry()).catch(() => null);
+  const shaderErrors = consoleErrors.filter((text) => /shader|webglprogram|three\./i.test(text));
+  const report: AuditReport = {
+    project,
+    viewport: nativeViewport,
+    backend: backendInfo ? backendInfo.backend : 'unknown',
+    generatedAt: new Date().toISOString(),
+    drawCallBudget: DRAW_CALL_BUDGET,
+    vramDelta: { geometries: 0, textures: 0, registryGeometries: 0, registryTextures: 0, failedSwaps: 0 },
+    shots,
+    errors: [...pageErrors, ...consoleErrors],
+    shaderErrors,
+  };
+  fs.writeFileSync(path.join(REPORTS_DIR, `${project}.json`), JSON.stringify(report, null, 2));
+  fs.writeFileSync(path.join(AUDIT_DIR, `${project}-gates.json`), JSON.stringify(gateEvidence, null, 2));
+
+  expect(pageErrors).toEqual([]);
+  expect(shaderErrors).toEqual([]);
+  expect(shots.length).toBeGreaterThanOrEqual(isMobileProject ? 6 : 4);
+  for (const s of shots) expect(s.pass, `${s.id}: ${s.issues.join('; ')}`).toBe(true);
 });

@@ -83,6 +83,23 @@ jobs:
           if [ -d dist/audit/shots/audit-mobile ]; then ls dist/audit/shots/audit-mobile | head -n 3; fi
           if [ -d dist/audit/sheets ]; then echo "contact sheets: $(find dist/audit/sheets -name '*.png' | wc -l)"; fi
           echo "dist/audit ready with $(find dist/audit -name '*.png' | wc -l) PNGs"
+          node - <<'NODE'
+          const fs = require('fs');
+          const report = JSON.parse(fs.readFileSync('dist/audit/audit-report.json', 'utf8'));
+          const need = [
+            'live-angle-behind-shoulder',
+            'live-angle-hero-vs-boss-low',
+            'live-angle-side-combat',
+            'live-angle-city-skyline',
+            'live-angle-portrait-390x844',
+            'live-angle-landscape-844x390',
+          ];
+          const miss = need.filter((id) => !(report.shots || []).some((s) => s.sceneId === id && s.pass));
+          if (miss.length) { console.error('Deploy blocked: missing V4 live angles in /audit/: ' + miss.join(', ')); process.exit(1); }
+          const failed = (report.shots || []).filter((s) => String(s.project || '').startsWith('v4-gates-') && !s.pass);
+          if (failed.length) { console.error('Deploy blocked: failed V4 gate shots: ' + failed.map((s) => s.id).join(', ')); process.exit(1); }
+          console.log('Deploy audit gate PASS: 6 live angles present, all V4 gate shots pass.');
+          NODE
 
       - name: Upload visual audit gallery artifact
         if: always()
@@ -96,6 +113,7 @@ jobs:
             audit-dist/audit-report.json
             audit-dist/reports/**
             audit-dist/shots/**
+            audit-dist/*-gates.json
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
