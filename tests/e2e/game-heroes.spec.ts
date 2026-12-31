@@ -38,6 +38,33 @@ test('all 8 heroes cast 4-move kits, traversal toggles work, 20-swap VRAM gate h
   }, [...HERO_ORDER]);
   await waitFrames(page, 2);
 
+  // --- 20-swap VRAM stability gate (before any ability VFX/pillars are instantiated) ---
+  const vram = await page.evaluate(async (ids: string[]) => {
+    const g = window.__RAJ_DEBUG__!.game!;
+    const snaps: ReturnType<typeof g.vramSnapshot>[] = [];
+    let failed = 0;
+    for (let i = 0; i < 20; i++) {
+      const ok = await g.swapHero(ids[(i + 1) % ids.length]);
+      if (!ok) failed += 1;
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      snaps.push(g.vramSnapshot());
+    }
+    return { snaps, failed, hero: g.getState().heroId };
+  }, [...HERO_ORDER]);
+  expect(vram.failed).toBe(0);
+  const first = vram.snaps[0];
+  const last = vram.snaps[vram.snaps.length - 1];
+  for (const snap of vram.snaps) {
+    expect(snap.registryGeometries, 'registry geometries must stay constant across swaps').toBe(first.registryGeometries);
+    expect(snap.registryTextures, 'registry textures must stay constant across swaps').toBe(first.registryTextures);
+  }
+  expect(last.geometries, 'renderer geometries must not grow after 20 swaps').toBeLessThanOrEqual(first.geometries);
+  expect(last.textures, 'renderer textures must not grow after 20 swaps').toBeLessThanOrEqual(first.textures);
+  const monotonic =
+    vram.snaps.every((s, i) => i === 0 || s.geometries >= vram.snaps[i - 1].geometries) && last.geometries > first.geometries;
+  expect(monotonic, 'no monotonic geometry growth').toBe(false);
+  await saveShot(page, testInfo.project.name, 'sandbox-vram');
+
   // --- All 8 heroes: four moves each + HUD labels ---
   for (const heroId of HERO_ORDER) {
     await page.evaluate((id) => window.__RAJ_DEBUG__!.game!.swapHero(id), heroId);
@@ -99,33 +126,6 @@ test('all 8 heroes cast 4-move kits, traversal toggles work, 20-swap VRAM gate h
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.swapHero('raj'));
   await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getState().heroId === 'raj');
   await waitFrames(page, 3);
-
-  // --- 20-swap VRAM stability gate ---
-  const vram = await page.evaluate(async (ids: string[]) => {
-    const g = window.__RAJ_DEBUG__!.game!;
-    const snaps: ReturnType<typeof g.vramSnapshot>[] = [];
-    let failed = 0;
-    for (let i = 0; i < 20; i++) {
-      const ok = await g.swapHero(ids[(i + 1) % ids.length]);
-      if (!ok) failed += 1;
-      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-      snaps.push(g.vramSnapshot());
-    }
-    return { snaps, failed, hero: g.getState().heroId };
-  }, [...HERO_ORDER]);
-  expect(vram.failed).toBe(0);
-  const first = vram.snaps[0];
-  const last = vram.snaps[vram.snaps.length - 1];
-  for (const snap of vram.snaps) {
-    expect(snap.registryGeometries, 'registry geometries must stay constant across swaps').toBe(first.registryGeometries);
-    expect(snap.registryTextures, 'registry textures must stay constant across swaps').toBe(first.registryTextures);
-  }
-  expect(last.geometries, 'renderer geometries must not grow after 20 swaps').toBeLessThanOrEqual(first.geometries);
-  expect(last.textures, 'renderer textures must not grow after 20 swaps').toBeLessThanOrEqual(first.textures);
-  const monotonic =
-    vram.snaps.every((s, i) => i === 0 || s.geometries >= vram.snaps[i - 1].geometries) && last.geometries > first.geometries;
-  expect(monotonic, 'no monotonic geometry growth').toBe(false);
-  await saveShot(page, testInfo.project.name, 'sandbox-vram');
 
   // --- All 4 canon bosses: spawn, 3 phases, defeat ---
   for (const bossId of BOSS_IDS) {

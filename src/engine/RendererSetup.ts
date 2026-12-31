@@ -108,6 +108,16 @@ function applySkyPreset(sky: SkyMesh, preset: SkyPreset, disableClouds: boolean)
   }
 }
 
+function resolveBackendLabel(renderer: THREE.WebGPURenderer): string {
+  const backend = renderer.backend as { isWebGPUBackend?: boolean; isWebGLBackend?: boolean } | undefined;
+  if (backend?.isWebGPUBackend) return 'WebGPU';
+  if (backend?.isWebGLBackend) return 'WebGL2';
+  const name = renderer.backend?.constructor?.name ?? '';
+  if (/webgpu/i.test(name)) return 'WebGPU';
+  if (/webgl/i.test(name)) return 'WebGL2';
+  return typeof navigator !== 'undefined' && 'gpu' in navigator ? 'WebGPU (WebGL2 fallback capable)' : 'WebGL2';
+}
+
 /** Optional HDR panorama path — uses r188 HDRLoader (never legacy RGBELoader). */
 export async function loadHdrTexture(url: string): Promise<THREE.Texture> {
   const loader = new HDRLoader();
@@ -233,7 +243,7 @@ export async function createRenderContext(
   };
   applyLighting(lighting);
 
-  const backendLabel = renderer.backend?.constructor?.name ?? 'WebGPURenderer';
+  const backendLabel = resolveBackendLabel(renderer);
 
   const context: RenderContext = {
     renderer,
