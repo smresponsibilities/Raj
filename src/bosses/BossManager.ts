@@ -205,6 +205,9 @@ export class BossManager {
 
   async startBoss(id: BossId, options: { intro?: boolean; x?: number; z?: number } = {}): Promise<void> {
     if (this.active) this.despawn();
+    // Encounter spawn transition: drop stale player/boss projectiles so a freshly
+    // spawned boss never takes off-screen hits from the previous fight.
+    this.combat.clearActiveProjectiles();
     const boss = this.bosses.get(id);
     if (!boss) return;
     await this.ensureLoaded(boss);

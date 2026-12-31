@@ -27,7 +27,10 @@ test('viewer: loads assets, cross-fades clips, toggles lighting/skeleton/wirefra
   expect(rajState.stats.calls).toBeGreaterThan(0);
 
   await page.evaluate(() => window.__RAJ_DEBUG__!.viewer!.playClip('Run'));
-  await page.waitForTimeout(450);
+  await page.waitForFunction(() => window.__RAJ_DEBUG__!.viewer!.getAssetState().clipTime > 0.05, undefined, {
+    timeout: 10_000,
+    polling: 100,
+  });
   const runState = await page.evaluate(() => window.__RAJ_DEBUG__!.viewer!.getAssetState());
   expect(runState.currentClip).toBe('Run');
   expect(runState.clipTime).toBeGreaterThan(0.05);

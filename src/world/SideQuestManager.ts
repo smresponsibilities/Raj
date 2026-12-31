@@ -13,9 +13,13 @@ import {
   VILLAGER_COUNT,
   blitzScore,
   captainGuardBroken,
+  collectRing,
   questMedal,
+  startRingRun,
+  tickRingRun,
   type QuestId,
   type QuestMedal,
+  type RingRunState,
 } from './QuestRules';
 
 export interface SideQuestHooks {
@@ -111,6 +115,7 @@ export class SideQuestManager implements Damageable {
   private captainYaw = 0;
   private elapsed = 0;
   private initialized = false;
+  private ringRun: RingRunState | null = null;
 
   constructor(options: {
     assets: AssetLoader;
@@ -269,6 +274,7 @@ export class SideQuestManager implements Damageable {
     this.timeLeft = def.duration;
     this.completed = false;
     this.lastMedal = 'none';
+    this.ringRun = id === 'rings' ? startRingRun(MAX_RINGS, def.duration) : null;
     if (id === 'rings') {
       for (let i = 0; i < MAX_RINGS; i++) this.ringsCollected[i] = false;
       this.ringIndex = 0;
@@ -310,6 +316,7 @@ export class SideQuestManager implements Damageable {
   cancelQuest(): void {
     this.activeQuest = null;
     this.timeLeft = 0;
+    this.ringRun = null;
     this.rings.visible = false;
     this.hideVillagers();
     this.deactivateCaptain();
@@ -371,6 +378,51 @@ export class SideQuestManager implements Damageable {
     this.rings.visible = false;
     this.hideVillagers();
     this.deactivateCaptain();
+    this.ringRun = null;
+  }
+
+  private failActiveQuest(): void {
+    if (!this.activeQuest) return;
+    const name = QUESTS[this.activeQuest].name;
+    this.activeQuest = null;
+    this.timeLeft = 0;
+    this.ringRun = null;
+    this.rings.visible = false;
+    this.hideVillagers();
+    this.deactivateCaptain();
+    this.hooks.onToast(`${name} failed — time up`, true);
+    this.hooks.onSound('deny', 0.8);
+  }
+
+  private fixedUpdateRings(dt: number, playerPos: THREE.Vector3): void {
+    let run = this.ringRun ?? startRingRun(MAX_RINGS, this.duration);
+    run = tickRingRun(run, dt);
+    this.ringRun = run;
+    this.timeLeft = run.timeLeft;
+    if (run.status === 'failed') {
+      this.failActiveQuest();
+      return;
+    }
+    if (run.status !== 'active') return;
+    const ring = this.ringPositions[this.ringIndex];
+    if (!ring) {
+      this.complete('rings');
+      return;
+    }
+    const dx = playerPos.x - ring.x;
+    const dy = playerPos.y + 1.0 - ring.y;
+    const dz = playerPos.z - ring.z;
+    if (Math.hypot(dx, dy, dz) <= 2.0) {
+      this.ringsCollected[this.ringIndex] = true;
+      this.vfx.spawnShockwave(new THREE.Vector3(ring.x, Math.max(0.1, ring.y - 1.0), ring.z), 0x6fd8ff, 2.4, 0.4, 0, 0.4);
+      this.vfx.spawnFlash(new THREE.Vector3(ring.x, ring.y, ring.z), 0x6fd8ff, 0.4, 1.8, 0.25);
+      this.hooks.onSound('ui', 0.8);
+      this.ringIndex += 1;
+      run = collectRing(run);
+      this.ringRun = run;
+      this.timeLeft = run.timeLeft;
+      if (run.status === 'completed' || this.ringIndex >= MAX_RINGS) this.complete('rings');
+    }
   }
 
   fixedUpdate(dt: number, playerPos: THREE.Vector3, heroId: HeroId): void {
@@ -380,38 +432,16 @@ export class SideQuestManager implements Damageable {
     this.updateCaptainVisuals(dt);
     void heroId;
     if (!this.activeQuest) return;
+    if (this.activeQuest === 'rings') {
+      this.fixedUpdateRings(dt, playerPos);
+      return;
+    }
     this.timeLeft -= dt;
     if (this.timeLeft <= 0) {
-      const name = QUESTS[this.activeQuest].name;
-      this.activeQuest = null;
-      this.timeLeft = 0;
-      this.rings.visible = false;
-      this.hideVillagers();
-      this.deactivateCaptain();
-      this.hooks.onToast(`${name} failed — time up`, true);
-      this.hooks.onSound('deny', 0.8);
+      this.failActiveQuest();
       return;
     }
     switch (this.activeQuest) {
-      case 'rings': {
-        const ring = this.ringPositions[this.ringIndex];
-        if (!ring) {
-          this.complete('rings');
-          break;
-        }
-        const dx = playerPos.x - ring.x;
-        const dy = playerPos.y + 1.0 - ring.y;
-        const dz = playerPos.z - ring.z;
-        if (Math.hypot(dx, dy, dz) <= 2.0) {
-          this.ringsCollected[this.ringIndex] = true;
-          this.vfx.spawnShockwave(new THREE.Vector3(ring.x, Math.max(0.1, ring.y - 1.0), ring.z), 0x6fd8ff, 2.4, 0.4, 0, 0.4);
-          this.vfx.spawnFlash(new THREE.Vector3(ring.x, ring.y, ring.z), 0x6fd8ff, 0.4, 1.8, 0.25);
-          this.hooks.onSound('ui', 0.8);
-          this.ringIndex += 1;
-          if (this.ringIndex >= MAX_RINGS) this.complete('rings');
-        }
-        break;
-      }
       case 'rescue': {
         for (let i = 0; i < MAX_VILLAGERS; i++) {
           if (this.villagerFreedFlags[i]) continue;

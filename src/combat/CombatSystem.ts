@@ -258,16 +258,22 @@ export class CombatSystem {
   }
 
   clearCombat(): void {
-    for (const p of this.projectiles) {
-      p.active = false;
-      p.mesh.visible = false;
-    }
+    this.clearActiveProjectiles();
     for (const e of this.effects) {
       e.active = false;
       e.hitIds.clear();
     }
     this.comboCount = 0;
     this.cooldowns.clear();
+  }
+
+  /** Deactivates only in-flight projectiles; called on boss / quest spawn transitions. */
+  clearActiveProjectiles(): void {
+    for (const p of this.projectiles) {
+      if (!p.active) continue;
+      p.active = false;
+      p.mesh.visible = false;
+    }
   }
 
   getComboCount(): number {

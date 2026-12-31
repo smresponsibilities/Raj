@@ -329,7 +329,7 @@ test('V2 Temple Kund: Naga swim mode activates and Bhasma takes water-weakness d
   test.setTimeout(200_000);
   const errors = watchErrors(page);
   await bootSandbox(page, 'naga');
-  await page.evaluate(() => window.__RAJ_DEBUG__!.game!.teleport(13.8, 5.6));
+  await page.evaluate(() => window.__RAJ_DEBUG__!.game!.teleport(15.9, 5.6));
   await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getState().swimming === true, undefined, {
     timeout: 8000,
   });

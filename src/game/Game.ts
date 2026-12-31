@@ -1303,6 +1303,8 @@ export class Game {
     this.belt.closeWheel();
     this.hud.showSpawnMenu(false);
     this.hud.showSettings(false);
+    // Quest spawn transition: clear stale projectiles before ambush / captain spawns.
+    this.combat.clearActiveProjectiles();
     if (id === 'blitz') this.city.resetPillars();
     const ok = this.sideQuests.startQuest(id);
     if (ok) {

@@ -121,3 +121,30 @@ Verified V2 CI evidence (commit `00a9510`, run `52957388216`): job `163961602125
 - FIX-CI-14: Bhasma's Kund water-weakness drain used `PlayerController.takeDamage`, so teleport/swap i-frames swallowed ticks under slow software rendering -> new `applyEnvironmentalDamage()` bypasses invuln and the E2E waits on `inWater` + a 40s cap.
 - FIX-CI-15: `V2 defense` guarded-damage assertion ran before post-parry i-frames expired -> state exposes `invulnerable`, test waits for i-frame expiry; `simScale` now includes perfect-dodge slow-mo.
 - FIX-CI-16: `game-heroes` boss loop spawned bosses at max HP while Mayur's lingering homing feathers (14 dmg) were still in flight -> debug `clearCombat()` called before each boss spawn; `V2 side quests` ring timer waits for a relative 0.15s sim decrement instead of a 4.5s absolute tick under slow CI.
+- FIX-CI-17: Temple Kund E2E teleported to (13.8, 5.6), 0.4 m from pillar #0 at (13.40, 5.55) on the 14.5 m ring; Rapier pushed the player off the kund, so Bhasma's `inWater` became false -> teleport to kund centre (15.9, 5.6) in E2E/audit.
+- FIX-CI-18: `viewer.spec.ts` read `clipTime` after a fixed 450 ms wait; on slow software WebGL the first frame had not advanced the mixer -> wait with `waitForFunction(clipTime > 0.05, timeout 10s)`.
+
+
+
+## V3 Upgrade Queue — Live Pages Verification, Audit Mode, r188 Perf & 9:16 Recorder
+
+### Phase V3-0 — Trigger Live Deploy & Audit Prior CI
+- [x] V3-0-T1 `PASS` | Trigger a fresh GitHub Pages deploy from `main` (workflow_dispatch already present), inspect the latest completed CI/deploy runs non-blocking, and fix any remaining E2E failures from commit `8548628` | Proof: `github_checks` status — Deploy to GitHub Pages PASS (job `164001633467`), Build + `/audit/` gallery PASS (job `163995249076`), CI job `163990203786` 23/25 E2E + 126/126 Vitest; FIX-CI-17 (Kund teleport inside pillar #0 → kund centre `15.9, 5.6`) and FIX-CI-18 (viewer clipTime now awaited) committed and pushed, fresh deploy triggered by push.
+
+### Phase V3-1 — Close V2 Code / Visibility Gaps
+- [x] V3-1-T1 `PASS` | Move stale-projectile cleanup into real boss/quest spawn transitions (`CombatSystem.clearActiveProjectiles()` called by Game encounter starts, not only debug `clearCombat`), and add deterministic Vitest tests proving Rooftop Speed Ring countdown reaches 0 → timeout fail state, and full completion awards a medal | Proof: `tsc --noEmit` + Vite build PASS (`publish_preview`); `clearActiveProjectiles()` called by `BossManager.startBoss()` and `Game.startSideQuest()`; pure `startRingRun/tickRingRun/collectRing` model wired into `SideQuestManager.fixedUpdateRings()`; 6 Vitest cases in `tests/unit/quest-rings.test.ts` (countdown→0 fail, terminal state, gold/silver/bronze completion, late timeout).
+- [ ] V3-1-T2 `TODO` | Add in-app `?mode=audit` (top-bar button in `?mode=viewer`) showing bundled Blender 4-view sheets (`public/audit-sheets/`) plus an in-browser "Capture Live Gallery" runner; add a post-capture deploy step publishing WebP thumbnails (<= 80 KB) + telemetry README to an orphan `audit-preview` branch | Proof: pending.
+
+### Phase V3-2 — Three.js r188 Visual & Frame-Time Upgrade
+- [ ] V3-2-T1 `TODO` | Add async shader pre-warm via `renderer.compileAsync(scene, camera)` during the loading screen across Mystic City, all 8 hero prototypes and VFX pools with real progress reporting (`onProgress`) | Proof: pending.
+- [ ] V3-2-T2 `TODO` | Wire TSL `softParticles()` onto ground dust, smoke, Bhasma flames and Naga poison clouds with Desktop/High auto-on and Mobile/Touch auto-off; audit Temple Kund water for r188-safe reflections/refraction without deprecated imports | Proof: pending.
+- [ ] V3-2-T3 `TODO` | Wire r188 `GPUTimer` into `getTelemetry()`, the HUD debug overlay and `/audit/` telemetry cards with graceful `null` fallback | Proof: pending.
+
+### Phase V3-3 — iOS Safari Touch Hardening & Adaptive Controls
+- [ ] V3-3-T1 `TODO` | Lock iOS canvas interaction (`touch-action: none`, `overscroll-behavior: none`, `-webkit-user-select: none`, safe-area HUD padding), auto-unlock `AudioContext` on first pointerdown/touchstart, and add Settings toggles for Renderer (Auto WebGPU / Compatibility WebGL2) and Resolution Scale (0.75x / 1.0x / Native) | Proof: pending.
+- [ ] V3-3-T2 `TODO` | Polish responsive Portrait (390×844) and Landscape (844×390) touch clusters (floating left joystick + ergonomic right action arc for Attack/Special/Ultimate/Dodge/Lock-On/Belt/Ascend) and verify both orientations in Playwright E2E with zero button overlap | Proof: pending.
+
+### Phase V3-4 — 1-Tap 9:16 YT Shorts Recorder, SEO Cards & Live URL Verification
+- [ ] V3-4-T1 `TODO` | Upgrade Photo / 9:16 Shorts Director with 1-Tap Record Clip (canvas.captureStream + AudioEngine master-gain tap via MediaStreamAudioDestinationNode + MediaRecorder with ordered MIME probing), live timer, Save/Share; Vitest tests for MIME selection and extension mapping | Proof: pending.
+- [ ] V3-4-T2 `TODO` | Add OpenGraph, Twitter `summary_large_image`, favicon and JSON-LD `VideoGame` structured data targeting `https://shivammahajan.com/Raj/` with static preview card `public/og-card.png` | Proof: pending.
+- [ ] V3-4-T3 `TODO` | Add non-blocking post-deploy verification (curl live game, `/audit/`, `raj.glb` for HTTP 200 + non-zero bodies + no broken subpath links), run build/typecheck gates, update HANDOFF/TICKETS, push final commit | Proof: pending.

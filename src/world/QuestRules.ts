@@ -87,3 +87,53 @@ export function questTimerFraction(remaining: number, duration: number): number 
 export function isQuestId(value: string): value is QuestId {
   return value === 'rings' || value === 'rescue' || value === 'bounty' || value === 'blitz';
 }
+
+export type RingRunStatus = 'active' | 'completed' | 'failed';
+
+export interface RingRunState {
+  status: RingRunStatus;
+  duration: number;
+  timeLeft: number;
+  collected: number;
+  total: number;
+  medal: QuestMedal;
+}
+
+/** Starts a Rooftop Speed Ring run with the full quest timer. */
+export function startRingRun(total: number = SPEED_RING_COUNT, duration: number = QUESTS.rings.duration): RingRunState {
+  const safeTotal = Math.max(1, Math.floor(total));
+  const safeDuration = Math.max(0.01, duration);
+  return {
+    status: 'active',
+    duration: safeDuration,
+    timeLeft: safeDuration,
+    collected: 0,
+    total: safeTotal,
+    medal: 'none',
+  };
+}
+
+/** Advances the ring-run clock; reaching 0 settles the run in the timeout fail state. */
+export function tickRingRun(state: RingRunState, dt: number): RingRunState {
+  if (state.status !== 'active' || !(dt > 0)) return state;
+  const timeLeft = Math.max(0, state.timeLeft - dt);
+  if (timeLeft <= 0) {
+    return { ...state, timeLeft: 0, status: 'failed', medal: 'none' };
+  }
+  return { ...state, timeLeft };
+}
+
+/** Collects the next ring; collecting every ring completes the run with a time-based medal. */
+export function collectRing(state: RingRunState): RingRunState {
+  if (state.status !== 'active') return state;
+  const collected = Math.min(state.total, state.collected + 1);
+  if (collected >= state.total) {
+    return {
+      ...state,
+      collected,
+      status: 'completed',
+      medal: questMedal(true, state.timeLeft, state.duration),
+    };
+  }
+  return { ...state, collected };
+}

@@ -300,7 +300,7 @@ test('visual audit captures across desktop and mobile', async ({ page }, testInf
       await page.keyboard.press('g');
       await waitForState(page, (s) => s.flying === false, 6000);
     } else if (heroId === 'naga') {
-      await teleport(page, 13.8, 5.6);
+      await teleport(page, 15.9, 5.6);
       await waitForState(page, (s) => s.swimming === true, 6000);
       await settleCamera(500);
       await snap(
@@ -413,7 +413,7 @@ test('visual audit captures across desktop and mobile', async ({ page }, testInf
   await settleCamera(500);
 
   await swapHero(page, 'naga');
-  await teleport(page, 13.9, 5.6);
+  await teleport(page, 15.9, 5.6);
   await settleCamera(700);
   await snap(
     'world-temple-kund',
