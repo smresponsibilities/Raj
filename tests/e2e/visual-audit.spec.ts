@@ -67,6 +67,11 @@ async function waitForState(
 }
 
 async function swapHero(page: Page, id: string): Promise<void> {
+  const current = await gameState(page);
+  if (current.heroId === id) {
+    await waitFrames(page, 2);
+    return;
+  }
   const swapped = await page.evaluate((hero) => window.__RAJ_DEBUG__!.game!.swapHero(hero), id);
   if (!swapped) throw new Error(`swapHero(${id}) refused`);
   await waitForState(page, (s) => s.heroId === id, 8000);
