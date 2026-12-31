@@ -53,6 +53,7 @@ export interface GameDebugApi {
   spawnMenu(open: boolean): void;
   spawnEnemy(kind: string, count?: number): void;
   clearEnemies(): void;
+  clearCombat(): void;
   setLighting(mode: string): void;
   setWeather(mode: string): void;
   setAscended(on: boolean): boolean;

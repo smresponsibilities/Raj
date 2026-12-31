@@ -667,8 +667,19 @@ export class PlayerController {
 
   takeDamage(amount: number, knockback: number, dirX: number, dirZ: number): boolean {
     if (this.dead || this.cinematic || this.invuln > 0) return false;
-    this.hp = Math.max(0, this.hp - amount);
     this.invuln = HIT_INVULNERABILITY;
+    return this.applyHpLoss(amount, knockback, dirX, dirZ);
+  }
+
+  /** Environmental drain (Bhasma steam weakness) — bypasses combat i-frames. */
+  applyEnvironmentalDamage(amount: number): boolean {
+    if (this.dead || amount <= 0) return false;
+    return this.applyHpLoss(amount, 0, 0, 0);
+  }
+
+  private applyHpLoss(amount: number, knockback: number, dirX: number, dirZ: number): boolean {
+    if (this.dead) return false;
+    this.hp = Math.max(0, this.hp - amount);
     this.hitTimer = 0.35;
     this.velocity.x += dirX * knockback;
     this.velocity.z += dirZ * knockback;

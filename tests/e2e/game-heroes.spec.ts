@@ -140,7 +140,11 @@ test('all 8 heroes cast 4-move kits, traversal toggles work, 20-swap VRAM gate h
 
   // --- All 4 canon bosses: spawn, 3 phases, defeat ---
   for (const bossId of BOSS_IDS) {
-    await page.evaluate((id) => window.__RAJ_DEBUG__!.game!.spawnEnemy(id), bossId);
+    await page.evaluate((id) => {
+      const g = window.__RAJ_DEBUG__!.game!;
+      g.clearCombat();
+      g.spawnEnemy(id);
+    }, bossId);
     await page.waitForFunction(
       (id) => {
         const b = window.__RAJ_DEBUG__!.game!.getBossState();

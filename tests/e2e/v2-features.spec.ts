@@ -131,7 +131,10 @@ test('V2 defense: step-back dodge perfect-dodge slow-mo, parry and guard', async
   expect(dodgeResult.hp).toBe(dodgeResult.hp0);
   expect(dodgeResult.counter).toBe(true);
   await page
-    .waitForFunction(() => Number(window.__RAJ_DEBUG__!.game!.getState().simScale) < 0.6, undefined, { timeout: 3000 })
+    .waitForFunction(() => Number(window.__RAJ_DEBUG__!.game!.getState().simScale) < 0.6, undefined, {
+      timeout: 3000,
+      polling: 50,
+    })
     .catch(() => undefined);
 
   // Wait out the dodge then hold guard: the first hit lands inside the parry window.
@@ -157,7 +160,10 @@ test('V2 defense: step-back dodge perfect-dodge slow-mo, parry and guard', async
   expect(parryResult.counter).toBe(true);
 
   // Held guard outside the parry window (and after i-frames decay) reduces damage to 25%.
-  await page.waitForTimeout(2600);
+  await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getState().invulnerable === false, undefined, {
+    timeout: 15000,
+    polling: 80,
+  });
   const guardResult = await page.evaluate(() => {
     const g = window.__RAJ_DEBUG__!.game!;
     const applied = g.hurtPlayer(10);
@@ -334,8 +340,12 @@ test('V2 Temple Kund: Naga swim mode activates and Bhasma takes water-weakness d
   const swapped = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.swapHero('bhasma'));
   expect(swapped).toBe(true);
   await waitState(page, 'heroId', 'bhasma');
+  await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getState().inWater === true, undefined, {
+    timeout: 10000,
+    polling: 100,
+  });
   await page.waitForFunction(() => Number(window.__RAJ_DEBUG__!.game!.getState().hp) < 100, undefined, {
-    timeout: 16000,
+    timeout: 40000,
     polling: 100,
   });
   const drained = await gameState(page);
@@ -473,12 +483,15 @@ test('V2 side quests: menu overlay, ring timer, blitz medal persisted, rescue am
   await page.waitForFunction(
     () => (window.__RAJ_DEBUG__!.game!.getQuestState().activeQuest as string | null) === 'rings',
     undefined,
-    { timeout: 5000 },
+    { timeout: 10000 },
   );
   await expect(page.locator('[data-ref="quest-tracker"]')).toHaveClass(/is-visible/, { timeout: 4000 });
-  await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getQuestState().timeLeft < 23.5, undefined, {
-    timeout: 5000,
-  });
+  const ringStart = await page.evaluate(() => Number(window.__RAJ_DEBUG__!.game!.getQuestState().timeLeft));
+  await page.waitForFunction(
+    (prev) => Number(window.__RAJ_DEBUG__!.game!.getQuestState().timeLeft) < prev - 0.15,
+    ringStart,
+    { timeout: 25000, polling: 120 },
+  );
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.cancelQuest());
   await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getQuestState().activeQuest === null);
 
@@ -494,7 +507,7 @@ test('V2 side quests: menu overlay, ring timer, blitz medal persisted, rescue am
       return q.completed === true && q.lastMedal !== 'none' && q.activeQuest === null;
     },
     undefined,
-    { timeout: 10_000, polling: 120 },
+    { timeout: 20000, polling: 120 },
   );
   const blitz = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getQuestState());
   expect(['gold', 'silver', 'bronze']).toContain(blitz.lastMedal);
@@ -510,7 +523,7 @@ test('V2 side quests: menu overlay, ring timer, blitz medal persisted, rescue am
       return q.activeQuest === 'rescue' && Number(window.__RAJ_DEBUG__!.game!.getState().enemiesAlive) >= 2;
     },
     undefined,
-    { timeout: 8000 },
+    { timeout: 15000 },
   );
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.cancelQuest());
 

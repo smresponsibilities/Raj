@@ -195,6 +195,7 @@ export class Game {
       spawnMenu: (open) => this.setSpawnMenu(open),
       spawnEnemy: (kind, count) => this.debugSpawnEnemy(kind, count),
       clearEnemies: () => this.clearEnemies(),
+      clearCombat: () => this.combat.clearCombat(),
       setLighting: (mode) => this.setLighting(mode as LightingMode),
       setWeather: (mode) => this.setWeather(mode as WeatherMode),
       setAscended: (on) => this.setAscended(on),
@@ -1123,7 +1124,7 @@ export class Game {
       if (this.bhasmaDrainTimer >= 0.5 && !this.player.dead) {
         const dmg = Math.max(1, Math.round(bhasmaWaterDrain(true, this.bhasmaDrainTimer)));
         this.bhasmaDrainTimer = 0;
-        const applied = this.player.takeDamage(dmg, 0, 0, 0);
+        const applied = this.player.applyEnvironmentalDamage(dmg);
         if (applied) {
           this.hud.spawnDamageNumber(this.player.getChestPosition(new THREE.Vector3()), dmg, false, true, false);
         }
@@ -1570,10 +1571,13 @@ export class Game {
   } {
     const info = this.ctx.renderer.info;
     const reg = this.loader.getRegistryStats();
+    const renderInfo = info.render as { drawCalls?: number; calls: number; triangles: number };
     return {
       backend: this.rendererLabel,
-      calls: info.render.calls,
-      triangles: info.render.triangles,
+      // three r188 WebGPURenderer: render.calls is cumulative render calls since boot,
+      // while render.drawCalls is the per-frame draw-call count compared to the budget.
+      calls: typeof renderInfo.drawCalls === 'number' ? renderInfo.drawCalls : renderInfo.calls,
+      triangles: renderInfo.triangles,
       geometries: info.memory.geometries,
       textures: info.memory.textures,
       fps: Number(this.fps.toFixed(1)),
@@ -1831,6 +1835,7 @@ export class Game {
       lockTarget: this.lockTargetId,
       dodging: this.player?.isDodging ?? false,
       guarding: this.player?.isGuarding ?? false,
+      invulnerable: (this.player?.invuln ?? 0) > 0,
       counterActive: this.player?.counterActive ?? false,
       swimming: this.player?.swimming ?? false,
       hovering: this.player?.hovering ?? false,
@@ -1861,7 +1866,11 @@ export class Game {
       bestCombo: this.savedForMode.bestCombo,
       bestDps: this.savedForMode.bestDps,
       simScale: Number(
-        Math.min(this.belt ? this.belt.slowmo : 1, this.photo.active ? this.photo.timeScale : 1).toFixed(3),
+        Math.min(
+          this.belt ? this.belt.slowmo : 1,
+          this.photo.active ? this.photo.timeScale : 1,
+          this.combatSlowmoTimer > 0 ? PERFECT_DODGE_SLOWMO_SCALE : 1,
+        ).toFixed(3),
       ),
     };
   }
@@ -1918,13 +1927,14 @@ export class Game {
   } {
     const info = this.ctx.renderer.info;
     const reg = this.loader.getRegistryStats();
+    const renderInfo = info.render as { drawCalls?: number; calls: number; triangles: number };
     return {
       geometries: info.memory.geometries,
       textures: info.memory.textures,
       registryGeometries: reg.geometries,
       registryTextures: reg.textures,
-      calls: info.render.calls,
-      triangles: info.render.triangles,
+      calls: typeof renderInfo.drawCalls === 'number' ? renderInfo.drawCalls : renderInfo.calls,
+      triangles: renderInfo.triangles,
     };
   }
 
