@@ -614,8 +614,9 @@ def validate_clip_pose(arm, action, clip="Attack1", strict=True):
                 # Shoulder inversion: elbow must not sit above the head.
                 if up.tail.z > pbs["Head"].head.z + 0.15 * h and up.head.z < pbs["Chest"].head.z + 0.25 * h:
                     pass  # high guard / overhead punch is valid
-                # Head/neck must stay above chest.
-                if pbs["Head"].tail.z < pbs["Chest"].head.z - 0.05 * h:
+                # Head/neck must stay above chest (skipped for grounded/falling clips).
+                if clip not in ("Defeat", "Jump") and \
+                        pbs["Head"].tail.z < pbs["Chest"].head.z - 0.05 * h:
                     outcome["issues"].append(f"shoulder.{side} chain inverted (head below chest)")
             chest = pbs["Chest"]
             hips = pbs["Hips"]
@@ -761,7 +762,11 @@ def apply_quaternius_clips(arm):
 
 
 def _cleanup(imported, new_actions=None):
-    for o in imported:
+    for o in list(imported):
+        try:
+            o.select_set(False)
+        except Exception:
+            pass
         try:
             bpy.data.objects.remove(o, do_unlink=True)
         except Exception:
@@ -784,3 +789,8 @@ def _cleanup(imported, new_actions=None):
                     coll.remove(block)
                 except Exception:
                     pass
+    # Refresh the view layer so removed glTF objects do not linger as stale entries.
+    try:
+        bpy.context.view_layer.update()
+    except Exception:
+        pass

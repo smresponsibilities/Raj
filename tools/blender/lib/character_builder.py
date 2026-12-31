@@ -310,7 +310,8 @@ def export_character(arm, body, spec, L, out_path, tris, source="procedural"):
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
 
     for o in bpy.context.view_layer.objects:
-        o.select_set(False)
+        if o is not None:
+            o.select_set(False)
     bpy.context.view_layer.objects.active = arm
     arm.select_set(True)
     body.select_set(True)
