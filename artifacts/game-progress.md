@@ -15,13 +15,12 @@
 - Stage 5: pooled `EnemyManager` demon scouts with telegraphed strikes/dissolve, `BossManager` 4 bosses × 3 phases × telegraphed AoE/dash/volley/summon, `BossIntroDirector` skippable spline intro with blend.
 - Stage 6: `Hud` (hero/boss bars, radar, combo/DPS, belt wheel, menus, results, spawn menu, touch controls), `AudioEngine` procedural Web Audio, `Game` mode orchestration + save data + debug API; `tools/blender/lod_gen.py` + `scripts/validate-lods.mjs` + `assets-blender.yml` LOD pass; E2E specs for modes, heroes/VRAM/bosses and mobile; docs.
 
-## Pending jobs
+## Completed — final green evidence
 
-- GitHub Actions: `ci.yml` (manifest drift, tsc, build, Vitest, Playwright desktop + mobile) on commit `80e401b` after test-only fixes (backend label + VRAM gate isolation).
-- GitHub Actions: `assets-blender.yml` LOD pass completed green and auto-committed `9dcfe85` (8/8 Gate C-LOD PASS, LOD GLBs + regenerated manifest + `artifacts/gate-c-lods.txt`).
-- User action: enable GitHub Pages (Settings → Pages → Source: GitHub Actions) for live deploy verification; `deploy-pages.yml` build passes and deploy step is non-blocking.
+- Final `ci.yml` run `52926010172` (job `163857173766`, commit `d90af37`, 8m20s) PASS: manifest regeneration + drift check, `tsc --noEmit`, Vite build, 26 Vitest tests, 7/7 Playwright E2E tests (desktop + 390×844 mobile) and evidence artifact `raj-e2e-evidence`.
+- `assets-blender.yml` LOD pass job `163840882481` PASS → commit `9dcfe85` (Gate C-LOD 8/8: LOD1/LOD2 for `temple_spire`, `city_blocks`, `city_props`, `demon_scout`; manifest updated).
+- `deploy-pages.yml` build job PASS (dist/index.html + 17 GLBs verified); deploy step non-blocking until repository Pages is enabled once by the user.
 
-## Known risks to verify
+## Remaining user action
 
-- Game E2E steps after the initial sandbox assertion (jump/double jump, belt slow-mo wheel, quick-swap momentum, pillar debris cleanup, boss intro/fight/training) will run for the first time on commit `80e401b`; watch for assertion mismatches in the next CI run.
-- `deploy-pages` is non-blocking until Pages is enabled; repository has no Pages site yet.
+- Enable GitHub Pages: repo Settings → Pages → Source: GitHub Actions. Then the live site deploys at https://smresponsibilities.github.io/Raj/ (preview works immediately with the Run button; `?mode=viewer` opens the asset inspector).
