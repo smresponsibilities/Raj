@@ -1030,7 +1030,9 @@ export class Game {
       const radius = 19;
       this.ctx.camera.position.set(Math.sin(this.menuTime * 0.09) * radius, 8.2, Math.cos(this.menuTime * 0.09) * radius + 1.5);
       this.ctx.camera.lookAt(0, 3.4, -7.5);
+      this.ctx.camera.updateMatrixWorld();
       this.ctx.setShadowFocus(0, -4);
+      this.city.updateLods(this.ctx.camera);
       this.vfx.update(dtReal);
       this.ctx.render();
       return;
@@ -1069,6 +1071,8 @@ export class Game {
       this.bosses.syncRender(1);
       this.combat.syncRender(1);
       this.hud.updateDamageNumbers(this.ctx.camera, dtReal);
+      this.ctx.camera.updateMatrixWorld();
+      this.city.updateLods(this.ctx.camera);
       this.ctx.render();
       return;
     }
@@ -1101,6 +1105,8 @@ export class Game {
     this.updateTrails(dtReal);
     this.city.update(dtReal);
     this.hud.updateDamageNumbers(this.ctx.camera, dtReal);
+    this.ctx.camera.updateMatrixWorld();
+    this.city.updateLods(this.ctx.camera);
 
     this.hudTimer += dtReal;
     if (this.hudTimer > 0.08) {
@@ -1149,6 +1155,7 @@ export class Game {
 
   private fixedStep(dt: number): void {
     if (this.state !== 'playing') return;
+    this.rebuildTargets();
 
     // ----- Belt & global actions -----
     if (this.input.takePressed('belt')) {

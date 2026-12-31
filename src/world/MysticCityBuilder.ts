@@ -36,6 +36,7 @@ export interface CityWorldHandle {
   breakPillarsNear(position: THREE.Vector3, radius: number, impulse: THREE.Vector3, force: number): number;
   resetPillars(): void;
   update(dtReal: number): void;
+  updateLods(camera: THREE.Camera): void;
   getPillarStates(): { total: number; broken: number; debris: number };
   getPillarViews(): CityPillarView[];
   isInWater(x: number, z: number): boolean;
@@ -437,6 +438,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       const cluster = new THREE.LOD();
       cluster.name = `skyline_cluster_${q}`;
       cluster.position.set(cx, 0, cz);
+      const levelGroups: THREE.Group[] = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
       for (const typeName of ['block_haat', 'block_haveli', 'block_tower']) {
         const levelNodes: (CityNodeData | undefined)[] = [
           blocksCity.nodes.get(typeName),
@@ -450,17 +452,24 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
         for (let lvl = 0; lvl < 3; lvl++) {
           const node = levelNodes[lvl];
           if (!node) continue;
-          makeInstanced(node, typePlacements, cluster, `skyline_${typeName}_lod${lvl}`);
+          makeInstanced(node, typePlacements, levelGroups[lvl], `skyline_${typeName}_lod${lvl}`);
+        }
+      }
+      for (let lvl = 0; lvl < 3; lvl++) {
+        if (levelGroups[lvl].children.length > 0) {
+          cluster.addLevel(levelGroups[lvl], lodDistances[lvl]);
         }
       }
       if (cluster.levels.length > 1) {
         group.add(cluster);
       } else {
-        for (const child of cluster.children.slice()) {
-          cluster.remove(child);
-          const inst = child as THREE.Object3D;
-          inst.position.set(cx, 0, cz);
-          group.add(inst);
+        for (const levelGroup of levelGroups) {
+          for (const child of levelGroup.children.slice()) {
+            levelGroup.remove(child);
+            const inst = child as THREE.Object3D;
+            inst.position.set(cx, 0, cz);
+            group.add(inst);
+          }
         }
       }
     }
@@ -829,6 +838,21 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   const getPillarViews = (): CityPillarView[] =>
     pillars.map((p) => ({ index: p.index, x: p.position.x, z: p.position.z, broken: p.broken, respawn: p.respawn }));
 
+  // Explicit LOD updates guarantee correct visibility across both WebGPU and
+  // WebGL2 fallback backends and keep draw calls under the city budget.
+  const lods: THREE.LOD[] = [];
+  group.traverse((obj) => {
+    const candidate = obj as THREE.Object3D & { isLOD?: boolean };
+    if (candidate.isLOD) {
+      const lod = obj as THREE.LOD;
+      lod.autoUpdate = false;
+      lods.push(lod);
+    }
+  });
+  const updateLods = (camera: THREE.Camera): void => {
+    for (const lod of lods) lod.update(camera);
+  };
+
   const handle: CityWorldHandle = {
     group,
     obstacles,
@@ -841,6 +865,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     breakPillarsNear,
     resetPillars,
     update,
+    updateLods,
     getPillarStates: () => ({
       total: pillars.length,
       broken: pillars.filter((p) => p.broken).length,

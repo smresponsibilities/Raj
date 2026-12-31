@@ -372,7 +372,7 @@ export class BossManager {
   }
 
   beginFight(): void {
-    if (!this.active) return;
+    if (!this.active || this.active.dead) return;
     this.active.introActive = false;
     this.active.state = 'idle';
     this.active.timer = 0.6;

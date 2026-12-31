@@ -150,6 +150,7 @@ export class SpringArm {
     _look.copy(this.lookTarget);
     _look.y += 0.35;
     this.camera.lookAt(_look);
+    this.camera.updateMatrixWorld();
   }
 
   cameraForward(out: THREE.Vector3): THREE.Vector3 {
