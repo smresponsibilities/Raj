@@ -3,6 +3,13 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
+  # GITHUB_TOKEN pushes from assets-blender.yml never fire downstream `push`
+  # workflows, so the live game and /audit/ gallery kept shipping pre-Blender
+  # GLBs. Deploy once the asset rebuild finishes, from main with its new GLBs.
+  workflow_run:
+    workflows: ["Build 3D Assets (Blender 5.2 LTS)"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -17,11 +24,16 @@ concurrency:
 jobs:
   build:
     name: Build bundle + live /audit/ gallery
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # workflow_run reports the triggering (pre-rebuild) SHA; deploy main so
+          # the newly committed GLBs reach /Raj/ and /Raj/audit/.
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4

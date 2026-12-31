@@ -5,6 +5,13 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # assets-blender.yml commits its rebuilt GLBs with GITHUB_TOKEN, and GitHub
+  # suppresses downstream `push` workflows for token-authored commits. Without
+  # this bridge CI stayed stuck validating the stale pre-build GLB roster.
+  workflow_run:
+    workflows: ["Build 3D Assets (Blender 5.2 LTS)"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -17,11 +24,18 @@ concurrency:
 jobs:
   verify:
     name: Manifest drift, tsc, build, Vitest and Playwright
+    # workflow_run also fires for failed builds; those are reported by the
+    # asset workflow itself, so do not re-run the full suite on a broken rebuild.
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # On workflow_run the triggering SHA is the pre-rebuild commit; land on
+          # main so the freshly auto-committed GLBs and manifest are what CI tests.
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
