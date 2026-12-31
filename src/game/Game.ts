@@ -9,6 +9,7 @@ import { buildMysticCity, type CityWorldHandle } from '../world/MysticCityBuilde
 import { PlayerController } from '../player/PlayerController';
 import { BeltSystem } from '../player/BeltSystem';
 import { VfxManager } from '../vfx/VfxManager';
+import { softParticlesEnabled } from '../vfx/softParticleRules';
 import { CombatSystem, type Damageable } from '../combat/CombatSystem';
 import { EnemyManager } from '../enemies/EnemyManager';
 import { BossManager, BOSS_CONFIGS, BOSS_ORDER } from '../bosses/BossManager';
@@ -493,8 +494,61 @@ export class Game {
       this.enterMenu();
     }
 
+    await this.prewarmShaders(report);
     report('Ready', 1);
     this.debugApi.ready = true;
+  }
+
+  /**
+   * Async shader pre-warm (r188 `renderer.compileAsync`) across the Mystic City
+   * scene, all 8 hero prototypes and the pooled VFX/decal meshes while the loading
+   * screen is visible, so the first belt transform or ultimate never stutters.
+   */
+  private async prewarmShaders(report: (label: string, progress: number) => void): Promise<void> {
+    const camera = this.ctx.camera;
+    const scene = this.ctx.scene;
+    const compile = async (
+      object: THREE.Object3D,
+      targetScene: THREE.Scene | null,
+      label: string,
+      base: number,
+      span: number,
+    ): Promise<void> => {
+      report(label, base);
+      const onProgress = (ev: ProgressEvent): void => {
+        const total = ev.total || 0;
+        const frac = total > 0 ? Math.max(0, Math.min(1, ev.loaded / total)) : 1;
+        report(label, base + frac * span);
+      };
+      await this.ctx.compileAsync(object, camera, targetScene, onProgress);
+    };
+    const compileRevealed = async (root: THREE.Object3D, label: string, base: number, span: number): Promise<void> => {
+      const hidden: THREE.Object3D[] = [];
+      root.traverse((obj) => {
+        if (!obj.visible) {
+          hidden.push(obj);
+          obj.visible = true;
+        }
+      });
+      await compile(root, scene, label, base, span);
+      for (const obj of hidden) obj.visible = false;
+    };
+
+    await compile(scene, null, 'Pre-warming Mystic City & sky shaders…', 0.82, 0.05);
+    await compileRevealed(this.vfx.group, 'Pre-warming VFX shaders…', 0.87, 0.03);
+    await compileRevealed(this.vfx.decals.group, 'Pre-warming decal shaders…', 0.9, 0.02);
+    const heroIds = Array.from(this.heroInstances.keys());
+    for (let i = 0; i < heroIds.length; i++) {
+      const id = heroIds[i];
+      const inst = this.heroInstances.get(id);
+      if (!inst) continue;
+      const root = inst.root;
+      const wasVisible = root.visible;
+      root.visible = true;
+      const base = 0.92 + (i / Math.max(1, heroIds.length)) * 0.06;
+      await compile(root, scene, `Pre-warming ${ASSETS[id].name} shaders…`, base, 0.07 / Math.max(1, heroIds.length));
+      root.visible = wasVisible;
+    }
   }
 
   start(): void {
@@ -840,6 +894,7 @@ export class Game {
       { label: 'Enemies', value: String(this.enemies.aliveCount) },
       { label: 'Renderer', value: this.rendererLabel },
       { label: 'FPS', value: this.fps.toFixed(0) },
+      { label: 'GPU frame', value: this.ctx.gpuMs !== null ? `${this.ctx.gpuMs.toFixed(1)} ms` : 'n/a' },
     ];
   }
 
@@ -1542,6 +1597,9 @@ export class Game {
       });
     }
     if (this.ctx) this.ctx.setQuality(next.graphicsPreset as GraphicsPreset);
+    if (this.vfx && this.ctx) {
+      this.vfx.setSoftParticles(softParticlesEnabled(next.graphicsPreset, this.ctx.isTouch));
+    }
     if (this.hud) {
       this.hud.applySettings(next);
       this.hud.showSettings(this.hud.isOverlayOpen('settings'), next);
@@ -1583,6 +1641,8 @@ export class Game {
     textures: number;
     fps: number;
     frameMs: number;
+    gpuMs: number | null;
+    gpuTimingSupported: boolean;
     registryGeometries: number;
     registryTextures: number;
   } {
@@ -1599,6 +1659,8 @@ export class Game {
       textures: info.memory.textures,
       fps: Number(this.fps.toFixed(1)),
       frameMs: Number(this.frameMsAvg.toFixed(2)),
+      gpuMs: this.ctx.gpuMs !== null ? Number(this.ctx.gpuMs.toFixed(3)) : null,
+      gpuTimingSupported: this.ctx.gpuTimingSupported,
       registryGeometries: reg.geometries,
       registryTextures: reg.textures,
     };
@@ -1863,6 +1925,7 @@ export class Game {
       mahiRaging: this.mahiRaging,
       weatherMode: this.currentWeather,
       weather: this.weather?.getState() ?? null,
+      softParticles: this.vfx?.softParticlesActive ?? false,
       decals: this.vfx ? this.vfx.decals.activeCount : 0,
       decalsSpawned: this.vfx ? this.vfx.decals.buffer.spawnedCount : 0,
       photo: this.photo.getState(),

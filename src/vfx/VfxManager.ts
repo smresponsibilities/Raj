@@ -1,7 +1,10 @@
 import * as THREE from 'three/webgpu';
+import { float } from 'three/tsl';
 import { clamp, easeOutCubic, easeOutQuad } from '../engine/MathUtil';
 import { DecalPool } from './DecalPool';
 import type { DecalKind } from './decalRules';
+import { SOFT_PARTICLE_FADE_METERS } from './softParticleRules';
+import { softParticles } from './softParticles';
 
 const MAX_PARTICLES = 240;
 const MAX_RINGS = 24;
@@ -127,6 +130,9 @@ export class VfxManager {
   private auraElapsed = 0;
 
   private particles!: THREE.InstancedMesh;
+  private particleMatBasic!: THREE.MeshBasicMaterial;
+  private particleMatSoft: THREE.MeshBasicNodeMaterial | null = null;
+  private softParticlesOn = false;
   private pPos = new Float32Array(MAX_PARTICLES * 3);
   private pVel = new Float32Array(MAX_PARTICLES * 3);
   private pLife = new Float32Array(MAX_PARTICLES);
@@ -288,6 +294,7 @@ export class VfxManager {
         toneMapped: false,
       }),
     );
+    this.particleMatBasic = particleMat;
     this.particles = new THREE.InstancedMesh(this.particleGeo, particleMat, MAX_PARTICLES);
     this.particles.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.particles.frustumCulled = false;
@@ -941,6 +948,45 @@ export class VfxManager {
       decals: this.decals.activeCount,
       spikes: this.spikesActive,
     };
+  }
+
+  get softParticlesActive(): boolean {
+    return this.softParticlesOn;
+  }
+
+  /**
+   * Toggles TSL depth-faded soft particles for the pooled particle system that
+   * draws ground dust, steam/smoke, Bhasma flames and Naga poison clouds.
+   * Called only on Desktop / High quality (off on touch/mobile presets).
+   */
+  setSoftParticles(enabled: boolean): boolean {
+    if (enabled === this.softParticlesOn) return this.softParticlesOn;
+    if (!enabled) {
+      this.particles.material = this.particleMatBasic;
+      this.softParticlesOn = false;
+      return false;
+    }
+    try {
+      if (!this.particleMatSoft) {
+        const mat = new THREE.MeshBasicNodeMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.92,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          toneMapped: false,
+        });
+        mat.opacityNode = float(0.92).mul(softParticles(SOFT_PARTICLE_FADE_METERS));
+        this.particleMatSoft = this.track(mat);
+      }
+      this.particles.material = this.particleMatSoft;
+      this.softParticlesOn = true;
+    } catch (err) {
+      console.warn('[VfxManager] soft particles unavailable, staying on basic particles', err);
+      this.particles.material = this.particleMatBasic;
+      this.softParticlesOn = false;
+    }
+    return this.softParticlesOn;
   }
 
   dispose(): void {

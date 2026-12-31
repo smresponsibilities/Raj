@@ -359,6 +359,11 @@ const html = `<!doctype html>
     if (typeof t.geometries === 'number') out.push('<span class="tb">Geo <b>' + t.geometries + '</b></span>');
     if (typeof t.textures === 'number') out.push('<span class="tb">Tex <b>' + t.textures + '</b></span>');
     if (typeof t.fps === 'number') out.push('<span class="tb">FPS <b>' + t.fps.toFixed(0) + '</b></span>');
+    if (typeof t.gpuMs === 'number' && Number.isFinite(t.gpuMs)) {
+      out.push('<span class="tb">GPU <b>' + t.gpuMs.toFixed(1) + ' ms</b></span>');
+    } else {
+      out.push('<span class="tb">GPU <b>n/a</b></span>');
+    }
     const project = (DATA.projects || []).find((p) => p.project === shot.project);
     if (project && project.vramDelta && shot.category !== 'sheets') {
       const d = project.vramDelta;

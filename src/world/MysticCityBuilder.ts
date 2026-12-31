@@ -438,17 +438,23 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     }),
   );
   const waterTex = createWaterNormalTexture(assets);
+  // r188-safe reflective water: physical clearcoat + env reflections + animated
+  // normal map (no removed Water2/Refractor addons; no extra render pass).
   const waterMat = assets.trackGenerated(
-    new THREE.MeshStandardMaterial({
-      color: 0x2a9bd8,
-      roughness: 0.08,
-      metalness: 0.66,
+    new THREE.MeshPhysicalMaterial({
+      color: 0x1f8fd0,
+      roughness: 0.06,
+      metalness: 0.18,
       normalMap: waterTex,
-      normalScale: new THREE.Vector2(1.25, 1.25),
+      normalScale: new THREE.Vector2(1.45, 1.45),
       transparent: true,
-      opacity: 0.84,
-      emissive: 0x0a3b5e,
-      emissiveIntensity: 0.6,
+      opacity: 0.86,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+      specularIntensity: 1.2,
+      envMapIntensity: 1.55,
+      emissive: 0x083652,
+      emissiveIntensity: 0.55,
     }),
   );
   wetMaterials.push(floorMat, plazaMat, waterMat);

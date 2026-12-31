@@ -64,6 +64,8 @@ export interface RenderContext {
   weather: WeatherMode;
   backendLabel: string;
   isTouch: boolean;
+  readonly gpuMs: number | null;
+  readonly gpuTimingSupported: boolean;
   setLighting(mode: LightingMode): void;
   setWeather(mode: WeatherMode): void;
   setBloomBoost(multiplier: number): void;
@@ -73,6 +75,12 @@ export interface RenderContext {
   setExposure(value: number): void;
   resize(width: number, height: number): void;
   render(): void;
+  compileAsync(
+    object: THREE.Object3D,
+    camera: THREE.Camera,
+    targetScene: THREE.Scene | null,
+    onProgress?: (event: ProgressEvent) => void,
+  ): Promise<void>;
   loadHdrEnvironment(url: string): Promise<void>;
   dispose(): void;
 }
@@ -151,6 +159,19 @@ export async function createRenderContext(
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  // r188 GPUTimer replaces the removed `trackTimestamp` option. Timeliness are
+  // read back asynchronously; unsupported backends (software/Safari) yield null.
+  let gpuTimer: THREE.GPUTimer | null = null;
+  try {
+    gpuTimer = new THREE.GPUTimer(renderer);
+  } catch (err) {
+    console.warn('[RendererSetup] GPUTimer unavailable', err);
+    gpuTimer = null;
+  }
+  let gpuMs: number | null = null;
+  let gpuPending = false;
+  const gpuTimingSupported = (renderer.backend as { hasTimestamp?: boolean }).hasTimestamp === true;
 
   const width = Math.max(1, canvas.clientWidth || window.innerWidth);
   const height = Math.max(1, canvas.clientHeight || window.innerHeight);
@@ -316,6 +337,12 @@ export async function createRenderContext(
     },
     backendLabel,
     isTouch,
+    get gpuMs() {
+      return gpuMs;
+    },
+    get gpuTimingSupported() {
+      return gpuTimingSupported;
+    },
     setLighting(mode: LightingMode) {
       applyLighting(mode);
     },
@@ -363,7 +390,46 @@ export async function createRenderContext(
       camera.updateProjectionMatrix();
     },
     render() {
+      let measured = false;
+      if (gpuTimer && !gpuPending) {
+        try {
+          gpuTimer.begin();
+          measured = true;
+        } catch {
+          measured = false;
+        }
+      }
       pipeline.render();
+      if (gpuTimer && measured) {
+        try {
+          const pending = gpuTimer.end();
+          gpuPending = true;
+          Promise.resolve(pending)
+            .then((result) => {
+              if (result && typeof result.delta === 'number' && Number.isFinite(result.delta)) {
+                gpuMs = result.delta;
+              }
+              gpuPending = false;
+            })
+            .catch(() => {
+              gpuPending = false;
+            });
+        } catch {
+          gpuPending = false;
+        }
+      }
+    },
+    async compileAsync(
+      object: THREE.Object3D,
+      camera: THREE.Camera,
+      targetScene: THREE.Scene | null,
+      onProgress?: (event: ProgressEvent) => void,
+    ) {
+      try {
+        await renderer.compileAsync(object, camera, targetScene, onProgress ?? null);
+      } catch (err) {
+        console.warn('[RendererSetup] compileAsync prewarm step failed', err);
+      }
     },
     async loadHdrEnvironment(url: string) {
       if (hdrTarget) hdrTarget.dispose();
