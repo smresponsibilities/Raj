@@ -251,3 +251,27 @@
 5. **Foot grounding**: origin at feet, lowest vertex at `y = 0`, verify with `render_qa.py` floor grid and Rapier capsule height.
 6. **Belt buckle**: every hero carries the same Mystical Belt buckle geometry (gold outer ring, inner glowing disc, 4 engraved notches) mounted on the pelvis bone; Raj's is the largest and brightest.
 7. **Triangle budget**: ≤ 18,000 tris per character; 1024 px atlas max; export via `tools/blender/lib/character_builder.py` and `rig_lib.py` raw-asset drop-in path.
+
+---
+
+## R6 canon lock — verified show details (added 2026-12-31)
+
+Sources and confidence tags: [`EVIDENCE_MATRIX.md`](./EVIDENCE_MATRIX.md). These details override any vaguer earlier prose in this file.
+
+| Character | Locked show detail | Tag |
+| --- | --- | --- |
+| **Raj** | 1.68 m teenage hero; belt received from a Maharshi (saint); taps the round buckle to transform. | `[BRIEF]` height · `[VERIFIED]` belt origin |
+| **Bhasma** | Fiery humanoid with a **gold/yellow metallic half-mask across the eyes** — not a generic Heatblast rock skull; cracked magma shells over dark basalt limbs. | `[BRIEF]` + `[VERIFIED]` community "mask with gold/yellow steel from the eyes" |
+| **Mahi** | Crimson bull brute with **curved horns and cloven hooves** (no boots); four-arms / Rath muscular proportions; canon weakness to red. | `[BRIEF]` + `[VERIFIED]` "red bull-like creature ... horns and hooves" |
+| **Kaka** | 7–8 ft bulky crow warrior: dark angular sunglasses, agile martial-arts stance, folded + spread flight wings. | `[BRIEF]` + `[VERIFIED]` "crow-headed warrior" in film promo copy |
+| **Makad Singh** | Radioactive neon-yellow and black armoured spider; mini ↔ giant size, webs, radiation heat pulse. | `[BRIEF]` |
+| **Naga** | Large hooded cobra, emerald/gold scales; swims, spits poison gas; top speed and intellect. | `[BRIEF]` |
+| **Mayur** | Peacock upper body + ornate tail fan + human lower half; flies, fires sharp feathers, hypnotic tail dance. | `[BRIEF]` |
+| **Avasta** | Raj's own face/hair in a sleek **helmetless** celestial power suit; teleportation, portals, reality-warping energy. | `[BRIEF]` + `[VERIFIED]` "Raj in power ranger suit without helmet", "Reality Warping" |
+| **Asudhama** | First-film demon antagonist (*Raj aur Asudhama Ki Ladai*, 2011); armoured greatsword warlord. | `[VERIFIED]` film title + `[BRIEF]` design |
+| **Kaalicharan** | Series-wide demon king who covets the belt; lich skull/crown/cowl. | `[VERIFIED]` 2011 plot + `[BRIEF]` design |
+| **Vizukama** | 4th-film dream-world monster: 5-foot Frankenstein-like frame, bluish-purple; paired with flute demon Nidrasaur. | `[VERIFIED]` 2017 film premise + `[BRIEF]` in-game scale |
+| **Zohak** | 5th-film (2018) demon king, stronger than earlier foes; twin shoulder serpents + crown. | `[VERIFIED]` 2018 film premise + `[BRIEF]` design |
+| **Mystical Belt** | Monk-gifted belt tapped at the buckle; form timer with timeout, cooldown, optional mistransformation glitch. | `[VERIFIED]` belt origin + `[BRIEF]` rules (see `src/combat/BeltCanonRules.ts`) |
+
+**Series facts (verified):** five Hindi animated films on Cartoon Network India, 2011–2018, directed by Prashant Shankar (film 1) and Bhavik Thakore (films 2–5), inspired by *Ben 10*; voice cast Sonal Kaushal (Raj), Pooja Punjabi (Meera & Bala), Vinod Kulkarni (Roshan). Spelling note: the 2017 film uses **"Vizzukama"**; the game id stays `vizukama`.

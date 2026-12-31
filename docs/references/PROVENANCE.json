@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-31",
+  "policy": "Strict asset sourcing ladder. Only CC0-1.0 / CC BY 4.0 / OpenGame Free Game License assets may enter the repo. No ripped, NC, ND or unlicensed material. Every entry records the verified source URL and license; checksums are recorded once a file is actually fetched.",
+  "characters": [
+    { "id": "raj", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
+    { "id": "mahi", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
+    { "id": "bhasma", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
+    { "id": "kaka", "sourceType": "procedural-fallback", "targetSourceType": "mcp-sourced", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
+    { "id": "makad_singh", "sourceType": "procedural-fallback", "targetSourceType": "mcp-sourced", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
+    { "id": "naga", "sourceType": "procedural-fallback", "targetSourceType": "mcp-sourced", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
+    { "id": "mayur", "sourceType": "procedural-fallback", "targetSourceType": "mcp-sourced", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
+    { "id": "avasta", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
+    { "id": "demon_scout", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
+    { "id": "asudhama", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
+    { "id": "kaalicharan", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
+    { "id": "vizukama", "sourceType": "procedural-fallback", "targetSourceType": "mcp-sourced", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
+    { "id": "zohak", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" }
+  ],
+  "searches": [
+    {
+      "date": "2026-12-31",
+      "tool": "browse (Google)",
+      "query": "\"My Name Is Raj\" Bhasma gold mask eyes character",
+      "url": "https://www.google.com/search?q=%22My+Name+Is+Raj%22+Bhasma+gold+mask+eyes+character",
+      "finding": "IMDb 'My Name Is Raj (2011)' — 'Armed with a sacred belt from an ancient saint, teenager Raj gains extraordinary...'; Reddit r/Ben10 snippet 'mask with gold/yellow steel from the eyes'; YouTube explainer titles for Bhasma powers."
+    },
+    {
+      "date": "2026-12-31",
+      "tool": "browse (Google)",
+      "query": "\"My Name Is Raj\" Mahi bull horns hooves red",
+      "url": "https://www.google.com/search?q=%22My+Name+Is+Raj%22+Mahi+bull+horns+hooves+red",
+      "finding": "Reddit r/Ben10 thread snippets: 'Mahi: A red, bull-like creature known ...' and 'the four arms knock off from My Name is Raj with the horns and hooves actually goes so hard'."
+    },
+    {
+      "date": "2026-12-31",
+      "tool": "browse (Google)",
+      "query": "site:fandom.com \"My Name is Raj\" Avatars",
+      "url": "https://www.google.com/search?q=site%3Afandom.com+%22My+Name+is+Raj%22+Avatars",
+      "finding": "5yl Fandom posts: '7)Avasta. Literally Raj in power ranger suit without helmet ...'; 'Avesta ... Powers : Reality Warping, Necromancy ...'; Hindi Dubbing Wiki film pages for the 5-film series."
+    },
+    {
+      "date": "2026-12-31",
+      "tool": "web_fetch",
+      "query": "Hindi Dubbing Wiki film pages (raw wikitext)",
+      "url": "https://hindi-dubbing.fandom.com/wiki/My_Name_is_Raj:_Return_of_Zohak?action=raw",
+      "finding": "Verified film series facts: 2011-2018, Cartoon Network India, five films, cast, and premises for Asudhama, Vizzukama, Zohak."
+    },
+    {
+      "date": "2026-12-31",
+      "tool": "web_fetch",
+      "query": "MPFB2 latest release + release notes",
+      "url": "https://static.makehumancommunity.org/mpfb/releases/release_2018.html",
+      "finding": "MPFB 2.0.18 released 2026-10-10, works on Blender 4.2 through 5.2; distributed via https://extensions.blender.org/add-ons/mpfb/ ; source repo github.com/makehumancommunity/mpfb2."
+    },
+    {
+      "date": "2026-12-31",
+      "tool": "web_fetch",
+      "query": "Poly Haven API asset validation",
+      "url": "https://api.polyhaven.com/info/venice_sunset",
+      "finding": "Verified venice_sunset (Greg Zaal), medieval_blocks_02 (Rob Tuytel, sandstone blocks), cobblestone_floor_08 (Rob Tuytel), stone_wall_04 (Amal Kumar), metal_plate_02 (Rob Tuytel); files API exposes hdr+exr+texture maps at 1k/2k/4k/8k with md5 and size."
+    }
+  ],
+  "polyhaven": {
+    "license": "CC0-1.0",
+    "apiBase": "https://api.polyhaven.com",
+    "userAgent": "MyNameIsRaj3D/1.0 (https://github.com/smresponsibilities/Raj; CC0 game asset pipeline)",
+    "hdri": {
+      "id": "venice_sunset",
+      "name": "Venice Sunset",
+      "author": "Greg Zaal",
+      "category": "sunrise-sunset / clear / outdoor",
+      "license": "CC0-1.0",
+      "infoUrl": "https://api.polyhaven.com/info/venice_sunset",
+      "filesUrl": "https://api.polyhaven.com/files/venice_sunset",
+      "chosenResolution": "2k",
+      "verifiedFiles": {
+        "2k.hdr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/venice_sunset_2k.hdr",
+          "size": 5723224,
+          "md5": "0108ed73b9b1096ff64b47d257c1849c"
+        },
+        "1k.hdr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/venice_sunset_1k.hdr",
+          "size": 1440400,
+          "md5": "a5ec4d30fc3421c214a17b208fb66d5f"
+        }
+      },
+      "sha256": null,
+      "notes": "Fetched at CI time into public/assets/polyhaven/hdri/; not committed to git."
+    },
+    "textures": [
+      {
+        "id": "medieval_blocks_02",
+        "name": "Medieval Blocks 02",
+        "author": "Rob Tuytel",
+        "tags": ["stones", "sandstone", "weathered"],
+        "license": "CC0-1.0",
+        "infoUrl": "https://api.polyhaven.com/info/medieval_blocks_02",
+        "filesUrl": "https://api.polyhaven.com/files/medieval_blocks_02",
+        "chosenResolution": "1k",
+        "role": "carved sandstone temple blocks",
+        "verifiedFiles": {
+          "1k.diff": { "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_diff_1k.jpg", "size": 698880, "md5": "b758641035e82800e3139c41a21831c0" },
+          "1k.nor_gl": { "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_nor_gl_1k.jpg", "size": 1223483, "md5": "3a4b7f7b812347c27eb58e0637003b97" },
+          "1k.rough": { "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_rough_1k.jpg", "size": 210879, "md5": "b1ea593060e4e59c69725f0b00897f96" },
+          "1k.arm": { "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_arm_1k.jpg", "size": 211635, "md5": "9566fee95f1fc9e4cb275e387353e598" }
+        },
+        "sha256": null
+      },
+      {
+        "id": "cobblestone_floor_08",
+        "name": "Cobblestone Floor 08",
+        "author": "Rob Tuytel",
+        "tags": ["cobblestone", "pavement", "old"],
+        "license": "CC0-1.0",
+        "infoUrl": "https://api.polyhaven.com/info/cobblestone_floor_08",
+        "filesUrl": "https://api.polyhaven.com/files/cobblestone_floor_08",
+        "chosenResolution": "1k",
+        "role": "temple plaza floor tiles",
+        "sha256": null
+      },
+      {
+        "id": "stone_wall_04",
+        "name": "Stone Wall 04",
+        "author": "Amal Kumar",
+        "tags": ["weathered", "rough", "wall", "ancient walls"],
+        "license": "CC0-1.0",
+        "infoUrl": "https://api.polyhaven.com/info/stone_wall_04",
+        "filesUrl": "https://api.polyhaven.com/files/stone_wall_04",
+        "chosenResolution": "1k",
+        "role": "weathered temple stone pillar",
+        "sha256": null
+      },
+      {
+        "id": "metal_plate_02",
+        "name": "Metal Plate 02",
+        "author": "Rob Tuytel",
+        "tags": ["metal", "worn", "corroded", "steel"],
+        "license": "CC0-1.0",
+        "infoUrl": "https://api.polyhaven.com/info/metal_plate_02",
+        "filesUrl": "https://api.polyhaven.com/files/metal_plate_02",
+        "chosenResolution": "1k",
+        "role": "hammered temple gold/bronze (gold-tinted in-engine)",
+        "sha256": null
+      }
+    ]
+  },
+  "rejected": [
+    { "candidate": "Any frame/model ripped from the My Name is Raj films or Ben 10", "reason": "Copyright / unlicensed; strictly banned by policy." },
+    { "candidate": "Mixamo / Adobe assets", "reason": "Account-bound license not compatible with this repo's CC0-only distribution." },
+    { "candidate": "Sketchfab NC/ND models", "reason": "Non-commercial or no-derivatives restrictions." }
+  ]
+}
