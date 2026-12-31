@@ -50,9 +50,6 @@ jobs:
           test -f dist/assets/models/city/temple_spire.glb
           echo "dist contains index.html and the 17 optimized GLBs"
 
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

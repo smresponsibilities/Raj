@@ -72,9 +72,9 @@ export function beltWheelSelection(
   offsetSlots: number,
 ): number {
   if (slotCount <= 0) return 0;
-  const tau = Math.PI * 2;
-  const normalized = ((pointerAngle % tau) + tau) % tau;
-  const raw = Math.round((normalized / tau) * slotCount) + offsetSlots;
+  const step = (Math.PI * 2) / slotCount;
+  // Slot 0 sits at the top of the wheel (-PI/2); angle 0 (+X) is slotCount/4.
+  const raw = Math.round((pointerAngle + Math.PI / 2) / step) + offsetSlots;
   return ((raw % slotCount) + slotCount) % slotCount;
 }
 

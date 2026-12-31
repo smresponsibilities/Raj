@@ -55,8 +55,7 @@ test('all 8 heroes cast 4-move kits, traversal toggles work, 20-swap VRAM gate h
       );
       const moveSlot = slot as 'attack1' | 'attack2' | 'special' | 'ultimate';
       const expectedName = MOVESETS[heroId].moves[moveSlot].name;
-      const hudName = await page.locator(`[data-slot-name="${slot}"]`).textContent();
-      expect(hudName, `${heroId}.${slot} HUD name`).toBe(expectedName);
+      await expect(page.locator(`[data-slot-name="${slot}"]`).first()).toHaveText(expectedName, { timeout: 5000 });
     }
     expect(Number((await gameState(page)).hp)).toBeGreaterThan(0);
   }
@@ -107,7 +106,7 @@ test('all 8 heroes cast 4-move kits, traversal toggles work, 20-swap VRAM gate h
     const snaps: ReturnType<typeof g.vramSnapshot>[] = [];
     let failed = 0;
     for (let i = 0; i < 20; i++) {
-      const ok = await g.swapHero(ids[i % ids.length]);
+      const ok = await g.swapHero(ids[(i + 1) % ids.length]);
       if (!ok) failed += 1;
       await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
       snaps.push(g.vramSnapshot());

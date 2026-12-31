@@ -100,8 +100,7 @@ export class BeltSystem {
   /** Selects the slot closest to a pointer angle (radians, 0 = +X, clockwise). */
   selectByAngle(angle: number): void {
     const n = HERO_ORDER.length;
-    const step = (Math.PI * 2) / n;
-    const raw = Math.round((angle + Math.PI / 2) / step);
+    const raw = Math.round((angle + Math.PI / 2) / ((Math.PI * 2) / n));
     this.selectIndex(((raw % n) + n) % n);
   }
 

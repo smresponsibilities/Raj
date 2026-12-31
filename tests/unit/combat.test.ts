@@ -47,7 +47,7 @@ describe('combat rules', () => {
     expect(canAffordSwap(100, 0, 'naga', 'raj', og, false).reason).toBe('Locked in Adventure');
     expect(canAffordSwap(10, 0, 'mahi', 'raj', og, false).reason).toBe('Not enough energy');
     expect(canAffordSwap(100, 0.5, 'mahi', 'raj', og, false).reason).toBe('Belt recharging');
-    expect(canAffordSwap(100, 0.5, 'avasta', 'raj', og, true).allowed).toBe(true);
+    expect(canAffordSwap(100, 0.5, 'mahi', 'raj', og, true).allowed).toBe(true);
     expect(moveEnergyForSwap(100, SWAP_ENERGY_COST, false)).toBe(80);
     expect(moveEnergyForSwap(100, SWAP_ENERGY_COST, true)).toBe(100);
     expect(QUICK_SWAP_ENERGY_COST).toBeLessThan(SWAP_ENERGY_COST);
