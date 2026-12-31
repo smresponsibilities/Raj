@@ -1,0 +1,178 @@
+{
+  "source": "Poly Haven",
+  "license": "CC0-1.0",
+  "attribution": "3D environments & HDRI lighting powered by Poly Haven (CC0)",
+  "userAgent": "MyNameIsRaj3D/1.0 (https://github.com/smresponsibilities/Raj; CC0 game asset pipeline)",
+  "hdri": {
+    "id": "venice_sunset",
+    "name": "Venice Sunset",
+    "author": "Greg Zaal",
+    "license": "CC0-1.0",
+    "resolution": "2k",
+    "format": "hdr",
+    "path": "hdri/venice_sunset_2k.hdr",
+    "sourceUrl": "https://polyhaven.com/a/venice_sunset",
+    "fileUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/venice_sunset_2k.hdr",
+    "bytes": 5723224,
+    "md5": "0108ed73b9b1096ff64b47d257c1849c",
+    "sha256": "cbfac020ee17ab36016ccc7fbe9020b828587b9864af6ecda0a93089914889a6"
+  },
+  "textures": [
+    {
+      "id": "medieval_blocks_02",
+      "name": "Medieval Blocks 02",
+      "author": "Rob Tuytel",
+      "role": "carved sandstone temple blocks",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "sourceUrl": "https://polyhaven.com/a/medieval_blocks_02",
+      "maps": {
+        "albedo": {
+          "path": "textures/medieval_blocks_02/medieval_blocks_02_albedo.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_diff_1k.jpg",
+          "bytes": 698880,
+          "md5": "b758641035e82800e3139c41a21831c0",
+          "sha256": "91bc9f13dba69588efeaed86bd4490c4aae5d3381351a934e4d3fc5222c01a6c"
+        },
+        "normal": {
+          "path": "textures/medieval_blocks_02/medieval_blocks_02_normal.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_nor_gl_1k.jpg",
+          "bytes": 1223483,
+          "md5": "3a4b7f7b812347c27eb58e0637003b97",
+          "sha256": "aa5793843285dccc2494ef61a0f76003aa57096366307647659d0db9236bed7f"
+        },
+        "roughness": {
+          "path": "textures/medieval_blocks_02/medieval_blocks_02_roughness.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_rough_1k.jpg",
+          "bytes": 210879,
+          "md5": "b1ea593060e4e59c69725f0b00897f96",
+          "sha256": "f8e16b7053c4e36b709bb414ea75f06129fda03d848da1c6c52564ebc0ed1c75"
+        },
+        "arm": {
+          "path": "textures/medieval_blocks_02/medieval_blocks_02_arm.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_arm_1k.jpg",
+          "bytes": 211635,
+          "md5": "9566fee95f1fc9e4cb275e387353e598",
+          "sha256": "d5ab39bba9b4de0b35fe8249ab14e9dfd55c4b7c87ee64ac23313e1121eb90a5"
+        }
+      }
+    },
+    {
+      "id": "cobblestone_floor_08",
+      "name": "Cobblestone Floor 08",
+      "author": "Rob Tuytel",
+      "role": "temple plaza floor tiles",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "sourceUrl": "https://polyhaven.com/a/cobblestone_floor_08",
+      "maps": {
+        "albedo": {
+          "path": "textures/cobblestone_floor_08/cobblestone_floor_08_albedo.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_08/cobblestone_floor_08_diff_1k.jpg",
+          "bytes": 585727,
+          "md5": "bb640125356d18e3ad8515b9d5bfccef",
+          "sha256": "ec131f7a99a1e7f9df25d4725609c55a6dad1df487630685e9a66ecbf41ec33a"
+        },
+        "normal": {
+          "path": "textures/cobblestone_floor_08/cobblestone_floor_08_normal.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_08/cobblestone_floor_08_nor_gl_1k.jpg",
+          "bytes": 1002410,
+          "md5": "7a90780c7c49a1307e928d4d32c4773c",
+          "sha256": "26bfff70b266a4e86983814c7e56a9b48daf93cd34dcdc16a5db13e4fabcfbb6"
+        },
+        "roughness": {
+          "path": "textures/cobblestone_floor_08/cobblestone_floor_08_roughness.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_08/cobblestone_floor_08_rough_1k.jpg",
+          "bytes": 408718,
+          "md5": "1471921512da4a43e94ec08c32c273f7",
+          "sha256": "f92bcaf897cd98bc3cf11e6409b3e42145e7d0f659eaaad8807dfb0c5d16afc6"
+        },
+        "arm": {
+          "path": "textures/cobblestone_floor_08/cobblestone_floor_08_arm.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_08/cobblestone_floor_08_arm_1k.jpg",
+          "bytes": 198270,
+          "md5": "23e72b4638e0f6fe990a9a9b36ff31e0",
+          "sha256": "4b2548135784852f07befc3bb0abb7c83738a3c022997c30527a15d5caa7a389"
+        }
+      }
+    },
+    {
+      "id": "stone_wall_04",
+      "name": "Stone Wall 04",
+      "author": "Amal Kumar",
+      "role": "weathered temple stone pillar",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "sourceUrl": "https://polyhaven.com/a/stone_wall_04",
+      "maps": {
+        "albedo": {
+          "path": "textures/stone_wall_04/stone_wall_04_albedo.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall_04/stone_wall_04_diff_1k.jpg",
+          "bytes": 944234,
+          "md5": "0cc56635b6f6b1298f49fd97d4e0653d",
+          "sha256": "613f08ad506e0aba1cda2b78d2f46902902e928537708c5576ce728d26cf0309"
+        },
+        "normal": {
+          "path": "textures/stone_wall_04/stone_wall_04_normal.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall_04/stone_wall_04_nor_gl_1k.jpg",
+          "bytes": 1220355,
+          "md5": "b1153b5648efe22657b6656a7358fde2",
+          "sha256": "2ec2de8ae3b2c3859a1f6498622130024a8e5c841a716d958d0dfdcf3d9d9dbf"
+        },
+        "roughness": {
+          "path": "textures/stone_wall_04/stone_wall_04_roughness.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall_04/stone_wall_04_rough_1k.jpg",
+          "bytes": 434007,
+          "md5": "e2ad477f4301aed5268426732ae2c4c6",
+          "sha256": "21f49bfa570e33749f5111ff3561a1511933b0a10843201f1d0c858550cc13f1"
+        },
+        "arm": {
+          "path": "textures/stone_wall_04/stone_wall_04_arm.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall_04/stone_wall_04_arm_1k.jpg",
+          "bytes": 727574,
+          "md5": "67181fdea619b006463bc9b1196efe2d",
+          "sha256": "a80fffdeeec1d11f2129dc3a439924d4f6bd52443d5abb49f94ff6c94549f968"
+        }
+      }
+    },
+    {
+      "id": "metal_plate_02",
+      "name": "Metal Plate 02",
+      "author": "Rob Tuytel",
+      "role": "hammered temple gold/bronze (gold-tinted in-engine)",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "sourceUrl": "https://polyhaven.com/a/metal_plate_02",
+      "maps": {
+        "albedo": {
+          "path": "textures/metal_plate_02/metal_plate_02_albedo.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_diff_1k.jpg",
+          "bytes": 625917,
+          "md5": "531b7e067dc537e0b3c7962175e04ffd",
+          "sha256": "6e80877d0e9d5973d96298c6091df7ace906b0a6760afc4f3592e4855f3f1d4c"
+        },
+        "normal": {
+          "path": "textures/metal_plate_02/metal_plate_02_normal.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_nor_gl_1k.jpg",
+          "bytes": 183264,
+          "md5": "ce8198004fd9409f592a7f024be0c01e",
+          "sha256": "58736fbb8aa4fc6690cf8152b174db65caf22a766375b625fb0087e1bc955bc7"
+        },
+        "roughness": {
+          "path": "textures/metal_plate_02/metal_plate_02_roughness.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_rough_1k.jpg",
+          "bytes": 911772,
+          "md5": "1fa97d5031aa575656a316bfd404ca4d",
+          "sha256": "73a6bd6393f6de7be42058584c2d382f2a3e9148ceabc2d02e748e2c860e74d1"
+        },
+        "arm": {
+          "path": "textures/metal_plate_02/metal_plate_02_arm.jpg",
+          "fileUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_arm_1k.jpg",
+          "bytes": 1075839,
+          "md5": "ff6e0499763d76c76b1568b16f5f93f6",
+          "sha256": "e099a8385d53f4a515b7e0ce94f85d88657fcac49c23979474f5394b22dd550b"
+        }
+      }
+    }
+  ]
+}
