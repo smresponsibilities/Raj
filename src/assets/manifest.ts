@@ -373,7 +373,16 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     },
     "element": "shadow",
     "weakness": "fire",
-    "lods": []
+    "lods": [
+      {
+        "level": 1,
+        "path": "assets/models/characters/demon_scout_lod1.glb"
+      },
+      {
+        "level": 2,
+        "path": "assets/models/characters/demon_scout_lod2.glb"
+      }
+    ]
   },
   "asudhama": {
     "id": "asudhama",
@@ -539,7 +548,16 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     },
     "element": "none",
     "weakness": "none",
-    "lods": []
+    "lods": [
+      {
+        "level": 1,
+        "path": "assets/models/city/temple_spire_lod1.glb"
+      },
+      {
+        "level": 2,
+        "path": "assets/models/city/temple_spire_lod2.glb"
+      }
+    ]
   },
   "city_blocks": {
     "id": "city_blocks",
@@ -567,7 +585,16 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     },
     "element": "none",
     "weakness": "none",
-    "lods": []
+    "lods": [
+      {
+        "level": 1,
+        "path": "assets/models/city/city_blocks_lod1.glb"
+      },
+      {
+        "level": 2,
+        "path": "assets/models/city/city_blocks_lod2.glb"
+      }
+    ]
   },
   "destructible_pillar": {
     "id": "destructible_pillar",
@@ -634,7 +661,16 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     },
     "element": "none",
     "weakness": "none",
-    "lods": []
+    "lods": [
+      {
+        "level": 1,
+        "path": "assets/models/city/city_props_lod1.glb"
+      },
+      {
+        "level": 2,
+        "path": "assets/models/city/city_props_lod2.glb"
+      }
+    ]
   }
 };
 

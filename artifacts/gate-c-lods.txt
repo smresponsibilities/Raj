@@ -1,0 +1,13 @@
+
+=== GATE C-LOD — LOD1 / LOD2 VALIDATION ===
+[PASS] temple_spire_lod1 tris=27597 (50.0%) bytes=518KB clips=0 joints=0
+[PASS] temple_spire_lod2 tris=13798 (25.0%) bytes=399KB clips=0 joints=0
+[PASS] city_blocks_lod1 tris=36508 (50.0%) bytes=811KB clips=0 joints=0
+[PASS] city_blocks_lod2 tris=18253 (25.0%) bytes=639KB clips=0 joints=0
+[PASS] city_props_lod1 tris=23437 (50.0%) bytes=713KB clips=0 joints=0
+[PASS] city_props_lod2 tris=11717 (25.0%) bytes=629KB clips=0 joints=0
+[PASS] demon_scout_lod1 tris=6485 (50.0%) bytes=433KB clips=10 joints=22
+[PASS] demon_scout_lod2 tris=3243 (25.0%) bytes=379KB clips=10 joints=22
+
+LOD summary: 8/8 passed.
+GATE C-LOD PASSED.
