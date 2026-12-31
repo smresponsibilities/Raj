@@ -80,6 +80,12 @@ test('viewer: loads assets, cross-fades clips, toggles lighting/skeleton/wirefra
     if (id === 'kaka') {
       expect(state.clips).toContain('Fly');
       expect(state.clips).toContain('DiveBomb');
+      await page.waitForTimeout(250);
+      await page.click('.clip-pill[data-clip="Fly"]');
+      await page.waitForFunction(() => window.__RAJ_DEBUG__!.viewer!.getAssetState().currentClip === 'Fly', undefined, {
+        timeout: 10_000,
+      });
+      expect((await page.evaluate(() => window.__RAJ_DEBUG__!.viewer!.getAssetState())).currentClip).toBe('Fly');
     }
     if (id === 'kaalicharan') {
       expect(state.clips).toContain('Idle');
@@ -97,12 +103,6 @@ test('viewer: loads assets, cross-fades clips, toggles lighting/skeleton/wirefra
     expect(stat.size).toBeGreaterThan(20_000);
   }
 
-  // Cross-check Kaka clip selection through the UI clip list
-  await page.click('.asset-pill[data-asset="kaka"]');
-  await page.waitForFunction(() => window.__RAJ_DEBUG__?.viewer?.getAssetState().id === 'kaka');
-  await page.click('.clip-pill[data-clip="Fly"]');
-  await page.waitForTimeout(250);
-  expect((await page.evaluate(() => window.__RAJ_DEBUG__!.viewer!.getAssetState())).currentClip).toBe('Fly');
-
+  // Cross-check Kaka clip selection through the UI clip list (done during the showcase loop).
   expect(errors).toEqual([]);
 });

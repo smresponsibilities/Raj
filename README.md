@@ -1,6 +1,27 @@
-# MY NAME IS RAJ — 3D Asset Pipeline
+# MY NAME IS RAJ — 3D Asset Pipeline + Mystic City Action Game
 
-100% free, zero-API-key, deterministic 3D asset production pipeline. Clean `bpy` (Blender 5.2 LTS) Python scripts, Node validators and one GitHub Actions workflow build, optimize and visually QA every `.glb`.
+100% free, zero-API-key, deterministic 3D asset production pipeline (Blender 5.2 LTS + `@gltf-transform/cli@4.5.1`) and a playable Three.js r188 + Rapier3D action game built from the verified 17 GLBs. Clean `bpy` generators, a strictly typed asset manifest, a `?mode=viewer` inspector, three game modes, four canon bosses, mobile touch controls and CI/E2E gates run entirely from GitHub Actions.
+
+## Game
+
+- **Adventure**: 4 boss missions (Asudhama → Kaalicharan → Vizukama → Zohak) unlocking heroes and Master Control.
+- **Sandbox**: all 8 heroes, Master Control, `M` Spawn & World menu, breakable Voronoi pillars, Sunset/Day/Night lighting.
+- **Training**: respawning dummy, combo counter, live DPS and rapid ultimates.
+- **Viewer**: `?mode=viewer` interactive inspector for every character and city kit (clip cross-fade, 0.25×–1.5× speed, skeleton/wireframe, 10-clone stress, HUD stats).
+- Controls, hero kits, boss tables and architecture: `docs/GAME_DESIGN.md`.
+
+| Path | Purpose |
+| --- | --- |
+| `src/assets/manifest.ts` | Auto-generated typed manifest (stats, clips, nodes, canon capsule/camera/weakness, LODs) |
+| `scripts/generate-manifest.mjs` | Manifest generator + `--check` drift mode |
+| `src/engine/` | `AssetLoader` (Meshopt + SkeletonUtils + disposal registry), `RendererSetup` (WebGPURenderer, AgX, SkyMesh HDR env, bloom), `PhysicsWorld` (Rapier 0.21), `SpringArm`, `InputController`, `AnimationRig` |
+| `src/world/MysticCityBuilder.ts` | Golden Temple Plaza, instanced city kits, THREE.LOD wiring, jumpable rooftops, destructible pillars + Rapier debris |
+| `src/player/` | Fixed-60Hz FSM controller + Mystical Belt radial slow-mo wheel / quick-swap |
+| `src/combat/` | Moveset tables for all 8 heroes, damage/weakness rules, pooled projectile/hitbox system |
+| `src/vfx/VfxManager.ts` | Pooled shockwaves, flashes, slashes, beams, telegraphs, instanced particles, ribbon trails, camera shake |
+| `src/enemies/`, `src/bosses/`, `src/cinematics/` | Pooled demon_scout squad AI, 4 multi-phase bosses, skippable boss intro director |
+| `src/ui/Hud.ts`, `src/audio/AudioEngine.ts` | Responsive HUD/menus/touch controls/minimap radar and procedural Web Audio |
+| `tests/unit/`, `tests/e2e/` | Vitest unit suites and Playwright desktop + 390×844 mobile regression |
 
 ## Outputs
 
@@ -76,12 +97,26 @@ Use the same shared `loader` for all models. PBR materials with emissive maps lo
 
 ## Local commands (or GitHub Actions)
 
-These require a machine with Blender 5.2.6 LTS and Node 20+ (on iOS, GitHub Actions runs them automatically on every push to `main`):
+Web game / viewer / tests (Node 22.12+):
+
+```bash
+npm install
+npm run manifest          # scan GLBs -> src/assets/manifest.ts
+npm run typecheck         # tsc --noEmit
+npm run build             # production bundle in dist/
+npm test                  # Vitest unit tests
+npm run test:e2e          # Playwright desktop + mobile E2E
+npm run validate:lods     # Gate C-LOD after the Blender LOD pass
+```
+
+Asset pipeline commands require Blender 5.2.6 LTS and Node 20+ (on iOS, GitHub Actions runs them automatically on every push to `main`):
 
 ```bash
 npm install
 blender --background --factory-startup --python tools/blender/characters/raj.py -- --out build/raw
 blender --background --factory-startup --python tools/blender/city/mystic_city.py -- --out build/raw
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/lod_gen.py -- \
+  --generate-lods --raw-dir build/raw --out-dir build/lods --ids temple_spire city_blocks city_props demon_scout --ratios 0.5 0.25
 node scripts/validate-assets.mjs --characters build/raw --city build/raw --raw
 ./node_modules/.bin/gltf-transform optimize build/raw/raj.glb public/assets/models/characters/raj.glb \
   --compress meshopt --texture-compress webp --texture-size 1024 \
@@ -91,7 +126,7 @@ xvfb-run -a blender --background --factory-startup --python tools/blender/lib/re
   --glb build/raw/raj.glb --out artifacts/asset-sheets/raj.png --label raj
 ```
 
-CI runs all of the above (with a cached official `blender-5.2.6-linux-x64.tar.xz`, SHA-256 verified), uploads the optimized `.glb` bundle + contact sheets, and commits them back to `main` on green builds. `workflow_dispatch` exposes `commit_assets` for manual runs.
+CI (`.github/workflows/ci.yml`) runs manifest generation + drift check, `tsc --noEmit`, `vite build`, Vitest and Playwright E2E (desktop + 390×844 mobile). `assets-blender.yml` builds, optimizes, validates (Gate C + Gate C-LOD), renders QA sheets and commits optimized GLBs, LOD1/LOD2 variants, the regenerated manifest and reports back to `main`. `deploy-pages.yml` builds the static bundle for GitHub Pages (enable Pages → Source: GitHub Actions once in repository settings to activate the deploy job).
 
 ## Gate C validation rules
 

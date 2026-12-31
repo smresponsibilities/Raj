@@ -72,6 +72,7 @@ export interface GameDebugApi {
   getPillars(): { total: number; broken: number; debris: number };
   teleport(x: number, z: number): void;
   breakPillar(index: number): void;
+  damageBoss(amount: number): void;
 }
 
 export interface RajDebugGlobal {

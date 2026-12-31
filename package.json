@@ -12,6 +12,7 @@
     "manifest": "node scripts/generate-manifest.mjs",
     "manifest:check": "node scripts/generate-manifest.mjs --check",
     "validate": "node scripts/validate-assets.mjs",
+    "validate:lods": "node scripts/validate-lods.mjs",
     "validate:raw": "node scripts/validate-assets.mjs --characters build/raw/characters --city build/raw/city",
     "inspect": "gltf-transform inspect",
     "optimize": "gltf-transform optimize",

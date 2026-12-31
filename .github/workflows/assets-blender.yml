@@ -39,6 +39,7 @@ jobs:
       BLENDER_BIN: '${{ github.workspace }}/.cache/blender/blender'
       CHARACTER_IDS: 'raj mahi bhasma kaka makad_singh naga mayur avasta demon_scout asudhama kaalicharan vizukama zohak'
       CITY_IDS: 'temple_spire city_blocks destructible_pillar city_props'
+      LOD_IDS: 'temple_spire city_blocks city_props demon_scout'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -149,6 +150,21 @@ jobs:
           set -euo pipefail
           node scripts/validate-assets.mjs --characters build/raw --city build/raw --raw | tee artifacts/gate-c-raw.txt
 
+      - name: Generate LOD1 / LOD2 variants (Blender --generate-lods)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/lods build/stats
+          "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
+            --python tools/blender/lod_gen.py -- \
+            --generate-lods --raw-dir build/raw --out-dir build/lods --stats-dir build/stats \
+            --ids $LOD_IDS --ratios 0.5 0.25
+          for id in $LOD_IDS; do
+            test -f "build/lods/${id}_lod1.glb" || { echo "Missing build/lods/${id}_lod1.glb"; exit 1; }
+            test -f "build/lods/${id}_lod2.glb" || { echo "Missing build/lods/${id}_lod2.glb"; exit 1; }
+          done
+          ls -lh build/lods
+
       - name: Optimize every GLB with gltf-transform 4.5.1
         shell: bash
         run: |
@@ -176,6 +192,30 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/validate-assets.mjs --characters public/assets/models/characters --city public/assets/models/city | tee artifacts/gate-c-final.txt
+
+      - name: Optimize LOD1 / LOD2 GLBs with gltf-transform 4.5.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          GLTF="./node_modules/.bin/gltf-transform"
+          for id in $LOD_IDS; do
+            sub="city"
+            if [ "$id" = "demon_scout" ]; then sub="characters"; fi
+            for lvl in 1 2; do
+              echo "::group::Optimize LOD ${id} lod${lvl}"
+              "$GLTF" optimize "build/lods/${id}_lod${lvl}.glb" "public/assets/models/${sub}/${id}_lod${lvl}.glb" \
+                --compress meshopt --texture-compress webp --texture-size 1024 \
+                --flatten false --join false --instance false --simplify false --palette false --resample false
+              echo "::endgroup::"
+            done
+          done
+          ls -lh public/assets/models/characters public/assets/models/city
+
+      - name: Gate C-LOD — LOD1 / LOD2 validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/validate-lods.mjs | tee artifacts/gate-c-lods.txt
 
       - name: Render 4-view orthographic studio contact sheets
         shell: bash
@@ -214,6 +254,7 @@ jobs:
             artifacts/asset-sheets/*.png
             artifacts/gate-c-*.txt
             build/raw/*.glb
+            build/lods/*.glb
             build/stats/*.json
 
       - name: Commit optimized GLBs and contact sheets
@@ -224,11 +265,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git checkout -B main
-          git add -f public/assets/models/characters public/assets/models/city artifacts/asset-sheets artifacts/gate-c-raw.txt artifacts/gate-c-final.txt
+          node scripts/generate-manifest.mjs
+          git add -f public/assets/models/characters public/assets/models/city artifacts/asset-sheets artifacts/gate-c-raw.txt artifacts/gate-c-final.txt artifacts/gate-c-lods.txt src/assets/manifest.ts
           if git diff --cached --quiet; then
-            echo "No optimized asset or sheet changes to commit."
+            echo "No optimized asset, LOD, manifest or sheet changes to commit."
             exit 0
           fi
-          git commit -m "chore(assets): rebuild optimized glb roster and QA contact sheets [skip ci]"
+          git commit -m "chore(assets): rebuild optimized glb roster, LODs, manifest and QA sheets [skip ci]"
           git pull --rebase origin main
           git push origin main

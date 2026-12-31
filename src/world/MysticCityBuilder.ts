@@ -166,7 +166,7 @@ function chunkLocalOffset(node: CityNodeData, out: THREE.Vector3): THREE.Vector3
 function makeInstanced(
   node: CityNodeData,
   placements: Placement[],
-  group: THREE.Group,
+  parent: THREE.Object3D,
   name: string,
 ): THREE.InstancedMesh | null {
   if (!placements.length) return null;
@@ -184,8 +184,53 @@ function makeInstanced(
   }
   mesh.instanceMatrix.needsUpdate = true;
   mesh.computeBoundingSphere();
-  group.add(mesh);
+  parent.add(mesh);
   return mesh;
+}
+
+/**
+ * Builds a THREE.LOD for a single city prop / spire / rooftop using the
+ * manifest LOD1/LOD2 node sets, or a plain Mesh when LODs are not present.
+ */
+function makeLodOrMesh(
+  name: string,
+  parent: THREE.Object3D,
+  base: CityNodeData,
+  lod1: CityNodeData | undefined,
+  lod2: CityNodeData | undefined,
+  placement: Placement,
+  distances: [number, number, number],
+): THREE.LOD | THREE.Mesh {
+  const levels: [CityNodeData | undefined, number][] = [
+    [base, distances[0]],
+    [lod1, distances[1]],
+    [lod2, distances[2]],
+  ];
+  const available = levels.filter((entry): entry is [CityNodeData, number] => entry[0] !== undefined);
+  if (available.length <= 1) {
+    const mesh = new THREE.Mesh(base.normalized, base.material);
+    mesh.name = name;
+    mesh.position.set(placement.x, placement.y ?? 0, placement.z);
+    mesh.rotation.set(0, placement.yaw, 0);
+    mesh.scale.setScalar(placement.scale);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
+  const lod = new THREE.LOD();
+  lod.name = `${name}_LOD`;
+  lod.position.set(placement.x, placement.y ?? 0, placement.z);
+  for (const [node, distance] of available) {
+    const mesh = new THREE.Mesh(node.normalized, node.material);
+    mesh.rotation.set(0, placement.yaw, 0);
+    mesh.scale.setScalar(placement.scale);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    lod.addLevel(mesh, distance);
+  }
+  parent.add(lod);
+  return lod;
 }
 
 export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld): Promise<CityWorldHandle> {
@@ -197,11 +242,17 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   const generated: { dispose(): void }[] = [];
   const rng = new Rng(20260117);
 
-  const [spireCity, blocksCity, propsCity, pillarCity] = await Promise.all([
+  const [spireCity, blocksCity, propsCity, pillarCity, spireLod1, spireLod2, blockLod1, blockLod2, propLod1, propLod2] = await Promise.all([
     assets.loadCity('temple_spire'),
     assets.loadCity('city_blocks'),
     assets.loadCity('city_props'),
     assets.loadCity('destructible_pillar'),
+    assets.loadCityLod('temple_spire', 1),
+    assets.loadCityLod('temple_spire', 2),
+    assets.loadCityLod('city_blocks', 1),
+    assets.loadCityLod('city_blocks', 2),
+    assets.loadCityLod('city_props', 1),
+    assets.loadCityLod('city_props', 2),
   ]);
 
   // ---------- Ground & Golden Temple Plaza ----------
@@ -309,18 +360,20 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   group.add(poolRim);
   waterZones.push({ x: poolX, z: poolZ, radius: poolRadius });
 
-  // Golden Temple Spire at the north edge, scaled to manifest canon height.
+  // Golden Temple Spire at the north edge, scaled to manifest canon height (THREE.LOD when LODs exist).
   const spireNode = spireCity.nodes.get('Temple_Spire');
   if (spireNode) {
     const spireHeight = ASSETS.temple_spire.height;
     const spireScale = spireHeight / Math.max(0.01, spireNode.size.y);
-    const spire = new THREE.Mesh(spireNode.normalized, spireNode.material);
-    spire.name = 'Temple_Spire';
-    spire.position.set(0, 0.75, -19);
-    spire.scale.setScalar(spireScale);
-    spire.castShadow = true;
-    spire.receiveShadow = true;
-    group.add(spire);
+    makeLodOrMesh(
+      'Temple_Spire',
+      group,
+      spireNode,
+      spireLod1?.nodes.get('Temple_Spire'),
+      spireLod2?.nodes.get('Temple_Spire'),
+      { x: 0, y: 0.75, z: -19, yaw: 0, scale: spireScale },
+      [0, 26, 46],
+    );
     const radius = Math.max(2.4, Math.min(spireNode.size.x, spireNode.size.z) * spireScale * 0.36);
     physics.addStaticCylinder(0, spireHeight / 2, -19, radius, spireHeight / 2);
     obstacles.push(
@@ -342,6 +395,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     { node: tower, count: 5, scaleMin: 1.35, scaleMax: 1.75 },
   ];
   const buildings: { x: number; z: number; yaw: number; scale: number; node: CityNodeData }[] = [];
+  const skylineSets: { node: CityNodeData; placements: Placement[] }[] = [];
   let angleCursor = 0.34;
   for (const spec of skylineTypes) {
     if (!spec.node) continue;
@@ -357,7 +411,61 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       buildings.push({ x, z, yaw, scale, node: spec.node });
       angleCursor += 0.17;
     }
-    makeInstanced(spec.node, placements, group, `skyline_${spec.node.name}`);
+    skylineSets.push({ node: spec.node, placements });
+  }
+  const hasBlockLods = Boolean(blockLod1 || blockLod2);
+  if (hasBlockLods) {
+    const lodDistances = [0, 32, 56];
+    const quadrants = new Map<number, typeof buildings>();
+    for (const b of buildings) {
+      const ang = (Math.atan2(b.z, b.x) + Math.PI * 2) % (Math.PI * 2);
+      const q = Math.floor(ang / (Math.PI / 2)) % 4;
+      const list = quadrants.get(q) ?? [];
+      list.push(b);
+      quadrants.set(q, list);
+    }
+    for (const [q, list] of quadrants) {
+      if (!list.length) continue;
+      let cx = 0;
+      let cz = 0;
+      for (const b of list) {
+        cx += b.x;
+        cz += b.z;
+      }
+      cx /= list.length;
+      cz /= list.length;
+      const cluster = new THREE.LOD();
+      cluster.name = `skyline_cluster_${q}`;
+      cluster.position.set(cx, 0, cz);
+      for (const typeName of ['block_haat', 'block_haveli', 'block_tower']) {
+        const levelNodes: (CityNodeData | undefined)[] = [
+          blocksCity.nodes.get(typeName),
+          blockLod1?.nodes.get(typeName),
+          blockLod2?.nodes.get(typeName),
+        ];
+        const typePlacements: Placement[] = list
+          .filter((b) => b.node.name === typeName)
+          .map((b) => ({ x: b.x - cx, z: b.z - cz, yaw: b.yaw, scale: b.scale }));
+        if (!typePlacements.length) continue;
+        for (let lvl = 0; lvl < 3; lvl++) {
+          const node = levelNodes[lvl];
+          if (!node) continue;
+          makeInstanced(node, typePlacements, cluster, `skyline_${typeName}_lod${lvl}`);
+        }
+      }
+      if (cluster.levels.length > 1) {
+        group.add(cluster);
+      } else {
+        for (const child of cluster.children.slice()) {
+          cluster.remove(child);
+          const inst = child as THREE.Object3D;
+          inst.position.set(cx, 0, cz);
+          group.add(inst);
+        }
+      }
+    }
+  } else {
+    for (const set of skylineSets) makeInstanced(set.node, set.placements, group, `skyline_${set.node.name}`);
   }
 
   // Jumpable rooftops (scaled to double-jump reachable heights) with Rapier boxes.
@@ -370,6 +478,10 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   ];
   if (haat) {
     const roofPlacements: Placement[] = [];
+    const haatLod1 = blockLod1?.nodes.get('block_haat');
+    const haatLod2 = blockLod2?.nodes.get('block_haat');
+    const useRoofLods = Boolean(haatLod1 || haatLod2);
+    let roofIndex = 0;
     for (const roof of roofSpecs) {
       let scale = roof.targetH / Math.max(0.2, haat.size.y);
       const maxFoot = 6.6;
@@ -379,6 +491,10 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       const hx = (haat.size.x * scale) / 2;
       const hz = (haat.size.z * scale) / 2;
       roofPlacements.push({ x: roof.x, z: roof.z, yaw: roof.yaw, scale });
+      if (useRoofLods) {
+        makeLodOrMesh(`rooftop_${roofIndex}`, group, haat, haatLod1, haatLod2, { x: roof.x, z: roof.z, yaw: roof.yaw, scale }, [0, 18, 32]);
+      }
+      roofIndex += 1;
       physics.addStaticBox(roof.x, h / 2, roof.z, hx * 0.94, h / 2, hz * 0.94, roof.yaw);
       const cs = Math.abs(Math.cos(roof.yaw));
       const sn = Math.abs(Math.sin(roof.yaw));
@@ -392,7 +508,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       );
       footprints.push({ x: roof.x, z: roof.z, hx, hz, yaw: roof.yaw, kind: 'roof' });
     }
-    makeInstanced(haat, roofPlacements, group, 'jumpable_rooftops');
+    if (!useRoofLods) makeInstanced(haat, roofPlacements, group, 'jumpable_rooftops');
   }
 
   // ---------- City props (instanced, with static colliders) ----------
@@ -408,7 +524,15 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   if (arch) {
     const scale = 1.35;
     const p: Placement = { x: 0, z: 21.4, yaw: 0, scale };
-    makeInstanced(arch, [p], group, 'arch_gate');
+    makeLodOrMesh(
+      'arch_gate',
+      group,
+      arch,
+      propLod1?.nodes.get('prop_arch_gate'),
+      propLod2?.nodes.get('prop_arch_gate'),
+      p,
+      [0, 16, 30],
+    );
     const hx = (arch.size.x * scale) / 2;
     const hz = (arch.size.z * scale) / 2;
     const h = arch.size.y * scale;
@@ -455,7 +579,16 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   }
   for (const stall of stallPlacements) {
     const scale = 1.4;
-    makeInstanced(stall.node, [{ x: stall.x, z: stall.z, yaw: stall.yaw, scale }], group, `stall_${stall.node.name}_${stall.x}`);
+    const baseName = stall.node.name;
+    makeLodOrMesh(
+      `stall_${baseName}_${stall.x}`,
+      group,
+      stall.node,
+      propLod1?.nodes.get(baseName),
+      propLod2?.nodes.get(baseName),
+      { x: stall.x, z: stall.z, yaw: stall.yaw, scale },
+      [0, 14, 26],
+    );
     const hx = (stall.node.size.x * scale) / 2;
     const hz = (stall.node.size.z * scale) / 2;
     const h = stall.node.size.y * scale;

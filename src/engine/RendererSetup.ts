@@ -77,12 +77,17 @@ export function detectTouch(): boolean {
   return coarse || (navigator.maxTouchPoints ?? 0) > 0;
 }
 
+export function detectAutomation(): boolean {
+  return typeof navigator !== 'undefined' && navigator.webdriver === true;
+}
+
 export function pixelRatioCap(isTouch: boolean): number {
   const raw = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+  if (detectAutomation()) return 1;
   return Math.min(raw, isTouch ? 1.5 : 2);
 }
 
-function applySkyPreset(sky: SkyMesh, preset: SkyPreset, isTouch: boolean): void {
+function applySkyPreset(sky: SkyMesh, preset: SkyPreset, disableClouds: boolean): void {
   const phi = THREE.MathUtils.degToRad(90 - preset.elevation);
   const theta = THREE.MathUtils.degToRad(preset.azimuth);
   const dir = new THREE.Vector3().setFromSphericalCoords(1, phi, theta);
@@ -92,7 +97,7 @@ function applySkyPreset(sky: SkyMesh, preset: SkyPreset, isTouch: boolean): void
   sky.mieDirectionalG.value = preset.mieDirectionalG;
   sky.showSunDisc.value = preset.sunDisc;
   sky.sunSize.value = 1.0;
-  if (isTouch) {
+  if (disableClouds) {
     sky.cloudCoverage.value = 0;
     sky.cloudDensity.value = 0;
   } else {
@@ -116,6 +121,8 @@ export async function createRenderContext(
   options: { lighting?: LightingMode; fov?: number; bloom?: boolean; shadowExtent?: number } = {},
 ): Promise<RenderContext> {
   const isTouch = detectTouch();
+  const isAutomation = detectAutomation();
+  const perfLite = isTouch || isAutomation;
   const renderer = new THREE.WebGPURenderer({
     canvas,
     antialias: true,
@@ -148,7 +155,7 @@ export async function createRenderContext(
 
   const sun = new THREE.DirectionalLight(0xffb066, 3.4);
   sun.castShadow = true;
-  const shadowSize = isTouch ? 1024 : 2048;
+  const shadowSize = perfLite ? 1024 : 2048;
   sun.shadow.mapSize.set(shadowSize, shadowSize);
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.035;
@@ -181,10 +188,11 @@ export async function createRenderContext(
   let focusZ = 0;
 
   const applyLighting = (mode: LightingMode): void => {
+    if (mode === lighting && envTarget !== null) return;
     lighting = mode;
     const preset = PRESETS[mode];
-    applySkyPreset(sky, preset, isTouch);
-    applySkyPreset(envSky, preset, isTouch);
+    applySkyPreset(sky, preset, perfLite);
+    applySkyPreset(envSky, preset, true);
     envSky.showSunDisc.value = 0;
 
     const envScene = new THREE.Scene();

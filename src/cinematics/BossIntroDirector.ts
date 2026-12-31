@@ -39,6 +39,9 @@ export class BossIntroDirector {
   private readonly hooks: BossIntroHooks;
   private readonly blendStartPos = new THREE.Vector3();
   private readonly blendStartQuat = new THREE.Quaternion();
+  private readonly lastPos = new THREE.Vector3();
+  private readonly lastQuat = new THREE.Quaternion();
+  private hasLastPose = false;
   private readonly endPos = new THREE.Vector3();
   private readonly endLook = new THREE.Vector3();
 
@@ -52,6 +55,7 @@ export class BossIntroDirector {
     this.elapsed = 0;
     this.blendElapsed = 0;
     this.bossId = id;
+    this.hasLastPose = false;
     const focusY = bossPosition.y + bossHeight * 0.55;
     this.endLook.set(bossPosition.x, focusY, bossPosition.z);
     const points: THREE.Vector3[] = [
@@ -106,8 +110,20 @@ export class BossIntroDirector {
 
     this.elapsed += dtReal;
     if (this.elapsed >= this.duration && !this.blending) {
-      this.blendStartPos.copy(camera.position);
-      this.blendStartQuat.copy(camera.quaternion);
+      if (this.hasLastPose) {
+        this.blendStartPos.copy(this.lastPos);
+        this.blendStartQuat.copy(this.lastQuat);
+      } else if (this.curve) {
+        this.curve.cameraCurve.getPoint(1, _camPos);
+        this.curve.lookCurve.getPoint(1, _lookPoint);
+        _gameplayPos.copy(_camPos);
+        const tmp = _gameplayQuat;
+        camera.position.copy(_camPos);
+        camera.lookAt(_lookPoint);
+        tmp.copy(camera.quaternion);
+        this.blendStartPos.copy(_camPos);
+        this.blendStartQuat.copy(tmp);
+      }
       this.blending = true;
       this.blendElapsed = 0;
       this.hooks.onIntroEnd();
@@ -123,6 +139,9 @@ export class BossIntroDirector {
     _lookPoint.y += Math.sin(this.elapsed * 2.4) * 0.08;
     camera.position.copy(_camPos);
     camera.lookAt(_lookPoint);
+    this.lastPos.copy(camera.position);
+    this.lastQuat.copy(camera.quaternion);
+    this.hasLastPose = true;
     return true;
   }
 

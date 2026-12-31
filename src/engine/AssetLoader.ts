@@ -117,7 +117,6 @@ export class AssetLoader {
   private readonly loader: GLTFLoader;
   private readonly gltfCache = new Map<string, Promise<GltfResult>>();
   private readonly instanceCache = new Map<string, Promise<CharacterInstance>>();
-  private readonly cityCache = new Map<string, Promise<LoadedCity>>();
   private readonly characterFactory = new Map<AssetId, AssetEntry>();
   readonly registry = new DisposalRegistry();
   readonly baseUrl: string;
@@ -336,16 +335,30 @@ export class AssetLoader {
     return { id, entry, nodes, rawScene: scene };
   }
 
+  private readonly cityLoads = new Map<string, Promise<LoadedCity>>();
+
   async loadCity(id: AssetId): Promise<LoadedCity> {
-    const cached = this.cityCache.get(id);
+    return this.loadCityByPath(id, ASSETS[id].path);
+  }
+
+  private loadCityByPath(id: AssetId, path: string): Promise<LoadedCity> {
+    const key = `${id}@${path}`;
+    const cached = this.cityLoads.get(key);
     if (cached) return cached;
     const promise = (async () => {
       const entry = ASSETS[id];
-      const gltf = await this.load(id);
+      const gltf = await this.loadByPath(path);
       return this.extractCityNodes(id, entry, gltf);
     })();
-    this.cityCache.set(id, promise);
+    this.cityLoads.set(key, promise);
     return promise;
+  }
+
+  /** Loads a city LOD GLB when the manifest lists one; null otherwise. */
+  async loadCityLod(id: AssetId, level: 1 | 2): Promise<LoadedCity | null> {
+    const lod = ASSETS[id].lods.find((item) => item.level === level);
+    if (!lod) return null;
+    return this.loadCityByPath(id, lod.path);
   }
 
   async cloneCityScene(id: AssetId): Promise<THREE.Group> {
@@ -379,6 +392,6 @@ export class AssetLoader {
     this.registry.disposeAll();
     this.gltfCache.clear();
     this.instanceCache.clear();
-    this.cityCache.clear();
+    this.cityLoads.clear();
   }
 }

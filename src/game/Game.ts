@@ -145,6 +145,12 @@ export class Game {
       breakPillar: (index) => {
         this.city.breakPillar(index, new THREE.Vector3(0, 0, 1), 6);
       },
+      damageBoss: (amount) => {
+        const boss = this.bosses.active;
+        if (boss && boss.alive) {
+          boss.takeDamage(amount, 'none', { knockbackX: 0, knockbackZ: 0, stun: 0, crit: false, heavy: false });
+        }
+      },
     };
   }
 
