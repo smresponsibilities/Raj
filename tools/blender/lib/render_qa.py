@@ -533,12 +533,29 @@ def render_contact_sheet(glb_path, out_path, label="", engine="auto", turnaround
                             obj.modifiers.remove(mod)
                             obj.data.materials.pop(index=len(obj.data.materials)-1)
                 elif idx == 6:
-                    action = next(a for a in bpy.data.actions if 'attack1' in a.name.lower())
+                    # Use the action actually shipped on the NLA track ("Attack1" may be
+                    # the procedural base or the retargeted "Attack1_Quat" action).
+                    action = None
+                    anim = arm.animation_data
+                    if anim is not None:
+                        for track in anim.nla_tracks:
+                            if track.name.lower() == 'attack1' and track.strips:
+                                action = track.strips[0].action
+                                break
+                    if action is None:
+                        candidates = [a for a in bpy.data.actions if 'attack1' in a.name.lower()]
+                        candidates.sort(key=lambda a: (0 if a.name.endswith('_Quat') else 1, a.name))
+                        action = candidates[0] if candidates else None
+                    if action is None:
+                        raise RuntimeError('no Attack1 action found for mid-attack panel')
                     try:
-                        arm.animation_data_create().action = action
-                        if len(action.slots):
-                            arm.animation_data.action_slot = action.slots[0]
-                        scene.frame_set(round(sum(action.frame_range) / 2))
+                        anim = arm.animation_data_create()
+                        anim.action = action
+                        if len(getattr(action, 'slots', [])) and hasattr(anim, 'action_slot'):
+                            anim.action_slot = action.slots[0]
+                        mid = int(round(sum(action.frame_range) * 0.5))
+                        scene.frame_set(mid)
+                        bpy.context.view_layer.update()
                         _render_ortho(scene, cam_obj, _collect_points(meshes), center, span, 35, tmp_paths[idx])
                     finally:
                         _reset_pose_and_collect()

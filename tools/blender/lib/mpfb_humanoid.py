@@ -50,41 +50,187 @@ PHENOTYPES = {
     "demon_scout":  {"race": {"asian": 0.60, "caucasian": 0.30, "african": 0.10}, "gender": 0.96, "age": 0.50, "muscle": 0.68, "weight": 0.50, "height": 0.48, "proportions": 0.5, "cupsize": 0.0, "firmness": 0.5},
 }
 
-_mpfb_state = {"module": None}
+_mpfb_state = {"module": None, "package": None, "system_assets": None}
 
 
 # ---------------------------------------------------------------------------
 # MPFB2 loading
 # ---------------------------------------------------------------------------
 
+def _mpfb_user_home():
+    """Writable MPFB user-data directory, independent of Blender's addon state."""
+    import os
+    base = os.environ.get("MPFB_USER_HOME")
+    if not base:
+        root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+        base = os.path.join(root, ".cache", "mpfb2", "mpfb_user")
+    os.makedirs(base, exist_ok=True)
+    return base
+
+
+def _patch_extension_path_user():
+    """Make bpy.utils.extension_path_user work for source-tree imports (no addon repo entry)."""
+    import os
+    import bpy as _bpy
+    _butils = _bpy.utils
+    if getattr(_butils.extension_path_user, "__raj_patched__", False):
+        return
+    orig = _butils.extension_path_user
+
+    def _extension_path_user(package, *, path="", create=False):
+        if str(package).startswith("bl_ext."):
+            try:
+                out = orig(package, path=path, create=create)
+                if out and os.path.isdir(os.path.dirname(out) if path else out):
+                    return out
+            except Exception:
+                pass
+        home = _mpfb_user_home()
+        target = os.path.join(home, path) if path else home
+        if create:
+            os.makedirs(target, exist_ok=True)
+        return target
+
+    _extension_path_user.__raj_patched__ = True
+    _butils.extension_path_user = _extension_path_user
+
+
 def enable_mpfb():
-    """Import MPFB2 from an installed extension or a vendored source tree."""
+    """Import MPFB2 from the installed extension shim or a vendored source tree."""
+    import importlib
+    import os
+    import sys
+
     if _mpfb_state["module"] is not None:
         return _mpfb_state["module"]
-    candidates = ["mpfb", "bl_ext.user_default.mpfb2", "bl_ext.blender_org.mpfb2",
-                  "bl_ext.user_default.mpfb", "bl_ext.repo.mpfb2"]
+
+    search_roots = []
+    for env_key in ("MPFB_IMPORT_ROOT", "MPFB_SRC_DIR"):
+        root = os.environ.get(env_key)
+        if root and os.path.isdir(root):
+            search_roots.append(root)
+    # Local fallback: .cache/mpfb2/<src or bl_ext_shim> prepared by assets-blender.yml
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+    for rel in (("bl_ext_shim",), ("src",)):
+        cand = os.path.join(repo_root, ".cache", "mpfb2", *rel)
+        if os.path.isdir(cand):
+            search_roots.append(cand)
+    for root in reversed(search_roots):
+        if root not in sys.path:
+            sys.path.insert(0, root)
+
+    candidates = [
+        "bl_ext.user_default.mpfb",
+        "bl_ext.user_default.mpfb2",
+        "bl_ext.blender_org.mpfb",
+        "mpfb",
+        "bl_ext.user_default.mpfb",
+    ]
     mod = None
     for name in candidates:
         try:
-            mod = __import__(name, fromlist=["services"])
+            mod = importlib.import_module(name)
             break
         except ImportError:
             continue
     if mod is None:
         raise RuntimeError(
-            "MPFB2 is not available: install it via `--command extension install-file` "
-            "(assets-blender.yml vendors the makehumancommunity/mpfb2 v2.0.18 zipball) "
-            "or put its src/ tree on sys.path before importing this module.")
-    # A plain sys.path import is not registered yet; register manually. When the
-    # module came from the extension system it is already registered, so a
-    # duplicate-register failure is fine to swallow.
-    try:
-        mod.register()
-    except Exception as exc:
-        if "already" not in str(exc).lower():
-            print("[mpfb2] register() warning:", exc)
+            "MPFB2 is not available: assets-blender.yml vendors the makehumancommunity/mpfb2 "
+            "v2.0.18 zipball, packs src/mpfb as a Blender extension (installed with "
+            "`--command extension install-file -r user_default -e`) and exposes it via "
+            "MPFB_IMPORT_ROOT; alternatively put its src/ tree on MPFB_SRC_DIR/sys.path.")
+
+    _patch_extension_path_user()
+    if not getattr(mod, "_raj_registered", False):
+        try:
+            mod.register()
+        except Exception as exc:
+            msg = str(exc).lower()
+            if "already" not in msg and "registered" not in msg:
+                print("[mpfb2] register() warning:", exc)
+        try:
+            mod._raj_registered = True
+        except Exception:
+            pass
     _mpfb_state["module"] = mod
+    _mpfb_state["package"] = mod.__name__
+    print(f"[mpfb2] loaded {mod.__name__} (version {getattr(mod, 'VERSION', '?')})")
     return mod
+
+
+def mpfb_service(name, mod=None):
+    """Import a service module relative to the loaded MPFB package (extension or source)."""
+    import importlib
+    mod = mod or enable_mpfb()
+    pkg = _mpfb_state["package"] or mod.__name__
+    return importlib.import_module(f"{pkg}.services.{name}")
+
+
+def ensure_system_assets(mod=None, required=None):
+    """Load the MakeHuman CC0 System Assets pack (hair, eyes, clothes, skins) into MPFB.
+
+    The pack zip is fetched by assets-blender.yml and pointed to by MPFB_SYSTEM_ASSETS_ZIP.
+    MPFB's own AssetService extracts the pack into its user data dir and we assert that the
+    four what-you-see-is-what-you-get asset libraries report real entries.
+    """
+    import json
+    import os
+
+    if _mpfb_state["system_assets"] is not None:
+        return _mpfb_state["system_assets"]
+    mod = mod or enable_mpfb()
+    LocationService = mpfb_service("locationservice", mod).LocationService
+    AssetService = mpfb_service("assetservice", mod).AssetService
+    if required is None:
+        required = bool(os.environ.get("MPFB_SYSTEM_ASSETS_ZIP")) or \
+            os.environ.get("MPFB_REQUIRE_SYSTEM_ASSETS", "") == "1"
+    zip_path = os.environ.get("MPFB_SYSTEM_ASSETS_ZIP")
+    user_data = LocationService.get_user_data()
+    os.makedirs(user_data, exist_ok=True)
+    installed, modern = AssetService.check_if_modern_makehuman_system_assets_installed()
+    if not installed and zip_path and os.path.isfile(zip_path):
+        err = AssetService.fix_and_extract_asset_pack_zip(zip_path, user_data)
+        if err:
+            raise RuntimeError(f"MakeHuman CC0 system assets pack extraction failed: {err}")
+        AssetService.invalidate_pack_metadata_cache()
+        installed, modern = AssetService.check_if_modern_makehuman_system_assets_installed()
+    AssetService.update_all_asset_lists()
+    counts = {
+        "hair": len(AssetService.get_asset_list("hair", "mhclo")),
+        "eyes": len(AssetService.get_asset_list("eyes", "mhclo")),
+        "clothes": len(AssetService.get_asset_list("clothes", "mhclo")),
+        "skins": len(AssetService.get_asset_list("skins", "mhmat")),
+    }
+    edges = {
+        "hair": AssetService.find_asset_absolute_path("short01.mhclo", "hair"),
+        "eyes": AssetService.find_asset_absolute_path("brown.mhmat", "eyes"),
+        "clothes": AssetService.find_asset_absolute_path("male_casualsuit01.mhclo", "clothes"),
+        "skins": AssetService.find_asset_absolute_path("young_asian_male.mhmat", "skins"),
+    }
+    info = {
+        "packInstalled": bool(installed),
+        "modernPack": bool(modern),
+        "userData": user_data,
+        "counts": counts,
+        "lookups": {k: bool(v) for k, v in edges.items()},
+    }
+    print("MPFB_SYSTEM_ASSETS " + json.dumps(info, sort_keys=True))
+    try:
+        root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+        out_dir = os.path.join(root, "artifacts")
+        os.makedirs(out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, "mpfb-system-assets.json"), "w", encoding="utf-8") as fh:
+            json.dump(info, fh, indent=2, sort_keys=True)
+    except Exception as exc:
+        print("[mpfb2] system asset evidence write skipped:", exc)
+    if required:
+        missing = [k for k, v in counts.items() if v < 1]
+        if missing or not all(info["lookups"].values()):
+            raise RuntimeError(
+                "MakeHuman CC0 system assets pack is missing asset categories "
+                f"counts={counts} lookups={info['lookups']}; set MPFB_SYSTEM_ASSETS_ZIP")
+    _mpfb_state["system_assets"] = info
+    return info
 
 
 # ---------------------------------------------------------------------------
@@ -161,9 +307,10 @@ def _budget(body, tris_min, tris_max):
 
 def build_mpfb_body(arm, spec, L):
     """Create the real MPFB2 human body bound to the canonical rig. Raises on failure."""
-    enable_mpfb()
-    from mpfb.services.humanservice import HumanService
-    from mpfb.services.targetservice import TargetService
+    mod = enable_mpfb()
+    ensure_system_assets(mod)
+    HumanService = mpfb_service("humanservice", mod).HumanService
+    TargetService = mpfb_service("targetservice", mod).TargetService
 
     idn = spec["id"]
     macro = dict(PHENOTYPES.get(idn, PHENOTYPES["raj"]))
@@ -367,3 +514,11 @@ def build_mpfb_character(arm, spec, L, builder):
         bpy.ops.object.join()
     builder.objects = []
     return body
+
+
+if __name__ == "__main__" and "--verify" in __import__("sys").argv:
+    # Headless CI verification entry: MPFB2 loads and the MakeHuman CC0 system
+    # assets pack (hair, eyes, clothes, skins) is installed and readable.
+    _mod = enable_mpfb()
+    ensure_system_assets(_mod, required=True)
+    print("MPFB_VERIFY_OK")

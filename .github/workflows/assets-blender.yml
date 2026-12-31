@@ -6,7 +6,9 @@ on:
     paths:
       - 'tools/blender/**'
       - 'assets/raw/**'
+      - 'assets/cc0_kits/animals/**'
       - 'scripts/validate-assets.mjs'
+      - '.github/workflows/assets-blender.yml'
   workflow_dispatch:
     inputs:
       commit_assets:
@@ -37,6 +39,8 @@ jobs:
       BLENDER_DIR: '${{ github.workspace }}/.cache/blender'
       BLENDER_TARBALL: '${{ github.workspace }}/.cache/blender-5.2.6-linux-x64.tar.xz'
       BLENDER_BIN: '${{ github.workspace }}/.cache/blender/blender'
+      BLENDER_USER_EXTENSIONS: '${{ github.workspace }}/.cache/blender-extensions'
+      MPFB_SYSTEM_ASSETS_ZIP: '${{ github.workspace }}/.cache/mpfb2/makehuman_system_assets_cc0.zip'
       CHARACTER_IDS: 'raj mahi bhasma kaka makad_singh naga mayur avasta demon_scout asudhama kaalicharan vizukama zohak'
       CITY_IDS: 'temple_spire city_blocks destructible_pillar city_props'
       LOD_IDS: 'temple_spire city_blocks city_props demon_scout'
@@ -127,17 +131,77 @@ jobs:
           node --check tools/assets/fetch-quaternius.mjs
           echo "Python compileall and Node syntax check OK"
 
-      - name: Cache MPFB2 v2.0.18 zipball + Blender extension
+      - name: Cache MPFB2 v2.0.18 zipball + MakeHuman CC0 System Assets pack
         uses: actions/cache@v4
         with:
           path: .cache/mpfb2
-          key: mpfb2-v2.0.18-zipball-v1
+          key: mpfb2-v2.0.18-system-assets-v2
+
+      - name: Vendor MakeHuman CC0 System Assets pack (hair, eyes, clothes, skins)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/mpfb2
+          pack=".cache/mpfb2/makehuman_system_assets_cc0.zip"
+          if [ ! -f "$pack" ]; then
+            urls=(
+              "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip"
+              "https://files1.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip"
+            )
+            ok=0
+            for url in "${urls[@]}"; do
+              echo "Fetching MakeHuman CC0 system assets from ${url}"
+              rm -f "$pack"
+              if curl -fL --retry 3 --retry-delay 4 --connect-timeout 30 \
+                   -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36" \
+                   -o "$pack" "$url"; then
+                if python3 - "$pack" <<'PY'
+          import sys, zipfile
+          z = zipfile.ZipFile(sys.argv[1])
+          names = z.namelist()
+          def has_dir_ext(d, ext):
+              return any((f"/{d}/" in "/" + n or n.startswith(d + "/")) and n.endswith(ext) for n in names)
+          need = {
+              "packs": any(n.endswith("packs/makehuman_system_assets.json") for n in names),
+              "hair": has_dir_ext("hair", ".mhclo"),
+              "eyes": has_dir_ext("eyes", ".mhclo"),
+              "clothes": has_dir_ext("clothes", ".mhclo"),
+              "skins": has_dir_ext("skins", ".mhmat"),
+          }
+          missing = [k for k, v in need.items() if not v]
+          print("MakeHuman system assets pack contents:", need)
+          sys.exit(1 if missing else 0)
+          PY
+                then
+                  ok=1
+                  break
+                fi
+                echo "Pack from ${url} missing expected folders; trying mirror"
+              fi
+            done
+            if [ "$ok" != "1" ]; then
+              echo "All MakeHuman CC0 system asset mirrors failed" >&2
+              exit 1
+            fi
+          fi
+          echo "MPFB_SYSTEM_ASSETS_SHA256=$(sha256sum "$pack" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+          python3 - "$pack" <<'PY'
+          import sys, zipfile
+          from collections import Counter
+          z = zipfile.ZipFile(sys.argv[1])
+          c = Counter()
+          for n in z.namelist():
+              top = n.split("/")[0]
+              if n.endswith(".mhclo"): c[f"{top}.mhclo"] += 1
+              if n.endswith(".mhmat"): c[f"{top}.mhmat"] += 1
+          print("MakeHuman CC0 system assets counts:", dict(sorted(c.items())))
+          PY
 
       - name: Vendor and install MPFB2 (CC0 human system data, game_engine rig)
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p .cache/mpfb2
+          mkdir -p .cache/mpfb2 "$BLENDER_USER_EXTENSIONS"
           if [ ! -f .cache/mpfb2/mpfb2-2.0.18.zip ]; then
             curl -fL --retry 3 --retry-delay 3 --connect-timeout 25 \
               -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36" \
@@ -147,22 +211,53 @@ jobs:
           echo "MPFB2_SHA256=$(sha256sum .cache/mpfb2/mpfb2-2.0.18.zip | cut -d' ' -f1)" >> "$GITHUB_ENV"
           rm -rf /tmp/mpfb2-src && mkdir -p /tmp/mpfb2-src
           unzip -q .cache/mpfb2/mpfb2-2.0.18.zip -d /tmp/mpfb2-src
-          srcdir=$(find /tmp/mpfb2-src -maxdepth 2 -type d -name mpfb | head -1)
+          # The v2.0.18 tag zipball is mpfb2-2.0.18/src/mpfb/blender_manifest.toml (depth 3).
+          srcdir=$(find /tmp/mpfb2-src -maxdepth 4 -type d -name mpfb | head -1)
           test -n "$srcdir" && test -f "$srcdir/blender_manifest.toml" \
-            || { echo "MPFB2 zipball layout changed"; exit 1; }
+            || { echo "MPFB2 zipball layout changed"; find /tmp/mpfb2-src -maxdepth 5 -name blender_manifest.toml; exit 1; }
           cp "$srcdir/blender_manifest.toml" .cache/mpfb2/blender_manifest.toml
+          rm -rf .cache/mpfb2/src && mkdir -p .cache/mpfb2/src
+          cp -R "$srcdir" .cache/mpfb2/src/mpfb
+          rm -f /tmp/mpfb2-extension.zip
           (cd "$srcdir" && python3 -m zipfile -c /tmp/mpfb2-extension.zip .)
-          "$BLENDER_BIN" --command extension install-file --enable-on-install /tmp/mpfb2-extension.zip \
-            || "$BLENDER_BIN" --command extension install-file /tmp/mpfb2-extension.zip
-          echo "MPFB2 installed (sha256 $MPFB2_SHA256)"
+          "$BLENDER_BIN" --command extension install-file -r user_default -e /tmp/mpfb2-extension.zip
+          instdir=$(find "$BLENDER_USER_EXTENSIONS" -maxdepth 5 -type f -name blender_manifest.toml -print0 \
+            | xargs -0 -r grep -l 'id = "mpfb"' | head -1 | xargs -r dirname)
+          if [ -z "$instdir" ]; then
+            instdir=$(find "$BLENDER_USER_EXTENSIONS" -maxdepth 5 -type d -name mpfb | head -1)
+          fi
+          test -n "$instdir" && test -f "$instdir/__init__.py" \
+            || { echo "MPFB2 extension not found under $BLENDER_USER_EXTENSIONS"; find "$BLENDER_USER_EXTENSIONS" -maxdepth 5 | head -30; exit 1; }
+          rm -rf .cache/mpfb2/bl_ext_shim && mkdir -p .cache/mpfb2/bl_ext_shim/bl_ext/user_default
+          ln -s "$instdir" .cache/mpfb2/bl_ext_shim/bl_ext/user_default/mpfb
+          echo "MPFB_IMPORT_ROOT=$GITHUB_WORKSPACE/.cache/mpfb2/bl_ext_shim" >> "$GITHUB_ENV"
+          echo "MPFB_SRC_DIR=$GITHUB_WORKSPACE/.cache/mpfb2/src" >> "$GITHUB_ENV"
+          echo "MPFB2 installed at $instdir"
+
+      - name: Verify MPFB2 + MakeHuman CC0 system assets load headlessly
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
+            --python tools/blender/lib/mpfb_humanoid.py -- --verify 2>&1 | tee artifacts/mpfb2-verify.log
+          grep -q "MPFB_VERIFY_OK" artifacts/mpfb2-verify.log
+          test -f artifacts/mpfb-system-assets.json
+          cat artifacts/mpfb-system-assets.json
 
       - name: Cache Quaternius Universal Animation Library (CC0)
         uses: actions/cache@v4
         with:
           path: .cache/quaternius
-          key: quaternius-ual-${{ hashFiles('tools/assets/fetch-quaternius.mjs') }}
-      - name: Fetch Quaternius Universal Animation Library 1 & 2 (CC0)
-        run: node tools/assets/fetch-quaternius.mjs
+          key: quaternius-ual-v2-${{ hashFiles('tools/assets/fetch-quaternius.mjs') }}
+      - name: Fetch Quaternius Universal Animation Library 1 & 2 (CC0, verified itch.io flow)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/assets/fetch-quaternius.mjs
+          test -f artifacts/quaternius-status.json
+          ls -lh .cache/quaternius/*/*.zip
+          cat artifacts/quaternius-status.json
 
 
       - name: Preflight assets/raw/<id>.glb sculpt drop-ins
@@ -310,6 +405,9 @@ jobs:
             artifacts/asset-sheets/*.png
             artifacts/gate-c-*.txt
             artifacts/gate-c-*.json
+            artifacts/mpfb-system-assets.json
+            artifacts/mpfb2-verify.log
+            artifacts/quaternius-status.json
             build/raw/*.glb
             build/lods/*.glb
             build/stats/*.json
@@ -324,6 +422,8 @@ jobs:
           git checkout -B main
           node scripts/generate-manifest.mjs
           cp artifacts/gate-c-evidence.json docs/evidence/models.json
+          cp artifacts/mpfb-system-assets.json docs/evidence/mpfb2-system-assets.json 2>/dev/null || true
+          cp artifacts/quaternius-status.json docs/evidence/quaternius.json 2>/dev/null || true
           git add -f docs/evidence public/assets/polyhaven/hdri public/assets/polyhaven/manifest.json public/assets/polyhaven/textures/cobblestone_floor_08
           git add -f docs/references/PROVENANCE.json 2>/dev/null || true
           git add -f public/assets/models/characters public/assets/models/city artifacts/asset-sheets artifacts/gate-c-raw.txt artifacts/gate-c-final.txt artifacts/gate-c-lods.txt artifacts/gate-c-evidence.json artifacts/gate-c-evidence-raw.json src/assets/manifest.ts
