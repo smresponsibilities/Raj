@@ -175,7 +175,7 @@ def parse_vtt_timestamps(vtt_text: str) -> list[tuple[float, float, str]]:
     return cues
 
 
-def caption_windows(sub_file: Path, queries: list[str], pad: float = 45.0) -> list[tuple[float, float]]:
+def caption_windows(sub_file: Path, queries: list[str], pad: float = 25.0) -> list[tuple[float, float]]:
     try:
         text = sub_file.read_text(encoding="utf-8", errors="ignore")
     except OSError:
@@ -216,10 +216,11 @@ def download_sections(url: str, windows, out_dir: Path, status: dict):
     """yt-dlp --download-sections per window; returns list of partial video paths."""
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = []
-    for i, (s, e) in enumerate(windows[:14]):
+    for i, (s, e) in enumerate(windows[:8]):
+        e = min(float(e), float(s) + 75.0)  # keep each CI section download short
         target = out_dir / f"win{i:02d}.mp4"
         res = run(["yt-dlp", "-o", str(target), "-f",
-                   "best[ext=mp4][height<=720]/best[height<=720]/best",
+                   "best[ext=mp4][height<=480]/best[height<=480]/best",
                    "--no-warnings", "--download-sections", f"*{s:.1f}-{e:.1f}",
                    "--force-keyframes-at-cuts", url], timeout=900)
         if target.exists() and target.stat().st_size > 100000:
@@ -231,7 +232,7 @@ def download_sections(url: str, windows, out_dir: Path, status: dict):
 
 
 # ---------------------------------------------------------------------------
-# 3. Cutouts + scoring (rembg optional) and per-character selection
+# 3. Cutouts + sanity filter + scoring (rembg optional) and per-character selection
 # ---------------------------------------------------------------------------
 
 def try_rembg(png_bytes: bytes):
@@ -242,12 +243,105 @@ def try_rembg(png_bytes: bytes):
         return None
 
 
+def _is_poster_thumbnail(img_path: Path) -> bool:
+    name = img_path.name.lower()
+    if any(p.lower() == "thumbs" for p in img_path.parts):
+        return True
+    stem = img_path.stem.lower()
+    if re.fullmatch(r"[a-z0-9_-]{11}", stem):  # <videoId>.jpg
+        return True
+    return "maxres" in name or "hqdefault" in name or "mqdefault" in name
+
+
+def _band_edge_ratios(img) -> tuple[float, float]:
+    """Dense edge ratio in the top/bottom bands — high on poster title overlays."""
+    try:
+        import numpy as np
+        from PIL import ImageFilter
+    except Exception:
+        return 0.0, 0.0
+    try:
+        grey = img.convert("L").resize((256, 144))
+        edges = grey.filter(ImageFilter.FIND_EDGES)
+        arr = np.asarray(edges, dtype=np.float32) / 255.0
+        thr = max(0.12, float(arr.mean()) + 1.0 * float(arr.std()))
+        mask = arr > thr
+        h = mask.shape[0]
+        top = float(mask[: int(h * 0.18)].mean())
+        bottom = float(mask[int(h * 0.72):].mean())
+        return top, bottom
+    except Exception:
+        return 0.0, 0.0
+
+
+def _alpha_blob_stats(cut_img) -> dict:
+    """Coverage + connected-component stats of the alpha mask (multi-blob detector)."""
+    try:
+        import numpy as np
+    except Exception:
+        return {"coverage": 0.0, "largestShare": 0.0, "bigBlobs": 0}
+    try:
+        small = cut_img.resize((96, 96))
+        a = np.asarray(small.getchannel("A")) > 40
+    except Exception:
+        return {"coverage": 0.0, "largestShare": 0.0, "bigBlobs": 0}
+    h, w = a.shape
+    total = int(a.sum())
+    if total == 0:
+        return {"coverage": 0.0, "largestShare": 0.0, "bigBlobs": 0}
+    seen = np.zeros_like(a, dtype=bool)
+    areas = []
+    for y in range(h):
+        for x in range(w):
+            if not a[y, x] or seen[y, x]:
+                continue
+            stack = [(y, x)]
+            seen[y, x] = True
+            area = 0
+            while stack:
+                cy, cx = stack.pop()
+                area += 1
+                for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+                    if 0 <= ny < h and 0 <= nx < w and a[ny, nx] and not seen[ny, nx]:
+                        seen[ny, nx] = True
+                        stack.append((ny, nx))
+            areas.append(area)
+    areas.sort(reverse=True)
+    largest = areas[0] if areas else 0
+    big = sum(1 for v in areas if v > total * 0.08)
+    return {
+        "coverage": round(total / float(h * w), 3),
+        "largestShare": round(largest / float(total), 3),
+        "bigBlobs": int(big),
+    }
+
+
+def _sanity_reject(meta: dict) -> str | None:
+    """Return a rejection reason for messy poster thumbnails / multi-character blobs."""
+    reasons = []
+    if meta.get("poster") and (meta.get("topEdges", 0.0) > 0.22 or meta.get("bottomEdges", 0.0) > 0.22):
+        reasons.append(
+            f"heavy text overlay (top={meta.get('topEdges', 0):.2f}, bottom={meta.get('bottomEdges', 0):.2f})")
+    if meta.get("kind") == "cutout":
+        if meta.get("bigBlobs", 0) >= 2 and meta.get("largestShare", 1.0) < 0.78:
+            reasons.append(
+                f"multi-character blob (blobs={meta.get('bigBlobs')}, largest={meta.get('largestShare')})")
+        if meta.get("coverage", 0.0) > 0.80:
+            reasons.append(f"background leak (coverage={meta.get('coverage')})")
+        if meta.get("coverage", 1.0) < 0.03:
+            reasons.append(f"tiny cutout (coverage={meta.get('coverage')})")
+    elif meta.get("poster") and meta.get("topEdges", 0.0) > 0.34:
+        reasons.append("poster thumbnail without clean cutout")
+    return "; ".join(reasons) if reasons else None
+
+
 def score_and_cutout(img_path: Path):
-    """Return (out_bytes_png, score, kind). Score = sharpness * resolution factor."""
+    """Return (out_bytes_png, score, kind, meta). Meta carries the cutout sanity check."""
+    meta = {"poster": _is_poster_thumbnail(img_path), "kind": "raw", "topEdges": 0.0, "bottomEdges": 0.0}
     try:
         from PIL import Image
     except Exception:
-        return img_path.read_bytes(), 0.0, "raw"
+        return img_path.read_bytes(), 0.0, "raw", meta
     img = Image.open(io.BytesIO(img_path.read_bytes())).convert("RGB")
     w, h = img.size
     grey = img.convert("L")
@@ -256,9 +350,14 @@ def score_and_cutout(img_path: Path):
     edges = grey.filter(ImageFilter.FIND_EDGES)
     sharp = float(ImageStat.Stat(edges).mean[0]) + float(ImageStat.Stat(edges).stddev[0])
     res_factor = math.sqrt(min(1.0, (w * h) / (960 * 540)))
+    top_e, bottom_e = _band_edge_ratios(img)
+    meta["topEdges"] = round(top_e, 3)
+    meta["bottomEdges"] = round(bottom_e, 3)
+    meta["size"] = [w, h]
     cut = try_rembg(img_path.read_bytes())
     if cut:
         img_cut = Image.open(io.BytesIO(cut))
+        meta.update(_alpha_blob_stats(img_cut))
         # alpha bbox centering on square canvas
         bbox = img_cut.getbbox()
         if bbox:
@@ -268,35 +367,51 @@ def score_and_cutout(img_path: Path):
         canvas.paste(img_cut, ((side - img_cut.size[0]) // 2, (side - img_cut.size[1]) // 2))
         buf = io.BytesIO()
         canvas.save(buf, "PNG")
-        return buf.getvalue(), sharp * res_factor * 1.25, "cutout"
+        meta["kind"] = "cutout"
+        meta["reject"] = _sanity_reject(meta)
+        return buf.getvalue(), sharp * res_factor * 1.25, "cutout", meta
     buf = io.BytesIO()
     img.save(buf, "PNG")
-    return buf.getvalue(), sharp * res_factor, "raw"
+    meta["reject"] = _sanity_reject(meta)
+    return buf.getvalue(), sharp * res_factor, "raw", meta
 
 
 def select_best_character_refs(status: dict):
-    """For every character id, pick the sharpest frame from its candidate pool."""
-    if not have("python3"):
-        pass
+    """For every character id, pick the sharpest sanity-filtered frame from its pool."""
+    status.setdefault("rejected", [])
     for cid, pool in status["candidates"].items():
         if not pool:
             status["missing"].append(cid)
             log(f"no candidate frames for {cid}")
             continue
         best = None
-        for cand in pool:
+        rejected_here = 0
+        for cand in pool[:60]:
             if not Path(cand).exists():
                 continue
-            data, score, kind = score_and_cutout(Path(cand))
+            data, score, kind, meta = score_and_cutout(Path(cand))
+            if meta.get("reject"):
+                rejected_here += 1
+                if len(status["rejected"]) < 400:
+                    status["rejected"].append({
+                        "id": cid, "frame": Path(cand).name, "reason": meta["reject"],
+                        "poster": bool(meta.get("poster")),
+                    })
+                continue
             if best is None or score > best[0]:
-                best = (score, data, kind, cand)
+                best = (score, data, kind, cand, meta)
         if best is None:
             status["missing"].append(cid)
+            log(f"all {rejected_here} candidate frames rejected for {cid}")
             continue
         REFS_DIR.mkdir(parents=True, exist_ok=True)
         (REFS_DIR / f"{cid}.png").write_bytes(best[1])
-        status["selected"][cid] = {"score": round(best[0], 2), "kind": best[2], "frame": best[3]}
-        log(f"selected {cid}: {best[2]} score={best[0]:.1f}")
+        status["selected"][cid] = {
+            "score": round(best[0], 2), "kind": best[2], "frame": best[3],
+            "rejectedCandidates": rejected_here,
+            "posterThumbnail": bool(best[4].get("poster")),
+        }
+        log(f"selected {cid}: {best[2]} score={best[0]:.1f} (rejected {rejected_here})")
 
 
 def build_contact_sheet(status: dict):
@@ -347,7 +462,7 @@ def main() -> int:
         return 1
     doc = json.loads(SOURCES_JSON.read_text(encoding="utf-8"))
     status = {"resolved": [], "unresolved": [], "sectionFailures": 0,
-              "candidates": {}, "selected": {}, "missing": []}
+              "candidates": {}, "selected": {}, "missing": [], "rejected": []}
 
     entries = []
     for movie in doc.get("movies", []):
@@ -387,8 +502,8 @@ def main() -> int:
                 wins.extend(caption_windows(sub, doc.get("characterCaptionQueries", {}).get("", []) +
                                             [q for c in chars for q in doc.get("characterCaptionQueries", {}).get(c, [])]))
         if not wins:
-            # uniform windows across the runtime as a scene-cut sweep
-            wins = [(60.0 * i, 60.0 * i + 240.0) for i in range(args.max_windows)]
+            # spaced 50 s scene-cut sweeps across the runtime (cheap on CI minutes)
+            wins = [(300.0 * i, 300.0 * i + 50.0) for i in range(args.max_windows)]
         vids_dir = cap_dir / "sections"
         parts = download_sections(url, wins, vids_dir, status)
         got_frames = 0

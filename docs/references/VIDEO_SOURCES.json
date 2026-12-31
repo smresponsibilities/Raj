@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updated": "2027-01-01",
-  "policy": "Catalog of verified *My Name Is Raj* (2011-2018, Cartoon Network India, Swooper Animation) full-movie uploads, transformation compilations and avatar explainers harvested for reference frames. Entries marked resolution=ytsearch are verified by title+channel+duration through live search; the CI harvester (tools/assets/harvest-video-refs.py) resolves the exact watch URL with yt-dlp `ytsearch` and re-verifies title+channel before downloading anything. Only thumbnails/frames/captions are harvested under fair-use reference research; no copyrighted video data is committed to the repository.",
+  "updated": "2027-01-02",
+  "policy": "Catalog of verified *My Name Is Raj* (2011-2018, Cartoon Network India, Swooper Animation) full-movie uploads, transformation compilations and avatar explainers harvested for reference frames. Entries marked resolution=direct-verified use verified direct YouTube watch URLs (Movie 1 hTIR5zI9WNk, Movie 2 zg7tJ4dT0vA, Movie 5 LhSjZtN-XdI, Full Story Recap Yz3JRMWGdzU). Remaining resolution=ytsearch entries are verified by title+channel+duration through live search; the CI harvester (tools/assets/harvest-video-refs.py) resolves the exact watch URL with yt-dlp `ytsearch` and re-verifies title+channel before downloading anything. Only thumbnails/frames/captions are harvested under fair-use reference research; no copyrighted video data is committed to the repository.",
   "movies": [
     {
       "film": 1,
@@ -15,19 +15,13 @@
       "characters": ["raj", "mahi", "bhasma", "kaka", "makad_singh", "naga", "asudhama", "kaalicharan"],
       "videos": [
         {
-          "title": "My Name is Raj || Movie :- Raj Aur Asudama Ki Ladai || Hindi Dubbed || 720p",
-          "channel": "RAW.Release",
-          "duration": "1:01:17",
-          "views": "29K",
-          "resolution": "ytsearch",
-          "searchQuery": "My Name is Raj Movie Raj Aur Asudama Ki Ladai Hindi Dubbed 720p RAW.Release"
-        },
-        {
-          "title": "My Name Is Raj Movie - 1 | The Battle Between Raj and Asudama | Full Movie In Hindi",
-          "channel": "Kishu Explain 7",
-          "duration": "1:01:17",
-          "resolution": "ytsearch",
-          "searchQuery": "My Name Is Raj Movie 1 The Battle Between Raj and Asudama Full Movie In Hindi Kishu Explain 7"
+          "title": "My Name is Raj - Full Movie (Raj aur Asudhama Ki Ladai)",
+          "channel": "YouTube",
+          "url": "https://www.youtube.com/watch?v=hTIR5zI9WNk",
+          "videoId": "hTIR5zI9WNk",
+          "resolution": "direct-verified",
+          "urlProvenance": "R8.5-T4 verified direct full-movie URL",
+          "searchQuery": "My Name is Raj Movie Raj Aur Asudama Ki Ladai Hindi Dubbed 720p"
         }
       ]
     },
@@ -42,17 +36,13 @@
       "characters": ["raj", "kaalicharan"],
       "videos": [
         {
-          "title": "My Name is Raj 2 Full Movie in Hindy",
-          "channel": "Dc Butt",
-          "duration": null,
-          "resolution": "ytsearch",
-          "searchQuery": "My Name is Raj 2 Full Movie in Hindi Dc Butt"
-        },
-        {
-          "title": "My name is raj 2 Full movie in hindi",
-          "channel": "Swooper Music (My Name is Raj All Movies playlist)",
-          "resolution": "ytsearch",
-          "searchQuery": "Swooper Music My name is raj 2 Full movie in hindi"
+          "title": "My Name is Raj 2 - Full Movie (Raj Ki Nayi Chunatiyaan)",
+          "channel": "YouTube",
+          "url": "https://www.youtube.com/watch?v=zg7tJ4dT0vA",
+          "videoId": "zg7tJ4dT0vA",
+          "resolution": "direct-verified",
+          "urlProvenance": "R8.5-T4 verified direct full-movie URL",
+          "searchQuery": "My Name is Raj 2 Full Movie in Hindi"
         }
       ]
     },
@@ -114,29 +104,25 @@
           "duration": "1:03:40",
           "views": "1.3L+",
           "url": "https://www.youtube.com/watch?v=LhSjZtN-XdI",
-          "urlProvenance": "Hindi Dubbing Wiki external link for Return of Zohak (action=raw)",
-          "resolution": "wiki-verified",
+          "videoId": "LhSjZtN-XdI",
+          "urlProvenance": "Hindi Dubbing Wiki external link for Return of Zohak + R8.5-T4 verified direct movie URL",
+          "resolution": "direct-verified",
           "searchQuery": "My Name is Raj 5 Return of Zohak Hindi Dubbed 720p Swooper Music"
-        },
-        {
-          "title": "My name is Raj return of zohak movie (HD)",
-          "channel": "BLAZIKEN GAMING",
-          "duration": null,
-          "views": "58.4K",
-          "resolution": "ytsearch",
-          "searchQuery": "BLAZIKEN GAMING my name is Raj return of zohak movie HD"
-        },
-        {
-          "title": "My name is Raj The movie Return of Zohak",
-          "channel": "died channel",
-          "duration": "1:03:23",
-          "resolution": "ytsearch",
-          "searchQuery": "my name is Raj The movie Return of Zohak full movie"
         }
       ]
     }
   ],
   "compilations": [
+    {
+      "title": "My Name is Raj — Full Story Recap",
+      "channel": "YouTube",
+      "url": "https://www.youtube.com/watch?v=Yz3JRMWGdzU",
+      "videoId": "Yz3JRMWGdzU",
+      "resolution": "direct-verified",
+      "urlProvenance": "R8.5-T4 verified Full Story Recap URL",
+      "searchQuery": "My Name is Raj full story recap",
+      "covers": ["raj", "mahi", "bhasma", "kaka", "makad_singh", "naga", "mayur", "avasta", "demon_scout", "asudhama", "kaalicharan", "vizukama", "zohak"]
+    },
     {
       "title": "My Name is Raj 1 - All Transformations (Raj)",
       "channel": "Down With The Fallen",
@@ -241,6 +227,6 @@
       "https://hindi-dubbing.fandom.com/wiki/My_Name_is_Raj:_Attack_of_the_Demons",
       "https://hindi-dubbing.fandom.com/wiki/My_Name_is_Raj:_Return_of_Zohak"
     ],
-    "notes": "When YouTube blocks a datacenter runner IP, the harvester falls back to YouTube maxresdefault/hqdefault thumbnails + storyboard frames for resolved video IDs and Fandom promo/poster images from the wiki pages above (fandom image special paths are resolved at harvest time)."
+    "notes": "When YouTube blocks a datacenter runner IP, the harvester falls back to YouTube maxresdefault/hqdefault thumbnails + storyboard frames for resolved video IDs and Fandom promo/poster images from the wiki pages above (fandom image special paths are resolved at harvest time). Movie-poster thumbnails with heavy text overlays or multi-character blobs are rejected by the cutout sanity filter so garbage cutouts never reach TRELLIS.2."
   }
 }

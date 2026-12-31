@@ -51,10 +51,27 @@ jobs:
       - name: Generate TRELLIS.2 meshes from harvested references
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        shell: bash
         run: |
-          python3 tools/assets/refs-to-3d.py --force=${{ github.event_name == 'workflow_dispatch' && github.event.inputs.force == 'true' }}
+          set -euo pipefail
+          args=(--max-per-run 3)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.force }}" = "true" ]; then
+            args+=(--force)
+          fi
+          python3 tools/assets/refs-to-3d.py "${args[@]}"
           ls -lh assets/raw || true
           test -f artifacts/refs-to-3d/status.json || true
+          if [ -f artifacts/refs-to-3d/status.json ]; then
+            python3 - <<'PY'
+          import json
+          s = json.load(open("artifacts/refs-to-3d/status.json"))
+          print("refs-to-3d state:", {
+              "completed": sorted(s.get("completed", {}).keys()),
+              "quotaExhaustedDate": s.get("quotaExhaustedDate"),
+              "lastRun": (s.get("runs") or [{}])[-1],
+          })
+          PY
+          fi
 
       - name: Upload generated meshes + status
         if: always()

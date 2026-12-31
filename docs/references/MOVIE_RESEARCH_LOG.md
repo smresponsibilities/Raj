@@ -66,6 +66,20 @@ The series is explicitly Ben 10-inspired (magic-belt shapeshifting hero, 7 avata
    character frames; `rembg`/BiRefNet cutout + alpha-bbox centring + sharpness/resolution scoring
    pick the single best front/3-4 full-body reference per character into `assets/refs/<id>.png`.
 
+## R8.5-T4 verified direct URLs (2027-01-02)
+
+`docs/references/VIDEO_SOURCES.json` now carries `resolution: "direct-verified"` + `videoId` for
+all four known direct URLs, so the harvester skips `ytsearch` for them:
+
+- Movie 1 (`Raj aur Asudhama Ki Ladai`): https://www.youtube.com/watch?v=hTIR5zI9WNk
+- Movie 2 (`Raj Ki Nayi Chunatiyaan`): https://www.youtube.com/watch?v=zg7tJ4dT0vA
+- Movie 5 (`Return of Zohak`): https://www.youtube.com/watch?v=LhSjZtN-XdI
+- Full Story Recap: https://www.youtube.com/watch?v=Yz3JRMWGdzU
+
+Movie 3/4 and secondary compilations still resolve via `ytsearch` with title+channel+duration
+verification. The harvester's cutout sanity filter rejects poster thumbnails with heavy top/bottom
+text overlays or multi-character alpha blobs before any reference reaches TRELLIS.2.
+
 ## Honest limits
 
 - Exact per-character transformation timestamps are NOT claimed here: they are derived by the
