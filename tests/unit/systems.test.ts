@@ -189,7 +189,24 @@ describe('SaveManager persistence', () => {
       canonTimer: true,
       canonGlitch: true,
       graphicsPreset: 'medium',
+      rendererMode: 'auto',
+      resolutionScale: 'native',
     });
+  });
+
+  it('sanitises renderer mode and resolution scale settings', () => {
+    const bad = parseSaveData(
+      JSON.stringify({ settings: { rendererMode: 'vulkan', resolutionScale: '4k', graphicsPreset: 'high' } }),
+    );
+    expect(bad.settings.rendererMode).toBe('auto');
+    expect(bad.settings.resolutionScale).toBe('native');
+    const ok = parseSaveData(
+      JSON.stringify({ settings: { rendererMode: 'webgl2', resolutionScale: '0.75' } }),
+    );
+    expect(ok.settings.rendererMode).toBe('webgl2');
+    expect(ok.settings.resolutionScale).toBe('0.75');
+    const native = parseSaveData(JSON.stringify({ settings: { resolutionScale: '1.0' } }));
+    expect(native.settings.resolutionScale).toBe('1.0');
   });
 
   it('survives blocked or throwing localStorage', () => {

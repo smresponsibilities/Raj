@@ -35,7 +35,7 @@ export default defineConfig({
     },
     {
       name: 'mobile-chromium',
-      testMatch: ['**/viewer.spec.ts', '**/game-modes.spec.ts', '**/game-mobile.spec.ts', '**/v2-mobile.spec.ts'],
+      testMatch: ['**/viewer.spec.ts', '**/game-modes.spec.ts', '**/game-mobile.spec.ts', '**/v2-mobile.spec.ts', '**/v3-mobile.spec.ts'],
       use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
     },
   ],

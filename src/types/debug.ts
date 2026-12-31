@@ -78,6 +78,7 @@ export interface GameDebugApi {
     frameMs: number;
     gpuMs: number | null;
     gpuTimingSupported: boolean;
+    pixelRatio: number;
     registryGeometries: number;
     registryTextures: number;
   };

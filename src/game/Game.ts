@@ -140,6 +140,7 @@ export class Game {
   private bossRadar: { x: number; z: number; alive: boolean } | null = null;
   private renderFeet = new THREE.Vector3();
   private audioUnlockHandler: (() => void) | null = null;
+  private appliedRendererMode: 'auto' | 'webgl2' = 'auto';
   private resizeObserver: ResizeObserver | null = null;
   private frameCount = 0;
   private fps = 60;
@@ -265,8 +266,16 @@ export class Game {
 
   async init(onProgress?: (label: string, progress: number) => void): Promise<void> {
     const report = (label: string, p: number): void => onProgress?.(label, p);
+    const bootSettings = this.saveManager.load().settings;
+    this.appliedRendererMode = bootSettings.rendererMode;
     report('Initialising WebGPU renderer…', 0.08);
-    this.ctx = await createRenderContext(this.canvas, { lighting: 'sunset', fov: 58, shadowExtent: 28 });
+    this.ctx = await createRenderContext(this.canvas, {
+      lighting: 'sunset',
+      fov: 58,
+      shadowExtent: 28,
+      rendererMode: bootSettings.rendererMode,
+      resolutionScale: bootSettings.resolutionScale,
+    });
     this.rendererLabel = this.ctx.backendLabel;
     this.timer = new THREE.Timer();
     this.loader = new AssetLoader();
@@ -463,6 +472,7 @@ export class Game {
 
     this.audioUnlockHandler = () => this.audio.unlock();
     window.addEventListener('pointerdown', this.audioUnlockHandler, { passive: true });
+    window.addEventListener('touchstart', this.audioUnlockHandler, { passive: true });
     window.addEventListener('keydown', this.audioUnlockHandler);
     const parent = this.canvas.parentElement ?? document.body;
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
@@ -625,6 +635,12 @@ export class Game {
       },
       onGraphicsPreset: (preset) => {
         this.applySettings({ ...this.saveManager.data.settings, graphicsPreset: preset }, true);
+      },
+      onRendererMode: (mode) => {
+        this.applySettings({ ...this.saveManager.data.settings, rendererMode: mode }, true);
+      },
+      onResolutionScale: (scale) => {
+        this.applySettings({ ...this.saveManager.data.settings, resolutionScale: scale }, true);
       },
       onPhotoAction: (action) => this.handlePhotoAction(action),
     };
@@ -1587,6 +1603,8 @@ export class Game {
 
   private applySettings(settings: GameSettings, persist: boolean): void {
     const next: GameSettings = { ...settings };
+    const prevRendererMode = this.appliedRendererMode;
+    this.appliedRendererMode = next.rendererMode;
     this.saveManager.data.settings = next;
     this.savedForMode.settings = next;
     if (this.belt) {
@@ -1596,7 +1614,10 @@ export class Game {
         canonGlitch: next.canonGlitch,
       });
     }
-    if (this.ctx) this.ctx.setQuality(next.graphicsPreset as GraphicsPreset);
+    if (this.ctx) {
+      this.ctx.setQuality(next.graphicsPreset as GraphicsPreset);
+      this.ctx.setResolutionScale(next.resolutionScale);
+    }
     if (this.vfx && this.ctx) {
       this.vfx.setSoftParticles(softParticlesEnabled(next.graphicsPreset, this.ctx.isTouch));
     }
@@ -1607,7 +1628,14 @@ export class Game {
     if (persist) {
       this.writeSave();
       this.audio.play('ui', 0.5);
-      this.hud.toast('Settings saved');
+      if (prevRendererMode !== next.rendererMode && this.ctx) {
+        this.hud.toast(
+          `Renderer: ${next.rendererMode === 'webgl2' ? 'Compatibility WebGL2' : 'Auto WebGPU'} — reloading…`,
+        );
+        window.setTimeout(() => window.location.reload(), 700);
+      } else {
+        this.hud.toast('Settings saved');
+      }
     }
   }
 
@@ -1615,6 +1643,10 @@ export class Game {
     const cur = this.saveManager.data.settings;
     if (key === 'graphicsPreset' && (value === 'high' || value === 'medium' || value === 'mobile')) {
       this.applySettings({ ...cur, graphicsPreset: value }, true);
+    } else if (key === 'rendererMode' && (value === 'auto' || value === 'webgl2')) {
+      this.applySettings({ ...cur, rendererMode: value }, true);
+    } else if (key === 'resolutionScale' && (value === '0.75' || value === '1.0' || value === 'native')) {
+      this.applySettings({ ...cur, resolutionScale: value }, true);
     } else if ((key === 'cinematicTransform' || key === 'canonTimer' || key === 'canonGlitch') && typeof value === 'boolean') {
       const patch: Partial<GameSettings> = {};
       patch[key] = value;
@@ -1643,6 +1675,7 @@ export class Game {
     frameMs: number;
     gpuMs: number | null;
     gpuTimingSupported: boolean;
+    pixelRatio: number;
     registryGeometries: number;
     registryTextures: number;
   } {
@@ -1661,6 +1694,7 @@ export class Game {
       frameMs: Number(this.frameMsAvg.toFixed(2)),
       gpuMs: this.ctx.gpuMs !== null ? Number(this.ctx.gpuMs.toFixed(3)) : null,
       gpuTimingSupported: this.ctx.gpuTimingSupported,
+      pixelRatio: Number(this.ctx.renderer.getPixelRatio().toFixed(3)),
       registryGeometries: reg.geometries,
       registryTextures: reg.textures,
     };
@@ -1926,6 +1960,7 @@ export class Game {
       weatherMode: this.currentWeather,
       weather: this.weather?.getState() ?? null,
       softParticles: this.vfx?.softParticlesActive ?? false,
+      isTouch: this.ctx?.isTouch ?? false,
       decals: this.vfx ? this.vfx.decals.activeCount : 0,
       decalsSpawned: this.vfx ? this.vfx.decals.buffer.spawnedCount : 0,
       photo: this.photo.getState(),

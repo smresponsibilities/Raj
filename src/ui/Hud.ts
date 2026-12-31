@@ -7,7 +7,7 @@ import type { BeltWheelState } from '../player/BeltSystem';
 import type { LightingMode } from '../engine/RendererSetup';
 import type { GameAction } from '../engine/InputController';
 import type { ArenaTeamSetup, BattleSimState } from '../arena/BattleSim';
-import type { GameSettings, GraphicsPreset } from '../state/SaveManager';
+import type { GameSettings, GraphicsPreset, RendererMode, ResolutionScale } from '../state/SaveManager';
 import type { WeatherMode } from '../world/WeatherRules';
 import { QUESTS, QUEST_ORDER, type QuestId, type QuestMedal } from '../world/QuestRules';
 import type { SideQuestSnapshot } from '../world/SideQuestManager';
@@ -77,6 +77,8 @@ export interface HudCallbacks {
   onOpenQuests(): void;
   onSettingsToggle(key: 'cinematicTransform' | 'canonTimer' | 'canonGlitch'): void;
   onGraphicsPreset(preset: GraphicsPreset): void;
+  onRendererMode(mode: RendererMode): void;
+  onResolutionScale(scale: ResolutionScale): void;
   onPhotoAction(action: 'freeze' | 'slowmo' | 'aspect' | 'hud' | 'snapshot' | 'reset' | 'exit'): void;
 }
 
@@ -134,6 +136,8 @@ export class Hud {
     canonTimer: false,
     canonGlitch: false,
     graphicsPreset: 'high',
+    rendererMode: 'auto',
+    resolutionScale: 'native',
   };
   private lastBeltState: BeltWheelState | null = null;
   private bossIntroOpen = false;
@@ -532,6 +536,19 @@ export class Hud {
                 <button class="btn btn-small" type="button" data-graphics="mobile">Mobile</button>
               </span>
             </div>
+            <div class="settings-row is-static"><span>Renderer</span>
+              <span class="settings-preset-row">
+                <button class="btn btn-small" type="button" data-renderer="auto">Auto WebGPU</button>
+                <button class="btn btn-small" type="button" data-renderer="webgl2">Compatibility WebGL2</button>
+              </span>
+            </div>
+            <div class="settings-row is-static"><span>Resolution Scale</span>
+              <span class="settings-preset-row">
+                <button class="btn btn-small" type="button" data-resolution="0.75">0.75x</button>
+                <button class="btn btn-small" type="button" data-resolution="1.0">1.0x</button>
+                <button class="btn btn-small" type="button" data-resolution="native">Native</button>
+              </span>
+            </div>
           </div>
           <div class="menu-actions">
             <button class="btn btn-primary" type="button" data-settings-close="1">Done</button>
@@ -705,6 +722,16 @@ export class Hud {
     this.uiRoot.querySelectorAll('[data-graphics]').forEach((el) => {
       el.addEventListener('click', () => {
         this.callbacks.onGraphicsPreset((el as HTMLElement).dataset.graphics as GraphicsPreset);
+      });
+    });
+    this.uiRoot.querySelectorAll('[data-renderer]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.callbacks.onRendererMode((el as HTMLElement).dataset.renderer as RendererMode);
+      });
+    });
+    this.uiRoot.querySelectorAll('[data-resolution]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.callbacks.onResolutionScale((el as HTMLElement).dataset.resolution as ResolutionScale);
       });
     });
     this.uiRoot.querySelector('[data-settings-close]')?.addEventListener('click', () => this.setOverlay('settings', false));
@@ -974,6 +1001,12 @@ export class Hud {
     }
     for (const el of Array.from(this.uiRoot.querySelectorAll('[data-graphics]'))) {
       (el as HTMLElement).classList.toggle('is-active', (el as HTMLElement).dataset.graphics === settings.graphicsPreset);
+    }
+    for (const el of Array.from(this.uiRoot.querySelectorAll('[data-renderer]'))) {
+      (el as HTMLElement).classList.toggle('is-active', (el as HTMLElement).dataset.renderer === settings.rendererMode);
+    }
+    for (const el of Array.from(this.uiRoot.querySelectorAll('[data-resolution]'))) {
+      (el as HTMLElement).classList.toggle('is-active', (el as HTMLElement).dataset.resolution === settings.resolutionScale);
     }
   }
 

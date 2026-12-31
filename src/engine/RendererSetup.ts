@@ -7,6 +7,8 @@ import { weatherModifiers, type WeatherMode } from '../world/WeatherRules';
 
 export type LightingMode = 'sunset' | 'day' | 'night';
 export type QualityPreset = 'high' | 'medium' | 'mobile';
+export type ResolutionScale = '0.75' | '1.0' | 'native';
+export type RendererMode = 'auto' | 'webgl2';
 
 interface SkyPreset {
   elevation: number;
@@ -70,6 +72,7 @@ export interface RenderContext {
   setWeather(mode: WeatherMode): void;
   setBloomBoost(multiplier: number): void;
   setQuality(preset: QualityPreset): void;
+  setResolutionScale(scale: ResolutionScale): void;
   setShadowFocus(x: number, z: number): void;
   setShadowExtent(halfSize: number, far: number): void;
   setExposure(value: number): void;
@@ -142,7 +145,14 @@ export async function loadHdrTexture(url: string): Promise<THREE.Texture> {
 
 export async function createRenderContext(
   canvas: HTMLCanvasElement,
-  options: { lighting?: LightingMode; fov?: number; bloom?: boolean; shadowExtent?: number } = {},
+  options: {
+    lighting?: LightingMode;
+    fov?: number;
+    bloom?: boolean;
+    shadowExtent?: number;
+    rendererMode?: RendererMode;
+    resolutionScale?: ResolutionScale;
+  } = {},
 ): Promise<RenderContext> {
   const isTouch = detectTouch();
   const isAutomation = detectAutomation();
@@ -151,9 +161,21 @@ export async function createRenderContext(
     canvas,
     antialias: true,
     powerPreference: 'high-performance',
+    // r188 WebGPURenderer option: force the WebGL2 backend for Compatibility mode.
+    forceWebGL: options.rendererMode === 'webgl2',
   });
   await renderer.init();
-  renderer.setPixelRatio(pixelRatioCap(isTouch));
+  let qualityCap = isTouch ? 1.5 : 2;
+  let resolutionScale: ResolutionScale = options.resolutionScale ?? 'native';
+  const applyPixelRatio = (): void => {
+    const nativeCap = pixelRatioCap(isTouch);
+    let ratio: number;
+    if (resolutionScale === '0.75') ratio = Math.max(0.5, nativeCap * 0.75);
+    else if (resolutionScale === '1.0') ratio = 1;
+    else ratio = nativeCap;
+    renderer.setPixelRatio(Math.max(0.5, Math.min(ratio, qualityCap)));
+  };
+  applyPixelRatio();
   renderer.toneMapping = THREE.AgXToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
@@ -357,8 +379,12 @@ export async function createRenderContext(
       applyBloom(preset);
     },
     setQuality(preset: QualityPreset) {
-      const cap = preset === 'high' ? (isTouch ? 1.5 : 2) : preset === 'medium' ? 1.25 : 1;
-      renderer.setPixelRatio(Math.min(pixelRatioCap(isTouch), cap));
+      qualityCap = preset === 'high' ? (isTouch ? 1.5 : 2) : preset === 'medium' ? 1.25 : 1;
+      applyPixelRatio();
+    },
+    setResolutionScale(scale: ResolutionScale) {
+      resolutionScale = scale;
+      applyPixelRatio();
     },
     setShadowFocus(x: number, z: number) {
       focusX = x;

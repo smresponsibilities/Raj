@@ -65,7 +65,10 @@ export class AudioEngine {
   }
 
   unlock(): void {
-    if (this.unlocked) return;
+    if (this.unlocked) {
+      if (this.ctx && this.ctx.state === 'suspended') void this.ctx.resume();
+      return;
+    }
     try {
       const Ctor: typeof AudioContext | undefined =
         window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;

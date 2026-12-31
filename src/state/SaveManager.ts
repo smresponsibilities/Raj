@@ -1,12 +1,16 @@
 import { HERO_IDS, type HeroId } from '../assets/manifest';
 
 export type GraphicsPreset = 'high' | 'medium' | 'mobile';
+export type RendererMode = 'auto' | 'webgl2';
+export type ResolutionScale = '0.75' | '1.0' | 'native';
 
 export interface GameSettings {
   cinematicTransform: boolean;
   canonTimer: boolean;
   canonGlitch: boolean;
   graphicsPreset: GraphicsPreset;
+  rendererMode: RendererMode;
+  resolutionScale: ResolutionScale;
 }
 
 export interface QuestMedals {
@@ -41,6 +45,8 @@ export function defaultSettings(): GameSettings {
     canonTimer: false,
     canonGlitch: false,
     graphicsPreset: 'high',
+    rendererMode: 'auto',
+    resolutionScale: 'native',
   };
 }
 
@@ -71,11 +77,16 @@ function readSettings(raw: unknown): GameSettings {
   if (!raw || typeof raw !== 'object') return base;
   const rec = raw as Record<string, unknown>;
   const preset = rec.graphicsPreset;
+  const renderer = rec.rendererMode;
+  const resolution = rec.resolutionScale;
   return {
     cinematicTransform: typeof rec.cinematicTransform === 'boolean' ? rec.cinematicTransform : base.cinematicTransform,
     canonTimer: typeof rec.canonTimer === 'boolean' ? rec.canonTimer : base.canonTimer,
     canonGlitch: typeof rec.canonGlitch === 'boolean' ? rec.canonGlitch : base.canonGlitch,
     graphicsPreset: preset === 'high' || preset === 'medium' || preset === 'mobile' ? preset : base.graphicsPreset,
+    rendererMode: renderer === 'auto' || renderer === 'webgl2' ? renderer : base.rendererMode,
+    resolutionScale:
+      resolution === '0.75' || resolution === '1.0' || resolution === 'native' ? resolution : base.resolutionScale,
   };
 }
 
