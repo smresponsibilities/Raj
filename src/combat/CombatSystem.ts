@@ -97,6 +97,7 @@ const _arrowGeoKey = 'arrow';
 
 export class CombatSystem {
   trainingMode = false;
+  totalMovesCast = 0;
   readonly projectiles: ProjectileSlot[] = [];
   private readonly effects: EffectSlot[] = [];
   private readonly cooldowns = new Map<HeroId, Record<MoveSlot, number>>();
@@ -284,6 +285,7 @@ export class CombatSystem {
       return false;
     }
     rec[slot] = getMoveCooldown(heroId, slot, this.trainingMode);
+    this.totalMovesCast += 1;
     this.player.playMoveAnimation(slot, move.clipDuration);
     onStart?.(move);
     this.executePlayerMove(move, heroId);

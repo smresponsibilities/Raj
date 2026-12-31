@@ -139,6 +139,12 @@ export class Game {
       getEnemyStates: () => this.enemies.getStates(),
       getBossState: () => this.bosses.getBossState(),
       getPillars: () => this.city.getPillarStates(),
+      teleport: (x, z) => {
+        this.player.teleport(clamp(x, -23, 23), 0, clamp(z, -23, 23), this.player.yaw);
+      },
+      breakPillar: (index) => {
+        this.city.breakPillar(index, new THREE.Vector3(0, 0, 1), 6);
+      },
     };
   }
 
@@ -257,7 +263,7 @@ export class Game {
         const boss = this.bosses.active;
         if (boss) {
           this.vfx.addShake(0.55, 0, 0);
-          this.springArm.setShadowFocus(boss.pos.x, boss.pos.z);
+          this.ctx.setShadowFocus(boss.pos.x, boss.pos.z);
         }
         void id;
       },
@@ -559,7 +565,7 @@ export class Game {
     this.springArm.setSpec(ASSETS[hero].camera, true);
     this.springArm.yaw = 0;
     this.springArm.pitch = 0.24;
-    this.springArm.setShadowFocus(startX, startZ);
+    this.ctx.setShadowFocus(startX, startZ);
     this.input.flushPresses();
     this.input.setMoveAxis(0, 0);
 
@@ -909,6 +915,9 @@ export class Game {
       x: this.player ? Number(this.player.pos.x.toFixed(2)) : 0,
       y: this.player ? Number(this.player.pos.y.toFixed(2)) : 0,
       z: this.player ? Number(this.player.pos.z.toFixed(2)) : 0,
+      vx: this.player ? Number(this.player.velocity.x.toFixed(2)) : 0,
+      vy: this.player ? Number(this.player.velocity.y.toFixed(2)) : 0,
+      vz: this.player ? Number(this.player.velocity.z.toFixed(2)) : 0,
       hp: this.player?.hp ?? 0,
       grounded: this.player?.grounded ?? false,
       flying: this.player?.flying ?? false,
@@ -918,6 +927,8 @@ export class Game {
       masterControlUnlocked: this.belt?.masterControlUnlocked ?? false,
       beltOpen: this.belt?.open ?? false,
       slowmo: this.belt ? Number(this.belt.slowmo.toFixed(3)) : 1,
+      movesCast: this.combat?.totalMovesCast ?? 0,
+      vfxActive: this.vfx?.getActiveCounts() ?? null,
       introActive: this.introActive,
       paused: this.hud ? this.hud.isOverlayOpen('pause') : false,
       spawnMenuOpen: this.hud ? this.hud.isOverlayOpen('spawn') : false,
@@ -1041,7 +1052,7 @@ export class Game {
         this.updateHud(false);
       }
       const boss = this.bosses.active;
-      if (boss) this.springArm.setShadowFocus(boss.pos.x, boss.pos.z);
+      if (boss) this.ctx.setShadowFocus(boss.pos.x, boss.pos.z);
       this.renderFeet.set(this.player.pos.x, this.player.pos.y, this.player.pos.z);
       this.springArm.update(dtReal, this.renderFeet, this.input, false);
       this.springArm.applyToCamera();

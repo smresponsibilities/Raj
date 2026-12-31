@@ -183,7 +183,7 @@ class BossRuntime implements Damageable {
   readonly targetKind: 'boss' = 'boss';
   readonly id: BossId;
   readonly config: BossConfig;
-  readonly maxHp: number;
+  maxHp: number;
   hp: number;
   alive = false;
   dead = false;

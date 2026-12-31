@@ -679,7 +679,7 @@ export class Viewer {
 
     if (this.character) this.character.mixer.update(dt);
     for (const clone of this.clones) if (clone.mixer) clone.mixer.update(dt);
-    if (this.skeletonHelper && this.skeletonOn) this.skeletonHelper.update();
+    if (this.skeletonHelper && this.skeletonOn) this.skeletonHelper.updateMatrixWorld(true);
 
     this.ctx.render();
 

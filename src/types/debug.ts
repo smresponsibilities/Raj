@@ -70,6 +70,8 @@ export interface GameDebugApi {
     introActive: boolean;
   } | null;
   getPillars(): { total: number; broken: number; debris: number };
+  teleport(x: number, z: number): void;
+  breakPillar(index: number): void;
 }
 
 export interface RajDebugGlobal {
