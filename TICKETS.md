@@ -33,6 +33,36 @@ Verified CI evidence: final run `52865808251` (job `163658605650`, commit `71142
 ## Phase 4 — CI Verification & Final QA
 - [x] P4-T1 `PASS` | Verify `assets-blender.yml` passes for full roster and City kit, fix all CI failures, confirm optimized GLBs and QA sheets committed | Proof: runs `52855961476`, `52859363155`, `52861216969`, `52865808251` green; 17/17 Gate C final PASS with 0 warnings; 17 contact sheets committed under `artifacts/asset-sheets/`.
 
+## Continuation Queue — Verified Assets (4cec007) → Live Playable Game
+
+### Stage 1 — Typed Asset Manifest & Live Three.js r188 Viewer
+- [ ] S1-T1 `IN_PROGRESS` | Build `scripts/generate-manifest.mjs` typed manifest generator + `src/assets/manifest.ts` + drift check in `ci.yml` | Target files: `scripts/generate-manifest.mjs`, `src/assets/manifest.ts`, `.github/workflows/ci.yml`.
+- [ ] S1-T2 `IN_PROGRESS` | Build `src/engine/AssetLoader.ts` (cached GLTFLoader + MeshoptDecoder, SkeletonUtils.clone, disposal registry) and `src/engine/RendererSetup.ts` (WebGPURenderer, AgX, procedural SkyMesh HDR env for sunset/day/night, PCF shadows, RenderPipeline bloom) | Target files: `src/engine/AssetLoader.ts`, `src/engine/RendererSetup.ts`, `src/engine/DisposalRegistry.ts`.
+- [ ] S1-T3 `IN_PROGRESS` | Build `?mode=viewer` interactive inspector + `window.__RAJ_DEBUG__` + Playwright viewer smoke test (Raj, Kaka, Kaalicharan, Temple Spire screenshots) | Target files: `src/viewer/Viewer.ts`, `tests/e2e/viewer.spec.ts`.
+
+### Stage 2 — Mystic City World & Fixed-60Hz Rapier Controller
+- [ ] S2-T1 `TODO` | Assemble open-world Mystic City (`src/world/MysticCityBuilder.ts`) with InstancedMesh, jumpable sandstone rooftops, perimeter bounds, static Rapier colliders, breakable `destructible_pillar` spawners with 8 Voronoi Rapier debris chunks, 4s cleanup and `.dispose()`.
+- [ ] S2-T2 `TODO` | Build typed FSM third-person controller (`src/player/PlayerController.ts`) with Rapier `KinematicCharacterController` at fixed `1/60s`, coyote time, jump buffer, air dash, double jump, collision-aware SpringArm camera and AnimationMixer cross-fades.
+
+### Stage 3 — Mystical Belt Radial Wheel, Mid-Combo Quick-Swap & VRAM Gate
+- [ ] S3-T1 `TODO` | Build `src/player/BeltSystem.ts` + radial hologram wheel UI with slow-motion time dilation, energy/cooldown logic, Master Control toggle, and mid-combo/mid-air quick-swap preserving velocity.
+- [ ] S3-T2 `TODO` | Rapier-safe capsule resizing on avatar swap, camera distance/FOV tween, Vitest + Playwright 20-swap VRAM stability gate (zero monotonic geometries/textures growth).
+
+### Stage 4 — Pooled Combat VFX Kit & All 7 Canon Avatar Movesets
+- [ ] S4-T1 `TODO` | Build pooled `src/vfx/VfxManager.ts` (transformation flash + dual shockwave ring, bone-attached ribbon trails, instanced elemental particles, 45ms hitstop, directional camera shake, floating damage numbers).
+- [ ] S4-T2 `TODO` | Implement combat hitboxes/hurtboxes (`src/combat/CombatSystem.ts`) + full 4-move kits and traversal for Raj, Mahi, Bhasma, Kaka.
+- [ ] S4-T3 `TODO` | Implement full 4-move kits and traversal for Makad Singh, Naga, Mayur, Avasta.
+
+### Stage 5 — Enemy Squads, 4 Canon Bosses & Boss Intro Clips
+- [ ] S5-T1 `TODO` | Build pooled `demon_scout` AI (SkeletonUtils.clone) with patrol, chase, telegraphed strike rings, stagger, knockback, death dissolve.
+- [ ] S5-T2 `TODO` | Build multi-phase boss AI + telegraphed AoE attacks + boss HUD bar for Asudhama, Kaalicharan, Vizukama, Zohak.
+- [ ] S5-T3 `TODO` | Build `src/cinematics/BossIntroDirector.ts` (skippable 2.5s spline camera intro, letterbox, title card, VFX flare + Web Audio roar, blend back to gameplay camera).
+
+### Stage 6 — Modes, Mobile Touch HUD, Web Audio, LODs & Final Release
+- [ ] S6-T1 `TODO` | Implement Adventure (4 boss missions unlocking Master Control), Sandbox (Master Control + M Spawn & World menu), Training (respawning dummy, combo counter, live DPS, rapid ultimate), responsive mobile touch controls, minimap radar, procedural Web Audio.
+- [ ] S6-T2 `TODO` | Add automated `--generate-lods` pass in `tools/blender/` + `assets-blender.yml` for `city_blocks`, `city_props`, `temple_spire`, `demon_scout`, wired to `THREE.LOD` in `MysticCityBuilder.ts`.
+- [ ] S6-T3 `TODO` | Run non-blocking `gh run list --limit 5` equivalent (`github_checks`), resolve any `FIX-CI-*` failures, execute full Playwright E2E regression (desktop + 390x844 mobile, all 3 modes, all 8 heroes, boss intro + fight, 20-swap VRAM check), verify live GitHub Pages deploy (`deploy-pages.yml`).
+
 ## Failure Ledger
 - FIX-CI-1: `download.blender.org` returned 403 to GitHub runners -> mirror fallback list with browser User-Agent, SHA-256 verification and `actions/cache` tarball.
 - FIX-CI-2: Blender `--python` exited 0 on script errors -> added `--python-exit-code 1`, per-asset city `--only <id>` loop and `test -f build/raw/<id>.glb` checks.

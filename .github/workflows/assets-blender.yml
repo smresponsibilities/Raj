@@ -5,10 +5,8 @@ on:
     branches: [main]
     paths:
       - 'tools/blender/**'
-      - 'scripts/**'
       - 'assets/raw/**'
-      - 'package.json'
-      - '.github/workflows/assets-blender.yml'
+      - 'scripts/validate-assets.mjs'
   workflow_dispatch:
     inputs:
       commit_assets:

@@ -1,0 +1,292 @@
+import * as THREE from 'three/webgpu';
+import { pass } from 'three/tsl';
+import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+
+export type LightingMode = 'sunset' | 'day' | 'night';
+
+interface SkyPreset {
+  elevation: number;
+  azimuth: number;
+  rayleigh: number;
+  mieCoefficient: number;
+  mieDirectionalG: number;
+  cloudCoverage: number;
+  cloudDensity: number;
+  sunDisc: number;
+  sunColor: number;
+  sunIntensity: number;
+  hemiSky: number;
+  hemiGround: number;
+  hemiIntensity: number;
+  exposure: number;
+  fogColor: number;
+  fogDensity: number;
+  envIntensity: number;
+  bloomStrength: number;
+  bloomRadius: number;
+  bloomThreshold: number;
+}
+
+const PRESETS: Record<LightingMode, SkyPreset> = {
+  sunset: {
+    elevation: 11, azimuth: 38, rayleigh: 2.4, mieCoefficient: 0.018, mieDirectionalG: 0.86,
+    cloudCoverage: 0.42, cloudDensity: 0.36, sunDisc: 1,
+    sunColor: 0xffb066, sunIntensity: 3.4, hemiSky: 0x93b4ff, hemiGround: 0x4b2a1a, hemiIntensity: 0.55,
+    exposure: 1.04, fogColor: 0xd88752, fogDensity: 0.0068, envIntensity: 0.85,
+    bloomStrength: 0.42, bloomRadius: 0.56, bloomThreshold: 0.82,
+  },
+  day: {
+    elevation: 54, azimuth: 42, rayleigh: 1.25, mieCoefficient: 0.004, mieDirectionalG: 0.8,
+    cloudCoverage: 0.28, cloudDensity: 0.3, sunDisc: 1,
+    sunColor: 0xfff1d6, sunIntensity: 3.7, hemiSky: 0xa8caff, hemiGround: 0x54422e, hemiIntensity: 0.5,
+    exposure: 1.0, fogColor: 0xb7d2ee, fogDensity: 0.0042, envIntensity: 0.78,
+    bloomStrength: 0.26, bloomRadius: 0.42, bloomThreshold: 0.9,
+  },
+  night: {
+    elevation: -6, azimuth: 310, rayleigh: 0.55, mieCoefficient: 0.002, mieDirectionalG: 0.72,
+    cloudCoverage: 0.16, cloudDensity: 0.22, sunDisc: 0,
+    sunColor: 0x9db7ff, sunIntensity: 1.15, hemiSky: 0x253560, hemiGround: 0x0a0d18, hemiIntensity: 0.62,
+    exposure: 1.12, fogColor: 0x0b1326, fogDensity: 0.0085, envIntensity: 0.55,
+    bloomStrength: 0.55, bloomRadius: 0.6, bloomThreshold: 0.78,
+  },
+};
+
+export interface RenderContext {
+  renderer: THREE.WebGPURenderer;
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  pipeline: THREE.RenderPipeline;
+  lighting: LightingMode;
+  backendLabel: string;
+  isTouch: boolean;
+  setLighting(mode: LightingMode): void;
+  setShadowFocus(x: number, z: number): void;
+  setShadowExtent(halfSize: number, far: number): void;
+  setExposure(value: number): void;
+  resize(width: number, height: number): void;
+  render(): void;
+  loadHdrEnvironment(url: string): Promise<void>;
+  dispose(): void;
+}
+
+export function detectTouch(): boolean {
+  if (typeof window === 'undefined') return false;
+  const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  return coarse || (navigator.maxTouchPoints ?? 0) > 0;
+}
+
+export function pixelRatioCap(isTouch: boolean): number {
+  const raw = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+  return Math.min(raw, isTouch ? 1.5 : 2);
+}
+
+function applySkyPreset(sky: SkyMesh, preset: SkyPreset, isTouch: boolean): void {
+  const phi = THREE.MathUtils.degToRad(90 - preset.elevation);
+  const theta = THREE.MathUtils.degToRad(preset.azimuth);
+  const dir = new THREE.Vector3().setFromSphericalCoords(1, phi, theta);
+  sky.sunPosition.value.copy(dir);
+  sky.rayleigh.value = preset.rayleigh;
+  sky.mieCoefficient.value = preset.mieCoefficient;
+  sky.mieDirectionalG.value = preset.mieDirectionalG;
+  sky.showSunDisc.value = preset.sunDisc;
+  sky.sunSize.value = 1.0;
+  if (isTouch) {
+    sky.cloudCoverage.value = 0;
+    sky.cloudDensity.value = 0;
+  } else {
+    sky.cloudCoverage.value = preset.cloudCoverage;
+    sky.cloudDensity.value = preset.cloudDensity;
+    sky.cloudElevation.value = 0.5;
+    sky.cloudSpeed.value = 0.00002;
+  }
+}
+
+/** Optional HDR panorama path — uses r188 HDRLoader (never legacy RGBELoader). */
+export async function loadHdrTexture(url: string): Promise<THREE.Texture> {
+  const loader = new HDRLoader();
+  const texture = await loader.loadAsync(url);
+  texture.mapping = THREE.EquirectangularReflectionMapping;
+  return texture;
+}
+
+export async function createRenderContext(
+  canvas: HTMLCanvasElement,
+  options: { lighting?: LightingMode; fov?: number; bloom?: boolean; shadowExtent?: number } = {},
+): Promise<RenderContext> {
+  const isTouch = detectTouch();
+  const renderer = new THREE.WebGPURenderer({
+    canvas,
+    antialias: true,
+    powerPreference: 'high-performance',
+  });
+  await renderer.init();
+  renderer.setPixelRatio(pixelRatioCap(isTouch));
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const width = Math.max(1, canvas.clientWidth || window.innerWidth);
+  const height = Math.max(1, canvas.clientHeight || window.innerHeight);
+  renderer.setSize(width, height, false);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(options.fov ?? 58, width / height, 0.1, 260);
+  camera.position.set(0, 3, 7);
+
+  const sky = new SkyMesh();
+  sky.scale.setScalar(10000);
+  sky.frustumCulled = false;
+  scene.add(sky);
+
+  const envSky = new SkyMesh();
+  envSky.scale.setScalar(1000);
+  envSky.frustumCulled = false;
+
+  const sun = new THREE.DirectionalLight(0xffb066, 3.4);
+  sun.castShadow = true;
+  const shadowSize = isTouch ? 1024 : 2048;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
+  sun.shadow.bias = -0.0006;
+  sun.shadow.normalBias = 0.035;
+  scene.add(sun);
+  scene.add(sun.target);
+
+  const hemi = new THREE.HemisphereLight(0x93b4ff, 0x4b2a1a, 0.55);
+  scene.add(hemi);
+
+  let pmrem = new THREE.PMREMGenerator(renderer);
+  let envTarget: { dispose(): void; texture: THREE.Texture } | null = null;
+  let hdrTarget: { dispose(): void; texture: THREE.Texture } | null = null;
+
+  const pipeline = new THREE.RenderPipeline(renderer);
+  const scenePass = pass(scene, camera);
+  const sceneColor = scenePass.getTextureNode('output');
+  const bloomPass = bloom(sceneColor, 0.42, 0.56, 0.82);
+  if (options.bloom === false) {
+    pipeline.outputNode = sceneColor;
+  } else {
+    pipeline.outputNode = sceneColor.add(bloomPass);
+  }
+  pipeline.needsUpdate = true;
+
+  let lighting: LightingMode = options.lighting ?? 'sunset';
+  let shadowHalf = options.shadowExtent ?? 26;
+  let shadowFar = 110;
+  const sunDirection = new THREE.Vector3(0.4, 0.3, 0.6).normalize();
+  let focusX = 0;
+  let focusZ = 0;
+
+  const applyLighting = (mode: LightingMode): void => {
+    lighting = mode;
+    const preset = PRESETS[mode];
+    applySkyPreset(sky, preset, isTouch);
+    applySkyPreset(envSky, preset, isTouch);
+    envSky.showSunDisc.value = 0;
+
+    const envScene = new THREE.Scene();
+    envScene.add(envSky);
+    if (envTarget) envTarget.dispose();
+    envTarget = pmrem.fromScene(envScene, 0.04, 0.1, 1000);
+    scene.environment = envTarget.texture;
+    scene.environmentIntensity = preset.envIntensity;
+
+    const phi = THREE.MathUtils.degToRad(90 - preset.elevation);
+    const theta = THREE.MathUtils.degToRad(preset.azimuth);
+    sunDirection.setFromSphericalCoords(1, phi, theta);
+    if (mode === 'night') {
+      // Moon key light from above so silhouettes read at night.
+      sunDirection.set(0.35, 0.78, 0.52).normalize();
+    }
+    sun.color.setHex(preset.sunColor);
+    sun.intensity = preset.sunIntensity;
+    sun.position.copy(sunDirection).multiplyScalar(70).add(new THREE.Vector3(focusX, 0, focusZ));
+    sun.target.position.set(focusX, 0, focusZ);
+    sun.target.updateMatrixWorld();
+    hemi.color.setHex(preset.hemiSky);
+    hemi.groundColor.setHex(preset.hemiGround);
+    hemi.intensity = preset.hemiIntensity;
+    renderer.toneMappingExposure = preset.exposure;
+    scene.fog = new THREE.FogExp2(preset.fogColor, preset.fogDensity);
+    bloomPass.strength.value = preset.bloomStrength;
+    bloomPass.radius.value = preset.bloomRadius;
+    bloomPass.threshold.value = preset.bloomThreshold;
+    const cam = sun.shadow.camera;
+    cam.near = 1;
+    cam.far = shadowFar;
+    cam.left = -shadowHalf;
+    cam.right = shadowHalf;
+    cam.top = shadowHalf;
+    cam.bottom = -shadowHalf;
+    cam.updateProjectionMatrix();
+  };
+  applyLighting(lighting);
+
+  const backendLabel = renderer.backend?.constructor?.name ?? 'WebGPURenderer';
+
+  const context: RenderContext = {
+    renderer,
+    scene,
+    camera,
+    pipeline,
+    get lighting() {
+      return lighting;
+    },
+    backendLabel,
+    isTouch,
+    setLighting: applyLighting,
+    setShadowFocus(x: number, z: number) {
+      focusX = x;
+      focusZ = z;
+      sun.position.copy(sunDirection).multiplyScalar(70).add(new THREE.Vector3(focusX, 0, focusZ));
+      sun.target.position.set(focusX, 0, focusZ);
+      sun.target.updateMatrixWorld();
+    },
+    setShadowExtent(halfSize: number, far: number) {
+      shadowHalf = halfSize;
+      shadowFar = far;
+      const cam = sun.shadow.camera;
+      cam.near = 1;
+      cam.far = shadowFar;
+      cam.left = -shadowHalf;
+      cam.right = shadowHalf;
+      cam.top = shadowHalf;
+      cam.bottom = -shadowHalf;
+      cam.updateProjectionMatrix();
+    },
+    setExposure(value: number) {
+      renderer.toneMappingExposure = value;
+    },
+    resize(w: number, h: number) {
+      const rw = Math.max(1, Math.floor(w));
+      const rh = Math.max(1, Math.floor(h));
+      renderer.setSize(rw, rh, false);
+      camera.aspect = rw / rh;
+      camera.updateProjectionMatrix();
+    },
+    render() {
+      pipeline.render();
+    },
+    async loadHdrEnvironment(url: string) {
+      if (hdrTarget) hdrTarget.dispose();
+      const texture = await loadHdrTexture(url);
+      hdrTarget = pmrem.fromEquirectangular(texture);
+      scene.environment = hdrTarget.texture;
+      texture.dispose();
+    },
+    dispose() {
+      if (envTarget) envTarget.dispose();
+      if (hdrTarget) hdrTarget.dispose();
+      pmrem.dispose();
+      pmrem = new THREE.PMREMGenerator(renderer);
+      pipeline.dispose();
+      sky.dispose();
+      envSky.dispose();
+      void renderer.dispose();
+    },
+  };
+  return context;
+}

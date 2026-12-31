@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#120d1e" />
+    <meta name="description" content="MY NAME IS RAJ — Mystic City action RPG built with Three.js r188 and Rapier3D" />
+    <title>MY NAME IS RAJ</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Game viewport"></canvas>
+      <div id="loading-screen" class="screen loading-screen">
+        <div class="loading-mark" aria-hidden="true">
+          <span class="chakra"></span>
+        </div>
+        <h1 class="loading-title">MY NAME IS RAJ</h1>
+        <p class="loading-sub" id="loading-label">Awakening the Mystic City…</p>
+        <div class="loading-bar"><div class="loading-bar-fill" id="loading-fill"></div></div>
+      </div>
+      <div id="hud-root"></div>
+      <div id="ui-root"></div>
+      <div id="viewer-root" hidden></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
