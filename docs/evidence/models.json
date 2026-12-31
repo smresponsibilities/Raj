@@ -1,0 +1,369 @@
+{
+  "generatedAt": "2026-12-31T19:18:14.560Z",
+  "mode": "final",
+  "summary": {
+    "characters": 13,
+    "sourcedCharacters": 0,
+    "proceduralFallbackCharacters": 13,
+    "cityAssets": 4
+  },
+  "models": [
+    {
+      "id": "raj",
+      "kind": "char",
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
+      "vertexCount": 10031,
+      "triangleCount": 12712,
+      "boneCount": 22,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 311,
+      "animationClipCount": 10,
+      "minFootY": -1,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+    },
+    {
+      "id": "mahi",
+      "kind": "char",
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
+      "vertexCount": 11323,
+      "triangleCount": 14569,
+      "boneCount": 26,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 355,
+      "animationClipCount": 10,
+      "minFootY": -1,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+    },
+    {
+      "id": "bhasma",
+      "kind": "char",
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
+      "vertexCount": 14476,
+      "triangleCount": 14570,
+      "boneCount": 22,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 363,
+      "animationClipCount": 10,
+      "minFootY": -1,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+    },
+    {
+      "id": "kaka",
+      "kind": "char",
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
+      "vertexCount": 11009,
+      "triangleCount": 14570,
+      "boneCount": 32,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": false,
+        "embeddedTextures": 3
+      },
+      "fileSizeKB": 498,
+      "animationClipCount": 12,
+      "minFootY": -1,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+    },
+    {
+      "id": "makad_singh",
+      "kind": "char",
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
+      "vertexCount": 8827,
+      "triangleCount": 14569,
+      "boneCount": 33,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 429,
+      "animationClipCount": 12,
+      "minFootY": -0.4805,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+    },
+    {
+      "id": "naga",
+      "kind": "char",
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
+      "vertexCount": 7435,
+      "triangleCount": 10774,
+      "boneCount": 21,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 443,
+      "animationClipCount": 12,
+      "minFootY": -1,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+    },
+    {
+      "id": "mayur",
+      "kind": "char",
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
+      "vertexCount": 11187,
+      "triangleCount": 14570,
+      "boneCount": 35,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 565,
+      "animationClipCount": 11,
+      "minFootY": -1,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+    },
+    {
+      "id": "avasta",
+      "kind": "char",
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
+      "vertexCount": 14123,
+      "triangleCount": 14569,
+      "boneCount": 22,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 354,
+      "animationClipCount": 10,
+      "minFootY": -1,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+    },
+    {
+      "id": "demon_scout",
+      "kind": "char",
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
+      "vertexCount": 12255,
+      "triangleCount": 12972,
+      "boneCount": 22,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 338,
+      "animationClipCount": 10,
+      "minFootY": -1,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+    },
+    {
+      "id": "asudhama",
+      "kind": "char",
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
+      "vertexCount": 11206,
+      "triangleCount": 12972,
+      "boneCount": 31,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 408,
+      "animationClipCount": 10,
+      "minFootY": -1,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+    },
+    {
+      "id": "kaalicharan",
+      "kind": "char",
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
+      "vertexCount": 9833,
+      "triangleCount": 12972,
+      "boneCount": 31,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 390,
+      "animationClipCount": 10,
+      "minFootY": -1,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+    },
+    {
+      "id": "vizukama",
+      "kind": "char",
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
+      "vertexCount": 9860,
+      "triangleCount": 12972,
+      "boneCount": 32,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 446,
+      "animationClipCount": 10,
+      "minFootY": -1,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+    },
+    {
+      "id": "zohak",
+      "kind": "char",
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
+      "vertexCount": 10890,
+      "triangleCount": 13160,
+      "boneCount": 32,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 474,
+      "animationClipCount": 10,
+      "minFootY": -1,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+    },
+    {
+      "id": "temple_spire",
+      "kind": "city",
+      "sourceType": "procedural",
+      "provenanceUrl": "procedural://tools/blender/city/mystic_city.py",
+      "vertexCount": 43872,
+      "triangleCount": 55196,
+      "boneCount": 0,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 582,
+      "animationClipCount": 0,
+      "minFootY": -0.0006,
+      "warning": null
+    },
+    {
+      "id": "city_blocks",
+      "kind": "city",
+      "sourceType": "procedural",
+      "provenanceUrl": "procedural://tools/blender/city/mystic_city.py",
+      "vertexCount": 69003,
+      "triangleCount": 73020,
+      "boneCount": 0,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 940,
+      "animationClipCount": 0,
+      "minFootY": 0,
+      "warning": null
+    },
+    {
+      "id": "destructible_pillar",
+      "kind": "city",
+      "sourceType": "procedural",
+      "provenanceUrl": "procedural://tools/blender/city/mystic_city.py",
+      "vertexCount": 10187,
+      "triangleCount": 10296,
+      "boneCount": 0,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 220,
+      "animationClipCount": 0,
+      "minFootY": 0,
+      "warning": null
+    },
+    {
+      "id": "city_props",
+      "kind": "city",
+      "sourceType": "procedural",
+      "provenanceUrl": "procedural://tools/blender/city/mystic_city.py",
+      "vertexCount": 36882,
+      "triangleCount": 46882,
+      "boneCount": 0,
+      "uvCoverage": 1,
+      "textureMapsPresent": {
+        "albedo": true,
+        "normal": true,
+        "roughnessMetallic": true,
+        "emissive": true,
+        "embeddedTextures": 4
+      },
+      "fileSizeKB": 799,
+      "animationClipCount": 0,
+      "minFootY": -0.1905,
+      "warning": null
+    }
+  ]
+}

@@ -2,23 +2,37 @@
 === GATE C — ASSET VALIDATION REPORT ===
 characters dir: public/assets/models/characters
 city dir:       public/assets/models/city
-[PASS] char:raj                0.30MB tris=12712 joints=22 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
-[PASS] char:mahi               0.35MB tris=14569 joints=26 clips=10 skins=1 pbr=1/1/1/1 emis=2.6x
-[PASS] char:bhasma             0.35MB tris=14570 joints=22 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
-[PASS] char:kaka               0.49MB tris=14570 joints=32 clips=12 skins=1 pbr=1/1/1/0 emis=2.4x
-[PASS] char:makad_singh        0.42MB tris=14569 joints=33 clips=12 skins=1 pbr=1/1/1/1 emis=2.6x
-[PASS] char:naga               0.43MB tris=10774 joints=21 clips=12 skins=1 pbr=1/1/1/1 emis=2.6x
-[PASS] char:mayur              0.55MB tris=14570 joints=35 clips=11 skins=1 pbr=1/1/1/1 emis=2.6x
-[PASS] char:avasta             0.35MB tris=14569 joints=22 clips=10 skins=1 pbr=1/1/1/1 emis=2.6x
-[PASS] char:demon_scout        0.33MB tris=12972 joints=22 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
-[PASS] char:asudhama           0.40MB tris=12972 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
-[PASS] char:kaalicharan        0.38MB tris=12972 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x
-[PASS] char:vizukama           0.44MB tris=12972 joints=32 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
-[PASS] char:zohak              0.46MB tris=13160 joints=32 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x
-[PASS] city:temple_spire       0.54MB tris=55196 nodes=1 tex=4
-[PASS] city:city_blocks        0.87MB tris=73020 nodes=3 tex=4
-[PASS] city:destructible_pillar 0.20MB tris=10296 nodes=9 tex=4
-[PASS] city:city_props         0.72MB tris=46882 nodes=8 tex=4
+[PASS] char:raj                0.30MB tris=12712 verts=10031 joints=22 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x src=procedural-fallback
+         warn: procedural-fallback: built by primitive glyph builders (MPFB2 / MCP / raw sculpt not yet wired)
+[PASS] char:mahi               0.35MB tris=14569 verts=11323 joints=26 clips=10 skins=1 pbr=1/1/1/1 emis=2.6x src=procedural-fallback
+         warn: procedural-fallback: built by primitive glyph builders (MPFB2 / MCP / raw sculpt not yet wired)
+[PASS] char:bhasma             0.35MB tris=14570 verts=14476 joints=22 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x src=procedural-fallback
+         warn: procedural-fallback: built by primitive glyph builders (MPFB2 / MCP / raw sculpt not yet wired)
+[PASS] char:kaka               0.49MB tris=14570 verts=11009 joints=32 clips=12 skins=1 pbr=1/1/1/0 emis=2.4x src=procedural-fallback
+         warn: procedural-fallback: built by primitive glyph builders (MPFB2 / MCP / raw sculpt not yet wired)
+[PASS] char:makad_singh        0.42MB tris=14569 verts=8827 joints=33 clips=12 skins=1 pbr=1/1/1/1 emis=2.6x src=procedural-fallback
+         warn: procedural-fallback: built by primitive glyph builders (MPFB2 / MCP / raw sculpt not yet wired)
+[PASS] char:naga               0.43MB tris=10774 verts=7435 joints=21 clips=12 skins=1 pbr=1/1/1/1 emis=2.6x src=procedural-fallback
+         warn: procedural-fallback: built by primitive glyph builders (MPFB2 / MCP / raw sculpt not yet wired)
+[PASS] char:mayur              0.55MB tris=14570 verts=11187 joints=35 clips=11 skins=1 pbr=1/1/1/1 emis=2.6x src=procedural-fallback
+         warn: procedural-fallback: built by primitive glyph builders (MPFB2 / MCP / raw sculpt not yet wired)
+[PASS] char:avasta             0.35MB tris=14569 verts=14123 joints=22 clips=10 skins=1 pbr=1/1/1/1 emis=2.6x src=procedural-fallback
+         warn: procedural-fallback: built by primitive glyph builders (MPFB2 / MCP / raw sculpt not yet wired)
+[PASS] char:demon_scout        0.33MB tris=12972 verts=12255 joints=22 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x src=procedural-fallback
+         warn: procedural-fallback: built by primitive glyph builders (MPFB2 / MCP / raw sculpt not yet wired)
+[PASS] char:asudhama           0.40MB tris=12972 verts=11206 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x src=procedural-fallback
+         warn: procedural-fallback: built by primitive glyph builders (MPFB2 / MCP / raw sculpt not yet wired)
+[PASS] char:kaalicharan        0.38MB tris=12972 verts=9833 joints=31 clips=10 skins=1 pbr=1/1/1/1 emis=2.8x src=procedural-fallback
+         warn: procedural-fallback: built by primitive glyph builders (MPFB2 / MCP / raw sculpt not yet wired)
+[PASS] char:vizukama           0.44MB tris=12972 verts=9860 joints=32 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x src=procedural-fallback
+         warn: procedural-fallback: built by primitive glyph builders (MPFB2 / MCP / raw sculpt not yet wired)
+[PASS] char:zohak              0.46MB tris=13160 verts=10890 joints=32 clips=10 skins=1 pbr=1/1/1/1 emis=3.0x src=procedural-fallback
+         warn: procedural-fallback: built by primitive glyph builders (MPFB2 / MCP / raw sculpt not yet wired)
+[PASS] city:temple_spire       0.57MB tris=55196 nodes=1 tex=4
+[PASS] city:city_blocks        0.92MB tris=73020 nodes=3 tex=4
+[PASS] city:destructible_pillar 0.22MB tris=10296 nodes=9 tex=4
+[PASS] city:city_props         0.78MB tris=46882 nodes=8 tex=4
 
-Summary: 17/17 passed, 0 failed, 0 with warnings.
+Summary: 17/17 passed, 0 failed, 13 with warnings.
+[evidence] wrote artifacts/gate-c-evidence.json — sourced=0 procedural-fallback=13
 GATE C PASSED.

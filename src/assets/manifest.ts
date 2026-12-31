@@ -58,7 +58,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "hero",
     "name": "Raj",
     "path": "assets/models/characters/raj.glb",
-    "bytes": 317872,
+    "bytes": 318060,
     "triangles": 12712,
     "joints": 22,
     "clips": [
@@ -93,7 +93,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "hero",
     "name": "Mahi",
     "path": "assets/models/characters/mahi.glb",
-    "bytes": 363468,
+    "bytes": 363648,
     "triangles": 14569,
     "joints": 26,
     "clips": [
@@ -128,7 +128,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "hero",
     "name": "Bhasma",
     "path": "assets/models/characters/bhasma.glb",
-    "bytes": 372020,
+    "bytes": 372208,
     "triangles": 14570,
     "joints": 22,
     "clips": [
@@ -163,7 +163,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "hero",
     "name": "Kaka",
     "path": "assets/models/characters/kaka.glb",
-    "bytes": 509344,
+    "bytes": 509524,
     "triangles": 14570,
     "joints": 32,
     "clips": [
@@ -200,7 +200,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "hero",
     "name": "Makad Singh",
     "path": "assets/models/characters/makad_singh.glb",
-    "bytes": 438672,
+    "bytes": 438852,
     "triangles": 14569,
     "joints": 33,
     "clips": [
@@ -237,7 +237,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "hero",
     "name": "Naga",
     "path": "assets/models/characters/naga.glb",
-    "bytes": 453672,
+    "bytes": 453856,
     "triangles": 10774,
     "joints": 21,
     "clips": [
@@ -274,7 +274,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "hero",
     "name": "Mayur",
     "path": "assets/models/characters/mayur.glb",
-    "bytes": 578504,
+    "bytes": 578684,
     "triangles": 14570,
     "joints": 35,
     "clips": [
@@ -310,7 +310,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "hero",
     "name": "Avasta",
     "path": "assets/models/characters/avasta.glb",
-    "bytes": 362372,
+    "bytes": 362556,
     "triangles": 14569,
     "joints": 22,
     "clips": [
@@ -345,7 +345,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "enemy",
     "name": "Demon Scout",
     "path": "assets/models/characters/demon_scout.glb",
-    "bytes": 345644,
+    "bytes": 345824,
     "triangles": 12972,
     "joints": 22,
     "clips": [
@@ -389,7 +389,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "boss",
     "name": "Asudhama",
     "path": "assets/models/characters/asudhama.glb",
-    "bytes": 418088,
+    "bytes": 418268,
     "triangles": 12972,
     "joints": 31,
     "clips": [
@@ -424,7 +424,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "boss",
     "name": "Kaalicharan",
     "path": "assets/models/characters/kaalicharan.glb",
-    "bytes": 399096,
+    "bytes": 399280,
     "triangles": 12972,
     "joints": 31,
     "clips": [
@@ -459,7 +459,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "boss",
     "name": "Vizukama",
     "path": "assets/models/characters/vizukama.glb",
-    "bytes": 456676,
+    "bytes": 456856,
     "triangles": 12972,
     "joints": 32,
     "clips": [
@@ -494,7 +494,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "boss",
     "name": "Zohak",
     "path": "assets/models/characters/zohak.glb",
-    "bytes": 485252,
+    "bytes": 485432,
     "triangles": 13160,
     "joints": 32,
     "clips": [
@@ -529,7 +529,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "city",
     "name": "Temple Spire",
     "path": "assets/models/city/temple_spire.glb",
-    "bytes": 562820,
+    "bytes": 595924,
     "triangles": 55196,
     "joints": 0,
     "clips": [],
@@ -564,7 +564,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "city",
     "name": "Mystic City Blocks",
     "path": "assets/models/city/city_blocks.glb",
-    "bytes": 908960,
+    "bytes": 962888,
     "triangles": 73020,
     "joints": 0,
     "clips": [],
@@ -601,7 +601,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "city",
     "name": "Destructible Pillar",
     "path": "assets/models/city/destructible_pillar.glb",
-    "bytes": 205332,
+    "bytes": 225692,
     "triangles": 10296,
     "joints": 0,
     "clips": [],
@@ -635,7 +635,7 @@ export const ASSETS: Readonly<Record<AssetId, AssetEntry>> = {
     "kind": "city",
     "name": "City Props",
     "path": "assets/models/city/city_props.glb",
-    "bytes": 758720,
+    "bytes": 818088,
     "triangles": 46882,
     "joints": 0,
     "clips": [],
