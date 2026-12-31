@@ -4,10 +4,10 @@
 [PASS] temple_spire_lod2 tris=13798 (25.0%) bytes=375KB clips=0 joints=0
 [PASS] city_blocks_lod1 tris=36508 (50.0%) bytes=799KB clips=0 joints=0
 [PASS] city_blocks_lod2 tris=18253 (25.0%) bytes=627KB clips=0 joints=0
-[PASS] city_props_lod1 tris=23437 (50.0%) bytes=666KB clips=0 joints=0
-[PASS] city_props_lod2 tris=11717 (25.0%) bytes=581KB clips=0 joints=0
-[PASS] demon_scout_lod1 tris=6486 (50.0%) bytes=318KB clips=10 joints=22
-[PASS] demon_scout_lod2 tris=3243 (25.0%) bytes=262KB clips=10 joints=22
+[PASS] city_props_lod1 tris=8475 (50.0%) bytes=536KB clips=0 joints=0
+[PASS] city_props_lod2 tris=4236 (25.0%) bytes=489KB clips=0 joints=0
+[PASS] demon_scout_lod1 tris=6485 (50.0%) bytes=303KB clips=10 joints=22
+[PASS] demon_scout_lod2 tris=3243 (25.0%) bytes=269KB clips=10 joints=22
 
 LOD summary: 8/8 passed.
 GATE C-LOD PASSED.

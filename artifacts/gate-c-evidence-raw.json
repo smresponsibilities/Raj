@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-31T19:17:58.267Z",
+  "generatedAt": "2026-12-31T22:56:04.805Z",
   "mode": "raw",
   "summary": {
     "characters": 13,
-    "sourcedCharacters": 0,
-    "proceduralFallbackCharacters": 13,
+    "sourcedCharacters": 13,
+    "proceduralFallbackCharacters": 0,
     "cityAssets": 4
   },
   "models": [
     {
       "id": "raj",
       "kind": "char",
-      "sourceType": "procedural-fallback",
-      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
-      "vertexCount": 10031,
-      "triangleCount": 12712,
+      "sourceType": "mpfb2-cc0",
+      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
+      "vertexCount": 9672,
+      "triangleCount": 14570,
       "boneCount": 22,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -24,17 +24,17 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 1970,
+      "fileSizeKB": 1988,
       "animationClipCount": 10,
       "minFootY": 0,
-      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+      "warning": null
     },
     {
       "id": "mahi",
       "kind": "char",
-      "sourceType": "procedural-fallback",
-      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
-      "vertexCount": 11323,
+      "sourceType": "mpfb2-cc0",
+      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
+      "vertexCount": 9698,
       "triangleCount": 14569,
       "boneCount": 26,
       "uvCoverage": 1,
@@ -45,18 +45,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 2050,
+      "fileSizeKB": 1994,
       "animationClipCount": 10,
-      "minFootY": -0.0176,
-      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+      "minFootY": -0.0177,
+      "warning": null
     },
     {
       "id": "bhasma",
       "kind": "char",
-      "sourceType": "procedural-fallback",
-      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
-      "vertexCount": 14476,
-      "triangleCount": 14570,
+      "sourceType": "mpfb2-cc0",
+      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
+      "vertexCount": 10920,
+      "triangleCount": 14569,
       "boneCount": 22,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -66,18 +66,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 2460,
+      "fileSizeKB": 2302,
       "animationClipCount": 10,
-      "minFootY": 0,
-      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+      "minFootY": -0.0004,
+      "warning": null
     },
     {
       "id": "kaka",
       "kind": "char",
-      "sourceType": "procedural-fallback",
-      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
-      "vertexCount": 11013,
-      "triangleCount": 14570,
+      "sourceType": "mcp-cc0-rerigged",
+      "provenanceUrl": "Polyfork crow-base (https://polyfork.dev/asset/crow-base) CC BY 4.0 — Crow by Polyfork; rerigged via rig_lib.import_cc0_animal",
+      "vertexCount": 10165,
+      "triangleCount": 14880,
       "boneCount": 32,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -87,18 +87,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 2400,
+      "fileSizeKB": 2511,
       "animationClipCount": 12,
-      "minFootY": -0.0366,
-      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+      "minFootY": 0.002,
+      "warning": null
     },
     {
       "id": "makad_singh",
       "kind": "char",
-      "sourceType": "procedural-fallback",
-      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
-      "vertexCount": 8827,
-      "triangleCount": 14569,
+      "sourceType": "mcp-cc0-rerigged",
+      "provenanceUrl": "Polyfork tarantula-base (https://polyfork.dev/asset/tarantula-base) CC BY 4.0 — Tarantula by Polyfork; rerigged via rig_lib.import_cc0_animal",
+      "vertexCount": 11848,
+      "triangleCount": 14880,
       "boneCount": 33,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -108,18 +108,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 2133,
+      "fileSizeKB": 2429,
       "animationClipCount": 12,
-      "minFootY": -0.0913,
-      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+      "minFootY": 0.0004,
+      "warning": null
     },
     {
       "id": "naga",
       "kind": "char",
-      "sourceType": "procedural-fallback",
-      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
-      "vertexCount": 7435,
-      "triangleCount": 10774,
+      "sourceType": "mcp-cc0-rerigged",
+      "provenanceUrl": "Polyfork king-cobra-base (https://polyfork.dev/asset/king-cobra-base) CC BY 4.0 — King cobra by Polyfork; rerigged via rig_lib.import_cc0_animal",
+      "vertexCount": 11792,
+      "triangleCount": 14880,
       "boneCount": 21,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -129,18 +129,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 2210,
+      "fileSizeKB": 2594,
       "animationClipCount": 12,
-      "minFootY": -0.0132,
-      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+      "minFootY": 0.0014,
+      "warning": null
     },
     {
       "id": "mayur",
       "kind": "char",
-      "sourceType": "procedural-fallback",
-      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
-      "vertexCount": 11187,
-      "triangleCount": 14570,
+      "sourceType": "mcp-cc0-rerigged",
+      "provenanceUrl": "Mint CC0 Peacock (https://mint.gg/free-3d-models/peacock) CC0 1.0; rerigged via rig_lib.import_cc0_animal",
+      "vertexCount": 10139,
+      "triangleCount": 14880,
       "boneCount": 35,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -150,18 +150,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 2657,
+      "fileSizeKB": 2643,
       "animationClipCount": 11,
-      "minFootY": -0.0163,
-      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+      "minFootY": 0,
+      "warning": null
     },
     {
       "id": "avasta",
       "kind": "char",
-      "sourceType": "procedural-fallback",
-      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
-      "vertexCount": 14139,
-      "triangleCount": 14569,
+      "sourceType": "mpfb2-cc0",
+      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
+      "vertexCount": 12710,
+      "triangleCount": 14570,
       "boneCount": 22,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -171,17 +171,17 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 2114,
+      "fileSizeKB": 2066,
       "animationClipCount": 10,
-      "minFootY": 0,
-      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+      "minFootY": -0.0001,
+      "warning": null
     },
     {
       "id": "demon_scout",
       "kind": "char",
-      "sourceType": "procedural-fallback",
-      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
-      "vertexCount": 12255,
+      "sourceType": "mpfb2-cc0",
+      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
+      "vertexCount": 10539,
       "triangleCount": 12972,
       "boneCount": 22,
       "uvCoverage": 1,
@@ -192,18 +192,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 2184,
+      "fileSizeKB": 2123,
       "animationClipCount": 10,
-      "minFootY": 0,
-      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+      "minFootY": -0.0003,
+      "warning": null
     },
     {
       "id": "asudhama",
       "kind": "char",
-      "sourceType": "procedural-fallback",
-      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
-      "vertexCount": 11218,
-      "triangleCount": 12972,
+      "sourceType": "mpfb2-cc0",
+      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
+      "vertexCount": 10413,
+      "triangleCount": 12971,
       "boneCount": 31,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -213,17 +213,17 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 2128,
+      "fileSizeKB": 2118,
       "animationClipCount": 10,
-      "minFootY": -0.0529,
-      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+      "minFootY": 0.0001,
+      "warning": null
     },
     {
       "id": "kaalicharan",
       "kind": "char",
-      "sourceType": "procedural-fallback",
-      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
-      "vertexCount": 9833,
+      "sourceType": "mpfb2-cc0",
+      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
+      "vertexCount": 8660,
       "triangleCount": 12972,
       "boneCount": 31,
       "uvCoverage": 1,
@@ -234,18 +234,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 2092,
+      "fileSizeKB": 2063,
       "animationClipCount": 10,
       "minFootY": -0.1874,
-      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+      "warning": null
     },
     {
       "id": "vizukama",
       "kind": "char",
-      "sourceType": "procedural-fallback",
-      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
-      "vertexCount": 9860,
-      "triangleCount": 12972,
+      "sourceType": "mpfb2-cc0",
+      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
+      "vertexCount": 9075,
+      "triangleCount": 12971,
       "boneCount": 32,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -255,17 +255,17 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 2199,
+      "fileSizeKB": 2191,
       "animationClipCount": 10,
-      "minFootY": -0.103,
-      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+      "minFootY": -0.0007,
+      "warning": null
     },
     {
       "id": "zohak",
       "kind": "char",
-      "sourceType": "procedural-fallback",
-      "provenanceUrl": "procedural://tools/blender/lib/archetypes.py",
-      "vertexCount": 10902,
+      "sourceType": "mpfb2-cc0",
+      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
+      "vertexCount": 10662,
       "triangleCount": 13160,
       "boneCount": 32,
       "uvCoverage": 1,
@@ -276,10 +276,10 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 2886,
+      "fileSizeKB": 2906,
       "animationClipCount": 10,
-      "minFootY": -0.014,
-      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
+      "minFootY": -0.0009,
+      "warning": null
     },
     {
       "id": "temple_spire",
@@ -349,8 +349,8 @@
       "kind": "city",
       "sourceType": "procedural",
       "provenanceUrl": "procedural://tools/blender/city/mystic_city.py",
-      "vertexCount": 36978,
-      "triangleCount": 46882,
+      "vertexCount": 26321,
+      "triangleCount": 16950,
       "boneCount": 0,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -360,9 +360,9 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 4828,
+      "fileSizeKB": 4548,
       "animationClipCount": 0,
-      "minFootY": -0.1906,
+      "minFootY": 0,
       "warning": null
     }
   ]

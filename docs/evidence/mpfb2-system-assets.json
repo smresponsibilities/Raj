@@ -1,0 +1,17 @@
+{
+  "counts": {
+    "clothes": 20,
+    "eyes": 2,
+    "hair": 10,
+    "skins": 23
+  },
+  "lookups": {
+    "clothes": true,
+    "eyes": true,
+    "hair": true,
+    "skins": true
+  },
+  "modernPack": true,
+  "packInstalled": true,
+  "userData": "/home/runner/work/Raj/Raj/.cache/blender-extensions/.user/user_default/mpfb/data"
+}
