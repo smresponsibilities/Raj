@@ -334,6 +334,12 @@ export async function createRenderContext(
     skyMat.fog = SKY_MESH_MATERIAL.fog;
     skyMat.needsUpdate = true;
   }
+  // r188 SkyMesh outputs physical HDR sky radiance (tens of linear units); with
+  // AgX at gameplay exposure plus bloom it washes the whole frame to near-white
+  // (CI measured sky meanSat 0.011 / meanLuma 246). Keep SkyMesh for the PMREM
+  // environment (envSky) and draw the visible sky with the display-referred
+  // gradient dome + sun glow, which is tuned to the sunset palette.
+  sky.visible = false;
   scene.add(sky);
 
   const envSky = new SkyMesh();
