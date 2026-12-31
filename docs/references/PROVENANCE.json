@@ -19,6 +19,62 @@
   ],
   "searches": [
     {
+      "date": "2027-01-01",
+      "tool": "browse (Google/YouTube) + web_fetch (fandom action=raw)",
+      "query": "R8-0 exhaustive video & movie catalog",
+      "url": "docs/references/VIDEO_SOURCES.json",
+      "finding": "All 5 My Name Is Raj films verified on Hindi Dubbing Wiki + full-movie YouTube uploads with title/channel/duration; movie-5 URL wiki-verified (LhSjZtN-XdI). See MOVIE_RESEARCH_LOG.md."
+    },
+    {
+      "date": "2027-01-01",
+      "tool": "web_fetch (GitHub API)",
+      "query": "MPFB2 headless API + release",
+      "url": "https://github.com/makehumancommunity/mpfb2/releases/tag/v2.0.18",
+      "finding": "v2.0.18 (2026-10-11) confirmed latest; headless verified API HumanService.create_human / add_builtin_rig('game_engine') / TargetService.bulk_load_targets; system data bundled at src/mpfb/data with blender_manifest.toml (Blender 4.2-5.2)."
+    },
+    {
+      "date": "2027-01-01",
+      "tool": "web_fetch + browse",
+      "query": "Quaternius Universal Animation Library",
+      "url": "https://quaternius.itch.io/universal-animation-library",
+      "finding": "UAL1 (120+ anims) and UAL2 (130+ anims) on itch.io, CC0-1.0, universal humanoid rig, GLB/FBX. CI fetcher: tools/assets/fetch-quaternius.mjs (checksum-verified)."
+    },
+    {
+      "date": "2027-01-01",
+      "tool": "opengame mcp search_characters",
+      "query": "spider / snake cobra / crow bird / animal creature",
+      "url": "https://opengame.io/gcd",
+      "finding": "No spider, cobra, crow or peacock characters exist in the OpenGame cast (humanoid + dark quadruped monsters only); those 4 avatars source via the TRELLIS.2 image-to-3D path from harvested movie frames (raw-sculpt-trellis2) instead."
+    },
+    {
+      "date": "2027-01-01",
+      "tool": "polyfork mcp get_asset",
+      "query": "city modular kit props",
+      "url": "https://polyfork.dev",
+      "finding": "Six free CC BY 4.0 kit GLBs downloaded into assets/cc0_kits/city_modular/ (market stall, stone arch gate, 3 boulders, temple column run). No Indian-temple kit exists on Polyfork; Egyptian/Olympus modules used as closest modular architecture."
+    }
+  ],
+  "mpfb2": {
+    "repo": "https://github.com/makehumancommunity/mpfb2",
+    "version": "v2.0.18",
+    "zipball": "https://github.com/makehumancommunity/mpfb2/archive/refs/tags/v2.0.18.zip",
+    "dataLicense": "CC0-1.0 (MakeHuman base mesh + targets + rigs)",
+    "codeLicense": "AGPL-3.0 (tool only; no MPFB code ships in the game or GLBs)",
+    "usage": "R8-3-T1: anatomical bodies/faces/hands for raj, avasta, bhasma, mahi, asudhama, kaalicharan, vizukama, zohak, demon_scout via mpfb_humanoid.py",
+    "sha256": null,
+    "sha256Note": "recorded by assets-blender.yml into the MPFB2_SHA256 env var each run"
+  },
+  "quaternius": [],
+  "cityKit": [
+    { "id": "market_stall", "file": "assets/cc0_kits/city_modular/market_stall.glb", "author": "Polyfork", "license": "CC BY 4.0", "url": "https://polyfork.dev/asset/souvenir-stand-4ab3f6", "downloadUrl": "https://polyfork.dev/cdn/souvenir-stand-4ab3f6.glb" },
+    { "id": "stone_arch_gate", "file": "assets/cc0_kits/city_modular/stone_arch_gate.glb", "author": "Polyfork", "license": "CC BY 4.0", "url": "https://polyfork.dev/asset/arched-cemetery-gate-bdca7c", "downloadUrl": "https://polyfork.dev/cdn/arched-cemetery-gate-bdca7c.glb" },
+    { "id": "limestone_boulder", "file": "assets/cc0_kits/city_modular/limestone_boulder.glb", "author": "Polyfork", "license": "CC BY 4.0", "url": "https://polyfork.dev/asset/limestone-boulder-60c5ca", "downloadUrl": "https://polyfork.dev/cdn/limestone-boulder-60c5ca.glb" },
+    { "id": "claw_scored_boulder", "file": "assets/cc0_kits/city_modular/claw_scored_boulder.glb", "author": "Polyfork", "license": "CC BY 4.0", "url": "https://polyfork.dev/asset/claw-scored-boulder-c756f3", "downloadUrl": "https://polyfork.dev/cdn/claw-scored-boulder-c756f3.glb" },
+    { "id": "red_scoria_rock", "file": "assets/cc0_kits/city_modular/red_scoria_rock.glb", "author": "Polyfork", "license": "CC BY 4.0", "url": "https://polyfork.dev/asset/red-scoria-rock-35bb9c", "downloadUrl": "https://polyfork.dev/cdn/red-scoria-rock-35bb9c.glb" },
+    { "id": "temple_column_run", "file": "assets/cc0_kits/city_modular/temple_column_run.glb", "author": "Polyfork", "license": "CC BY 4.0", "url": "https://polyfork.dev/asset/column-run-018da3", "downloadUrl": "https://polyfork.dev/cdn/column-run-018da3.glb" }
+  ],
+  "searches2026": [
+    {
       "date": "2026-12-31",
       "tool": "browse (Google)",
       "query": "\"My Name Is Raj\" Bhasma gold mask eyes character",

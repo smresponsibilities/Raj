@@ -121,10 +121,49 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m compileall -q tools/blender
+          python3 -m compileall -q tools/blender tools/assets
           node --check scripts/validate-assets.mjs
           node --check scripts/preflight-raw-assets.mjs
+          node --check tools/assets/fetch-quaternius.mjs
           echo "Python compileall and Node syntax check OK"
+
+      - name: Cache MPFB2 v2.0.18 zipball + Blender extension
+        uses: actions/cache@v4
+        with:
+          path: .cache/mpfb2
+          key: mpfb2-v2.0.18-zipball-v1
+
+      - name: Vendor and install MPFB2 (CC0 human system data, game_engine rig)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/mpfb2
+          if [ ! -f .cache/mpfb2/mpfb2-2.0.18.zip ]; then
+            curl -fL --retry 3 --retry-delay 3 --connect-timeout 25 \
+              -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36" \
+              -o .cache/mpfb2/mpfb2-2.0.18.zip \
+              https://github.com/makehumancommunity/mpfb2/archive/refs/tags/v2.0.18.zip
+          fi
+          echo "MPFB2_SHA256=$(sha256sum .cache/mpfb2/mpfb2-2.0.18.zip | cut -d' ' -f1)" >> "$GITHUB_ENV"
+          rm -rf /tmp/mpfb2-src && mkdir -p /tmp/mpfb2-src
+          unzip -q .cache/mpfb2/mpfb2-2.0.18.zip -d /tmp/mpfb2-src
+          srcdir=$(find /tmp/mpfb2-src -maxdepth 2 -type d -name mpfb | head -1)
+          test -n "$srcdir" && test -f "$srcdir/blender_manifest.toml" \
+            || { echo "MPFB2 zipball layout changed"; exit 1; }
+          cp "$srcdir/blender_manifest.toml" .cache/mpfb2/blender_manifest.toml
+          (cd "$srcdir" && python3 -m zipfile -c /tmp/mpfb2-extension.zip .)
+          "$BLENDER_BIN" --command extension install-file --enable-on-install /tmp/mpfb2-extension.zip \
+            || "$BLENDER_BIN" --command extension install-file /tmp/mpfb2-extension.zip
+          echo "MPFB2 installed (sha256 $MPFB2_SHA256)"
+
+      - name: Cache Quaternius Universal Animation Library (CC0)
+        uses: actions/cache@v4
+        with:
+          path: .cache/quaternius
+          key: quaternius-ual-${{ hashFiles('tools/assets/fetch-quaternius.mjs') }}
+      - name: Fetch Quaternius Universal Animation Library 1 & 2 (CC0)
+        run: node tools/assets/fetch-quaternius.mjs
+
 
       - name: Preflight assets/raw/<id>.glb sculpt drop-ins
         shell: bash
@@ -286,6 +325,7 @@ jobs:
           node scripts/generate-manifest.mjs
           cp artifacts/gate-c-evidence.json docs/evidence/models.json
           git add -f docs/evidence public/assets/polyhaven/hdri public/assets/polyhaven/manifest.json public/assets/polyhaven/textures/cobblestone_floor_08
+          git add -f docs/references/PROVENANCE.json 2>/dev/null || true
           git add -f public/assets/models/characters public/assets/models/city artifacts/asset-sheets artifacts/gate-c-raw.txt artifacts/gate-c-final.txt artifacts/gate-c-lods.txt artifacts/gate-c-evidence.json artifacts/gate-c-evidence-raw.json src/assets/manifest.ts
           if git diff --cached --quiet; then
             echo "No optimized asset, LOD, manifest or sheet changes to commit."

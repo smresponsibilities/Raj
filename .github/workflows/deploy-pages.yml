@@ -92,6 +92,11 @@ jobs:
           set -euo pipefail
           mkdir -p dist/audit
           cp -R audit-dist/. dist/audit/
+          # R8: publish the harvested movie reference frames + contact sheet too
+          mkdir -p dist/audit/refs
+          cp -R assets/refs/. dist/audit/refs/ 2>/dev/null || true
+          mkdir -p dist/audit/ref-sheets
+          cp -R artifacts/ref-sheets/. dist/audit/ref-sheets/ 2>/dev/null || true
           test -f dist/audit/index.html
           test -f dist/audit/audit-report.json
           if [ -d dist/audit/shots/audit-desktop ]; then ls dist/audit/shots/audit-desktop | head -n 3; fi

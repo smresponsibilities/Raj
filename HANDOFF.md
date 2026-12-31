@@ -1,10 +1,26 @@
 # HANDOFF
 
-- Current work: **R5 post-`0f9101a` audit** on `main`:
-  - **R5-T1**: non-blocking check. `0f9101a` had no reported checks yet; `9840f2a` assets-blender job `164153062217` PASS (10m23s) and committed `85ce2ee` (17 rebuilt R3 GLBs + LODs + manifest + sheets, `[skip ci]`), while `ci.yml` (job `164153062028`) and `deploy-pages.yml` (job `164153061964`) were still running. No completed failure to fix.
-  - **R5-T2** (`0cef7d3`): `.github/workflows/ci.yml` + `deploy-pages.yml` now also trigger on `workflow_run` of `Build 3D Assets (Blender 5.2 LTS)` (`types: [completed]`, `branches: [main]`), gated on `conclusion == 'success'`, with `actions/checkout@v4` `ref: main` for `workflow_run`. `85ce2ee` is already on `main`; the deploy run triggered by this push ships it to `/Raj/` and `/Raj/audit/`.
-  - **R5-T3** (`6440525`): new `src/engine/skyGeometry.ts` (`SKY_DOME_RADIUS=240`, `SKY_MESH_SCALE=460`, `CAMERA_FAR=560 >= 500`, `SUN_GLOW_DISTANCE=150`, fog-exempt material specs). `RendererSetup.ts` uses the constants, never assigns deprecated `SkyMesh.turbidity`, sets `fog = false` + `needsUpdate` on the SkyMesh material, keeps both shells camera-anchored in `render()`. New `tests/unit/sky-rig.test.ts` asserts `fog === false` and `camera.far > skyRadius()`.
-  - **R5-T4** (`a42756b`): `tools/blender/lib/rig_lib.py` raw drop-in hardened (strips pre-skinned rigs, optional `raw_yaw_deg`, collapse-decimate to `raw_tris_max=15500`); `scripts/preflight-raw-assets.mjs` + `assets-blender.yml` step; `docs/references/DROP_IN_SCULPT_CHECKLIST.md`; `docs/RESEARCH_LOG.md` R5 section.
-- Local verification limits: no shell on device; `publish_preview` failed 3× with "network connection was lost", so `tsc --noEmit`, Vitest and the Vite build are verified by the pushed CI run only. Python/Blender changes are CI-only (`python3 -m compileall` + headless Blender).
-- Push notes: local branch is `master`; push with `git_push remote_branch: main`. Pushing `tools/blender/**` starts a fresh `assets-blender.yml` rebuild whose auto-commit `[skip ci]` will now flow into CI + Deploy through the new `workflow_run` bridge.
-- Next check (one non-blocking call): `github_checks status ref=main` — confirm `ci.yml` (manifest drift, tsc, build, Vitest incl. `sky-rig.test.ts`, Playwright E2E + V4 gates) and `deploy-pages.yml` pass on the post-R5 commit, and that the Blender rebuild + its `workflow_run` follow-ups succeed. If an E2E fails, inspect the job's log output and fix without relaxing R4 thresholds (`>2px` HUD overlap, `6-24°` pitch, `<=0.08m` grounding, anti-grey-void).
+- Current work: **R8 autonomous asset harvest** pushed on `main` (see `docs/evidence/R8_EVIDENCE_REPORT.md`):
+  - R8-0 research complete (VIDEO_SOURCES.json + MOVIE_RESEARCH_LOG.md, 5 films + compilations verified).
+  - R8-1 harvester workflow + script, R8-2 refs→TRELLIS.2 workflow + script, R8-3 MPFB2/Quaternius/city-kit wiring, R8-4 hard anti-primitive Gate C all implemented; verification is the freshly pushed CI chain:
+    1. `Harvest Movie References (yt-dlp)` → resolves URLs, harvests reference cutouts, commits `assets/refs/`.
+    2. `References to 3D (TRELLIS.2)` (workflow_run chain) → `assets/raw/<id>.glb` → triggers assets rebuild.
+    3. `Build 3D Assets (Blender 5.2 LTS)` → MPFB2 humanoids (no procedural fallback; humanoid ids hard-error when MPFB2 missing), Quaternius retarget, CC0 city kit props, Gate C hard anti-primitive fail.
+    4. `ci.yml` + `deploy-pages.yml` → tests + `/Raj/audit/` + `audit-preview`.
+- New optional CI secrets: `YOUTUBE_COOKIES` (harvester, bot-block fallback) and `HF_TOKEN` (TRELLIS.2 ZeroGPU queues). Both are optional; scripts degrade honestly and record status.
+- Local limits unchanged: no shell on device; publish_preview was failing with network errors earlier rounds — verification is delegated to CI.
+- Watchpoints for the next non-blocking `github_checks` pass:
+  - MPFB2 extension install via `--command extension install-file` (zipball layout verified against the repo, but the CLI flags need one CI run to confirm).
+  - TRELLIS.2 gradio endpoint signature is introspected at runtime; failures are recorded in `artifacts/refs-to-3d/status.json` and retried next run.
+  - Polyfork kit prop orientation (their +Z-front convention vs the pipeline's) may need a yaw tweak after the first contact sheet.
+  - R4 thresholds (HUD overlap >2px, pitch 6–24°, grounding ≤0.08 m, anti-grey-void) and Gate C budgets were NOT touched.
+- Next check (one non-blocking call): `github_checks status ref=main` — inspect the harvest/refs-to-3d/assets-blender/ci/deploy runs; add `FIX-CI-*` ledger entries for any completed failure and fix without relaxing gates.
+
+<details>
+<summary>R5 history (pre-R8)</summary>
+
+- R5-T2: `workflow_run` bridge (Blender auto-commits → CI + Deploy). R5-T3: r188 sky hardening (`src/engine/skyGeometry.ts`, `tests/unit/sky-rig.test.ts`). R5-T4: raw drop-in budget/yaw import + preflight gate + checklist.
+- Local verification limits: no shell on device; `publish_preview` failed 3× with "network connection was lost", so `tsc --noEmit`, Vitest and the Vite build are verified by the pushed CI run only. Python/Blender changes are CI-only.
+- Push notes: local branch is `master`; push with `git_push remote_branch: main`. Pushing `tools/blender/**` starts a fresh `assets-blender.yml` rebuild whose auto-commit `[skip ci]` flows into CI + Deploy through the `workflow_run` bridge.
+</details>
+

@@ -1,0 +1,87 @@
+name: References to 3D (TRELLIS.2)
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Regenerate even if assets/raw/<id>.glb already exists'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+  workflow_run:
+    workflows: ["Harvest Movie References (yt-dlp)"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - 'assets/refs/**'
+      - 'tools/assets/refs-to-3d.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refs-to-3d-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Generate raw GLB meshes from movie reference cutouts
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install gradio_client
+        run: python3 -m pip install --quiet gradio_client
+
+      - name: Generate TRELLIS.2 meshes from harvested references
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python3 tools/assets/refs-to-3d.py --force=${{ github.event_name == 'workflow_dispatch' && github.event.inputs.force == 'true' }}
+          ls -lh assets/raw || true
+          test -f artifacts/refs-to-3d/status.json || true
+
+      - name: Upload generated meshes + status
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw-mesh-generations
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            assets/raw/*.glb
+            artifacts/refs-to-3d/status.json
+
+      - name: Commit generated raw meshes (drives assets-blender rebuild)
+        if: success() && hashFiles('assets/raw') != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -B main
+          git add -f assets/raw/*.glb artifacts/refs-to-3d/status.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No new raw meshes to commit."
+            exit 0
+          fi
+          # No [skip ci]: this commit must trigger assets-blender.yml (paths: assets/raw/**)
+          # so the new raw meshes are rigged, textured and optimized automatically.
+          git commit -m "feat(r8-2): trellis2 image-to-3d raw mesh generations"
+          git pull --rebase origin main || true
+          git push origin main

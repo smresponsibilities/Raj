@@ -85,9 +85,14 @@ function resolveSourceType(extras) {
   const raw = String((extras && extras.raj_source) || '').toLowerCase();
   if (raw === 'mpfb2') return 'mpfb2-cc0';
   if (raw === 'mcp') return 'mcp-sourced';
-  if (raw === 'raw') return 'raw-sculpt';
+  if (raw === 'mcp-cc0') return 'mcp-cc0-rerigged';
+  if (raw === 'trellis2') return 'raw-sculpt-trellis2';
+  if (raw === 'raw') return 'raw-sculpt-trellis2';
   return 'procedural-fallback';
 }
+
+/** R8-4-T1: the only source types allowed once R8-3 completes. */
+const ALLOWED_SOURCE_TYPES = new Set(['raw-sculpt-trellis2', 'mpfb2-cc0', 'mcp-cc0-rerigged', 'mcp-sourced']);
 
 function fmtBytes(n) {
   return `${(n / MB).toFixed(2)} MB`;
@@ -247,8 +252,13 @@ function validateCharacterReport(id, spec, stat, info, rawMode) {
   if (info.pbrSlots.metallicRoughness < 1) warns.push('no metallicRoughnessTexture bound on any material');
   if (info.pbrSlots.normal < 1) warns.push('no normalTexture bound on any material');
   if (info.primitiveCount > 8) warns.push(`${info.primitiveCount} primitives (consider merging)`);
-  if (resolveSourceType(info.extras || {}) === 'procedural-fallback') {
-    warns.push('procedural-fallback: built by primitive glyph builders (MPFB2 / MCP / raw sculpt not yet wired)');
+  const sourceType = resolveSourceType(info.extras || {});
+  if (sourceType === 'procedural-fallback' || !ALLOWED_SOURCE_TYPES.has(sourceType)) {
+    fails.push(
+      `anti-primitive gate: sourceType '${sourceType}' is not allowed (only ` +
+      `raw-sculpt-trellis2 / mpfb2-cc0 / mcp-cc0-rerigged) — every character must come ` +
+      `from TRELLIS.2 image-to-3D raw sculpts, MPFB2 CC0 humanoids or re-rigged CC0 MCP meshes`,
+    );
   }
   return { fails, warns, sizeMiB };
 }

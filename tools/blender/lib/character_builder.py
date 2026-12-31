@@ -21,6 +21,8 @@ from rig_lib import (
     nearest_bone_name,
 )
 
+from mpfb_humanoid import MPFB_HUMANOIDS
+
 
 class AssetBuilder:
     def __init__(self, spec, arm, L):
@@ -269,6 +271,17 @@ def export_character(arm, body, spec, L, out_path, tris, source="procedural"):
     from anim_lib import attach_animations
 
     clips = attach_animations(arm, spec, L)
+
+    # R8-3-T2: overlay real CC0 Quaternius Universal Animation Library motion on
+    # the standard clips when the checksum-verified cache is present.
+    try:
+        from quaternius_retarget import apply_quaternius_clips
+        retargeted = apply_quaternius_clips(arm)
+        if retargeted:
+            print(f"[{spec['id']}] quaternius retargeted clips: {retargeted}")
+    except Exception as exc:
+        print(f"[{spec['id']}] quaternius retarget skipped:", exc)
+
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
 
     for o in bpy.context.view_layer.objects:
@@ -343,6 +356,15 @@ def build_from_spec(spec, out_dir=None):
 
     from archetypes import build_archetype
     builder = AssetBuilder(spec, arm, L)
+
+    # R8-3-T1: real MPFB2 (CC0) anatomical bodies for the nine humanoid ids.
+    # No procedural humanoid fallback is allowed to exist after this point.
+    if idn in MPFB_HUMANOIDS:
+        from mpfb_humanoid import build_mpfb_character  # raises when MPFB2 is missing
+        body = build_mpfb_character(arm, spec, L, builder)
+        tris = tri_count_object(body)
+        return export_character(arm, body, spec, L, out_path, tris, source="mpfb2")
+
     build_archetype(builder)
     body, tris = finalize_body(builder)
     return export_character(arm, body, spec, L, out_path, tris, source="procedural")

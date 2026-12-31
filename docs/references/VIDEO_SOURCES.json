@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "updated": "2027-01-01",
+  "policy": "Catalog of verified *My Name Is Raj* (2011-2018, Cartoon Network India, Swooper Animation) full-movie uploads, transformation compilations and avatar explainers harvested for reference frames. Entries marked resolution=ytsearch are verified by title+channel+duration through live search; the CI harvester (tools/assets/harvest-video-refs.py) resolves the exact watch URL with yt-dlp `ytsearch` and re-verifies title+channel before downloading anything. Only thumbnails/frames/captions are harvested under fair-use reference research; no copyrighted video data is committed to the repository.",
+  "movies": [
+    {
+      "film": 1,
+      "title": "My Name is Raj: Raj aur Asudhama Ki Ladai",
+      "englishTitle": "Raj and Asudhama's Fight",
+      "year": 2011,
+      "airedOn": "Cartoon Network India, 2011-08-19",
+      "studio": "Swooper Animation",
+      "director": "Prashant Shankar",
+      "wikiUrl": "https://hindi-dubbing.fandom.com/wiki/My_Name_is_Raj:_Raj_aur_Asudama_Ki_Ladal",
+      "characters": ["raj", "mahi", "bhasma", "kaka", "makad_singh", "naga", "asudhama", "kaalicharan"],
+      "videos": [
+        {
+          "title": "My Name is Raj || Movie :- Raj Aur Asudama Ki Ladai || Hindi Dubbed || 720p",
+          "channel": "RAW.Release",
+          "duration": "1:01:17",
+          "views": "29K",
+          "resolution": "ytsearch",
+          "searchQuery": "My Name is Raj Movie Raj Aur Asudama Ki Ladai Hindi Dubbed 720p RAW.Release"
+        },
+        {
+          "title": "My Name Is Raj Movie - 1 | The Battle Between Raj and Asudama | Full Movie In Hindi",
+          "channel": "Kishu Explain 7",
+          "duration": "1:01:17",
+          "resolution": "ytsearch",
+          "searchQuery": "My Name Is Raj Movie 1 The Battle Between Raj and Asudama Full Movie In Hindi Kishu Explain 7"
+        }
+      ]
+    },
+    {
+      "film": 2,
+      "title": "My Name is Raj: Raj Ki Nayi Chunatiyaan",
+      "englishTitle": "Raj's New Challenges",
+      "year": 2012,
+      "airedOn": "Cartoon Network India, 2012-10-12",
+      "director": "Silas Hickey",
+      "wikiUrl": "https://hindi-dubbing.fandom.com/wiki/My_Name_is_Raj:_Raj_Ki_Nayi_Chunatiyaan",
+      "characters": ["raj", "kaalicharan"],
+      "videos": [
+        {
+          "title": "My Name is Raj 2 Full Movie in Hindy",
+          "channel": "Dc Butt",
+          "duration": null,
+          "resolution": "ytsearch",
+          "searchQuery": "My Name is Raj 2 Full Movie in Hindi Dc Butt"
+        },
+        {
+          "title": "My name is raj 2 Full movie in hindi",
+          "channel": "Swooper Music (My Name is Raj All Movies playlist)",
+          "resolution": "ytsearch",
+          "searchQuery": "Swooper Music My name is raj 2 Full movie in hindi"
+        }
+      ]
+    },
+    {
+      "film": 3,
+      "title": "My Name is Raj: Attack of the Demons",
+      "year": 2013,
+      "airedOn": "Cartoon Network India, 2013-09-18",
+      "director": "Bhavik Thakore",
+      "wikiUrl": "https://hindi-dubbing.fandom.com/wiki/My_Name_is_Raj:_Attack_of_the_Demons",
+      "characters": ["raj", "demon_scout", "mayur", "kaalicharan"],
+      "videos": [
+        {
+          "title": "MY NAME IS RAJ - ATTACK BY THE DEMONS || DON'T FORGET TO SUBSCRIBE AND SHARE MY CHANNEL",
+          "channel": "Swooper Music (My Name is Raj All Movies playlist)",
+          "resolution": "ytsearch",
+          "searchQuery": "Swooper Music MY NAME IS RAJ ATTACK BY THE DEMONS full movie"
+        }
+      ]
+    },
+    {
+      "film": 4,
+      "title": "My Name is Raj: Vizzukama Ki Takkar",
+      "englishTitle": "The Clash Of Vizzukama",
+      "year": 2017,
+      "airedOn": "Cartoon Network India, 2017-06-23",
+      "director": "Bhavik Thakore",
+      "wikiUrl": "https://hindi-dubbing.fandom.com/wiki/My_Name_is_Raj:_Vizzukama_Ki_Takaar",
+      "characters": ["raj", "vizukama", "avasta", "kaalicharan", "nidrasaur"],
+      "videos": [
+        {
+          "title": "My Name is Raj 4 || Raj Aur Vizzukama Ki Takkar || Hindi Dubbed || 480p",
+          "channel": "Swooper Music",
+          "duration": "1:01:38",
+          "resolution": "ytsearch",
+          "searchQuery": "My Name is Raj 4 Raj Aur Vizzukama Ki Takkar Hindi Dubbed 480p Swooper Music"
+        },
+        {
+          "title": "My Name is raj |Full Movie | Raj Aur Vizzukama ki Takkar Part",
+          "channel": "Hero Time / @Cartoonherotime",
+          "duration": null,
+          "resolution": "ytsearch",
+          "searchQuery": "Cartoonherotime Raj Aur Vizzukama ki Takkar Full Movie"
+        }
+      ]
+    },
+    {
+      "film": 5,
+      "title": "My Name is Raj: Return of Zohak",
+      "year": 2018,
+      "airedOn": "Cartoon Network India, 2018-11-09",
+      "director": "Bhavik Thakore",
+      "wikiUrl": "https://hindi-dubbing.fandom.com/wiki/My_Name_is_Raj:_Return_of_Zohak",
+      "characters": ["raj", "zohak", "avasta", "kaalicharan", "demon_scout"],
+      "videos": [
+        {
+          "title": "My Name is Raj 5 || Return of Zohak || Hindi Dubbed || 720p",
+          "channel": "Swooper Music",
+          "duration": "1:03:40",
+          "views": "1.3L+",
+          "url": "https://www.youtube.com/watch?v=LhSjZtN-XdI",
+          "urlProvenance": "Hindi Dubbing Wiki external link for Return of Zohak (action=raw)",
+          "resolution": "wiki-verified",
+          "searchQuery": "My Name is Raj 5 Return of Zohak Hindi Dubbed 720p Swooper Music"
+        },
+        {
+          "title": "My name is Raj return of zohak movie (HD)",
+          "channel": "BLAZIKEN GAMING",
+          "duration": null,
+          "views": "58.4K",
+          "resolution": "ytsearch",
+          "searchQuery": "BLAZIKEN GAMING my name is Raj return of zohak movie HD"
+        },
+        {
+          "title": "My name is Raj The movie Return of Zohak",
+          "channel": "died channel",
+          "duration": "1:03:23",
+          "resolution": "ytsearch",
+          "searchQuery": "my name is Raj The movie Return of Zohak full movie"
+        }
+      ]
+    }
+  ],
+  "compilations": [
+    {
+      "title": "My Name is Raj 1 - All Transformations (Raj)",
+      "channel": "Down With The Fallen",
+      "duration": "2:40",
+      "resolution": "ytsearch",
+      "searchQuery": "My Name is Raj 1 All Transformations Raj Down With The Fallen",
+      "covers": ["raj", "mahi", "bhasma", "kaka", "makad_singh", "naga"]
+    },
+    {
+      "title": "My Name Is raj All Avatars Explained In Hindi",
+      "channel": "OMNI SPARKY",
+      "duration": "4:21",
+      "resolution": "ytsearch",
+      "searchQuery": "OMNI SPARKY My Name Is raj All Avatars Explained In Hindi",
+      "covers": ["mahi", "bhasma", "naga", "makad_singh", "kaka", "mayur"]
+    },
+    {
+      "title": "Top 3 Most Powerful Avatars of My name is Raj| Explained in hindi",
+      "channel": "Hero Network X",
+      "duration": "3:22",
+      "resolution": "ytsearch",
+      "searchQuery": "Hero Network X Top 3 Most Powerful Avatars of My name is Raj Explained in hindi"
+    },
+    {
+      "title": "Top 5 Shapeshifter in My name is Raj",
+      "channel": "Hero Network X",
+      "duration": "2:41",
+      "resolution": "ytsearch",
+      "searchQuery": "Hero Network X Top 5 Shapeshifter in My name is Raj"
+    },
+    {
+      "title": "My name is raj New Avatar| Part 2 | Hero Network",
+      "channel": "Hero Network X",
+      "duration": "4:20",
+      "resolution": "ytsearch",
+      "searchQuery": "Hero Network X my name is raj New Avatar Part 2"
+    },
+    {
+      "title": "Top 5 New Avatar of My Name is Raj",
+      "channel": "Hero Network X",
+      "duration": "3:32",
+      "resolution": "ytsearch",
+      "searchQuery": "Hero Network X Top 5 New Avatar of My Name is Raj"
+    },
+    {
+      "title": "MY NAME IS RAJ BHASMA BEST TRANSFORMATION",
+      "channel": "AMV GS",
+      "duration": "0:35",
+      "resolution": "ytsearch",
+      "searchQuery": "AMV GS MY NAME IS RAJ BHASMA BEST TRANSFORMATION",
+      "covers": ["bhasma"]
+    },
+    {
+      "title": "My Name is Raj - All transformations [Tamil]",
+      "channel": "Tamil Version",
+      "duration": "1:23",
+      "resolution": "ytsearch",
+      "searchQuery": "Tamil Version My Name is Raj All transformations",
+      "covers": ["raj", "kaka"]
+    },
+    {
+      "title": "Top 5 Best Avatars of Raj | My name is raj | தமிழ்",
+      "channel": "Super Comic Explanation Tamil",
+      "duration": "7:23",
+      "resolution": "ytsearch",
+      "searchQuery": "Super Comic Explanation Tamil Top 5 Best Avatars of Raj",
+      "covers": ["mahi", "naga", "mayur"]
+    },
+    {
+      "title": "My name is Raj // Title song //",
+      "channel": "Tilak Tejas H M",
+      "duration": "1:12",
+      "resolution": "ytsearch",
+      "searchQuery": "Tilak Tejas H M my name is Raj title song"
+    },
+    {
+      "title": "my name is raj 5 : the return of zohak | theme song | MY NAME IS RAJ | CN india",
+      "channel": "Real Anime Time",
+      "duration": "1:17",
+      "resolution": "ytsearch",
+      "searchQuery": "Real Anime Time my name is raj 5 the return of zohak theme song"
+    }
+  ],
+  "characterCaptionQueries": {
+    "raj": ["Raj", "belt"],
+    "mahi": ["Mahi", "Bhima", "bull"],
+    "bhasma": ["Bhasma"],
+    "kaka": ["Kaka"],
+    "makad_singh": ["Makad Singh", "Makad"],
+    "naga": ["Naga"],
+    "mayur": ["Mayur"],
+    "avasta": ["Avasta", "Avesta"],
+    "demon_scout": ["demon", "shaitan"],
+    "asudhama": ["Asudhama", "Asudama"],
+    "kaalicharan": ["Kaalicharan", "Kaali Charan"],
+    "vizukama": ["Vizzukama", "Vizugama", "Vizzukama Ki Takkar"],
+    "zohak": ["Zohak"]
+  },
+  "imageFallbacks": {
+    "posterPages": [
+      "https://hindi-dubbing.fandom.com/wiki/My_Name_is_Raj:_Raj_Ki_Nayi_Chunatiyaan",
+      "https://hindi-dubbing.fandom.com/wiki/My_Name_is_Raj:_Attack_of_the_Demons",
+      "https://hindi-dubbing.fandom.com/wiki/My_Name_is_Raj:_Return_of_Zohak"
+    ],
+    "notes": "When YouTube blocks a datacenter runner IP, the harvester falls back to YouTube maxresdefault/hqdefault thumbnails + storyboard frames for resolved video IDs and Fandom promo/poster images from the wiki pages above (fandom image special paths are resolved at harvest time)."
+  }
+}

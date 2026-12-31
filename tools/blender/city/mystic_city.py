@@ -1331,14 +1331,32 @@ def loft_shard(pts, radius, sides=6):
 def build_city_props(out_dir):
     clear_scene()
     b = StaticBuilder("CityProps", PROP_ZONES, seed=4504, emission_strength=2.4, texture_prefix="CityPropsAtlas")
-    build_prop_arch_gate(b, "prop_arch_gate")
+
+    # R8-3-T4: real CC BY 4.0 / CC0 Polyfork kit props replace their primitive
+    # equivalents when vendored under assets/cc0_kits/city_modular/.
+    from city_kit_lib import kit_prop_installed
+    kit_used = {}
+    for prop_id in ("prop_arch_gate", "prop_market_stall_a", "prop_market_stall_b",
+                    "prop_boulder_a", "prop_boulder_b", "prop_boulder_c"):
+        kit_obj = kit_prop_installed(prop_id)
+        if kit_obj is not None:
+            b.groups.setdefault(prop_id, []).append(kit_obj)
+            kit_used[prop_id] = True
+
+    if "prop_arch_gate" not in kit_used:
+        build_prop_arch_gate(b, "prop_arch_gate")
     build_prop_lantern_a(b, "prop_lantern_a")
     build_prop_lantern_b(b, "prop_lantern_b")
-    build_prop_market_stall(b, "prop_market_stall_a", variant=0)
-    build_prop_market_stall(b, "prop_market_stall_b", variant=1)
-    build_prop_boulder(b, "prop_boulder_a", variant=0)
-    build_prop_boulder(b, "prop_boulder_b", variant=1)
-    build_prop_boulder(b, "prop_boulder_c", variant=2)
+    if "prop_market_stall_a" not in kit_used:
+        build_prop_market_stall(b, "prop_market_stall_a", variant=0)
+    if "prop_market_stall_b" not in kit_used:
+        build_prop_market_stall(b, "prop_market_stall_b", variant=1)
+    if "prop_boulder_a" not in kit_used:
+        build_prop_boulder(b, "prop_boulder_a", variant=0)
+    if "prop_boulder_b" not in kit_used:
+        build_prop_boulder(b, "prop_boulder_b", variant=1)
+    if "prop_boulder_c" not in kit_used:
+        build_prop_boulder(b, "prop_boulder_c", variant=2)
     layout = {
         "prop_arch_gate": (-6.05, 2.35, 0.0),
         "prop_market_stall_a": (-0.95, 2.25, 0.0),
