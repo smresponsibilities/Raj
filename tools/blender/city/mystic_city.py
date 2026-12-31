@@ -1336,9 +1336,22 @@ def build_city_props(out_dir):
     # equivalents when vendored under assets/cc0_kits/city_modular/.
     from city_kit_lib import kit_prop_installed
     kit_used = {}
+    kit_zones = {
+        "prop_arch_gate": "sandstone",
+        "prop_market_stall_a": "wood",
+        "prop_market_stall_b": "wood_light",
+        "prop_boulder_a": "rock_warm",
+        "prop_boulder_b": "rock_dark",
+        "prop_boulder_c": "terracotta",
+    }
     for prop_id in ("prop_arch_gate", "prop_market_stall_a", "prop_market_stall_b",
                     "prop_boulder_a", "prop_boulder_b", "prop_boulder_c"):
-        kit_obj = kit_prop_installed(prop_id)
+        kit_obj = kit_prop_installed(
+            prop_id,
+            atlas=b.atlas,
+            material=b.material,
+            zone=kit_zones.get(prop_id, "sandstone"),
+        )
         if kit_obj is not None:
             b.groups.setdefault(prop_id, []).append(kit_obj)
             kit_used[prop_id] = True

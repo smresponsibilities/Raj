@@ -45,7 +45,7 @@ KIT_CREDITS = {
 }
 
 
-def kit_prop_installed(prop_id, temp_name=None):
+def kit_prop_installed(prop_id, temp_name=None, atlas=None, material=None, zone=None):
     """Import + normalise the vendored CC0 kit GLB for prop_id, or return None."""
     entry = KIT_PROPS.get(prop_id)
     if entry is None:
@@ -105,20 +105,39 @@ def kit_prop_installed(prop_id, temp_name=None):
     obj.data.transform(Matrix.Translation(
         (-(mn.x + mx.x) * 0.5, -(mn.y + mx.y) * 0.5, -mn.z)))
 
-    # Gate C requirements: every primitive needs NORMAL and TEXCOORD_0.
+    # Gate C requirements: every primitive needs NORMAL and TEXCOORD_0, and the
+    # whole city mesh must share one atlas material (gltf-transform prune drops
+    # UVs bound to untextured source materials).
     mesh = obj.data
-    if not mesh.uv_layers:
-        uv = mesh.uv_layers.new(name="UVMap")
-        xs = [v.co.x for v in mesh.vertices]
-        zs = [v.co.z for v in mesh.vertices]
-        x0, x1 = min(xs), max(xs)
-        z0, z1 = min(zs), max(zs)
-        span = max(1e-5, max(x1 - x0, z1 - z0))
-        for poly in mesh.polygons:
-            for li in poly.loop_indices:
+    uv_layer = mesh.uv_layers.active or (mesh.uv_layers[0] if len(mesh.uv_layers) else None)
+    has_source_uv = uv_layer is not None
+    if uv_layer is None:
+        uv_layer = mesh.uv_layers.new(name="UVMap")
+    mesh.update()
+    xs = [v.co.x for v in mesh.vertices]
+    zs = [v.co.z for v in mesh.vertices]
+    x0, x1 = min(xs), max(xs)
+    z0, z1 = min(zs), max(zs)
+    span = max(1e-5, max(x1 - x0, z1 - z0))
+    use_atlas = bool(atlas is not None and material is not None and zone in getattr(atlas, "zone_info", {}))
+    for poly in mesh.polygons:
+        for li in poly.loop_indices:
+            if has_source_uv:
+                u, v = uv_layer.data[li].uv
+                tu = float(u) % 1.0
+                tv = float(v) % 1.0
+            else:
                 co = mesh.vertices[mesh.loops[li].vertex_index].co
-                uv.data[li].uv = ((co.x - x0) / span, (co.z - z0) / span)
+                tu = ((co.x - x0) / span) % 1.0
+                tv = ((co.z - z0) / span) % 1.0
+            uv_layer.data[li].uv = atlas.map_uv(zone, tu, tv) if use_atlas else (tu, tv)
+        if not has_source_uv:
             poly.use_smooth = False
+        if use_atlas:
+            poly.material_index = 0
+    if use_atlas:
+        mesh.materials.clear()
+        mesh.materials.append(material)
 
     name = temp_name or prop_id
     obj.name = name + "_Kit"
