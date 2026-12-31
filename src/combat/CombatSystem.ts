@@ -2,9 +2,13 @@ import * as THREE from 'three/webgpu';
 import { ASSETS, type ElementId, type HeroId } from '../assets/manifest';
 import { calculateDamage, enemyElementForWeakness } from './CombatRules';
 import { getMoveCooldown, getMoveEnergyCost, getMoveset } from './Movesets';
+import { getAscendedMoveset } from './Mahashakti';
+import { LAUNCH_VELOCITY, PARRY_SHOCKWAVE_RADIUS, juggleScale } from './ActionRules';
+import { mayurMindControlDuration } from './CanonAvatars';
 import type { DamageResult, MoveSlot, MoveSpec, ProjectileKind, TraversalSpec } from './CombatTypes';
 import type { PlayerController } from '../player/PlayerController';
 import type { VfxManager } from '../vfx/VfxManager';
+import type { DecalKind } from '../vfx/decalRules';
 import type { CityWorldHandle } from '../world/MysticCityBuilder';
 import { Rng, clamp } from '../engine/MathUtil';
 
@@ -16,11 +20,23 @@ export interface Damageable {
   readonly radius: number;
   readonly height: number;
   readonly weakness: ElementId;
+  readonly airborne?: boolean;
   takeDamage(
     amount: number,
     element: ElementId,
-    opts: { knockbackX: number; knockbackZ: number; stun: number; crit: boolean; heavy: boolean },
+    opts: {
+      knockbackX: number;
+      knockbackZ: number;
+      stun: number;
+      crit: boolean;
+      heavy: boolean;
+      launchY?: number;
+      burnDps?: number;
+      burnDuration?: number;
+    },
   ): { applied: number; killed: boolean };
+  /** Optional: HypnoDance mind control (demon scouts only). */
+  applyMindControl?(seconds: number): boolean;
 }
 
 export interface CombatHooks {
@@ -32,6 +48,12 @@ export interface CombatHooks {
   onPlayerDamaged(amount: number): void;
   onSound(name: string, intensity?: number): void;
   spendEnergy(amount: number): boolean;
+  getOutgoingDamageScale(heroId: HeroId, slot: MoveSlot): number;
+  getIncomingDamageScale(heroId: HeroId): number;
+  onPerfectDodge(): void;
+  onParry(x: number, z: number): void;
+  onAirHit(): void;
+  onUltimateStart(heroId: HeroId, move: MoveSpec): void;
 }
 
 export interface CooldownInfo {
@@ -43,11 +65,12 @@ export interface CooldownInfo {
   ready: boolean;
 }
 
-type EffectType = 'zone' | 'barrage' | 'beam' | 'dash' | 'launcher' | 'repeat-melee';
+type EffectType = 'zone' | 'barrage' | 'beam' | 'dash' | 'launcher' | 'repeat-melee' | 'poison';
 
 interface ProjectileSlot {
   active: boolean;
   owner: 'player' | 'enemy';
+  heroId: HeroId;
   kind: ProjectileKind;
   element: ElementId;
   pos: THREE.Vector3;
@@ -70,6 +93,7 @@ interface ProjectileSlot {
 interface EffectSlot {
   active: boolean;
   type: EffectType;
+  heroId: HeroId | null;
   spec: MoveSpec | null;
   timer: number;
   duration: number;
@@ -81,6 +105,7 @@ interface EffectSlot {
   hitIds: Set<number>;
   waitGrounded: boolean;
   launchGrace: number;
+  sweepStep: number;
 }
 
 const MAX_PROJECTILES = 64;
@@ -97,6 +122,7 @@ const _arrowGeoKey = 'arrow';
 
 export class CombatSystem {
   trainingMode = false;
+  ascended = false;
   totalMovesCast = 0;
   readonly projectiles: ProjectileSlot[] = [];
   private readonly effects: EffectSlot[] = [];
@@ -173,6 +199,7 @@ export class CombatSystem {
       this.projectiles.push({
         active: false,
         owner: 'player',
+        heroId: 'raj',
         kind: 'fireball',
         element: 'mystic',
         pos: new THREE.Vector3(),
@@ -199,6 +226,7 @@ export class CombatSystem {
       this.effects.push({
         active: false,
         type: 'zone',
+        heroId: null,
         spec: null,
         timer: 0,
         duration: 0,
@@ -210,8 +238,13 @@ export class CombatSystem {
         hitIds: new Set<number>(),
         waitGrounded: false,
         launchGrace: 0,
+        sweepStep: 0,
       });
     }
+  }
+
+  setAscended(on: boolean): void {
+    this.ascended = on;
   }
 
   setTrainingMode(enabled: boolean): void {
@@ -246,7 +279,7 @@ export class CombatSystem {
   getCooldowns(heroId: HeroId): CooldownInfo[] {
     const rec = this.ensureCooldowns(heroId);
     const slots: MoveSlot[] = ['attack1', 'attack2', 'special', 'ultimate'];
-    const moveset = getMoveset(heroId);
+    const moveset = this.ascended ? getAscendedMoveset(heroId) : getMoveset(heroId);
     return slots.map((slot) => {
       const max = getMoveCooldown(heroId, slot, this.trainingMode);
       const cost = getMoveEnergyCost(heroId, slot, this.trainingMode);
@@ -274,7 +307,7 @@ export class CombatSystem {
     if (this.player.dead || this.player.cinematic) return false;
     const heroId = this.player.heroId;
     const rec = this.ensureCooldowns(heroId);
-    const move = getMoveset(heroId).moves[slot];
+    const baseMove = (this.ascended ? getAscendedMoveset(heroId) : getMoveset(heroId)).moves[slot];
     if (rec[slot] > 0) {
       this.hooks.onSound('deny', 0.3);
       return false;
@@ -286,8 +319,15 @@ export class CombatSystem {
     }
     rec[slot] = getMoveCooldown(heroId, slot, this.trainingMode);
     this.totalMovesCast += 1;
+    const outScale =
+      this.hooks.getOutgoingDamageScale(heroId, slot) * this.player.counterDamageScale;
+    const move: MoveSpec =
+      Math.abs(outScale - 1) < 0.001
+        ? baseMove
+        : { ...baseMove, damage: Math.max(1, Math.round(baseMove.damage * outScale)) };
     this.player.playMoveAnimation(slot, move.clipDuration);
     onStart?.(move);
+    if (slot === 'ultimate') this.hooks.onUltimateStart(heroId, baseMove);
     this.executePlayerMove(move, heroId);
     return true;
   }
@@ -317,6 +357,27 @@ export class CombatSystem {
       if (_v1.lengthSq() > 0.001) out.copy(_v1).normalize();
     }
     return out;
+  }
+
+  private decalKindFor(heroId: HeroId, move: MoveSpec): DecalKind {
+    if (heroId === 'bhasma' || move.element === 'fire') return 'scorch';
+    if (heroId === 'naga' || move.element === 'water') return 'venom';
+    if (heroId === 'avasta' || move.element === 'gold') return 'gold';
+    return 'crater';
+  }
+
+  private spawnMoveDecal(heroId: HeroId, move: MoveSpec, position: THREE.Vector3, size?: number): void {
+    const always =
+      heroId === 'bhasma' ||
+      heroId === 'naga' ||
+      heroId === 'mahi' ||
+      heroId === 'avasta' ||
+      move.slot === 'ultimate' ||
+      move.slot === 'special';
+    if (!always) return;
+    const kind = this.decalKindFor(heroId, move);
+    const radius = size ?? Math.max(1.2, move.radius > 0 ? move.radius * 0.42 : 1.4);
+    this.vfx.spawnDecal(kind, position, radius);
   }
 
   private executePlayerMove(move: MoveSpec, heroId: HeroId): void {
@@ -360,15 +421,21 @@ export class CombatSystem {
       case 'melee-arc': {
         this.vfx.spawnSlash(this.player.pos, Math.atan2(flat.x, flat.z), move.color, move.range, move.coneAngle, 0.22);
         this.hitCone(this.player.pos, flat, move.range, move.coneAngle, move, new Set<number>());
-        if (move.hits > 1) {
-          const fx = this.acquireEffect('repeat-melee', move);
+        let extraHits = move.hits > 1 ? move.hits - 1 : 0;
+        // Kaka mid-air martial-arts kick chains land an extra airborne strike.
+        if (heroIdLabel === 'kaka' && this.player.airborne) extraHits += 1;
+        if (extraHits > 0) {
+          const fx = this.acquireEffect('repeat-melee', move, heroIdLabel);
           if (fx) {
-            fx.remaining = move.hits - 1;
+            fx.remaining = extraHits;
             fx.tickTimer = 0.12;
             fx.tickInterval = 0.12;
             fx.origin.copy(this.player.pos);
             fx.dir.copy(flat);
           }
+        }
+        if (heroIdLabel === 'avasta' && !this.ascended && move.slot === 'attack1' && this.player.airborne) {
+          this.vfx.spawnFlash(this.player.pos, move.color, 0.4, 1.8, 0.2);
         }
         if (move.breakPillars) this.city.breakPillarsNear(this.player.pos, move.range, flat, 7);
         break;
@@ -376,28 +443,56 @@ export class CombatSystem {
       case 'dash': {
         const breaks = move.breakPillars || heroIdLabel === 'mahi';
         this.player.startMoveDash(flat.x, flat.z, move.dashSpeed || 17, move.dashDuration || 0.4, breaks, 'trample');
-        const fx = this.acquireEffect('dash', move);
+        const fx = this.acquireEffect('dash', move, heroIdLabel);
         if (fx) {
           fx.duration = move.dashDuration || 0.4;
           fx.timer = 0;
           fx.origin.copy(this.player.pos);
           fx.dir.copy(flat);
         }
+        if (heroIdLabel === 'naga') {
+          // High-speed spline lunge: arc of venom rings along the lunge path.
+          this.vfx.spawnShockwave(this.player.pos, move.color, 2.8, 0.4, 0, 0.4);
+          this.vfx.spawnParticles(this.player.pos, move.color, 16, 7, 0.45, 0.8, flat);
+        } else if (heroIdLabel === 'kaka' && this.player.flying) {
+          this.vfx.spawnSonicRing(this.player.pos, move.color, flat);
+        }
         this.vfx.addShake(0.35, flat.x, flat.z);
         break;
       }
       case 'aoe': {
-        this.resolveAoe(this.player.pos, move.radius, move, flat);
+        this.resolveAoe(this.player.pos, move.radius, move, flat, heroIdLabel);
+        if (heroIdLabel === 'naga') this.spawnPoisonCloud(this.player.pos, move, heroIdLabel);
         break;
       }
       case 'stun-aoe': {
-        this.resolveAoe(this.player.pos, move.radius, move, flat);
+        this.resolveAoe(this.player.pos, move.radius, move, flat, heroIdLabel);
         this.vfx.spawnShockwave(this.player.pos, move.color, move.radius * 1.15, 0.7, 0, 0.4);
         this.vfx.spawnShockwave(this.player.pos, 0xff9ad5, move.radius * 0.8, 0.7, 0.12, 0.3);
+        if (heroIdLabel === 'mayur') {
+          // True HypnoDance mind control: demon scouts switch factions.
+          const duration = mayurMindControlDuration(this.ascended);
+          let converted = 0;
+          for (const target of this.getTargets()) {
+            if (!target.alive || target.targetKind !== 'enemy') continue;
+            const dx = target.position.x - this.player.pos.x;
+            const dz = target.position.z - this.player.pos.z;
+            if (Math.hypot(dx, dz) > move.radius + target.radius) continue;
+            if (target.applyMindControl?.(duration)) {
+              converted += 1;
+              this.vfx.spawnShockwave(target.position, 0x36f0d0, 2.2, 0.5, 0, 0.3);
+              this.vfx.spawnFlash(target.position, 0x36f0d0, 0.4, 1.8, 0.3);
+            }
+          }
+          if (converted > 0) {
+            this.vfx.spawnParticles(this.player.pos, 0x36f0d0, 20, 7, 0.6, 1.4);
+            this.hooks.onSound('stun', 0.7);
+          }
+        }
         break;
       }
       case 'zone': {
-        const fx = this.acquireEffect('zone', move);
+        const fx = this.acquireEffect('zone', move, heroIdLabel);
         if (fx) {
           fx.remaining = Math.max(1, move.hits);
           fx.tickTimer = 0.08;
@@ -406,23 +501,35 @@ export class CombatSystem {
           fx.dir.copy(flat);
           this.vfx.spawnShockwave(this.player.pos, move.color, move.radius, 0.55, 0, 0.4);
         }
+        if (heroIdLabel === 'naga') this.spawnPoisonCloud(this.player.pos, move, heroIdLabel);
+        if (heroIdLabel === 'kaka' && this.ascended) {
+          // Twin sonic-beam dive: two divergent sonic beams rake the battlefield.
+          const baseAngle = Math.atan2(flat.x, flat.z);
+          for (const side of [-0.26, 0.26]) {
+            const a = baseAngle + side;
+            _v3.set(Math.sin(a), 0, Math.cos(a));
+            this.burstBeam(_chest, _v3, move);
+          }
+          this.vfx.spawnSonicRing(this.player.pos, move.color, flat);
+        }
         break;
       }
       case 'beam': {
         const origin = _chest.clone();
-        const fx = this.acquireEffect('beam', move);
+        const fx = this.acquireEffect('beam', move, heroIdLabel);
         if (fx) {
           fx.remaining = Math.max(1, move.hits);
           fx.tickTimer = 0;
           fx.tickInterval = move.tickInterval;
           fx.origin.copy(origin);
           fx.dir.copy(flat);
+          fx.sweepStep = heroIdLabel === 'avasta' ? (this.ascended ? 0.34 : 0.22) : 0;
         }
         this.vfx.addShake(0.7, flat.x, flat.z);
         break;
       }
       case 'barrage': {
-        const fx = this.acquireEffect('barrage', move);
+        const fx = this.acquireEffect('barrage', move, heroIdLabel);
         if (fx) {
           fx.remaining = Math.max(1, move.hits);
           fx.tickTimer = 0.05;
@@ -433,7 +540,7 @@ export class CombatSystem {
         break;
       }
       case 'launcher': {
-        const fx = this.acquireEffect('launcher', move);
+        const fx = this.acquireEffect('launcher', move, heroIdLabel);
         if (fx) {
           fx.waitGrounded = true;
           fx.launchGrace = this.player.airborne ? 0.05 : 0.12;
@@ -444,12 +551,52 @@ export class CombatSystem {
         if (heroIdLabel === 'kaka') {
           if (this.player.airborne) this.player.startDive(flat.x, flat.z, 21);
           else this.player.launchUp(8.6, flat.x, flat.z, 5.8);
+          this.vfx.spawnSonicRing(this.player.pos, move.color, flat);
         } else {
           this.player.launchUp(9.2, flat.x, flat.z, 6.4);
         }
         break;
       }
     }
+  }
+
+  private spawnPoisonCloud(center: THREE.Vector3, move: MoveSpec, heroId: HeroId): void {
+    const poisonSpec: MoveSpec = {
+      ...move,
+      kind: 'zone',
+      damage: Math.max(4, Math.round(move.damage * 0.32)),
+      hits: 6,
+      tickInterval: 0.55,
+      radius: Math.max(2.4, move.radius * 0.85),
+      stun: 0.4,
+      knockback: 1.5,
+    };
+    const fx = this.acquireEffect('poison', poisonSpec, heroId);
+    if (!fx) return;
+    fx.remaining = poisonSpec.hits;
+    fx.tickTimer = 0.35;
+    fx.tickInterval = poisonSpec.tickInterval;
+    fx.origin.copy(center);
+    fx.dir.set(1, 0, 0);
+    fx.timer = 0;
+    this.vfx.spawnDecal('venom', center, poisonSpec.radius * 0.5);
+    this.vfx.spawnParticles(center, 0x5cff9a, 18, 4.5, 0.9, 1.5, undefined, 1.4);
+  }
+
+  private burstBeam(origin: THREE.Vector3, dir: THREE.Vector3, move: MoveSpec): void {
+    const beamMove: MoveSpec = {
+      ...move,
+      kind: 'beam',
+      damage: Math.max(8, Math.round(move.damage * 0.55)),
+      hits: 2,
+      tickInterval: 0.2,
+      range: Math.max(10, move.range),
+      radius: Math.max(0.9, move.radius * 0.45),
+    };
+    this.hitLine(origin, dir, beamMove.range, beamMove.radius * 2, beamMove, new Set<number>());
+    _v1.copy(origin);
+    _v1.y = 0.7;
+    this.vfx.spawnBeam(_v1, dir, beamMove.range, beamMove.radius, move.color, 0.32);
   }
 
   private spawnPlayerProjectile(
@@ -463,6 +610,7 @@ export class CombatSystem {
       if (p.active) continue;
       p.active = true;
       p.owner = 'player';
+      p.heroId = this.player.heroId;
       p.kind = move.projectileKind;
       p.element = move.element;
       p.pos.copy(origin).addScaledVector(dir, 0.7);
@@ -504,6 +652,7 @@ export class CombatSystem {
       if (p.active) continue;
       p.active = true;
       p.owner = 'enemy';
+      p.heroId = 'raj';
       p.kind = kind;
       p.element = element;
       p.pos.copy(from);
@@ -537,11 +686,12 @@ export class CombatSystem {
     p.mesh.quaternion.copy(_dirQuat);
   }
 
-  private acquireEffect(type: EffectType, spec: MoveSpec): EffectSlot | null {
+  private acquireEffect(type: EffectType, spec: MoveSpec, heroId: HeroId | null = null): EffectSlot | null {
     for (const fx of this.effects) {
       if (fx.active) continue;
       fx.active = true;
       fx.type = type;
+      fx.heroId = heroId;
       fx.spec = spec;
       fx.timer = 0;
       fx.duration = 0;
@@ -551,18 +701,35 @@ export class CombatSystem {
       fx.hitIds.clear();
       fx.waitGrounded = false;
       fx.launchGrace = 0;
+      fx.sweepStep = 0;
       return fx;
     }
     return null;
   }
 
-  private resolveAoe(center: THREE.Vector3, radius: number, move: MoveSpec, flatDir: THREE.Vector3): number {
+  private resolveAoe(
+    center: THREE.Vector3,
+    radius: number,
+    move: MoveSpec,
+    flatDir: THREE.Vector3,
+    heroId: HeroId | null = null,
+  ): number {
     const hits = this.hitCircle(center, radius, move, flatDir, null);
     this.vfx.spawnShockwave(center, move.color, radius, 0.5, 0, 0.45);
     this.vfx.spawnFlash(center, move.color, 0.5, Math.max(1.5, radius * 0.55), 0.26);
     this.vfx.spawnParticles(center, move.color, Math.min(24, 10 + Math.floor(radius * 2)), 7.5, 0.5, Math.min(1.6, radius * 0.3));
+    if (heroId) this.spawnMoveDecal(heroId, move, center, Math.max(1.4, radius * 0.45));
+    if (heroId === 'mahi' || (heroId === 'makad_singh' && (this.ascended || move.slot === 'special'))) {
+      this.vfx.spawnEarthSpikes(center, move.color, Math.max(2.4, radius * 0.8), this.ascended ? 14 : 10);
+    }
+    if (heroId === 'bhasma') {
+      this.vfx.spawnParticles(center, 0xffb257, 14, 5.4, 0.7, radius * 0.2, undefined, 2.2);
+    }
     if (move.breakPillars || move.slot === 'ultimate' || move.slot === 'special') {
-      this.city.breakPillarsNear(center, radius * 0.8, flatDir, 6.5);
+      const broken = this.city.breakPillarsNear(center, radius * 0.8, flatDir, 6.5);
+      if (broken > 0) this.city.breakDestructiblesNear(center, radius, flatDir, 6.5);
+    } else {
+      this.city.breakDestructiblesNear(center, radius * 0.9, flatDir, 4.5);
     }
     this.vfx.addShake(move.slot === 'ultimate' ? 0.8 : 0.55, flatDir.x, flatDir.z);
     if (hits > 0) {
@@ -661,19 +828,31 @@ export class CombatSystem {
     move: MoveSpec,
     scale: number,
   ): DamageResult {
+    const targetAirborne = target.airborne === true;
+    const juggle = juggleScale(this.player.airborne, targetAirborne);
+    if (juggle > 1) this.hooks.onAirHit();
     const calc = calculateDamage({
       baseDamage,
       attackElement: element,
       targetWeakness: target.weakness,
-      scale,
+      scale: scale * juggle,
       random: this.rng.next(),
     });
+    const isFire = element === 'fire' || move.projectileKind === 'fireball';
+    const launchY =
+      move.slot === 'attack2' && (target.targetKind === 'enemy' || target.targetKind === 'dummy')
+        ? LAUNCH_VELOCITY * (this.ascended ? 1.12 : 1)
+        : undefined;
+    const burnDps = isFire && target.targetKind !== 'boss' ? 8 * (this.ascended ? 1.5 : 1) : undefined;
     const result = target.takeDamage(calc.amount, element, {
       knockbackX: dirX * move.knockback,
       knockbackZ: dirZ * move.knockback,
       stun: move.stun,
       crit: calc.crit,
       heavy: calc.amount >= 32,
+      launchY,
+      burnDps,
+      burnDuration: burnDps ? 3.2 : undefined,
     });
     _center.set(target.position.x, target.position.y + target.height * 0.75, target.position.z);
     this.hooks.onDamageNumber(_center, result.applied, calc.crit, false, calc.weaknessMultiplier > 1);
@@ -706,18 +885,46 @@ export class CombatSystem {
 
   damagePlayer(amount: number, element: ElementId, knockback: number, dirX: number, dirZ: number): boolean {
     if (this.player.dead) return false;
-    const weakness = ASSETS[this.player.heroId].weakness;
+    const heroId = this.player.heroId;
+    const weakness = ASSETS[heroId].weakness;
     const effective = enemyElementForWeakness(weakness);
     const mult = weakness !== 'none' && element === effective ? 1.35 : 1;
-    const finalAmount = Math.max(1, Math.round(amount * mult));
+    const incoming = this.hooks.getIncomingDamageScale(heroId);
+    const finalAmount = Math.max(1, Math.round(amount * mult * incoming));
     const len = Math.hypot(dirX, dirZ) || 1;
-    const applied = this.player.takeDamage(finalAmount, knockback, dirX / len, dirZ / len);
+    const nx = dirX / len;
+    const nz = dirZ / len;
+    const defense = this.player.resolveDefense(finalAmount);
+    if (defense.outcome === 'dodged') {
+      this.hooks.onPerfectDodge();
+      this.hooks.onSound('dodge', 0.85);
+      this.vfx.spawnShockwave(this.player.pos, 0x8fe9ff, 2.6, 0.36, 0, 0.3);
+      this.vfx.spawnFlash(this.player.pos, 0x8fe9ff, 0.4, 1.9, 0.24);
+      return false;
+    }
+    if (defense.outcome === 'parry') {
+      this.hooks.onParry(this.player.pos.x, this.player.pos.z);
+      this.hooks.onSound('parry', 0.95);
+      this.hooks.onHitstop(70);
+      this.vfx.spawnShockwave(this.player.pos, 0xffe27a, PARRY_SHOCKWAVE_RADIUS, 0.45, 0, 0.45);
+      this.vfx.spawnShockwave(this.player.pos, 0xffffff, PARRY_SHOCKWAVE_RADIUS * 0.65, 0.4, 0.06, 0.3);
+      this.vfx.spawnFlash(this.player.pos, 0xffe27a, 0.6, 2.8, 0.28, 0.4);
+      this.vfx.spawnGuardShield(this.player.pos, 0xffe27a, 2.1);
+      return false;
+    }
+    const guarded = defense.outcome === 'guarded';
+    const dmg = guarded ? defense.damage : finalAmount;
+    const kb = guarded ? knockback * 0.35 : knockback;
+    const applied = this.player.takeDamage(dmg, kb, nx, nz);
     if (!applied) return false;
     this.player.getChestPosition(_chest);
-    this.hooks.onDamageNumber(_chest, finalAmount, mult > 1, true, mult > 1);
-    this.hooks.onShake(0.5, dirX, dirZ);
-    this.hooks.onSound('hit', 0.8);
-    this.hooks.onPlayerDamaged(finalAmount);
+    this.hooks.onDamageNumber(_chest, dmg, mult > 1, true, mult > 1);
+    this.hooks.onShake(guarded ? 0.22 : 0.5, dirX, dirZ);
+    this.hooks.onSound('hit', guarded ? 0.55 : 0.8);
+    this.hooks.onPlayerDamaged(dmg);
+    if (guarded && heroId === 'avasta') {
+      this.vfx.spawnGuardShield(this.player.pos, 0xffdf70, 2.0);
+    }
     this.vfx.spawnFlash(this.player.pos, 0xff4f6d, 0.4, 1.8, 0.22, 0.9);
     return true;
   }
@@ -833,6 +1040,18 @@ export class CombatSystem {
     const move = this.syntheticMove(p);
     const before = target.alive;
     this.applyDamageToTarget(target, p.damage, p.element, dirX, dirZ, move, 1);
+    const impactPoint = new THREE.Vector3(target.position.x, target.position.y, target.position.z);
+    if (p.kind === 'web') {
+      this.vfx.spawnShockwave(impactPoint, 0xd9b8ff, 2.1, 0.45, 0, 0.3);
+      this.vfx.spawnParticles(impactPoint, 0xd9b8ff, 12, 4.2, 0.55, 0.8);
+    } else if (p.kind === 'venom') {
+      this.vfx.spawnDecal('venom', impactPoint, 1.5);
+      this.vfx.spawnParticles(impactPoint, 0x5cff9a, 12, 4.6, 0.6, 0.8, undefined, 1.2);
+    } else if (p.kind === 'fireball' || p.element === 'fire') {
+      this.vfx.spawnDecal('scorch', impactPoint, Math.max(1.5, p.impactAoe * 0.5));
+    } else if (p.heroId === 'avasta' || p.kind === 'chain') {
+      this.vfx.spawnDecal('gold', impactPoint, 1.5);
+    }
     if (p.impactAoe > 0) {
       for (const other of this.getTargets()) {
         if (!other.alive || other.targetId === target.targetId) continue;
@@ -923,8 +1142,18 @@ export class CombatSystem {
           const moved = _v1.copy(fx.dir);
           const radius = Math.max(1.6, (spec?.radius ?? 1.4) + 0.3);
           if (spec) this.hitCircle(this.player.pos, radius, spec, moved, fx.hitIds);
-          if (spec?.breakPillars) this.city.breakPillarsNear(this.player.pos, 1.7, moved, 7);
-          fx.timer += 0;
+          if (spec?.breakPillars) {
+            this.city.breakPillarsNear(this.player.pos, 1.7, moved, 7);
+            this.city.breakDestructiblesNear(this.player.pos, 2.0, moved, 6);
+          }
+          if (fx.heroId === 'avasta') {
+            fx.tickTimer -= dt;
+            if (fx.tickTimer <= 0) {
+              fx.tickTimer = 0.08;
+              this.vfx.spawnFlash(this.player.pos, spec?.color ?? 0xffdf70, 0.35, 1.4, 0.2);
+              this.vfx.spawnDecal('gold', this.player.pos, 1.2);
+            }
+          }
           if (fx.timer >= fx.duration) fx.active = false;
           break;
         }
@@ -933,16 +1162,45 @@ export class CombatSystem {
           if (fx.tickTimer <= 0 && fx.remaining > 0 && spec) {
             fx.remaining -= 1;
             fx.tickTimer = fx.tickInterval;
-            const center = spec.slot === 'ultimate' && (this.player.heroId === 'kaka' || this.player.heroId === 'naga')
+            const center = spec.slot === 'ultimate' && (fx.heroId === 'kaka' || fx.heroId === 'naga')
               ? this.player.pos
               : fx.origin;
             this.hitCircle(center, spec.radius, spec, fx.dir, null);
             this.vfx.spawnShockwave(center, spec.color, spec.radius, 0.5, 0, 0.35);
             this.vfx.spawnParticles(center, spec.color, 12, 6, 0.5, 0.9);
             this.vfx.addShake(0.3, fx.dir.x, fx.dir.z);
+            if (fx.heroId) {
+              this.vfx.spawnDecal(this.decalKindFor(fx.heroId, spec), center, Math.max(1.3, spec.radius * 0.36));
+            }
+            if (fx.heroId === 'mahi' || (fx.heroId === 'makad_singh' && this.ascended)) {
+              this.vfx.spawnEarthSpikes(center, spec.color, spec.radius * 0.85, 10);
+            }
+            if (fx.heroId === 'bhasma') {
+              this.vfx.spawnParticles(center, 0xffb257, 12, 5, 0.7, 1.2, undefined, 2.0);
+              this.city.breakDestructiblesNear(center, spec.radius, fx.dir, 5);
+            }
+            if (fx.heroId === 'kaka' && spec.slot === 'ultimate') {
+              this.vfx.spawnSonicRing(center, spec.color, fx.dir);
+            }
+            if (fx.heroId === 'naga') {
+              this.vfx.spawnParticles(center, 0x5cff9a, 10, 4, 0.8, spec.radius * 0.4, undefined, 1.4);
+            }
             if (spec.breakPillars || spec.slot === 'ultimate') this.city.breakPillarsNear(center, spec.radius * 0.7, fx.dir, 5.5);
           }
           if (fx.remaining <= 0 && fx.tickTimer <= 0) fx.active = false;
+          break;
+        }
+        case 'poison': {
+          fx.tickTimer -= dt;
+          if (fx.tickTimer <= 0 && fx.remaining > 0 && spec) {
+            fx.remaining -= 1;
+            fx.tickTimer = fx.tickInterval;
+            this.hitCircle(fx.origin, spec.radius, spec, fx.dir, null);
+            this.vfx.spawnShockwave(fx.origin, 0x3fe08a, spec.radius, 0.55, 0, 0.3);
+            this.vfx.spawnParticles(fx.origin, 0x5cff9a, 14, 3.4, 0.95, spec.radius * 0.5, undefined, 1.5);
+            this.vfx.spawnDecal('venom', fx.origin, spec.radius * 0.42);
+          }
+          if (fx.remaining <= 0) fx.active = false;
           break;
         }
         case 'barrage': {
@@ -965,9 +1223,16 @@ export class CombatSystem {
             _v2.set(px, 0, pz);
             this.vfx.spawnShockwave(_v2, spec.color, spec.radius, 0.38, 0, 0.25);
             this.vfx.spawnParticles(_v2, spec.color, 10, 5.5, 0.36, 0.6, undefined, -8);
+            if (fx.heroId) {
+              this.vfx.spawnDecal(this.decalKindFor(fx.heroId, spec), _v2, Math.max(1.2, spec.radius * 0.5));
+            }
+            if (fx.heroId === 'mahi') this.vfx.spawnEarthSpikes(_v2, spec.color, spec.radius * 0.8, 8);
+            if (fx.heroId === 'bhasma') this.vfx.spawnParticles(_v2, 0xffb257, 10, 4, 0.8, 0.6, undefined, 2.2);
+            if (fx.heroId === 'raj' && this.ascended) this.vfx.spawnShockwave(_v2, 0xffe27a, spec.radius * 1.1, 0.35, 0.04, 0.2);
             const hitSet = new Set<number>();
             this.hitCircle(_v2, spec.radius, spec, fx.dir, hitSet);
             if (spec.breakPillars || spec.slot === 'ultimate') this.city.breakPillarsNear(_v2, spec.radius * 0.7, fx.dir, 6);
+            this.city.breakDestructiblesNear(_v2, spec.radius, fx.dir, 5.5);
             this.vfx.addShake(0.2, fx.dir.x, fx.dir.z);
           }
           if (fx.remaining <= 0) fx.active = false;
@@ -979,14 +1244,24 @@ export class CombatSystem {
             fx.remaining -= 1;
             fx.tickTimer = fx.tickInterval;
             const width = spec.radius * 2;
+            if (fx.sweepStep !== 0) {
+              const c = Math.cos(fx.sweepStep);
+              const s = Math.sin(fx.sweepStep);
+              const dx = fx.dir.x * c + fx.dir.z * s;
+              const dz = -fx.dir.x * s + fx.dir.z * c;
+              fx.dir.set(dx, 0, dz).normalize();
+            }
             this.hitLine(fx.origin, fx.dir, spec.range, width, spec, null);
             _v1.copy(fx.origin);
             _v1.y = 0.6;
             this.vfx.spawnBeam(_v1, fx.dir, spec.range, spec.radius, spec.color, 0.4);
             this.vfx.spawnParticles(fx.origin, spec.color, 18, 10, 0.5, 0.5, fx.dir);
+            _v2.copy(fx.origin).addScaledVector(fx.dir, Math.min(spec.range * 0.55, 10));
+            this.vfx.spawnDecal(this.decalKindFor(fx.heroId ?? 'avasta', spec), _v2, Math.max(1.5, spec.radius * 0.9));
             this.vfx.addShake(0.5, fx.dir.x, fx.dir.z);
             this.hooks.onHitstop(spec.hitstopMs);
             if (spec.breakPillars || spec.slot === 'ultimate') this.city.breakPillarsNear(fx.origin, spec.range * 0.5, fx.dir, 5.5);
+            this.city.breakDestructiblesNear(fx.origin, spec.range * 0.45, fx.dir, 5.5);
             if (fx.remaining <= 0) fx.active = false;
           }
           break;
@@ -999,6 +1274,9 @@ export class CombatSystem {
             fx.origin.set(this.player.pos.x, this.player.pos.y, this.player.pos.z);
             this.vfx.spawnSlash(this.player.pos, Math.atan2(fx.dir.x, fx.dir.z), spec.color, spec.range, spec.coneAngle, 0.2);
             this.hitCone(fx.origin, fx.dir, spec.range, spec.coneAngle, spec, fx.hitIds);
+            if (fx.heroId === 'kaka' && this.player.airborne) {
+              this.vfx.spawnShockwave(this.player.pos, spec.color, 1.8, 0.3, 0, 0.25);
+            }
             if (fx.remaining <= 0) fx.active = false;
           }
           break;
@@ -1014,15 +1292,19 @@ export class CombatSystem {
                 this.vfx.spawnShockwave(_v2, spec.color, spec.radius, 0.55, 0, 0.35);
                 this.vfx.spawnShockwave(_v2, 0xffffff, spec.radius * 0.7, 0.5, 0.08, 0.25);
                 this.vfx.spawnParticles(_v2, spec.color, 18, 7.5, 0.5, 1.2);
+                if (fx.heroId === 'mahi' || fx.heroId === 'makad_singh') {
+                  this.vfx.spawnEarthSpikes(_v2, spec.color, spec.radius * 0.9, 10);
+                }
+                if (fx.heroId) this.vfx.spawnDecal(this.decalKindFor(fx.heroId, spec), _v2, Math.max(1.5, spec.radius * 0.45));
                 this.vfx.addShake(0.65, fx.dir.x, fx.dir.z);
                 this.hooks.onHitstop(spec.hitstopMs);
                 if (spec.breakPillars) this.city.breakPillarsNear(_v2, spec.radius, fx.dir, 7);
+                this.city.breakDestructiblesNear(_v2, spec.radius, fx.dir, 7);
                 this.hooks.onSound('explosion', 0.7);
               }
             }
           }
           if (!fx.waitGrounded) {
-            fx.timer += 0;
             if (fx.tickTimer <= 0) {
               fx.tickTimer = 0.2;
               fx.active = false;

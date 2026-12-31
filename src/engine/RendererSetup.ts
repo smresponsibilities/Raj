@@ -3,8 +3,10 @@ import { pass } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { weatherModifiers, type WeatherMode } from '../world/WeatherRules';
 
 export type LightingMode = 'sunset' | 'day' | 'night';
+export type QualityPreset = 'high' | 'medium' | 'mobile';
 
 interface SkyPreset {
   elevation: number;
@@ -59,9 +61,13 @@ export interface RenderContext {
   camera: THREE.PerspectiveCamera;
   pipeline: THREE.RenderPipeline;
   lighting: LightingMode;
+  weather: WeatherMode;
   backendLabel: string;
   isTouch: boolean;
   setLighting(mode: LightingMode): void;
+  setWeather(mode: WeatherMode): void;
+  setBloomBoost(multiplier: number): void;
+  setQuality(preset: QualityPreset): void;
   setShadowFocus(x: number, z: number): void;
   setShadowExtent(halfSize: number, far: number): void;
   setExposure(value: number): void;
@@ -191,16 +197,70 @@ export async function createRenderContext(
   pipeline.needsUpdate = true;
 
   let lighting: LightingMode = options.lighting ?? 'sunset';
+  let weather: WeatherMode = 'clear';
+  let bloomBoost = 1;
   let shadowHalf = options.shadowExtent ?? 26;
   let shadowFar = 110;
   const sunDirection = new THREE.Vector3(0.4, 0.3, 0.6).normalize();
   let focusX = 0;
   let focusZ = 0;
 
-  const applyLighting = (mode: LightingMode): void => {
-    if (mode === lighting && envTarget !== null) return;
+  const effectivePreset = (mode: LightingMode, weatherMode: WeatherMode): SkyPreset => {
+    const base = PRESETS[mode];
+    if (weatherMode === 'clear') return base;
+    const mods = weatherModifiers(weatherMode);
+    if (weatherMode === 'monsoon') {
+      return {
+        ...base,
+        elevation: Math.max(8, base.elevation),
+        rayleigh: Math.max(2.6, base.rayleigh),
+        cloudCoverage: 0.86,
+        cloudDensity: 0.72,
+        sunColor: base.sunColor,
+        sunIntensity: base.sunIntensity * 0.74,
+        hemiSky: 0x7f95b8,
+        hemiGround: 0x2c3440,
+        hemiIntensity: base.hemiIntensity * 0.85,
+        exposure: base.exposure * mods.exposureMul,
+        fogColor: mods.fogColor,
+        fogDensity: Math.max(0.004, base.fogDensity * mods.fogDensityMul),
+        envIntensity: base.envIntensity * 0.72,
+        bloomStrength: base.bloomStrength * mods.bloomBoost,
+      };
+    }
+    return {
+      ...base,
+      elevation: Math.max(6, Math.min(14, base.elevation)),
+      rayleigh: 3.6,
+      mieCoefficient: 0.032,
+      cloudCoverage: 0.64,
+      cloudDensity: 0.6,
+      sunDisc: 1,
+      sunColor: 0xff3b2e,
+      sunIntensity: base.sunIntensity * 0.72,
+      hemiSky: 0x6b1a28,
+      hemiGround: 0x1a0608,
+      hemiIntensity: Math.max(0.68, base.hemiIntensity),
+      exposure: base.exposure * mods.exposureMul,
+      fogColor: mods.fogColor,
+      fogDensity: Math.max(0.005, base.fogDensity * mods.fogDensityMul),
+      envIntensity: base.envIntensity * 0.62,
+      bloomStrength: base.bloomStrength * mods.bloomBoost,
+      bloomRadius: 0.68,
+      bloomThreshold: 0.72,
+    };
+  };
+
+  const applyBloom = (preset: SkyPreset): void => {
+    bloomPass.strength.value = preset.bloomStrength * bloomBoost;
+    bloomPass.radius.value = preset.bloomRadius;
+    bloomPass.threshold.value = preset.bloomThreshold;
+  };
+
+  const applyLighting = (mode: LightingMode, force = false): void => {
+    if (mode === lighting && !force && envTarget !== null) return;
     lighting = mode;
-    const preset = PRESETS[mode];
+    const preset = effectivePreset(mode, weather);
     applySkyPreset(sky, preset, perfLite);
     applySkyPreset(envSky, preset, true);
     envSky.showSunDisc.value = 0;
@@ -215,7 +275,7 @@ export async function createRenderContext(
     const phi = THREE.MathUtils.degToRad(90 - preset.elevation);
     const theta = THREE.MathUtils.degToRad(preset.azimuth);
     sunDirection.setFromSphericalCoords(1, phi, theta);
-    if (mode === 'night') {
+    if (mode === 'night' && weather !== 'eclipse') {
       // Moon key light from above so silhouettes read at night.
       sunDirection.set(0.35, 0.78, 0.52).normalize();
     }
@@ -229,9 +289,7 @@ export async function createRenderContext(
     hemi.intensity = preset.hemiIntensity;
     renderer.toneMappingExposure = preset.exposure;
     scene.fog = new THREE.FogExp2(preset.fogColor, preset.fogDensity);
-    bloomPass.strength.value = preset.bloomStrength;
-    bloomPass.radius.value = preset.bloomRadius;
-    bloomPass.threshold.value = preset.bloomThreshold;
+    applyBloom(preset);
     const cam = sun.shadow.camera;
     cam.near = 1;
     cam.far = shadowFar;
@@ -241,7 +299,7 @@ export async function createRenderContext(
     cam.bottom = -shadowHalf;
     cam.updateProjectionMatrix();
   };
-  applyLighting(lighting);
+  applyLighting(lighting, true);
 
   const backendLabel = resolveBackendLabel(renderer);
 
@@ -253,9 +311,28 @@ export async function createRenderContext(
     get lighting() {
       return lighting;
     },
+    get weather() {
+      return weather;
+    },
     backendLabel,
     isTouch,
-    setLighting: applyLighting,
+    setLighting(mode: LightingMode) {
+      applyLighting(mode);
+    },
+    setWeather(mode: WeatherMode) {
+      if (mode === weather) return;
+      weather = mode;
+      applyLighting(lighting, true);
+    },
+    setBloomBoost(multiplier: number) {
+      bloomBoost = Math.max(0.25, Math.min(4, multiplier));
+      const preset = effectivePreset(lighting, weather);
+      applyBloom(preset);
+    },
+    setQuality(preset: QualityPreset) {
+      const cap = preset === 'high' ? (isTouch ? 1.5 : 2) : preset === 'medium' ? 1.25 : 1;
+      renderer.setPixelRatio(Math.min(pixelRatioCap(isTouch), cap));
+    },
     setShadowFocus(x: number, z: number) {
       focusX = x;
       focusZ = z;

@@ -1,3 +1,5 @@
+import { cascadeDelay, foleyIntensityGain, layersFor, type FoleyLayer } from './FoleySpecs';
+
 export type SoundName =
   | 'swing'
   | 'hit'
@@ -16,52 +18,47 @@ export type SoundName =
   | 'ui'
   | 'belt'
   | 'stun'
-  | 'deny';
+  | 'deny'
+  | 'parry'
+  | 'dodge'
+  | 'energy'
+  | 'glitch'
+  | 'quest'
+  | 'snapshot'
+  | 'lightning';
 
-interface ToneSpec {
-  type: OscillatorType;
-  freqStart: number;
-  freqEnd: number;
-  duration: number;
-  gain: number;
-  noise?: number;
-  filter?: number;
+export type FoleyLoopKind = 'fire' | 'wind' | 'drums' | 'rain';
+
+interface LoopRuntime {
+  gain: GainNode;
+  sources: AudioBufferSourceNode[];
+  oscillators: OscillatorNode[];
+  intervalId: number | null;
+  intensity: number;
+  kind: FoleyLoopKind;
 }
 
-const SOUND_SPECS: Record<SoundName, ToneSpec> = {
-  swing: { type: 'triangle', freqStart: 420, freqEnd: 160, duration: 0.14, gain: 0.18, noise: 0.16, filter: 1800 },
-  hit: { type: 'square', freqStart: 190, freqEnd: 70, duration: 0.12, gain: 0.22, noise: 0.2, filter: 1200 },
-  heavy: { type: 'sawtooth', freqStart: 140, freqEnd: 45, duration: 0.26, gain: 0.3, noise: 0.28, filter: 900 },
-  shoot: { type: 'sine', freqStart: 880, freqEnd: 320, duration: 0.16, gain: 0.16, noise: 0.05, filter: 3200 },
-  explosion: { type: 'sawtooth', freqStart: 95, freqEnd: 34, duration: 0.45, gain: 0.34, noise: 0.34, filter: 700 },
-  jump: { type: 'sine', freqStart: 320, freqEnd: 640, duration: 0.16, gain: 0.16 },
-  land: { type: 'sine', freqStart: 140, freqEnd: 60, duration: 0.14, gain: 0.2, noise: 0.14, filter: 600 },
-  dash: { type: 'sawtooth', freqStart: 520, freqEnd: 900, duration: 0.18, gain: 0.16, noise: 0.18, filter: 2400 },
-  transform: { type: 'triangle', freqStart: 260, freqEnd: 1040, duration: 0.42, gain: 0.24, noise: 0.08, filter: 2600 },
-  ultimate: { type: 'sawtooth', freqStart: 180, freqEnd: 860, duration: 0.55, gain: 0.28, noise: 0.12, filter: 1800 },
-  special: { type: 'triangle', freqStart: 420, freqEnd: 880, duration: 0.28, gain: 0.2, noise: 0.08, filter: 2200 },
-  roar: { type: 'sawtooth', freqStart: 84, freqEnd: 52, duration: 0.95, gain: 0.36, noise: 0.42, filter: 520 },
-  defeat: { type: 'triangle', freqStart: 420, freqEnd: 120, duration: 0.5, gain: 0.22 },
-  victory: { type: 'sine', freqStart: 520, freqEnd: 1040, duration: 0.9, gain: 0.24 },
-  ui: { type: 'sine', freqStart: 660, freqEnd: 880, duration: 0.07, gain: 0.12 },
-  belt: { type: 'triangle', freqStart: 500, freqEnd: 760, duration: 0.2, gain: 0.16, noise: 0.06, filter: 2400 },
-  stun: { type: 'sine', freqStart: 760, freqEnd: 380, duration: 0.3, gain: 0.16 },
-  deny: { type: 'square', freqStart: 160, freqEnd: 120, duration: 0.1, gain: 0.12 },
-};
-
 /**
- * Procedural Web Audio engine: every SFX is synthesized from oscillators and a
- * cached noise buffer (zero audio files). The context is created lazily on the
- * first user gesture so mobile autoplay policies are respected.
+ * Layered procedural foley engine: every SFX stacks sub-bass thumps, filtered
+ * noise cracks, metallic resonances and chord/timpani stacks from FOLEY_SPECS.
+ * Also owns persistent ambient beds (Bhasma fire, Kaka wind, combat drums,
+ * monsoon rain) and the mode ambience drone. Zero audio files.
  */
 export class AudioEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private ambience: { oscA: OscillatorNode; oscB: OscillatorNode; gain: GainNode } | null = null;
+  private readonly loops = new Map<FoleyLoopKind, LoopRuntime>();
   private muted = false;
   private unlocked = false;
   private volume = 0.55;
+  private static readonly LOOP_SPECS: Record<FoleyLoopKind, { type: BiquadFilterType; freq: number; q: number }> = {
+    fire: { type: 'bandpass', freq: 520, q: 0.6 },
+    wind: { type: 'bandpass', freq: 1100, q: 0.5 },
+    drums: { type: 'lowpass', freq: 320, q: 0.8 },
+    rain: { type: 'highpass', freq: 2400, q: 0.4 },
+  };
 
   get isUnlocked(): boolean {
     return this.unlocked;
@@ -79,7 +76,7 @@ export class AudioEngine {
       master.gain.value = this.muted ? 0 : this.volume;
       master.connect(ctx.destination);
       this.master = master;
-      const length = Math.floor(ctx.sampleRate * 1.2);
+      const length = Math.floor(ctx.sampleRate * 2);
       const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
       const data = buffer.getChannelData(0);
       let seed = 1234567;
@@ -100,7 +97,7 @@ export class AudioEngine {
     if (!this.ctx || !this.master || this.ambience) return;
     const ctx = this.ctx;
     const gain = ctx.createGain();
-    gain.gain.value = 0.045;
+    gain.gain.value = 0.04;
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
     filter.frequency.value = 320;
@@ -126,7 +123,7 @@ export class AudioEngine {
     const freqB = mode === 'boss' ? 73.4 : mode === 'training' ? 98 : 82.4;
     this.ambience.oscA.frequency.setTargetAtTime(freqA, now, 0.4);
     this.ambience.oscB.frequency.setTargetAtTime(freqB, now, 0.4);
-    this.ambience.gain.gain.setTargetAtTime(mode === 'boss' ? 0.07 : 0.04, now, 0.4);
+    this.ambience.gain.gain.setTargetAtTime(mode === 'boss' ? 0.065 : 0.038, now, 0.4);
   }
 
   setMuted(muted: boolean): void {
@@ -143,48 +140,215 @@ export class AudioEngine {
     return this.muted;
   }
 
+  /** Plays a layered foley SFX. Unknown names fall back to the UI tick. */
   play(name: SoundName | string, intensity = 1): void {
     if (!this.ctx || !this.master || !this.noiseBuffer || this.muted) return;
-    const spec = SOUND_SPECS[(name as SoundName) in SOUND_SPECS ? (name as SoundName) : 'ui'];
     const ctx = this.ctx;
-    const now = ctx.currentTime;
-    const dur = spec.duration;
-    const gainValue = Math.max(0.0001, spec.gain * Math.max(0.15, Math.min(1.4, intensity)));
+    const start = ctx.currentTime + 0.001;
+    const layers = layersFor(name);
+    for (let i = 0; i < layers.length; i++) {
+      const layer = layers[i];
+      const at = start + cascadeDelay(i);
+      const gainValue = foleyIntensityGain(layer.gain, intensity);
+      if (layer.type === 'tone') this.playToneLayer(ctx, this.master, layer, gainValue, at);
+      else if (layer.type === 'noise') this.playNoiseLayer(ctx, this.master, layer, gainValue, at);
+      else if (layer.type === 'chord') this.playChordLayer(ctx, this.master, layer, gainValue, at);
+      else this.playTimpaniLayer(ctx, this.master, layer, gainValue, at);
+    }
+  }
 
+  private playToneLayer(ctx: AudioContext, dest: AudioNode, layer: FoleyLayer, gainValue: number, at: number): void {
     const osc = ctx.createOscillator();
-    osc.type = spec.type;
-    osc.frequency.setValueAtTime(spec.freqStart, now);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(24, spec.freqEnd), now + dur);
+    osc.type = layer.wave ?? 'sine';
+    osc.frequency.setValueAtTime(Math.max(20, layer.freqStart), at);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, layer.freqEnd), at + layer.duration);
     const env = ctx.createGain();
-    env.gain.setValueAtTime(0.0001, now);
-    env.gain.exponentialRampToValueAtTime(gainValue, now + 0.012);
-    env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.exponentialRampToValueAtTime(gainValue, at + Math.max(0.002, layer.attack));
+    env.gain.exponentialRampToValueAtTime(0.0001, at + layer.duration);
     const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = spec.filter ?? 2600;
+    filter.type = layer.filterType ?? 'lowpass';
+    filter.frequency.value = layer.filterFreq;
+    if (layer.filterQ !== undefined) filter.Q.value = layer.filterQ;
     osc.connect(filter);
     filter.connect(env);
-    env.connect(this.master);
-    osc.start(now);
-    osc.stop(now + dur + 0.03);
+    env.connect(dest);
+    osc.start(at);
+    osc.stop(at + layer.duration + 0.05);
+  }
 
-    const noiseAmt = spec.noise ?? 0;
-    if (noiseAmt > 0.001) {
+  private playNoiseLayer(ctx: AudioContext, dest: AudioNode, layer: FoleyLayer, gainValue: number, at: number): void {
+    if (!this.noiseBuffer) return;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    src.loop = layer.duration > 1.4;
+    const offset = Math.max(0, (at * 0.37) % Math.max(0.1, this.noiseBuffer.duration - layer.duration - 0.05));
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.exponentialRampToValueAtTime(gainValue, at + Math.max(0.002, layer.attack));
+    env.gain.exponentialRampToValueAtTime(0.0001, at + layer.duration);
+    const filter = ctx.createBiquadFilter();
+    filter.type = layer.filterType ?? 'bandpass';
+    filter.frequency.value = layer.filterFreq;
+    filter.Q.value = layer.filterQ ?? 0.8;
+    src.connect(filter);
+    filter.connect(env);
+    env.connect(dest);
+    src.start(at, offset);
+    src.stop(at + layer.duration + 0.06);
+  }
+
+  private playChordLayer(ctx: AudioContext, dest: AudioNode, layer: FoleyLayer, gainValue: number, at: number): void {
+    const ratios = layer.ratios ?? [1, 1.5, 2];
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.exponentialRampToValueAtTime(gainValue, at + Math.max(0.01, layer.attack));
+    env.gain.exponentialRampToValueAtTime(0.0001, at + layer.duration);
+    const filter = ctx.createBiquadFilter();
+    filter.type = layer.filterType ?? 'lowpass';
+    filter.frequency.value = layer.filterFreq;
+    filter.connect(env);
+    env.connect(dest);
+    const perVoice = 1 / Math.sqrt(ratios.length);
+    for (const ratio of ratios) {
+      const osc = ctx.createOscillator();
+      osc.type = layer.wave ?? 'sawtooth';
+      osc.frequency.setValueAtTime(Math.max(20, layer.freqStart * ratio), at);
+      const voiceGain = ctx.createGain();
+      voiceGain.gain.value = perVoice;
+      osc.connect(voiceGain);
+      voiceGain.connect(filter);
+      osc.start(at);
+      osc.stop(at + layer.duration + 0.08);
+    }
+  }
+
+  private playTimpaniLayer(ctx: AudioContext, dest: AudioNode, layer: FoleyLayer, gainValue: number, at: number): void {
+    const osc = ctx.createOscillator();
+    osc.type = layer.wave ?? 'sine';
+    osc.frequency.setValueAtTime(Math.max(24, layer.freqStart), at);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(18, layer.freqEnd), at + layer.duration);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.exponentialRampToValueAtTime(gainValue, at + Math.max(0.002, layer.attack));
+    env.gain.exponentialRampToValueAtTime(0.0001, at + layer.duration);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = layer.filterFreq;
+    osc.connect(filter);
+    filter.connect(env);
+    env.connect(dest);
+    osc.start(at);
+    osc.stop(at + layer.duration + 0.08);
+    if (this.noiseBuffer) {
+      const thump = ctx.createBufferSource();
+      thump.buffer = this.noiseBuffer;
+      const thumpGain = ctx.createGain();
+      thumpGain.gain.setValueAtTime(gainValue * 0.35, at);
+      thumpGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.06);
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 240;
+      thump.connect(lp);
+      lp.connect(thumpGain);
+      thumpGain.connect(dest);
+      thump.start(at);
+      thump.stop(at + 0.1);
+    }
+  }
+
+  /** Starts or updates a persistent foley loop bed (fire, wind, drums, rain). */
+  setLoop(kind: FoleyLoopKind, intensity: number): void {
+    const clamped = Math.max(0, Math.min(1.5, intensity));
+    if (!this.ctx || !this.master || !this.noiseBuffer) return;
+    const ctx = this.ctx;
+    let loop = this.loops.get(kind);
+    if (!loop) {
+      if (clamped <= 0.001) return;
+      loop = this.createLoop(kind);
+      this.loops.set(kind, loop);
+    }
+    const activeLoop = loop;
+    activeLoop.intensity = clamped;
+    const now = ctx.currentTime;
+    const target = kind === 'drums' ? clamped * 0.16 : clamped * 0.22;
+    activeLoop.gain.gain.setTargetAtTime(target, now, 0.12);
+    if (kind === 'drums' && activeLoop.intervalId === null && clamped > 0.05) {
+      activeLoop.intervalId = window.setInterval(() => this.playDrumHit(activeLoop.intensity * 0.5), 340);
+    }
+    if (clamped <= 0.001 && activeLoop.intervalId !== null) {
+      window.clearInterval(activeLoop.intervalId);
+      activeLoop.intervalId = null;
+    }
+  }
+
+  private createLoop(kind: FoleyLoopKind): LoopRuntime {
+    const ctx = this.ctx as AudioContext;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.0001;
+    gain.connect(this.master as GainNode);
+    const sources: AudioBufferSourceNode[] = [];
+    const oscillators: OscillatorNode[] = [];
+    if (kind !== 'drums' && this.noiseBuffer) {
+      const spec = AudioEngine.LOOP_SPECS[kind];
       const src = ctx.createBufferSource();
       src.buffer = this.noiseBuffer;
-      const noiseGain = ctx.createGain();
-      noiseGain.gain.setValueAtTime(gainValue * noiseAmt, now);
-      noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.9);
-      const noiseFilter = ctx.createBiquadFilter();
-      noiseFilter.type = 'bandpass';
-      noiseFilter.frequency.value = spec.filter ?? 1400;
-      noiseFilter.Q.value = 0.8;
-      src.connect(noiseFilter);
-      noiseFilter.connect(noiseGain);
-      noiseGain.connect(this.master);
-      src.start(now);
-      src.stop(now + dur + 0.05);
+      src.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = spec.type;
+      filter.frequency.value = spec.freq;
+      filter.Q.value = spec.q;
+      if (kind === 'wind') {
+        const lfo = ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.value = 0.31;
+        const lfoGain = ctx.createGain();
+        lfoGain.gain.value = 420;
+        lfo.connect(lfoGain);
+        lfoGain.connect(filter.frequency);
+        lfo.start();
+        oscillators.push(lfo);
+      }
+      src.connect(filter);
+      filter.connect(gain);
+      src.start();
+      sources.push(src);
     }
+    return { gain, sources, oscillators, intervalId: null, intensity: 0, kind };
+  }
+
+  private playDrumHit(intensity: number): void {
+    if (!this.ctx || !this.master || this.muted || intensity <= 0.01) return;
+    const at = this.ctx.currentTime;
+    const layer: FoleyLayer = {
+      type: 'timpani',
+      wave: 'sine',
+      freqStart: 74,
+      freqEnd: 32,
+      duration: 0.32,
+      gain: 0.24,
+      attack: 0.003,
+      filterFreq: 300,
+    };
+    this.playTimpaniLayer(this.ctx, this.master, layer, foleyIntensityGain(0.24, intensity), at);
+  }
+
+  stopLoop(kind: FoleyLoopKind): void {
+    const loop = this.loops.get(kind);
+    if (!loop) return;
+    if (loop.intervalId !== null) window.clearInterval(loop.intervalId);
+    try {
+      for (const src of loop.sources) src.stop();
+      for (const osc of loop.oscillators) osc.stop();
+    } catch (err) {
+      console.warn('[AudioEngine] loop stop failed', err);
+    }
+    loop.gain.disconnect();
+    this.loops.delete(kind);
+  }
+
+  stopAllLoops(): void {
+    for (const kind of Array.from(this.loops.keys())) this.stopLoop(kind);
   }
 
   playChord(names: SoundName[], spacing = 0.09): void {
@@ -194,6 +358,7 @@ export class AudioEngine {
   }
 
   dispose(): void {
+    this.stopAllLoops();
     if (this.ambience) {
       try {
         this.ambience.oscA.stop();

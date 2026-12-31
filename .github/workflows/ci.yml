@@ -18,7 +18,7 @@ jobs:
   verify:
     name: Manifest drift, tsc, build, Vitest and Playwright
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 120
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -55,6 +55,30 @@ jobs:
       - name: Playwright E2E (viewer, game, mobile, VRAM gate)
         shell: bash
         run: npm run test:e2e
+
+      - name: Playwright visual audit (desktop + mobile, generates audit-dist/)
+        shell: bash
+        env:
+          CI: '1'
+        run: npm run test:audit
+
+      - name: Build visual audit gallery page
+        if: always()
+        shell: bash
+        run: node scripts/build-audit-page.mjs --out audit-dist --reports audit-dist/reports --sheets artifacts/asset-sheets
+
+      - name: Upload visual audit gallery
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raj-visual-audit-ci
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            audit-dist/index.html
+            audit-dist/audit-report.json
+            audit-dist/reports/**
+            audit-dist/shots/**
 
       - name: Upload Playwright evidence
         if: always()

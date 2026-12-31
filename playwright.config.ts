@@ -22,12 +22,18 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop-chromium',
-      testMatch: ['**/viewer.spec.ts', '**/game-modes.spec.ts', '**/game-heroes.spec.ts', '**/game-mobile.spec.ts'],
+      testMatch: [
+        '**/viewer.spec.ts',
+        '**/game-modes.spec.ts',
+        '**/game-heroes.spec.ts',
+        '**/game-mobile.spec.ts',
+        '**/v2-features.spec.ts',
+      ],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
     },
     {
       name: 'mobile-chromium',
-      testMatch: ['**/viewer.spec.ts', '**/game-modes.spec.ts', '**/game-mobile.spec.ts'],
+      testMatch: ['**/viewer.spec.ts', '**/game-modes.spec.ts', '**/game-mobile.spec.ts', '**/v2-mobile.spec.ts'],
       use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
     },
   ],

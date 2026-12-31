@@ -17,7 +17,7 @@ const DUMMY_HP = 620;
 const STRIKE_RADIUS = 2.7;
 const STRIKE_DAMAGE = 12;
 
-type EnemyState = 'inactive' | 'patrol' | 'chase' | 'telegraph' | 'strike' | 'recover' | 'stagger' | 'dead' | 'dummy';
+type EnemyState = 'inactive' | 'idle' | 'patrol' | 'chase' | 'telegraph' | 'strike' | 'recover' | 'stagger' | 'dead' | 'dummy';
 
 export interface EnemyHooks {
   onSound(name: string, intensity?: number): void;
@@ -52,9 +52,17 @@ class EnemyRuntime implements Damageable {
   deadTimer = 0;
   readonly knockVel = new THREE.Vector3();
   lodLevel = 0;
+  controlled = false;
+  controlledTimer = 0;
+  airborneVelY = 0;
+  mindAura: THREE.Mesh | null = null;
 
   constructor(id: number) {
     this.targetId = id;
+  }
+
+  get airborne(): boolean {
+    return this.pos.y > 0.3;
   }
 
   get position(): THREE.Vector3 {
@@ -69,10 +77,33 @@ class EnemyRuntime implements Damageable {
     return ENEMY_HEIGHT;
   }
 
+  applyMindControl(seconds: number): boolean {
+    if (!this.active || !this.alive || this.dummy) return false;
+    if (this.controlled) return false;
+    if (seconds <= 0) return false;
+    this.controlled = true;
+    this.controlledTimer = seconds;
+    this.stunTimer = 0;
+    this.staggerTimer = 0;
+    this.state = 'patrol';
+    this.timer = 0;
+    if (this.mindAura) this.mindAura.visible = true;
+    return true;
+  }
+
   takeDamage(
     amount: number,
     _element: ElementId,
-    opts: { knockbackX: number; knockbackZ: number; stun: number; crit: boolean; heavy: boolean },
+    opts: {
+      knockbackX: number;
+      knockbackZ: number;
+      stun: number;
+      crit: boolean;
+      heavy: boolean;
+      launchY?: number;
+      burnDps?: number;
+      burnDuration?: number;
+    },
   ): { applied: number; killed: boolean } {
     if (!this.active || !this.alive) return { applied: 0, killed: false };
     this.hp = Math.max(0, this.hp - amount);
@@ -80,6 +111,14 @@ class EnemyRuntime implements Damageable {
     this.staggerTimer = Math.max(this.staggerTimer, opts.heavy ? 0.42 : 0.26);
     this.knockVel.x += opts.knockbackX * 0.9;
     this.knockVel.z += opts.knockbackZ * 0.9;
+    if (opts.launchY && opts.launchY > 0) {
+      this.airborneVelY = Math.max(this.airborneVelY, opts.launchY);
+      this.pos.y = Math.max(this.pos.y, 0.06);
+    }
+    if (opts.burnDps && opts.burnDps > 0 && opts.burnDuration && opts.burnDuration > 0) {
+      this.dotDps = Math.max(this.dotDps, opts.burnDps);
+      this.dotTimer = Math.max(this.dotTimer, opts.burnDuration);
+    }
     if (this.state === 'telegraph') {
       this.timer = Math.max(this.timer, 0.25);
     }
@@ -97,6 +136,9 @@ class EnemyRuntime implements Damageable {
       this.alive = false;
       this.state = 'dead';
       this.deadTimer = 0;
+      this.controlled = false;
+      this.controlledTimer = 0;
+      if (this.mindAura) this.mindAura.visible = false;
       if (this.rig) this.rig.play('Defeat', 0.12, true, 1, 1.1);
       return { applied: amount, killed: true };
     }
@@ -152,6 +194,17 @@ export class EnemyManager {
   async init(): Promise<void> {
     if (this.initialized) return;
     this.initialized = true;
+    const auraGeo = this.assets.trackGenerated(new THREE.SphereGeometry(0.85, 10, 8));
+    const auraMat = this.assets.trackGenerated(
+      new THREE.MeshBasicMaterial({
+        color: 0x36f0d0,
+        transparent: true,
+        opacity: 0.34,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
     for (const enemy of this.all) {
       const instance = await this.assets.instantiateCharacterClone('demon_scout');
       const rig = new AnimationRig(instance);
@@ -160,8 +213,62 @@ export class EnemyManager {
       enemy.instance = instance;
       enemy.rig = rig;
       enemy.root = instance.root;
+      const aura = new THREE.Mesh(auraGeo, auraMat);
+      aura.name = 'mind_control_aura';
+      aura.position.y = 0.96;
+      aura.scale.set(0.82, 1.12, 0.82);
+      aura.visible = false;
+      aura.frustumCulled = false;
+      instance.root.add(aura);
+      enemy.mindAura = aura;
     }
     await this.loadLodGeometries();
+  }
+
+  private nearestHostileScout(self: EnemyRuntime): EnemyRuntime | null {
+    let best: EnemyRuntime | null = null;
+    let bestDist = Infinity;
+    for (const other of this.enemies) {
+      if (other === self || !other.active || !other.alive || other.controlled) continue;
+      const d = Math.hypot(other.pos.x - self.pos.x, other.pos.z - self.pos.z);
+      if (d < bestDist) {
+        bestDist = d;
+        best = other;
+      }
+    }
+    return best;
+  }
+
+  /** Applies a lingering DoT (Makad Singh radiation aura, poison, etc.). */
+  applyDotNear(x: number, z: number, radius: number, dps: number, duration: number): number {
+    let affected = 0;
+    for (const enemy of this.enemies) {
+      if (!enemy.active || !enemy.alive) continue;
+      if (Math.hypot(enemy.pos.x - x, enemy.pos.z - z) > radius + ENEMY_RADIUS) continue;
+      enemy.dotDps = Math.max(enemy.dotDps, dps);
+      enemy.dotTimer = Math.max(enemy.dotTimer, duration);
+      affected += 1;
+    }
+    return affected;
+  }
+
+  /** Staggers nearby scouts (perfect parry shockwave, boss slams, etc.). */
+  staggerNear(x: number, z: number, radius: number, stun: number): number {
+    let affected = 0;
+    for (const enemy of this.enemies) {
+      if (!enemy.active || !enemy.alive) continue;
+      if (Math.hypot(enemy.pos.x - x, enemy.pos.z - z) > radius + ENEMY_RADIUS) continue;
+      enemy.stunTimer = Math.max(enemy.stunTimer, stun);
+      enemy.staggerTimer = Math.max(enemy.staggerTimer, 0.5);
+      affected += 1;
+    }
+    return affected;
+  }
+
+  get controlledCount(): number {
+    let n = 0;
+    for (const enemy of this.enemies) if (enemy.active && enemy.alive && enemy.controlled) n += 1;
+    return n;
   }
 
   private async loadLodGeometries(): Promise<void> {
@@ -228,6 +335,10 @@ export class EnemyManager {
     enemy.dotTimer = 0;
     enemy.dotDps = 0;
     enemy.deadTimer = 0;
+    enemy.controlled = false;
+    enemy.controlledTimer = 0;
+    enemy.airborneVelY = 0;
+    if (enemy.mindAura) enemy.mindAura.visible = false;
     enemy.knockVel.set(0, 0, 0);
     enemy.pos.set(x, 0, z);
     enemy.prevPos.set(x, 0, z);
@@ -266,6 +377,7 @@ export class EnemyManager {
     d.stunTimer = 0;
     d.timer = 0;
     d.knockVel.set(0, 0, 0);
+    d.airborneVelY = 0;
     d.pos.set(x, 0, z);
     d.prevPos.set(x, 0, z);
     d.yaw = Math.PI;
@@ -282,6 +394,10 @@ export class EnemyManager {
       enemy.active = false;
       enemy.alive = false;
       enemy.state = 'inactive';
+      enemy.controlled = false;
+      enemy.controlledTimer = 0;
+      enemy.airborneVelY = 0;
+      if (enemy.mindAura) enemy.mindAura.visible = false;
       if (enemy.root) enemy.root.visible = false;
       if (enemy.rig) enemy.rig.stopAll();
     }
@@ -289,6 +405,9 @@ export class EnemyManager {
       this.dummy.active = false;
       this.dummy.alive = false;
       this.dummy.state = 'inactive';
+      this.dummy.controlled = false;
+      this.dummy.controlledTimer = 0;
+      this.dummy.airborneVelY = 0;
       if (this.dummy.root) this.dummy.root.visible = false;
       if (this.dummy.rig) this.dummy.rig.stopAll();
     }
@@ -353,10 +472,31 @@ export class EnemyManager {
 
     if (!enemy.alive) return;
 
+    // Air juggling: launched scouts hang in the air and fall back under gravity.
+    if (enemy.pos.y > 0 || enemy.airborneVelY !== 0) {
+      enemy.pos.y += enemy.airborneVelY * dt;
+      enemy.airborneVelY -= 22 * dt;
+      if (enemy.pos.y <= 0) {
+        enemy.pos.y = 0;
+        enemy.airborneVelY = 0;
+      }
+    }
+
     if (enemy.dotTimer > 0) {
       enemy.dotTimer -= dt;
       const tick = enemy.dotDps * dt;
       enemy.hp = Math.max(1, enemy.hp - tick);
+    }
+
+    // Mind-control expiry (Mayur HypnoDance).
+    if (enemy.controlled) {
+      enemy.controlledTimer -= dt;
+      if (enemy.controlledTimer <= 0) {
+        enemy.controlled = false;
+        enemy.controlledTimer = 0;
+        enemy.state = 'chase';
+        if (enemy.mindAura) enemy.mindAura.visible = false;
+      }
     }
 
     const dx = playerPos.x - enemy.pos.x;
@@ -368,7 +508,7 @@ export class EnemyManager {
     if (enemy.dummy) {
       enemy.yaw = dampAngle(enemy.yaw, Math.atan2(dirX, dirZ), 4, dt);
       enemy.rig.update(dt);
-      enemy.root.position.set(enemy.pos.x, 0, enemy.pos.z);
+      enemy.root.position.set(enemy.pos.x, enemy.pos.y, enemy.pos.z);
       return;
     }
 
@@ -377,7 +517,7 @@ export class EnemyManager {
       enemy.knockVel.multiplyScalar(Math.max(0, 1 - 5 * dt));
       enemy.pos.addScaledVector(enemy.knockVel, dt);
       enemy.rig.update(dt);
-      enemy.root.position.set(enemy.pos.x, 0, enemy.pos.z);
+      enemy.root.position.set(enemy.pos.x, enemy.pos.y, enemy.pos.z);
       return;
     }
 
@@ -386,6 +526,19 @@ export class EnemyManager {
       enemy.pos.x += enemy.knockVel.x * dt;
       enemy.pos.z += enemy.knockVel.z * dt;
       enemy.knockVel.multiplyScalar(Math.max(0, 1 - 6.5 * dt));
+      enemy.rig.update(dt);
+      this.keepInArena(enemy);
+      this.applyTransform(enemy);
+      return;
+    }
+
+    if (enemy.controlled) {
+      const hostile = this.nearestHostileScout(enemy);
+      if (hostile) {
+        this.updateControlled(enemy, dt, hostile);
+        return;
+      }
+      // No hostile scout left: hold position under mind control.
       enemy.rig.update(dt);
       this.keepInArena(enemy);
       this.applyTransform(enemy);
@@ -466,6 +619,52 @@ export class EnemyManager {
     this.applyTransform(enemy);
   }
 
+  /** Mind-controlled scout AI: hunts and strikes other demon scouts. */
+  private updateControlled(enemy: EnemyRuntime, dt: number, hostile: EnemyRuntime): void {
+    if (!enemy.rig) return;
+    const dx = hostile.pos.x - enemy.pos.x;
+    const dz = hostile.pos.z - enemy.pos.z;
+    const dist = Math.hypot(dx, dz) || 0.01;
+    const dirX = dx / dist;
+    const dirZ = dz / dist;
+    enemy.yaw = dampAngle(enemy.yaw, Math.atan2(dirX, dirZ), 9, dt);
+    if (enemy.state === 'telegraph') {
+      enemy.timer -= dt;
+      if (enemy.timer <= 0) {
+        enemy.state = 'recover';
+        enemy.timer = 0.5;
+        this.vfx.spawnShockwave(enemy.pos, 0x36f0d0, 2.3, 0.35, 0, 0.3);
+        this.vfx.spawnParticles(enemy.pos, 0x36f0d0, 10, 5, 0.4, 0.8);
+        hostile.takeDamage(24, 'shadow', {
+          knockbackX: dirX * 6,
+          knockbackZ: dirZ * 6,
+          stun: 0.6,
+          crit: false,
+          heavy: false,
+        });
+        this.vfx.spawnImpact(new THREE.Vector3(hostile.pos.x, hostile.pos.y, hostile.pos.z), 0x36f0d0, false);
+        this.hooks.onSound('hit', 0.6);
+      }
+    } else if (enemy.state === 'recover') {
+      enemy.timer -= dt;
+      if (enemy.timer <= 0) enemy.state = 'idle';
+      enemy.rig.play('Idle', 0.2);
+    } else if (dist > 2.1) {
+      enemy.state = 'chase';
+      enemy.pos.x += dirX * 5.2 * dt;
+      enemy.pos.z += dirZ * 5.2 * dt;
+      enemy.rig.play('Run', 0.2, false, 1.15);
+    } else {
+      enemy.state = 'telegraph';
+      enemy.timer = 0.5;
+      enemy.rig.play('Attack1', 0.1, true, 1, 0.5);
+      this.vfx.spawnTelegraph(enemy.pos, 2.4, 0.5, 0x36f0d0);
+    }
+    enemy.rig.update(dt);
+    this.keepInArena(enemy);
+    this.applyTransform(enemy);
+  }
+
   private keepInArena(enemy: EnemyRuntime): void {
     const maxR = this.city.arenaRadius - 1.2;
     const r = Math.hypot(enemy.pos.x, enemy.pos.z);
@@ -501,8 +700,8 @@ export class EnemyManager {
     void camera;
   }
 
-  getStates(): { id: number; state: string; hp: number; alive: boolean; x: number; z: number }[] {
-    const out: { id: number; state: string; hp: number; alive: boolean; x: number; z: number }[] = [];
+  getStates(): { id: number; state: string; hp: number; alive: boolean; x: number; z: number; controlled: boolean; airborne: boolean }[] {
+    const out: { id: number; state: string; hp: number; alive: boolean; x: number; z: number; controlled: boolean; airborne: boolean }[] = [];
     for (const enemy of this.all) {
       if (!enemy.active) continue;
       out.push({
@@ -512,6 +711,8 @@ export class EnemyManager {
         alive: enemy.alive,
         x: Number(enemy.pos.x.toFixed(2)),
         z: Number(enemy.pos.z.toFixed(2)),
+        controlled: enemy.controlled,
+        airborne: enemy.pos.y > 0.3,
       });
     }
     return out;

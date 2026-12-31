@@ -17,7 +17,12 @@ export type GameAction =
   | 'menu'
   | 'pause'
   | 'confirm'
-  | 'lighting';
+  | 'lighting'
+  | 'lockOn'
+  | 'dodge'
+  | 'guard'
+  | 'ascend'
+  | 'photo';
 
 const KEY_TO_ACTION: Record<string, GameAction> = {
   KeyW: 'forward',
@@ -34,7 +39,7 @@ const KEY_TO_ACTION: Record<string, GameAction> = {
   KeyE: 'dash',
   KeyJ: 'attack1',
   KeyK: 'attack2',
-  KeyF: 'special',
+  KeyC: 'special',
   KeyR: 'ultimate',
   KeyQ: 'belt',
   Tab: 'belt',
@@ -42,14 +47,19 @@ const KEY_TO_ACTION: Record<string, GameAction> = {
   KeyG: 'traversal',
   KeyT: 'masterControl',
   KeyM: 'menu',
-  KeyP: 'pause',
+  KeyP: 'photo',
   Escape: 'pause',
   Enter: 'confirm',
   KeyL: 'lighting',
+  KeyF: 'lockOn',
+  ControlLeft: 'dodge',
+  ControlRight: 'dodge',
+  KeyX: 'guard',
+  KeyU: 'ascend',
 };
 
 const PREVENT_DEFAULT_KEYS = new Set([
-  'Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyQ', 'KeyE', 'KeyF', 'KeyR',
+  'Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyQ', 'KeyE', 'KeyF', 'KeyR', 'KeyC', 'KeyU', 'KeyX',
 ]);
 
 export interface InputSnapshot {

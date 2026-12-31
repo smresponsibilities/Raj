@@ -63,6 +63,37 @@ Verified CI evidence: final web CI run `52926010172` (job `163857173766`, commit
 - [x] S6-T2 `PASS` | Add automated `--generate-lods` pass in `tools/blender/` + `assets-blender.yml` for `city_blocks`, `city_props`, `temple_spire`, `demon_scout`, wired to `THREE.LOD` in `MysticCityBuilder.ts`. | Proof: `assets-blender.yml` job `163840882481` green (7m39s), commit `9dcfe85`, `artifacts/gate-c-lods.txt` 8/8 PASS (50%/25% tri ratios, demon_scout 10 clips/22 joints preserved); manifest updated with LOD paths; `game-heroes` green with city LODs + explicit `updateLods` (`THREE.LOD` clusters/objects). 
 - [x] S6-T3 `PASS` | Run non-blocking CI inspection, resolve `FIX-CI-*` failures, execute full Playwright E2E regression (desktop + 390×844 mobile, all 3 modes, all 8 playable heroes, boss intro + fight, 20-swap VRAM check), verify GitHub Pages deploy workflow | Proof: final `ci.yml` run `52926010172` job `163857173766` green (8m20s: manifest drift, tsc, Vite build, 26 Vitest, 7/7 Playwright tests across desktop + mobile); `deploy-pages.yml` build green and asserts `dist/index.html` + 17 GLBs (run job `163857393938`); live Pages deploy step non-blocking pending one-time repository Pages enablement (no Pages site exists; GITHUB_TOKEN lacks `createPagesSite` permission).
 
+## V2 Upgrade Queue — Galvan-Killer Edition + Live `/audit/` Proof
+
+### Phase V2-1 — Visual Audit Dashboard & Photo / 9:16 YT Shorts Director Mode
+- [ ] V2-1-T1 `IN_PROGRESS` | Build `scripts/build-audit-page.mjs` + Playwright visual capture suite (`tests/e2e/visual-audit.spec.ts` + `playwright.audit.config.ts`) outputting `audit-dist/` (`index.html`, `audit-report.json`, categorized PNGs) wired into `.github/workflows/deploy-pages.yml` so `https://smresponsibilities.github.io/Raj/audit/` updates on every deploy | Proof: `tsc --noEmit` + Vite build PASS (`publish_preview`); workflow + builder + 55/56-shot capture plan authored; awaiting CI capture run.
+- [ ] V2-1-T2 `IN_PROGRESS` | Add in-game Photo & 9:16 YT Shorts Director Mode (`P` key / HUD camera/Photo button): freeze-frame or 0.2x slow-mo, orbit/dolly free-cam (`src/camera/PhotoDirector.ts`), 9:16 mask toggle, hide-HUD toggle, 1-tap PNG snapshot download | Proof: `tsc --noEmit` + Vite build PASS; desktop + mobile Playwright tests (`v2-features.spec.ts`, `v2-mobile.spec.ts`) written; awaiting CI.
+
+### Phase V2-2 — Galvan-Killer World, Lighting, Water & Decals
+- [ ] V2-2-T1 `IN_PROGRESS` | Temple Kund & water canal with animated normal-rippled reflective water + swim zones; pooled ground decals (`src/vfx/DecalPool.ts`, 48 slots: crater/scorch/venom/gold); dynamic weather (`src/world/WeatherSystem.ts`: Clear/Monsoon/Eclipse + lightning, auto-eclipse in Zohak phase 3); rim light, distant temple spires + horizon haze, destructible stalls/crates/boulders | Proof: `tsc --noEmit` + Vite build PASS; decal pooling & weather rules unit tests; awaiting CI E2E.
+
+### Phase V2-3 — Cinematic Mystical Belt, Mahashakti Forms & Canon Glitch Mode
+- [ ] V2-3-T1 `IN_PROGRESS` | Cinematic vs Instant Quick-Swap transformation sequence (belt push-in, energy shell, ground shockwave, heroic landing) | Proof: build PASS; `onPlayerTransform` cinematic camera + `BeltSystem.cinematicTransform`; awaiting CI.
+- [ ] V2-3-T2 `IN_PROGRESS` | Mahashakti / Ascended Belt Mode (`U` / Ascend button, Sandbox + Training immediate, Adventure after Zohak) with heightened scale, aura shader + orbiting runes and boosted movesets for all 8 heroes | Proof: build PASS; 15 Mahashakti unit tests + E2E ascended test authored; awaiting CI.
+- [ ] V2-3-T3 `IN_PROGRESS` | Canon belt mechanics: form timer with pulsing warning + revert, cooldown/energy bar, optional 15% mistransformation glitch with HUD callout | Proof: build PASS; canonical belt unit tests + E2E timer/glitch tests authored; awaiting CI.
+
+### Phase V2-4 — Deep Combat & True Canon Avatar Upgrades
+- [ ] V2-4-T1 `IN_PROGRESS` | Target lock-on (`F`) with reticle, strafing orbit + target switching; step-back dodge (`Ctrl`) with perfect-dodge 0.25x slow-mo + counter-strike; guard/parry shockwave; air launchers/juggles with FOV kick + 45ms hitstop; cinematic ultimate camera + bloom surge | Proof: build PASS; ActionRules unit tests + E2E dodge/parry/juggle/lock-on tests authored; awaiting CI.
+- [ ] V2-4-T2 `IN_PROGRESS` | Canon avatar upgrades: Mahi Red-Rage, Bhasma scorch/burn/steam water weakness, Kaka sonic boom + aerial kicks, Makad 3-tier size (`0.65m/1.9m/4.2m`) + wall climb + web snare + radiation aura, Naga Kund swim (2x) + poison clouds, Mayur HypnoDance mind control, Avasta teleport dashes + shield parry + sweeping hyper-beam | Proof: build PASS; CanonAvatars unit tests + E2E Kund/HypnoDance/decals tests authored; awaiting CI.
+
+### Phase V2-5 — AI-vs-AI Arena & Living City Side Quests
+- [ ] V2-5-T1 `IN_PROGRESS` | AI-vs-AI Battle Arena in Sandbox (`M` menu → VS Battle): Team A vs Team B (hero/boss/squad, Normal/Ascended), autonomous `BattleSim`, spectator free-cam, 9:16 framing, split health bars + winner banner | Proof: build PASS; BattleSim unit tests + desktop/mobile E2E arena tests authored; awaiting CI.
+- [ ] V2-5-T2 `IN_PROGRESS` | 4 side quests (Rooftop Speed Rings, Villager Rescue with ambush, Mini-Boss Bounty Demon Captain with guard break, Pillar Smash Blitz) + ambient patrolling guards & floating temple lanterns | Proof: build PASS; QuestRules unit tests + E2E quest flow test authored; awaiting CI.
+
+### Phase V2-6 — Layered Web Audio Foley, Persistent Save & Polished HUD
+- [ ] V2-6-T1 `IN_PROGRESS` | Layered foley synthesis (`src/audio/FoleySpecs.ts` + `AudioEngine`): sub-bass + noise cracks, metallic belt resonance, fire/wind/rain/drum ambient beds, chord + timpani boss intros | Proof: build PASS; FoleySpecs unit tests authored; awaiting CI.
+- [ ] V2-6-T2 `IN_PROGRESS` | `localStorage` persistent save (`src/state/SaveManager.ts`): mission unlocks, Master Control, Mahashakti unlock, quest medals, best combo/DPS, settings (Cinematic Transform, Canon Timer/Glitch, Graphics preset) | Proof: build PASS; 10 SaveManager unit tests + E2E reload persistence test authored; awaiting CI.
+
+### Phase V2-7 — Brutal QA Suite & Final Audit Deployment
+- [ ] V2-7-T1 `IN_PROGRESS` | Expand Vitest to 80+ deterministic tests (Ascended forms, canon glitch/timer, dodge/parry/lock-on, mind control, Bhasma water, Mahi rage, Naga swim, BattleSim, decal pooling, SaveManager, foley, weather, quests) | Proof: 100 new `it()` blocks added (126 total expected); awaiting CI Vitest run.
+- [ ] V2-7-T2 `IN_PROGRESS` | Expand Playwright to 25+ real-render tests (desktop + 390×844 mobile) covering zero console/shader errors, non-blank renders, 20-swap VRAM flatline, < 120 draw calls and the full `audit-dist/` gallery | Proof: 25 E2E test cases across desktop/mobile specs + 2 visual-audit capture runs (55/56 shots each); awaiting CI.
+- [ ] V2-7-T3 `IN_PROGRESS` | Non-blocking CI inspection, fix FIX-CI failures, update README with live game + live `/audit/` links, push final commit | Proof: pending first CI run.
+
 ## Failure Ledger
 - FIX-CI-1: `download.blender.org` returned 403 to GitHub runners -> mirror fallback list with browser User-Agent, SHA-256 verification and `actions/cache` tarball.
 - FIX-CI-2: Blender `--python` exited 0 on script errors -> added `--python-exit-code 1`, per-asset city `--only <id>` loop and `test -f build/raw/<id>.glb` checks.

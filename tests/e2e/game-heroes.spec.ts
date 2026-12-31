@@ -6,7 +6,7 @@ import { gameState, numState, saveShot, waitFrames, waitForGameReady } from './h
 const ABILITY_KEYS: [string, string][] = [
   ['j', 'attack1'],
   ['k', 'attack2'],
-  ['f', 'special'],
+  ['c', 'special'],
   ['r', 'ultimate'],
 ];
 
@@ -112,16 +112,26 @@ test('all 8 heroes cast 4-move kits, traversal toggles work, 20-swap VRAM gate h
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.swapHero('makad_singh'));
   await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getState().heroId === 'makad_singh');
   await waitFrames(page, 2);
+  // Three-tier size shift: normal → giant (4.2m) → mini (0.65m) → normal → giant.
   await page.keyboard.press('g');
-  await page.waitForFunction(() => Number(window.__RAJ_DEBUG__!.game!.getState().formScale) > 1.2, undefined, {
+  await page.waitForFunction(() => Number(window.__RAJ_DEBUG__!.game!.getState().formScale) > 1.4, undefined, {
     timeout: 6000,
   });
   await page.keyboard.press('g');
-  await page.waitForFunction(() => Number(window.__RAJ_DEBUG__!.game!.getState().formScale) < 0.8, undefined, {
+  await page.waitForFunction(() => Number(window.__RAJ_DEBUG__!.game!.getState().formScale) < 0.7, undefined, {
     timeout: 6000,
   });
   await page.keyboard.press('g');
-  await page.waitForFunction(() => Number(window.__RAJ_DEBUG__!.game!.getState().formScale) > 1.2, undefined, {
+  await page.waitForFunction(
+    () => {
+      const s = Number(window.__RAJ_DEBUG__!.game!.getState().formScale);
+      return s >= 0.7 && s <= 1.4;
+    },
+    undefined,
+    { timeout: 6000 },
+  );
+  await page.keyboard.press('g');
+  await page.waitForFunction(() => Number(window.__RAJ_DEBUG__!.game!.getState().formScale) > 1.4, undefined, {
     timeout: 6000,
   });
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.swapHero('raj'));

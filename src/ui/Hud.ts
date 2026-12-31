@@ -1,11 +1,17 @@
 import { PerspectiveCamera, Vector3 } from 'three/webgpu';
-import { ASSETS, type BossId, type ElementId, type HeroId } from '../assets/manifest';
+import { ASSETS, BOSS_IDS, type BossId, type ElementId, type HeroId } from '../assets/manifest';
 import { HERO_ORDER } from '../combat/Movesets';
 import type { CooldownInfo } from '../combat/CombatSystem';
 import type { MoveSlot } from '../combat/CombatTypes';
 import type { BeltWheelState } from '../player/BeltSystem';
 import type { LightingMode } from '../engine/RendererSetup';
 import type { GameAction } from '../engine/InputController';
+import type { ArenaTeamSetup, BattleSimState } from '../arena/BattleSim';
+import type { GameSettings, GraphicsPreset } from '../state/SaveManager';
+import type { WeatherMode } from '../world/WeatherRules';
+import { QUESTS, QUEST_ORDER, type QuestId, type QuestMedal } from '../world/QuestRules';
+import type { SideQuestSnapshot } from '../world/SideQuestManager';
+import type { PhotoDirectorMode } from '../camera/PhotoDirector';
 
 export type GameMode = 'adventure' | 'sandbox' | 'training';
 
@@ -48,6 +54,7 @@ export interface HudCallbacks {
   onClearEnemies(): void;
   onRespawnPillars(): void;
   onSetLighting(mode: LightingMode): void;
+  onSetWeather(mode: WeatherMode): void;
   onCloseSpawnMenu(): void;
   onBeltConfirm(): void;
   onBeltCancel(): void;
@@ -62,6 +69,15 @@ export interface HudCallbacks {
   onMuteToggle(): void;
   onSkipIntro(): void;
   onOpenPause(): void;
+  onStartBattle(teamA: ArenaTeamSetup, teamB: ArenaTeamSetup): void;
+  onArenaAction(action: 'stop' | 'aspect' | 'hud' | 'snapshot'): void;
+  onArenaExit(): void;
+  onStartQuest(id: QuestId): void;
+  onCancelQuest(): void;
+  onOpenQuests(): void;
+  onSettingsToggle(key: 'cinematicTransform' | 'canonTimer' | 'canonGlitch'): void;
+  onGraphicsPreset(preset: GraphicsPreset): void;
+  onPhotoAction(action: 'freeze' | 'slowmo' | 'aspect' | 'hud' | 'snapshot' | 'reset' | 'exit'): void;
 }
 
 interface DamageNumberSlot {
@@ -111,6 +127,14 @@ export class Hud {
   private mapOpen = false;
   private pauseOpen = false;
   private resultOpen = false;
+  private settingsOpen = false;
+  private questsOpen = false;
+  private settingsState: GameSettings = {
+    cinematicTransform: true,
+    canonTimer: false,
+    canonGlitch: false,
+    graphicsPreset: 'high',
+  };
   private lastBeltState: BeltWheelState | null = null;
   private bossIntroOpen = false;
   private beltAngleHandler: ((ev: PointerEvent) => void) | null = null;
@@ -152,6 +176,7 @@ export class Hud {
               <span data-ref="energy-text">100%</span>
               <span data-ref="form-text"></span>
             </div>
+            <div class="canon-timer" data-ref="canon-timer"><div class="canon-timer-fill" data-ref="canon-timer-fill"></div><span class="canon-timer-label" data-ref="canon-timer-label"></span></div>
           </div>
         </div>
 
@@ -187,15 +212,30 @@ export class Hud {
         <div class="ability-dock" data-ref="ability-dock">
           <button class="ability-btn" type="button" data-slot="attack1"><span class="ability-key">J / LMB</span><span class="ability-name" data-slot-name="attack1">Attack</span><span class="ability-cd" data-slot-cd="attack1"></span></button>
           <button class="ability-btn" type="button" data-slot="attack2"><span class="ability-key">K / RMB</span><span class="ability-name" data-slot-name="attack2">Heavy</span><span class="ability-cd" data-slot-cd="attack2"></span></button>
-          <button class="ability-btn is-special" type="button" data-slot="special"><span class="ability-key">F</span><span class="ability-name" data-slot-name="special">Special</span><span class="ability-cd" data-slot-cd="special"></span></button>
+          <button class="ability-btn is-special" type="button" data-slot="special"><span class="ability-key">C</span><span class="ability-name" data-slot-name="special">Special</span><span class="ability-cd" data-slot-cd="special"></span></button>
           <button class="ability-btn is-ultimate" type="button" data-slot="ultimate"><span class="ability-key">R</span><span class="ability-name" data-slot-name="ultimate">Ultimate</span><span class="ability-cd" data-slot-cd="ultimate"></span></button>
+        </div>
+
+        <div class="quick-actions" data-ref="quick-actions">
+          <button class="quick-btn" type="button" data-quick="lockOn"><span>Lock-On</span><kbd>F</kbd></button>
+          <button class="quick-btn" type="button" data-quick="dodge"><span>Dodge</span><kbd>Ctrl</kbd></button>
+          <button class="quick-btn" type="button" data-quick="guard"><span>Guard</span><kbd>X</kbd></button>
+          <button class="quick-btn quick-ascend" type="button" data-quick="ascend" data-ref="ascend-btn"><span>Ascend</span><kbd>U</kbd></button>
+          <button class="quick-btn" type="button" data-quick="photo" data-ref="photo-btn"><span>Photo</span><kbd>P</kbd></button>
+          <button class="quick-btn" type="button" data-quick="quests"><span>Quests</span></button>
         </div>
 
         <div class="hud-cluster controls-hint glass desktop-only" data-ref="controls-hint">
           <div class="hint-row"><span><b>WASD</b> Move</span><span><b>Shift</b> Sprint</span><span><b>Space</b> Jump ×2</span></div>
-          <div class="hint-row"><span><b>E</b> Dash</span><span><b>G</b> Flight / Form / Traverse</span><span><b>Q / Tab</b> Mystical Belt</span></div>
-          <div class="hint-row"><span><b>J / LMB</b> Attack</span><span><b>K / RMB</b> Heavy</span><span><b>F</b> Special · <b>R</b> Ultimate</span></div>
-          <div class="hint-row"><span><b>V</b> Quick-Swap</span><span><b>M</b> Spawn &amp; World</span><span><b>T</b> Master Control · <b>P</b> Pause</span></div>
+          <div class="hint-row"><span><b>E</b> Dash</span><span><b>Ctrl</b> Dodge</span><span><b>X</b> Guard / Parry</span><span><b>F</b> Lock-On</span></div>
+          <div class="hint-row"><span><b>J / LMB</b> Attack</span><span><b>K / RMB</b> Heavy</span><span><b>C</b> Special · <b>R</b> Ultimate · <b>U</b> Ascend</span></div>
+          <div class="hint-row"><span><b>G</b> Flight / Form</span><span><b>Q / Tab</b> Belt · <b>V</b> Quick-Swap</span><span><b>M</b> World · <b>P</b> Photo · <b>Esc</b> Pause</span></div>
+        </div>
+
+        <div class="quest-tracker" data-ref="quest-tracker">
+          <div class="quest-name" data-ref="quest-name"></div>
+          <div class="quest-meta"><span data-ref="quest-progress"></span><span data-ref="quest-time"></span></div>
+          <div class="meter quest-meter"><div class="meter-fill" data-ref="quest-fill"></div></div>
         </div>
 
         <div class="damage-layer" data-ref="damage-layer"></div>
@@ -239,6 +279,12 @@ export class Hud {
             <button class="touch-btn" type="button" data-touch="traversal"><span>Flight / Form</span><span class="touch-key">G</span></button>
             <button class="touch-btn" type="button" data-touch="sprint"><span>Sprint</span><span class="touch-key">⇧</span></button>
             <button class="touch-btn" type="button" data-touch="pause"><span>Menu</span><span class="touch-key">☰</span></button>
+            <button class="touch-btn" type="button" data-touch="lockOn"><span>Lock-On</span><span class="touch-key">F</span></button>
+            <button class="touch-btn" type="button" data-touch="dodge"><span>Dodge</span><span class="touch-key">CTRL</span></button>
+            <button class="touch-btn" type="button" data-touch="guard"><span>Guard</span><span class="touch-key">X</span></button>
+            <button class="touch-btn touch-ascend" type="button" data-touch="ascend"><span>Ascend</span><span class="touch-key">U</span></button>
+            <button class="touch-btn" type="button" data-touch="photo"><span>Photo</span><span class="touch-key">P</span></button>
+            <button class="touch-btn" type="button" data-touch="quests"><span>Quests</span><span class="touch-key">Q★</span></button>
           </div>
         </div>
       </div>
@@ -281,7 +327,44 @@ export class Hud {
     this.refs.touchLayer = this.q('[data-ref="touch-layer"]');
     this.refs.joystick = this.q('[data-ref="joystick"]');
     this.refs.joystickKnob = this.q('[data-ref="joystick-knob"]');
+    this.refs.canonTimer = this.q('[data-ref="canon-timer"]');
+    this.refs.canonTimerFill = this.q('[data-ref="canon-timer-fill"]');
+    this.refs.canonTimerLabel = this.q('[data-ref="canon-timer-label"]');
+    this.refs.questTracker = this.q('[data-ref="quest-tracker"]');
+    this.refs.questName = this.q('[data-ref="quest-name"]');
+    this.refs.questProgress = this.q('[data-ref="quest-progress"]');
+    this.refs.questTime = this.q('[data-ref="quest-time"]');
+    this.refs.questFill = this.q('[data-ref="quest-fill"]');
+    this.refs.quickActions = this.q('[data-ref="quick-actions"]');
+    this.refs.ascendBtn = this.q('[data-ref="ascend-btn"]');
     this.refs.introSkip.style.pointerEvents = 'auto';
+
+    for (const btn of Array.from(this.hudRoot.querySelectorAll('.quick-btn'))) {
+      const el = btn as HTMLButtonElement;
+      const action = el.dataset.quick ?? '';
+      if (action === 'quests') {
+        el.addEventListener('click', () => this.callbacks.onOpenQuests());
+        continue;
+      }
+      const down = (ev: PointerEvent): void => {
+        ev.preventDefault();
+        el.classList.add('is-held');
+        this.callbacks.onVirtual(action as GameAction, true);
+        try {
+          el.setPointerCapture(ev.pointerId);
+        } catch (err) {
+          console.warn('[Hud] quick pointer capture unavailable', err);
+        }
+      };
+      const up = (ev: PointerEvent): void => {
+        ev.preventDefault();
+        el.classList.remove('is-held');
+        this.callbacks.onVirtual(action as GameAction, false);
+      };
+      el.addEventListener('pointerdown', down);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+    }
 
     const canvas = this.refs.radar as HTMLCanvasElement;
     this.radarCtx = canvas.getContext('2d');
@@ -354,6 +437,7 @@ export class Hud {
             <button class="btn btn-primary" type="button" data-pause-action="resume">Resume</button>
             <button class="btn" type="button" data-pause-action="restart">Restart</button>
             <button class="btn" type="button" data-pause-action="master">Master Control</button>
+            <button class="btn" type="button" data-pause-action="settings">Settings</button>
             <button class="btn" type="button" data-pause-action="mute">Sound: On</button>
             <button class="btn btn-ghost" type="button" data-pause-action="menu">Main Menu</button>
           </div>
@@ -383,9 +467,37 @@ export class Hud {
               <button class="btn btn-small" type="button" data-world="sunset">Lighting: Sunset</button>
               <button class="btn btn-small" type="button" data-world="day">Lighting: Day</button>
               <button class="btn btn-small" type="button" data-world="night">Lighting: Night</button>
+              <button class="btn btn-small" type="button" data-weather="clear">Weather: Clear</button>
+              <button class="btn btn-small" type="button" data-weather="monsoon">Weather: Monsoon Rain</button>
+              <button class="btn btn-small" type="button" data-weather="eclipse">Weather: Demon Eclipse</button>
               <button class="btn btn-small" type="button" data-world="master">Toggle Master Control</button>
               <button class="btn btn-small" type="button" data-world="pillars">Respawn Pillars</button>
               <button class="btn btn-small" type="button" data-world="clear">Clear Enemies</button>
+            </div>
+          </div>
+          <div class="spawn-section">
+            <div class="spawn-section-title">VS Battle · AI-vs-AI Arena</div>
+            <div class="vs-grid">
+              <label class="vs-field">Team A
+                <select data-vs-select="a"></select>
+              </label>
+              <label class="vs-field">Team B
+                <select data-vs-select="b"></select>
+              </label>
+              <label class="vs-check"><input type="checkbox" data-vs-ascended="a" /> Ascended A</label>
+              <label class="vs-check"><input type="checkbox" data-vs-ascended="b" /> Ascended B</label>
+            </div>
+            <div class="spawn-btn-row">
+              <button class="btn btn-small btn-primary" type="button" data-vs-start="1">Start VS Battle</button>
+            </div>
+          </div>
+          <div class="spawn-section">
+            <div class="spawn-section-title">Side Quests</div>
+            <div class="spawn-btn-row">
+              <button class="btn btn-small" type="button" data-quest-start="rings">Rooftop Speed Rings</button>
+              <button class="btn btn-small" type="button" data-quest-start="rescue">Villager Rescue</button>
+              <button class="btn btn-small" type="button" data-quest-start="bounty">Mini-Boss Bounty</button>
+              <button class="btn btn-small" type="button" data-quest-start="blitz">Pillar Smash Blitz</button>
             </div>
           </div>
           <div class="menu-actions">
@@ -403,6 +515,90 @@ export class Hud {
           <div class="menu-actions" data-result="actions"></div>
         </div>
       </div>
+
+      <div class="overlay" data-overlay="settings">
+        <div class="menu-panel glass" style="width:min(560px,92vw)">
+          <div class="result-kicker">Settings</div>
+          <h2 class="menu-title">WORLD &amp; BELT</h2>
+          <p class="menu-sub">Saved automatically on this device</p>
+          <div class="settings-list">
+            <button class="settings-row" type="button" data-setting="cinematicTransform"><span>Cinematic Transformation</span><b data-setting-value="cinematicTransform">ON</b></button>
+            <button class="settings-row" type="button" data-setting="canonTimer"><span>Canon Form Timer</span><b data-setting-value="canonTimer">OFF</b></button>
+            <button class="settings-row" type="button" data-setting="canonGlitch"><span>Canon Mistransformation Glitch</span><b data-setting-value="canonGlitch">OFF</b></button>
+            <div class="settings-row is-static"><span>Graphics Preset</span>
+              <span class="settings-preset-row">
+                <button class="btn btn-small" type="button" data-graphics="high">High</button>
+                <button class="btn btn-small" type="button" data-graphics="medium">Medium</button>
+                <button class="btn btn-small" type="button" data-graphics="mobile">Mobile</button>
+              </span>
+            </div>
+          </div>
+          <div class="menu-actions">
+            <button class="btn btn-primary" type="button" data-settings-close="1">Done</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay" data-overlay="quests">
+        <div class="menu-panel glass" style="width:min(640px,94vw)">
+          <div class="result-kicker">Living City</div>
+          <h2 class="menu-title">SIDE QUESTS</h2>
+          <p class="menu-sub">Four trials across Mystic City · medals are saved</p>
+          <div class="quest-grid" data-quest-grid></div>
+          <div class="menu-actions">
+            <button class="btn" type="button" data-quest-cancel="1">Abandon Active Quest</button>
+            <button class="btn btn-ghost" type="button" data-quest-close="1">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="arena-hud" data-ref="arena-hud">
+        <div class="arena-top">
+          <div class="arena-team arena-a">
+            <div class="arena-team-name" data-ref="arena-a-name">Team A</div>
+            <div class="meter arena-meter"><div class="meter-fill" data-ref="arena-a-fill"></div></div>
+          </div>
+          <div class="arena-mid">
+            <div class="arena-kicker">AI VS AI ARENA</div>
+            <div class="arena-timer" data-ref="arena-timer">0.0s</div>
+          </div>
+          <div class="arena-team arena-b">
+            <div class="arena-team-name" data-ref="arena-b-name">Team B</div>
+            <div class="meter arena-meter"><div class="meter-fill" data-ref="arena-b-fill"></div></div>
+          </div>
+        </div>
+        <div class="arena-roster" data-ref="arena-roster"></div>
+        <div class="arena-winner" data-ref="arena-winner"></div>
+        <div class="arena-controls">
+          <button class="btn btn-small" type="button" data-arena-action="aspect">9:16 Frame</button>
+          <button class="btn btn-small" type="button" data-arena-action="hud">Hide HUD</button>
+          <button class="btn btn-small" type="button" data-arena-action="snapshot">Snapshot PNG</button>
+          <button class="btn btn-small btn-primary" type="button" data-arena-action="stop">Exit Arena</button>
+        </div>
+      </div>
+
+      <div class="photo-overlay" data-ref="photo-overlay">
+        <div class="photo-bar">
+          <span class="photo-title">PHOTO &amp; 9:16 SHORTS DIRECTOR</span>
+          <div class="photo-controls">
+            <button class="btn btn-small" type="button" data-photo-action="slowmo">Slow-Mo 0.2×</button>
+            <button class="btn btn-small" type="button" data-photo-action="freeze">Freeze Frame</button>
+            <button class="btn btn-small" type="button" data-photo-action="aspect">9:16 Mask</button>
+            <button class="btn btn-small" type="button" data-photo-action="hud">Hide HUD</button>
+            <button class="btn btn-small" type="button" data-photo-action="reset">Reset Cam</button>
+            <button class="btn btn-small btn-primary" type="button" data-photo-action="snapshot">Snapshot PNG</button>
+            <button class="btn btn-small" type="button" data-photo-action="exit">Exit (P)</button>
+          </div>
+          <div class="photo-hint">Drag to orbit · WASD dolly/orbit · P exit · Freeze = still frame</div>
+        </div>
+      </div>
+
+      <div class="frame-916" data-ref="frame-916">
+        <div class="frame-916-box"></div>
+        <div class="frame-916-label">9:16 · YT SHORTS FRAMING</div>
+      </div>
+
+      <div class="snapshot-flash" data-ref="snapshot-flash"></div>
     `;
 
     this.uiRoot.querySelectorAll('.mode-card').forEach((el) => {
@@ -426,6 +622,7 @@ export class Hud {
         if (action === 'resume') this.callbacks.onResume();
         else if (action === 'restart') this.callbacks.onRestart();
         else if (action === 'master') this.callbacks.onToggleMasterControl();
+        else if (action === 'settings') this.setOverlay('settings', true);
         else if (action === 'mute') this.callbacks.onMuteToggle();
         else if (action === 'menu') this.callbacks.onReturnToMenu();
       });
@@ -443,6 +640,105 @@ export class Hud {
         else if (world === 'close') this.callbacks.onCloseSpawnMenu();
       });
     });
+    this.uiRoot.querySelectorAll('[data-weather]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const mode = (el as HTMLElement).dataset.weather as WeatherMode;
+        this.callbacks.onSetWeather(mode);
+      });
+    });
+
+    // VS Battle team selects: every hero, boss and the Demon Squad.
+    const teamOptions = [
+      ...HERO_ORDER.map((id) => `<option value="hero:${id}">${ASSETS[id].name}</option>`),
+      ...BOSS_IDS.map((id) => `<option value="boss:${id}">${ASSETS[id].name} (Boss)</option>`),
+      '<option value="squad:demon_scout">Demon Squad ×3</option>',
+    ].join('');
+    for (const key of ['a', 'b']) {
+      const select = this.uiRoot.querySelector(`[data-vs-select="${key}"]`) as HTMLSelectElement | null;
+      if (select) {
+        select.innerHTML = teamOptions;
+        select.value = key === 'a' ? 'hero:raj' : 'hero:mahi';
+      }
+    }
+    this.uiRoot.querySelector('[data-vs-start]')?.addEventListener('click', () => {
+      const teamA = this.readTeamSetup('a', 'hero', 'raj');
+      const teamB = this.readTeamSetup('b', 'hero', 'mahi');
+      this.callbacks.onStartBattle(teamA, teamB);
+    });
+    this.uiRoot.querySelectorAll('[data-quest-start]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const id = (el as HTMLElement).dataset.questStart as QuestId;
+        this.setOverlay('quests', false);
+        this.callbacks.onStartQuest(id);
+      });
+    });
+
+    const questGrid = this.uiRoot.querySelector('[data-quest-grid]');
+    if (questGrid) {
+      questGrid.innerHTML = '';
+      for (const id of QUEST_ORDER) {
+        const def = QUESTS[id];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quest-card';
+        btn.dataset.questPick = id;
+        btn.innerHTML = `<b>${def.name}</b><span>${def.description}</span><em>${def.duration}s · ${def.objective}</em>`;
+        btn.addEventListener('click', () => {
+          this.setOverlay('quests', false);
+          this.callbacks.onStartQuest(id);
+        });
+        questGrid.appendChild(btn);
+      }
+    }
+    this.uiRoot.querySelector('[data-quest-cancel]')?.addEventListener('click', () => {
+      this.callbacks.onCancelQuest();
+      this.setOverlay('quests', false);
+    });
+    this.uiRoot.querySelector('[data-quest-close]')?.addEventListener('click', () => this.setOverlay('quests', false));
+
+    this.uiRoot.querySelectorAll('[data-setting]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const key = (el as HTMLElement).dataset.setting as 'cinematicTransform' | 'canonTimer' | 'canonGlitch';
+        this.callbacks.onSettingsToggle(key);
+      });
+    });
+    this.uiRoot.querySelectorAll('[data-graphics]').forEach((el) => {
+      el.addEventListener('click', () => {
+        this.callbacks.onGraphicsPreset((el as HTMLElement).dataset.graphics as GraphicsPreset);
+      });
+    });
+    this.uiRoot.querySelector('[data-settings-close]')?.addEventListener('click', () => this.setOverlay('settings', false));
+
+    this.uiRoot.querySelectorAll('[data-arena-action]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const action = (el as HTMLElement).dataset.arenaAction as 'stop' | 'aspect' | 'hud' | 'snapshot';
+        if (action === 'stop') this.callbacks.onArenaExit();
+        else this.callbacks.onArenaAction(action);
+      });
+    });
+    this.uiRoot.querySelectorAll('[data-photo-action]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const action = (el as HTMLElement).dataset.photoAction as
+          | 'freeze'
+          | 'slowmo'
+          | 'aspect'
+          | 'hud'
+          | 'snapshot'
+          | 'reset'
+          | 'exit';
+        this.callbacks.onPhotoAction(action);
+      });
+    });
+    this.applySettings(this.settingsState);
+  }
+
+  private readTeamSetup(key: 'a' | 'b', fallbackKind: 'hero' | 'boss' | 'squad', fallbackId: string): ArenaTeamSetup {
+    const select = this.uiRoot.querySelector(`[data-vs-select="${key}"]`) as HTMLSelectElement | null;
+    const check = this.uiRoot.querySelector(`[data-vs-ascended="${key}"]`) as HTMLInputElement | null;
+    const raw = select?.value ?? `${fallbackKind}:${fallbackId}`;
+    const [kind, id] = raw.split(':');
+    const typedKind = kind === 'boss' || kind === 'squad' ? kind : 'hero';
+    return { kind: typedKind, id: id || fallbackId, ascended: Boolean(check?.checked) };
   }
 
   private bindTouchControls(): void {
@@ -493,7 +789,9 @@ export class Hud {
         ev.preventDefault();
         ev.stopPropagation();
         el.classList.add('is-held');
-        if (action === 'attack1' || action === 'attack2' || action === 'special' || action === 'ultimate') {
+        if (action === 'quests') {
+          this.callbacks.onOpenQuests();
+        } else if (action === 'attack1' || action === 'attack2' || action === 'special' || action === 'ultimate') {
           this.callbacks.onAbility(action);
         } else if (action === 'sprint') {
           this.callbacks.onVirtual('sprint', true);
@@ -511,7 +809,7 @@ export class Hud {
         ev.stopPropagation();
         el.classList.remove('is-held');
         if (action === 'sprint') this.callbacks.onVirtual('sprint', false);
-        else if (action !== 'attack1' && action !== 'attack2' && action !== 'special' && action !== 'ultimate') {
+        else if (action !== 'quests' && action !== 'attack1' && action !== 'attack2' && action !== 'special' && action !== 'ultimate') {
           this.callbacks.onVirtual(action as GameAction, false);
         }
       };
@@ -593,6 +891,7 @@ export class Hud {
     flying: boolean;
     formScale: number;
     inWater: boolean;
+    ascended?: boolean;
   }): void {
     const entry = ASSETS[state.heroId];
     this.refs.heroGlyph.textContent = slotGlyph(state.heroId);
@@ -603,9 +902,10 @@ export class Hud {
     this.refs.hpText.textContent = `${Math.ceil(state.hp)} / ${state.maxHp}`;
     this.refs.energyText.textContent = `${Math.round(state.energy)}%`;
     let form = '';
-    if (state.flying) form = 'Flight';
-    else if (state.formScale > 1.2) form = 'Giant';
-    else if (state.formScale < 0.8) form = 'Mini';
+    if (state.ascended) form = 'Mahashakti';
+    else if (state.flying) form = 'Flight';
+    else if (state.formScale > 1.4) form = 'Giant';
+    else if (state.formScale < 0.7) form = 'Mini';
     else if (state.inWater) form = 'Water';
     this.refs.formText.textContent = form;
     this.refs.masterBadge.textContent = state.masterControlUnlocked
@@ -614,6 +914,178 @@ export class Hud {
         : 'Master Control ready'
       : 'Master Control locked';
     this.refs.masterBadge.classList.toggle('is-off', !state.masterControl);
+  }
+
+  /** Updates the Mahashakti Ascended quick button. */
+  setAscendedState(active: boolean, unlocked: boolean, label: string): void {
+    const btn = this.refs.ascendBtn;
+    if (!btn) return;
+    btn.classList.toggle('is-on', active);
+    btn.classList.toggle('is-locked', !unlocked);
+    const span = btn.querySelector('span');
+    if (span) span.textContent = unlocked ? (active ? label : 'Ascend') : 'Ascend 🔒';
+    for (const el of Array.from(this.hudRoot.querySelectorAll('.touch-btn[data-touch="ascend"]'))) {
+      el.classList.toggle('is-on', active);
+      el.classList.toggle('is-locked', !unlocked);
+    }
+  }
+
+  /** Canonical active-form timer bar (hidden unless Canon Form Timer is on). */
+  updateCanonTimer(info: { enabled: boolean; remaining: number; phase: 'active' | 'warning' | 'expired' }): void {
+    const el = this.refs.canonTimer;
+    if (!el) return;
+    const visible = info.enabled && info.remaining > 0;
+    el.classList.toggle('is-visible', visible);
+    el.classList.toggle('is-warning', info.phase === 'warning');
+    el.classList.toggle('is-expired', info.phase === 'expired');
+    if (!visible) return;
+    const pct = Math.max(0, Math.min(100, (info.remaining / 24) * 100));
+    this.refs.canonTimerFill.style.width = `${pct}%`;
+    this.refs.canonTimerLabel.textContent = `Canon form ${info.remaining.toFixed(1)}s${info.phase === 'warning' ? ' · reverting soon!' : ''}`;
+  }
+
+  /** Quest tracker strip (active side quest). */
+  setQuestTracker(snapshot: SideQuestSnapshot | null): void {
+    const el = this.refs.questTracker;
+    if (!el) return;
+    const active = snapshot !== null && snapshot.activeQuest !== null;
+    el.classList.toggle('is-visible', active);
+    if (!active || !snapshot || !snapshot.activeQuest) return;
+    const def = QUESTS[snapshot.activeQuest];
+    this.refs.questName.textContent = def.name;
+    this.refs.questProgress.textContent = `${snapshot.progress} / ${snapshot.total}`;
+    const t = Math.max(0, snapshot.timeLeft);
+    this.refs.questTime.textContent = `${Math.floor(t / 60)}:${Math.floor(t % 60).toString().padStart(2, '0')}`;
+    this.refs.questFill.style.width = `${Math.max(0, Math.min(100, (snapshot.timeLeft / Math.max(0.01, snapshot.duration)) * 100))}%`;
+  }
+
+  applySettings(settings: GameSettings): void {
+    this.settingsState = { ...settings };
+    const map: [string, boolean][] = [
+      ['cinematicTransform', settings.cinematicTransform],
+      ['canonTimer', settings.canonTimer],
+      ['canonGlitch', settings.canonGlitch],
+    ];
+    for (const [key, on] of map) {
+      const valueEl = this.uiRoot.querySelector(`[data-setting-value="${key}"]`);
+      if (valueEl) valueEl.textContent = on ? 'ON' : 'OFF';
+      const row = this.uiRoot.querySelector(`[data-setting="${key}"]`);
+      if (row) row.classList.toggle('is-on', on);
+    }
+    for (const el of Array.from(this.uiRoot.querySelectorAll('[data-graphics]'))) {
+      (el as HTMLElement).classList.toggle('is-active', (el as HTMLElement).dataset.graphics === settings.graphicsPreset);
+    }
+  }
+
+  showSettings(open: boolean, settings?: GameSettings): void {
+    if (settings) this.applySettings(settings);
+    this.setOverlay('settings', open);
+  }
+
+  openQuests(): void {
+    this.setOverlay('quests', true);
+  }
+
+  setPhotoMode(state: {
+    mode: PhotoDirectorMode;
+    frozen: boolean;
+    slowmo: boolean;
+    aspect916: boolean;
+    hudHidden: boolean;
+  }): void {
+    const overlay = this.refs.photoOverlay ?? this.uiRoot.querySelector('[data-ref="photo-overlay"]');
+    if (overlay) overlay.classList.toggle('is-open', state.mode === 'photo');
+    const mask = this.uiRoot.querySelector('[data-ref="frame-916"]');
+    if (mask) mask.classList.toggle('is-visible', state.aspect916);
+    this.hudRoot.classList.toggle('is-hud-hidden', state.hudHidden);
+    const toggleBtn = (action: string, on: boolean): void => {
+      const el = this.uiRoot.querySelector(`[data-photo-action="${action}"]`);
+      if (el) el.classList.toggle('is-active', on);
+    };
+    toggleBtn('freeze', state.frozen);
+    toggleBtn('slowmo', state.slowmo && state.mode === 'photo');
+    toggleBtn('aspect', state.aspect916);
+    toggleBtn('hud', state.hudHidden);
+  }
+
+  flashSnapshot(): void {
+    const flash = this.uiRoot.querySelector('[data-ref="snapshot-flash"]');
+    if (!flash) return;
+    flash.classList.remove('is-flashing');
+    void (flash as HTMLElement).offsetWidth;
+    flash.classList.add('is-flashing');
+  }
+
+  showArena(teamA: string, teamB: string): void {
+    const hud = this.uiRoot.querySelector('[data-ref="arena-hud"]');
+    if (!hud) return;
+    hud.classList.add('is-open');
+    const a = this.uiRoot.querySelector('[data-ref="arena-a-name"]');
+    const b = this.uiRoot.querySelector('[data-ref="arena-b-name"]');
+    if (a) a.textContent = teamA;
+    if (b) b.textContent = teamB;
+    const winner = this.uiRoot.querySelector('[data-ref="arena-winner"]');
+    if (winner) {
+      winner.textContent = '';
+      winner.classList.remove('is-visible');
+    }
+  }
+
+  hideArena(): void {
+    const hud = this.uiRoot.querySelector('[data-ref="arena-hud"]');
+    if (hud) hud.classList.remove('is-open');
+  }
+
+  updateArena(state: (BattleSimState & { teamNames: [string, string] }) | null): void {
+    if (!state) return;
+    const sumTeam = (team: 0 | 1): { hp: number; maxHp: number } => {
+      let hp = 0;
+      let maxHp = 0;
+      for (const f of state.fighters) {
+        if (f.team !== team) continue;
+        hp += f.hp;
+        maxHp += f.maxHp;
+      }
+      return { hp, maxHp };
+    };
+    const a = sumTeam(0);
+    const b = sumTeam(1);
+    const fillA = this.uiRoot.querySelector('[data-ref="arena-a-fill"]') as HTMLElement | null;
+    const fillB = this.uiRoot.querySelector('[data-ref="arena-b-fill"]') as HTMLElement | null;
+    if (fillA) fillA.style.width = `${Math.max(0, Math.min(100, (a.hp / Math.max(1, a.maxHp)) * 100))}%`;
+    if (fillB) fillB.style.width = `${Math.max(0, Math.min(100, (b.hp / Math.max(1, b.maxHp)) * 100))}%`;
+    const nameA = this.uiRoot.querySelector('[data-ref="arena-a-name"]');
+    const nameB = this.uiRoot.querySelector('[data-ref="arena-b-name"]');
+    if (nameA) nameA.textContent = state.teamNames[0];
+    if (nameB) nameB.textContent = state.teamNames[1];
+    const timer = this.uiRoot.querySelector('[data-ref="arena-timer"]');
+    if (timer) timer.textContent = `${state.elapsed.toFixed(1)}s`;
+    const roster = this.uiRoot.querySelector('[data-ref="arena-roster"]');
+    if (roster) {
+      roster.innerHTML = state.fighters
+        .map(
+          (f) =>
+            `<div class="arena-chip ${f.team === 0 ? 'is-a' : 'is-b'}${f.hp <= 0 ? ' is-dead' : ''}">` +
+            `<span class="arena-chip-name">${f.name}</span>` +
+            `<span class="arena-chip-hp">${f.hp}/${f.maxHp}</span>` +
+            `<span class="meter arena-chip-meter"><span class="meter-fill" style="width:${Math.max(0, Math.min(100, (f.hp / Math.max(1, f.maxHp)) * 100))}%"></span></span>` +
+            `</div>`,
+        )
+        .join('');
+    }
+    const winner = this.uiRoot.querySelector('[data-ref="arena-winner"]');
+    if (winner) {
+      if (state.finished) {
+        winner.textContent =
+          state.winner === 0 || state.winner === 1
+            ? `WINNER: ${state.teamNames[state.winner]}`
+            : 'DRAW — BOTH TEAMS DOWN';
+        winner.classList.add('is-visible');
+      } else {
+        winner.textContent = '';
+        winner.classList.remove('is-visible');
+      }
+    }
   }
 
   setObjective(title: string, sub: string): void {
@@ -1016,6 +1488,8 @@ export class Hud {
     if (name === 'result' && !open) this.resultOpen = false;
     if (name === 'pause' && !open) this.pauseOpen = false;
     if (name === 'spawn' && !open) this.mapOpen = false;
+    if (name === 'settings') this.settingsOpen = open;
+    if (name === 'quests') this.questsOpen = open;
   }
 
   isOverlayOpen(name: string): boolean {
@@ -1023,6 +1497,8 @@ export class Hud {
     if (name === 'pause') return this.pauseOpen;
     if (name === 'result') return this.resultOpen;
     if (name === 'spawn') return this.mapOpen;
+    if (name === 'settings') return this.settingsOpen;
+    if (name === 'quests') return this.questsOpen;
     return false;
   }
 }

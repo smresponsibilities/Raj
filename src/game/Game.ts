@@ -16,33 +16,58 @@ import { BossIntroDirector } from '../cinematics/BossIntroDirector';
 import { AudioEngine } from '../audio/AudioEngine';
 import { Hud, type GameMode, type HudCallbacks, type MenuState, type MissionCardInfo } from '../ui/Hud';
 import { HERO_ORDER, MOVESETS, getMoveset } from '../combat/Movesets';
-import type { MoveSlot } from '../combat/CombatTypes';
-import { FIXED_STEP, MAX_FRAME_DELTA, clamp, lerp } from '../engine/MathUtil';
+import type { MoveSlot, MoveSpec } from '../combat/CombatTypes';
+import { FIXED_STEP, MAX_FRAME_DELTA, clamp, dampAngle, lerp } from '../engine/MathUtil';
 import type { GameDebugApi } from '../types/debug';
+import {
+  START_HEROES,
+  UNLOCK_BY_MISSION,
+  SaveManager,
+  defaultSaveData,
+  type GameSettings,
+  type GraphicsPreset,
+  type SaveData,
+} from '../state/SaveManager';
+import { WeatherSystem } from '../world/WeatherSystem';
+import { SideQuestManager } from '../world/SideQuestManager';
+import { PhotoDirector } from '../camera/PhotoDirector';
+import { BattleArena } from '../arena/BattleArena';
+import type { ArenaTeamSetup, BattleSimState } from '../arena/BattleSim';
+import { isWeatherMode, shouldAutoTriggerEclipse, type WeatherMode } from '../world/WeatherRules';
+import { isQuestId, type QuestId, type QuestMedal } from '../world/QuestRules';
+import {
+  ASCENDED_FORMS,
+  ascendOrRevert,
+  ascendScale,
+  isAscendedUnlocked,
+} from '../combat/Mahashakti';
+import {
+  MAHI_RAGE_BANNER_RADIUS,
+  MAHI_RAGE_DRAIN,
+  MAHI_RAGE_MAX,
+  BHASMA_STEAM_INTERVAL,
+  bhasmaWaterDrain,
+  gainMahiRage,
+  isMahiRaging,
+  mahiIncomingDamageScale,
+  mahiRageDamageScale,
+  makadRadiantRadius,
+  makadTierFromScale,
+  mayurMindControlDuration,
+  nagaSwimSpeedMultiplier,
+} from '../combat/CanonAvatars';
+import {
+  AIR_HIT_FOV_KICK,
+  LOCK_ON_RANGE,
+  PERFECT_DODGE_SLOWMO_MS,
+  PERFECT_DODGE_SLOWMO_SCALE,
+  ULTIMATE_CINEMATIC_MS,
+  selectLockTarget,
+} from '../combat/ActionRules';
 
-interface SaveData {
-  cleared: boolean[];
-  unlockedMissions: number;
-  unlockedHeroes: HeroId[];
-  masterControlUnlocked: boolean;
-  masterControl: boolean;
-}
-
-const SAVE_KEY = 'raj_mystic_city_save_v1';
-const START_HEROES: HeroId[] = ['raj', 'mahi', 'bhasma', 'kaka'];
-const UNLOCK_BY_MISSION: HeroId[] = ['makad_singh', 'naga', 'mayur', 'avasta'];
 const BOSS_ARENA_POS = { x: 0, z: -7.5 };
 const RADAR_RATE = 12;
-
-function defaultSave(): SaveData {
-  return {
-    cleared: [false, false, false, false],
-    unlockedMissions: 0,
-    unlockedHeroes: START_HEROES.slice(),
-    masterControlUnlocked: false,
-    masterControl: false,
-  };
-}
+const _cineFocus = new THREE.Vector3();
 
 function clampDelta(dt: number): number {
   return clamp(dt, 0, MAX_FRAME_DELTA);
@@ -75,6 +100,12 @@ export class Game {
   private audio!: AudioEngine;
   private player!: PlayerController;
   private timer!: THREE.Timer;
+  private weather!: WeatherSystem;
+  private sideQuests!: SideQuestManager;
+  private arena!: BattleArena;
+  private readonly photo = new PhotoDirector();
+  private lockReticle!: THREE.Mesh;
+  private lockReticleMat!: THREE.MeshBasicMaterial;
   private heroInstances = new Map<HeroId, CharacterInstance>();
 
   private state: 'menu' | 'playing' | 'result' = 'menu';
@@ -83,6 +114,7 @@ export class Game {
   private selectedHero: HeroId = 'raj';
   private activeHeroId: HeroId = 'raj';
   private currentLighting: LightingMode = 'sunset';
+  private currentWeather: WeatherMode = 'clear';
   private introActive = false;
   private hitstopMs = 0;
   private accumulator = 0;
@@ -111,8 +143,37 @@ export class Game {
   private frameCount = 0;
   private fps = 60;
   private frameMsAvg = 16.7;
-  private savedForMode = defaultSave();
+  private saveManager = new SaveManager();
+  private savedForMode: SaveData = defaultSaveData();
   private debugApi: GameDebugApi;
+
+  // V2 runtime state
+  private lockTargetId: number | null = null;
+  private mahiRage = 0;
+  private mahiRaging = false;
+  private mahiRageTimer = 0;
+  private bhasmaInWater = false;
+  private bhasmaSteamTimer = 0;
+  private bhasmaDrainTimer = 0;
+  private makadRadiationTimer = 0;
+  private sonicBoomCooldown = 0;
+  private combatSlowmoTimer = 0;
+  private ultimateCamTimer = 0;
+  private ultimateCamDuration = 0;
+  private ultimateCamAngle = 0;
+  private transformCineTimer = 0;
+  private transformCineDuration = 0.55;
+  private audioLoopTimer = 0;
+  private snapshotRequested = false;
+  private arenaMode = false;
+  private arenaUiTimer = 0;
+  private arenaAspect916 = false;
+  private saveStatsTimer = 0;
+  private ascendedActive = false;
+  private ascendingLock = false;
+  private lastAscendedHero: HeroId = 'raj';
+  private nagaInWater = false;
+  private airFovTimer = 0;
 
   constructor(canvas: HTMLCanvasElement, hudRoot: HTMLElement, uiRoot: HTMLElement) {
     this.canvas = canvas;
@@ -135,10 +196,46 @@ export class Game {
       spawnEnemy: (kind, count) => this.debugSpawnEnemy(kind, count),
       clearEnemies: () => this.clearEnemies(),
       setLighting: (mode) => this.setLighting(mode as LightingMode),
+      setWeather: (mode) => this.setWeather(mode as WeatherMode),
+      setAscended: (on) => this.setAscended(on),
+      castMove: (slot) => this.debugCastMove(slot),
+      lockOn: () => this.cycleLockTarget(),
       vramSnapshot: () => this.vramSnapshot(),
+      getTelemetry: () => this.getTelemetry(),
       getEnemyStates: () => this.enemies.getStates(),
       getBossState: () => this.bosses.getBossState(),
       getPillars: () => this.city.getPillarStates(),
+      getDecals: () => ({
+        active: this.vfx.decals.activeCount,
+        spawned: this.vfx.decals.buffer.spawnedCount,
+        capacity: this.vfx.decals.buffer.capacity,
+      }),
+      getWeather: () => this.weather.getState(),
+      getArenaState: () => this.arena.getState(),
+      startBattle: (teamA, teamB) => this.startBattle(teamA, teamB),
+      stopBattle: () => this.stopBattle(),
+      arenaAction: (action) => this.handleArenaAction(action),
+      getQuestState: () => this.sideQuests.getSnapshot(),
+      startQuest: (id) => this.startSideQuest(id),
+      cancelQuest: () => this.cancelSideQuest(),
+      getPhotoState: () => this.photo.getState(),
+      photoAction: (action) => this.handlePhotoAction(action),
+      getSettings: () => ({ ...this.saveManager.data.settings }),
+      setSetting: (key, value) => this.debugSetSetting(key, value),
+      hurtPlayer: (amount) => this.combat.damagePlayer(amount, 'none', 3, 0, 1),
+      setGlitchRoll: (roll) => {
+        this.belt.random = () => roll;
+      },
+      arenaFastForward: (seconds) => {
+        if (!this.arenaMode) return;
+        const steps = Math.min(7200, Math.max(0, Math.floor(seconds * 60)));
+        for (let i = 0; i < steps; i++) {
+          if (!this.arenaMode || this.arena.getState()?.finished) break;
+          this.arena.fixedUpdate(FIXED_STEP);
+        }
+        const st = this.arena.getState();
+        if (st) this.hud.updateArena(st);
+      },
       teleport: (x, z) => {
         this.player.teleport(clamp(x, -23, 23), 0, clamp(z, -23, 23), this.player.yaw);
       },
@@ -170,6 +267,16 @@ export class Game {
 
     report('Raising the Golden Temple Plaza…', 0.26);
     this.city = await buildMysticCity(this.loader, this.physics);
+    this.vfx = new VfxManager(this.ctx.scene);
+    this.weather = new WeatherSystem(this.ctx.scene, this.ctx, {
+      onLightning: (intensity) => {
+        this.audio?.play('lightning', intensity);
+        this.vfx?.addShake(0.28, 0, 0);
+      },
+      onWeatherChange: (mode) => this.onWeatherChanged(mode),
+    });
+    for (const mat of this.city.wetMaterials) this.weather.bindWetMaterial(mat);
+    this.buildLockReticle();
 
     report('Loading the 8 hero forms…', 0.42);
     for (let i = 0; i < HERO_ORDER.length; i++) {
@@ -186,7 +293,6 @@ export class Game {
     this.springArm.reset();
     this.input = new InputController(this.canvas);
     this.audio = new AudioEngine();
-    this.vfx = new VfxManager(this.ctx.scene);
     this.hud = new Hud(this.hudRoot, this.uiRoot, this.buildHudCallbacks());
     this.hud.setHudVisible(false);
 
@@ -205,7 +311,9 @@ export class Game {
         onDeath: () => this.onPlayerDeath(),
         onCameraSpec: (id) => this.onCameraSpec(id),
         onTransform: (oldId, newId, pos) => this.onPlayerTransform(oldId, newId, pos),
-        onWaterState: () => undefined,
+        onWaterState: (heroId, inWater) => this.onPlayerWaterState(heroId, inWater),
+        onDodge: (pos, dirX, dirZ) => this.onPlayerDodge(pos, dirX, dirZ),
+        onGuardStart: (pos) => this.onPlayerGuardStart(pos),
       },
       heroInstances: this.heroInstances,
     });
@@ -230,6 +338,12 @@ export class Game {
         onPlayerDamaged: () => undefined,
         onSound: (name, intensity) => this.audio.play(name, intensity ?? 1),
         spendEnergy: (amount) => this.spendEnergy(amount),
+        getOutgoingDamageScale: (heroId, slot) => this.getOutgoingDamageScale(heroId, slot),
+        getIncomingDamageScale: (heroId) => this.getIncomingDamageScale(heroId),
+        onPerfectDodge: () => this.onPerfectDodge(),
+        onParry: (x, z) => this.onParry(x, z),
+        onAirHit: () => this.onAirHit(),
+        onUltimateStart: (heroId, move) => this.onUltimateStart(heroId, move),
       },
       getTargets: () => this.targetScratch,
     });
@@ -297,10 +411,47 @@ export class Game {
       onToast: (message, warn) => this.hud.toast(message, warn),
       onMasterControlChange: (on) => this.onMasterControlChanged(on),
       onWheelTick: () => this.audio.play('ui', 0.25),
+      onAscendChange: (on) => this.onAscendChanged(on),
+      onGlitch: (message) => this.onBeltGlitch(message),
+      onFormWarning: () => this.onCanonFormWarning(),
+      onFormRevert: () => this.onCanonFormRevert(),
     });
     this.selectedHero = 'raj';
     this.belt.configure({ unlocked: this.savedForMode.unlockedHeroes, masterControlUnlocked: false, masterControl: false });
     this.belt.setCurrentHero('raj');
+
+    this.sideQuests = new SideQuestManager({
+      assets: this.loader,
+      scene: this.ctx.scene,
+      city: this.city,
+      vfx: this.vfx,
+      hooks: {
+        onToast: (message, warn) => this.hud.toast(message, warn),
+        onSound: (name, intensity) => this.audio.play(name, intensity ?? 1),
+        onComplete: (id, medal, score) => this.onSideQuestComplete(id, medal, score),
+        onSpawnAmbush: (x, z, count) => this.spawnAmbush(x, z, count),
+        countHostilesNear: (x, z, radius) => this.countHostilesNear(x, z, radius),
+        onCaptainStrike: (x, z, radius, damage) => {
+          this.combat.damagePlayerInRadius(new THREE.Vector3(x, 0, z), radius, damage, 'shadow', 6, 0xb07cff);
+        },
+        onVillagerRescued: (freed, total) => this.hud.toast(`Villager rescued (${freed}/${total})`),
+      },
+    });
+    await this.sideQuests.init();
+
+    this.arena = new BattleArena({
+      assets: this.loader,
+      scene: this.ctx.scene,
+      vfx: this.vfx,
+      hooks: {
+        onSound: (name, intensity) => this.audio.play(name, intensity ?? 1),
+        onToast: (message, warn) => this.hud.toast(message, warn),
+        onDamage: (pos, amount, crit) => this.hud.spawnDamageNumber(pos, amount, crit, false, false),
+        onEnd: (winner, names) => this.onArenaEnd(winner, names),
+      },
+    });
+
+    this.applySettings(this.saveManager.data.settings, false);
 
     this.audioUnlockHandler = () => this.audio.unlock();
     window.addEventListener('pointerdown', this.audioUnlockHandler, { passive: true });
@@ -394,54 +545,40 @@ export class Game {
       },
       onSkipIntro: () => this.intro.skip(),
       onOpenPause: () => this.openPause(),
+      onSetWeather: (mode) => this.setWeather(mode),
+      onStartBattle: (teamA, teamB) => {
+        void this.startBattle(teamA, teamB);
+      },
+      onArenaAction: (action) => this.handleArenaAction(action),
+      onArenaExit: () => this.stopBattle(),
+      onStartQuest: (id) => this.startSideQuest(id),
+      onCancelQuest: () => this.cancelSideQuest(),
+      onOpenQuests: () => {
+        this.hud.showSettings(false);
+        this.hud.openQuests();
+        this.audio.play('ui', 0.5);
+      },
+      onSettingsToggle: (key) => {
+        const current = this.saveManager.data.settings;
+        this.applySettings({ ...current, [key]: !current[key] }, true);
+      },
+      onGraphicsPreset: (preset) => {
+        this.applySettings({ ...this.saveManager.data.settings, graphicsPreset: preset }, true);
+      },
+      onPhotoAction: (action) => this.handlePhotoAction(action),
     };
   }
 
   // ---------- Save data ----------
   private loadSave(): SaveData {
-    const base = defaultSave();
-    try {
-      const raw = window.localStorage.getItem(SAVE_KEY);
-      if (!raw) return base;
-      const parsed = JSON.parse(raw) as Partial<SaveData>;
-      const cleared = Array.isArray(parsed.cleared) && parsed.cleared.length === 4
-        ? parsed.cleared.map((v) => Boolean(v))
-        : base.cleared;
-      const unlockedHeroes = START_HEROES.slice();
-      if (Array.isArray(parsed.unlockedHeroes)) {
-        for (const id of parsed.unlockedHeroes) {
-          if (typeof id === 'string' && HERO_IDS.includes(id as HeroId) && !unlockedHeroes.includes(id as HeroId)) {
-            unlockedHeroes.push(id as HeroId);
-          }
-        }
-      }
-      for (let i = 0; i < 4; i++) {
-        if (cleared[i] && i < UNLOCK_BY_MISSION.length) {
-          const hero = UNLOCK_BY_MISSION[i];
-          if (!unlockedHeroes.includes(hero)) unlockedHeroes.push(hero);
-        }
-      }
-      const unlockedMissions = clamp(Number(parsed.unlockedMissions) || 0, 0, 3);
-      const masterControlUnlocked = Boolean(parsed.masterControlUnlocked) || cleared[3];
-      return {
-        cleared,
-        unlockedMissions,
-        unlockedHeroes,
-        masterControlUnlocked,
-        masterControl: masterControlUnlocked ? Boolean(parsed.masterControl) : false,
-      };
-    } catch (err) {
-      console.warn('[Game] save load failed', err);
-      return base;
-    }
+    const loaded = this.saveManager.load();
+    this.savedForMode = loaded;
+    return loaded;
   }
 
   private writeSave(): void {
-    try {
-      window.localStorage.setItem(SAVE_KEY, JSON.stringify(this.savedForMode));
-    } catch (err) {
-      console.warn('[Game] save write failed', err);
-    }
+    this.saveManager.data = this.savedForMode;
+    this.saveManager.write();
   }
 
   private buildMenuState(): MenuState {
@@ -472,22 +609,36 @@ export class Game {
     this.state = 'menu';
     this.introActive = false;
     this.intro.dispose();
+    this.exitPhotoMode(false);
+    this.stopBattleInternal(true);
+    this.sideQuests.cancelQuest();
     this.bosses.despawn();
     this.enemies.clear(true);
     this.combat.clearCombat();
     this.city.resetPillars();
+    this.clearLock();
+    this.resetV2State();
+    this.weather.setWeather('clear', true);
+    this.currentWeather = 'clear';
+    this.player.setAscended(false);
     this.player.resetForHero('raj', this.city.playerStart.x, this.city.playerStart.z);
     this.hud.hideBossIntro();
     this.hud.hideResult();
     this.hud.showPause(false);
     this.hud.showSpawnMenu(false);
+    this.hud.showSettings(false);
+    this.hud.setOverlay('quests', false);
+    this.hud.hideArena();
+    this.hud.setQuestTracker(null);
     this.hud.setBoss(null);
     this.hud.setHudVisible(false);
     this.hud.showMenu(this.buildMenuState());
+    this.belt.setAscended(false);
     this.belt.closeWheel();
     this.ctx.setLighting('sunset');
     this.currentLighting = 'sunset';
     this.audio.setAmbienceMode('viewer');
+    this.audio.stopAllLoops();
     this.input.flushPresses();
   }
 
@@ -501,9 +652,15 @@ export class Game {
     this.hud.hideResult();
     this.hud.showPause(false);
     this.hud.showSpawnMenu(false);
+    this.hud.showSettings(false);
+    this.hud.setOverlay('quests', false);
+    this.hud.hideArena();
     this.hud.hideBossIntro();
     this.intro.dispose();
     this.introActive = false;
+    this.exitPhotoMode(false);
+    this.stopBattleInternal(true);
+    this.sideQuests.cancelQuest();
     this.bosses.despawn();
     this.enemies.clear(true);
     this.combat.clearCombat();
@@ -522,9 +679,18 @@ export class Game {
     this.reviveTimer = 0;
     this.pendingAbility = null;
     this.flightTrailActive = false;
+    this.clearLock();
+    this.resetV2State();
+    this.weather.setWeather('clear', true);
+    this.currentWeather = 'clear';
+    this.belt.setAscended(false);
+    this.player.setAscended(false);
+    this.hud.setQuestTracker(null);
     this.vfx.setTrail(0, null);
     this.vfx.setTrail(1, null);
     this.vfx.setTrail(2, null);
+    this.vfx.decals.clear();
+    this.vfx.setAscendedAura(false);
 
     const save = this.savedForMode;
     this.mode = mode;
@@ -550,8 +716,16 @@ export class Game {
     this.activeHeroId = hero;
     this.selectedHero = hero;
     this.belt.configure({ unlocked: beltUnlocked, masterControlUnlocked: masterUnlocked, masterControl: masterOn });
+    this.belt.setAscendedUnlocked(isAscendedUnlocked(mode, save.mahashaktiUnlocked));
+    this.belt.setCanonOptions({
+      cinematicTransform: save.settings.cinematicTransform,
+      canonTimer: save.settings.canonTimer,
+      canonGlitch: save.settings.canonGlitch,
+    });
     this.belt.setCurrentHero(hero);
     this.belt.closeWheel();
+    this.combat.setAscended(false);
+    this.lastAscendedHero = hero;
 
     this.combat.setTrainingMode(mode === 'training');
     this.combat.resetCooldowns();
@@ -754,6 +928,661 @@ export class Game {
     void on;
   }
 
+  // ---------- V2 systems ----------
+  private buildLockReticle(): void {
+    const geo = new THREE.TorusGeometry(0.85, 0.055, 6, 28);
+    this.loader.trackGenerated(geo);
+    this.lockReticleMat = new THREE.MeshBasicMaterial({
+      color: 0xffd166,
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    this.loader.trackGenerated(this.lockReticleMat);
+    this.lockReticle = new THREE.Mesh(geo, this.lockReticleMat);
+    this.lockReticle.name = 'lock_on_reticle';
+    this.lockReticle.visible = false;
+    this.lockReticle.frustumCulled = false;
+    this.ctx.scene.add(this.lockReticle);
+  }
+
+  private resetV2State(): void {
+    this.mahiRage = 0;
+    this.mahiRaging = false;
+    this.mahiRageTimer = 0;
+    this.bhasmaInWater = false;
+    this.bhasmaSteamTimer = 0;
+    this.bhasmaDrainTimer = 0;
+    this.makadRadiationTimer = 0;
+    this.sonicBoomCooldown = 0;
+    this.combatSlowmoTimer = 0;
+    this.ultimateCamTimer = 0;
+    this.transformCineTimer = 0;
+    this.airFovTimer = 0;
+    this.nagaInWater = false;
+    this.ascendedActive = false;
+    this.arenaMode = false;
+    this.arenaAspect916 = false;
+    this.photo.exit();
+    this.hud?.setPhotoMode({ mode: 'off', frozen: false, slowmo: true, aspect916: false, hudHidden: false });
+    this.hud?.setAscendedState(false, false, 'Ascend');
+    this.vfx?.setAscendedAura(false);
+    this.vfx?.setAscendedAuraAnchor(null);
+    if (this.lockReticle) this.lockReticle.visible = false;
+    this.belt?.setAscended(false);
+    this.player?.setAscended(false);
+    this.combat?.setAscended(false);
+  }
+
+  private onWeatherChanged(mode: WeatherMode): void {
+    if (!this.hud) return;
+    const label =
+      mode === 'clear'
+        ? 'Clear skies over Mystic City'
+        : mode === 'monsoon'
+          ? 'Monsoon Rain — wet stone and rising water'
+          : 'Demon Eclipse — crimson sky and lightning';
+    this.hud.toast(label, mode === 'eclipse');
+  }
+
+  private setWeather(mode: WeatherMode | string): void {
+    if (!isWeatherMode(mode)) return;
+    this.weather.setWeather(mode);
+    this.currentWeather = mode;
+    if (mode === 'eclipse') this.weather.pulseLightning(1.1);
+    this.audio.play('ui', 0.4);
+  }
+
+  private cycleLockTarget(): number | null {
+    if (this.state !== 'playing' || this.introActive || this.player.dead || this.arenaMode) return null;
+    const candidates: { id: number; x: number; z: number; alive: boolean }[] = [];
+    for (const t of this.targetScratch) {
+      if (!t.alive) continue;
+      candidates.push({ id: t.targetId, x: t.position.x, z: t.position.z, alive: true });
+    }
+    const nextId = selectLockTarget(candidates, this.player.pos.x, this.player.pos.z, this.lockTargetId, LOCK_ON_RANGE);
+    if (nextId === null) {
+      this.clearLock();
+      this.hud.toast('No target in range');
+      return null;
+    }
+    const target = this.targetScratch.find((t) => t.targetId === nextId) ?? null;
+    if (!target) {
+      this.clearLock();
+      return null;
+    }
+    this.lockTargetId = nextId;
+    this.player.setLockTarget(nextId, target.position.x, target.position.z);
+    this.audio.play('ui', 0.5);
+    this.hud.toast(`Lock-On: ${target.targetKind === 'boss' ? 'Boss' : target.targetKind === 'dummy' ? 'Dummy' : 'Demon Scout'}`);
+    return nextId;
+  }
+
+  private clearLock(): void {
+    this.lockTargetId = null;
+    this.player?.setLockTarget(null);
+    if (this.lockReticle) this.lockReticle.visible = false;
+  }
+
+  private updateLockOn(dtReal: number): void {
+    if (this.lockTargetId === null || this.arenaMode) {
+      if (this.lockReticle) this.lockReticle.visible = false;
+      return;
+    }
+    let target: Damageable | null = null;
+    for (const t of this.targetScratch) {
+      if (t.targetId === this.lockTargetId && t.alive) {
+        target = t;
+        break;
+      }
+    }
+    if (!target) {
+      const candidates = this.targetScratch
+        .filter((t) => t.alive)
+        .map((t) => ({ id: t.targetId, x: t.position.x, z: t.position.z, alive: true }));
+      const nextId = selectLockTarget(candidates, this.player.pos.x, this.player.pos.z, null, LOCK_ON_RANGE);
+      const found = nextId === null ? null : this.targetScratch.find((t) => t.targetId === nextId) ?? null;
+      if (!found) {
+        this.clearLock();
+        return;
+      }
+      target = found;
+      this.lockTargetId = found.targetId;
+    }
+    this.player.setLockTarget(this.lockTargetId, target.position.x, target.position.z);
+    const topY = target.position.y + target.height * 0.62;
+    this.lockReticle.visible = true;
+    this.lockReticle.position.set(target.position.x, topY, target.position.z);
+    this.lockReticle.quaternion.copy(this.ctx.camera.quaternion);
+    this.lockReticle.scale.setScalar(
+      clamp(target.radius / 0.7, 0.85, 2.6) * (1 + Math.sin(this.frameCount * 0.12) * 0.06),
+    );
+    if (!this.photo.active && !this.introActive) {
+      this.springArm.yaw = dampAngle(this.springArm.yaw, this.player.yaw + Math.PI, 6.5, dtReal);
+    }
+  }
+
+  private getOutgoingDamageScale(heroId: HeroId, _slot: MoveSlot): number {
+    if (heroId === 'mahi') return mahiRageDamageScale(this.mahiRaging);
+    return 1;
+  }
+
+  private getIncomingDamageScale(heroId: HeroId): number {
+    if (heroId === 'mahi') return mahiIncomingDamageScale(this.mahiRaging);
+    return 1;
+  }
+
+  private updateCanonAvatars(dt: number): void {
+    const heroId = this.player.heroId;
+    if (heroId === 'mahi') {
+      let nearBanner = false;
+      for (const b of this.city.crimsonBanners) {
+        if (Math.hypot(this.player.pos.x - b.x, this.player.pos.z - b.z) <= MAHI_RAGE_BANNER_RADIUS) {
+          nearBanner = true;
+          break;
+        }
+      }
+      this.mahiRage = gainMahiRage(this.mahiRage, nearBanner, dt, false);
+      if (!this.mahiRaging && this.mahiRage >= MAHI_RAGE_MAX) {
+        this.mahiRaging = true;
+        this.mahiRageTimer = 12;
+        this.hud.toast('Mahi: RED RAGE! +40% smash damage, -15% defense');
+        this.audio.play('roar', 0.7);
+        this.vfx.spawnTransformFlash(this.player.pos, 0xff3f5c);
+      }
+      if (this.mahiRaging) {
+        this.mahiRageTimer -= dt;
+        this.mahiRage = Math.max(0, (this.mahiRageTimer / 12) * MAHI_RAGE_MAX);
+        if (this.mahiRageTimer <= 0) {
+          this.mahiRaging = false;
+          this.mahiRage = 0;
+          this.hud.toast('Mahi: Rage subsides');
+        }
+      }
+    } else if (this.mahiRaging || this.mahiRage > 0) {
+      this.mahiRaging = false;
+      this.mahiRage = 0;
+      this.mahiRageTimer = 0;
+    }
+
+    if (heroId === 'bhasma' && this.player.inWater) {
+      if (!this.bhasmaInWater) {
+        this.bhasmaInWater = true;
+        this.vfx.spawnSteam(this.player.pos, 22);
+        this.hud.toast('Bhasma: water weakness! Steam drain active', true);
+        this.audio.play('lightning', 0.3);
+      }
+      this.bhasmaSteamTimer -= dt;
+      if (this.bhasmaSteamTimer <= 0) {
+        this.bhasmaSteamTimer = BHASMA_STEAM_INTERVAL;
+        this.vfx.spawnSteam(this.player.pos, 6);
+      }
+      this.bhasmaDrainTimer += dt;
+      if (this.bhasmaDrainTimer >= 0.5 && !this.player.dead) {
+        const dmg = Math.max(1, Math.round(bhasmaWaterDrain(true, this.bhasmaDrainTimer)));
+        this.bhasmaDrainTimer = 0;
+        const applied = this.player.takeDamage(dmg, 0, 0, 0);
+        if (applied) {
+          this.hud.spawnDamageNumber(this.player.getChestPosition(new THREE.Vector3()), dmg, false, true, false);
+        }
+      }
+    } else if (heroId === 'bhasma') {
+      this.bhasmaInWater = false;
+      this.bhasmaSteamTimer = 0;
+      this.bhasmaDrainTimer = 0;
+    }
+
+    if (heroId === 'makad_singh' && !this.player.dead) {
+      const tier = makadTierFromScale(this.player.formScale);
+      this.makadRadiationTimer -= dt;
+      if (this.makadRadiationTimer <= 0) {
+        this.makadRadiationTimer = 0.6;
+        const radius = makadRadiantRadius(tier);
+        this.enemies.applyDotNear(this.player.pos.x, this.player.pos.z, radius, 7, 1.4);
+        this.vfx.spawnParticles(this.player.pos, 0xb07cff, 4, 2.2, 0.6, radius * 0.35, undefined, 0.8);
+      }
+    } else if (this.makadRadiationTimer !== 0) {
+      this.makadRadiationTimer = 0;
+    }
+
+    if (this.sonicBoomCooldown > 0) this.sonicBoomCooldown = Math.max(0, this.sonicBoomCooldown - dt);
+    if (heroId === 'kaka' && this.player.flying && this.input.isDown('sprint')) {
+      const speed = Math.hypot(this.player.velocity.x, this.player.velocity.z);
+      if (speed > 12.5 && this.sonicBoomCooldown <= 0) {
+        this.sonicBoomCooldown = 1.1;
+        const fwd = this.player.getFacing(new THREE.Vector3());
+        this.vfx.spawnSonicRing(this.player.pos, 0x6fd8ff, fwd);
+        this.audio.play('dash', 0.9);
+        this.vfx.addShake(0.25, fwd.x, fwd.z);
+      }
+    }
+
+    if (heroId === 'naga' && this.player.swimming && this.frameCount % 12 === 0) {
+      this.vfx.spawnShockwave(this.player.pos, 0x36d6a0, 1.7, 0.4, 0, 0.4);
+      this.vfx.spawnParticles(this.player.pos, 0x36d6a0, 5, 2.8, 0.4, 0.4);
+    }
+  }
+
+  private onPlayerWaterState(heroId: HeroId, inWater: boolean): void {
+    if (heroId === 'naga') {
+      if (inWater && !this.nagaInWater) {
+        this.hud.toast('Naga: Swim mode — 2x speed surge in the Temple Kund');
+        this.audio.play('dash', 0.5);
+        this.vfx.spawnShockwave(this.player.pos, 0x36d6a0, 2.2, 0.4, 0, 0.4);
+      }
+      this.nagaInWater = inWater;
+    } else if (this.nagaInWater) {
+      this.nagaInWater = false;
+    }
+  }
+
+  private onPlayerDodge(pos: THREE.Vector3, dirX: number, dirZ: number): void {
+    this.audio.play('dodge', 0.65);
+    this.vfx.spawnShockwave(pos, 0x9be8ff, 1.5, 0.26, 0, 0.3);
+    this.vfx.spawnParticles(pos, 0x9be8ff, 8, 4.2, 0.3, 0.5, new THREE.Vector3(dirX, 0, dirZ));
+  }
+
+  private onPlayerGuardStart(pos: THREE.Vector3): void {
+    this.audio.play('ui', 0.3);
+    if (this.player.heroId === 'avasta') {
+      this.vfx.spawnGuardShield(pos, 0xffdf70, 2.0);
+    }
+  }
+
+  private onPerfectDodge(): void {
+    this.combatSlowmoTimer = Math.max(this.combatSlowmoTimer, PERFECT_DODGE_SLOWMO_MS / 1000);
+    this.hud.toast('Perfect Dodge! Counter-Strike ready');
+    this.audio.play('parry', 0.45);
+    this.vfx.spawnSonicRing(this.player.pos, 0x8fe9ff);
+  }
+
+  private onParry(x: number, z: number): void {
+    this.combatSlowmoTimer = Math.max(this.combatSlowmoTimer, 0.16);
+    this.enemies.staggerNear(x, z, 4.6, 1.2);
+    this.bosses.staggerActive(0.95);
+    this.sideQuests.parryCaptain();
+    this.hud.toast('Perfect Parry! Shockwave counter');
+    this.vfx.addShake(0.45, 0, 0);
+  }
+
+  private onAirHit(): void {
+    this.hitstopMs = Math.max(this.hitstopMs, 45);
+    this.airFovTimer = 0.32;
+    this.audio.play('swing', 0.5);
+  }
+
+  private onUltimateStart(heroId: HeroId, move: MoveSpec): void {
+    this.ultimateCamTimer = ULTIMATE_CINEMATIC_MS / 1000;
+    this.ultimateCamDuration = this.ultimateCamTimer;
+    this.ultimateCamAngle = this.frameCount % 2 === 0 ? 1 : -1;
+    this.ctx.setBloomBoost(2.3);
+    this.vfx.addShake(0.55, 0, 0);
+    const form = ASCENDED_FORMS[heroId];
+    if (this.ascendedActive) {
+      this.hud.toast(`${form.name}: ${move.name}!`);
+    }
+  }
+
+  private onAscendChanged(on: boolean): void {
+    this.ascendedActive = on;
+    this.player.setAscended(on);
+    this.combat.setAscended(on);
+    const heroId = this.player.heroId;
+    const form = ASCENDED_FORMS[heroId];
+    const root = this.player.getRoot();
+    this.vfx.setAscendedAura(on, form.auraColor);
+    this.vfx.setAscendedAuraAnchor(on ? root : null);
+    this.audio.play('energy', 0.95);
+    this.vfx.addShake(on ? 0.55 : 0.25, 0, 0);
+    this.vfx.spawnTransformFlash(this.player.pos, form.auraColor);
+    const tier = heroId === 'makad_singh' ? this.player.formScale : 1;
+    const scale = ascendScale(heroId);
+    const mult = clamp(scale * Math.max(1, tier > 1.4 ? 1.6 : 1), 1, 2.6);
+    this.springArm.targetDistance = this.springArm.baseDistance * mult;
+    this.springArm.targetFov = this.springArm.baseFov + (on ? 4 : 0) + (tier > 1.4 ? 5 : 0);
+    this.lastAscendedHero = heroId;
+    this.hud.setAscendedState(on, this.belt.ascendedUnlocked, 'Ascended');
+    this.hud.toast(on ? `${form.name} — ${form.title}!` : 'Ascended form released');
+  }
+
+  private onBeltGlitch(message: string): void {
+    this.audio.play('glitch', 0.9);
+    this.hud.toast(message, true);
+    this.vfx.spawnFlash(this.player.pos, 0xff66cc, 0.5, 2.6, 0.35, 0.3);
+    this.vfx.spawnShockwave(this.player.pos, 0xff66cc, 2.8, 0.4, 0, 0.3);
+  }
+
+  private onCanonFormWarning(): void {
+    this.audio.play('glitch', 0.55);
+    this.hud.toast('Canon form timer: 5 seconds before revert!', true);
+  }
+
+  private onCanonFormRevert(): void {
+    this.audio.play('transform', 0.8);
+    this.vfx.spawnTransformFlash(this.player.pos, 0x5fd8ff);
+    this.hud.toast('Canon timer expired — reverted to Raj');
+  }
+
+  private onSideQuestComplete(id: QuestId, medal: QuestMedal, score: number): void {
+    this.savedForMode.questMedals[id] += 1;
+    this.writeSave();
+    this.audio.play('quest', 0.9);
+    this.hud.setQuestTracker(null);
+    void medal;
+    void score;
+  }
+
+  private spawnAmbush(x: number, z: number, count: number): number {
+    let spawned = 0;
+    for (let i = 0; i < count; i++) {
+      const a = (i / Math.max(1, count)) * Math.PI * 2;
+      const enemy = this.enemies.spawn(x + Math.cos(a) * 3.2, z + Math.sin(a) * 3.2);
+      if (enemy) spawned += 1;
+    }
+    return spawned;
+  }
+
+  private countHostilesNear(x: number, z: number, radius: number): number {
+    let count = 0;
+    for (const e of this.enemies.enemies) {
+      if (!e.active || !e.alive || e.controlled) continue;
+      if (Math.hypot(e.pos.x - x, e.pos.z - z) <= radius) count += 1;
+    }
+    const boss = this.bosses.active;
+    if (boss && boss.alive && !boss.dead && Math.hypot(boss.pos.x - x, boss.pos.z - z) <= radius) count += 1;
+    return count;
+  }
+
+  private startSideQuest(id: string): boolean {
+    if (!isQuestId(id)) return false;
+    if (this.state !== 'playing' || this.introActive || this.arenaMode) return false;
+    if (this.photo.isPhoto) this.exitPhotoMode(true);
+    this.belt.closeWheel();
+    this.hud.showSpawnMenu(false);
+    this.hud.showSettings(false);
+    if (id === 'blitz') this.city.resetPillars();
+    const ok = this.sideQuests.startQuest(id);
+    if (ok) {
+      this.audio.play('belt', 0.6);
+      this.hud.setQuestTracker(this.sideQuests.getSnapshot());
+    } else {
+      this.hud.toast('Quest unavailable right now', true);
+    }
+    return ok;
+  }
+
+  private cancelSideQuest(): void {
+    this.sideQuests.cancelQuest();
+    this.hud.setQuestTracker(null);
+    this.hud.toast('Side quest abandoned');
+  }
+
+  private async startBattle(teamA: ArenaTeamSetup, teamB: ArenaTeamSetup): Promise<boolean> {
+    if (this.state !== 'playing' || this.introActive) return false;
+    if (this.photo.isPhoto) this.exitPhotoMode(false);
+    this.belt.closeWheel();
+    this.hud.showSpawnMenu(false);
+    this.hud.showSettings(false);
+    this.hud.setOverlay('quests', false);
+    this.sideQuests.cancelQuest();
+    this.clearLock();
+    this.belt.setAscended(false);
+    this.ascendedActive = false;
+    this.arenaMode = false;
+    this.hud.setAscendedState(false, this.belt.ascendedUnlocked, 'Ascend');
+    this.vfx.setAscendedAura(false);
+    this.bosses.despawn();
+    this.enemies.clear(true);
+    this.combat.clearCombat();
+    this.city.resetPillars();
+    this.weather.setWeather('clear', true);
+    this.currentWeather = 'clear';
+    const ok = await this.arena.start(teamA, teamB);
+    if (!ok) {
+      this.hud.toast('Arena failed to load fighters', true);
+      return false;
+    }
+    this.arenaMode = true;
+    this.arenaAspect916 = false;
+    this.player.setCinematic(true);
+    const root = this.player.getRoot();
+    if (root) root.visible = false;
+    const state = this.arena.getState();
+    if (state) this.hud.showArena(state.teamNames[0], state.teamNames[1]);
+    this.photo.enter('spectator', this.arena.center, 0.5);
+    this.hud.setPhotoMode(this.photoStateForHud());
+    this.audio.setAmbienceMode('boss');
+    this.hud.toast(state ? `VS Battle: ${state.teamNames[0]} vs ${state.teamNames[1]} — Spectator cam active` : 'VS Battle!');
+    this.updateHud(false);
+    return true;
+  }
+
+  private stopBattle(): void {
+    this.stopBattleInternal(false);
+  }
+
+  private stopBattleInternal(silent: boolean): void {
+    const wasArena = this.arenaMode || this.arena.sim !== null;
+    if (!wasArena) {
+      if (!silent && this.photo.isSpectator) {
+        this.photo.exit();
+        this.hud.setPhotoMode(this.photoStateForHud());
+      }
+      return;
+    }
+    this.arena.stop();
+    this.arenaMode = false;
+    this.arenaAspect916 = false;
+    this.hud.hideArena();
+    const root = this.player.getRoot();
+    if (root) root.visible = true;
+    this.player.setCinematic(false);
+    if (this.photo.isSpectator) this.photo.exit();
+    this.photo.aspect916 = false;
+    this.hud.setPhotoMode(this.photoStateForHud());
+    this.audio.stopLoop('wind');
+    if (!silent && this.state === 'playing') {
+      this.audio.setAmbienceMode(this.mode === 'adventure' ? 'boss' : this.mode === 'training' ? 'training' : 'sandbox');
+      this.input.flushPresses();
+      this.hud.toast('Arena exited');
+    }
+  }
+
+  private onArenaEnd(winner: 0 | 1 | null, names: [string, string]): void {
+    if (winner === 0 || winner === 1) {
+      this.hud.toast(`${names[winner]} wins the VS Battle!`);
+    } else {
+      this.hud.toast('VS Battle ended in a draw');
+    }
+    this.audio.play('victory', 0.9);
+  }
+
+  private handleArenaAction(action: string): void {
+    if (!this.arenaMode) return;
+    if (action === 'aspect') {
+      this.arenaAspect916 = !this.arenaAspect916;
+      this.photo.aspect916 = this.arenaAspect916;
+      this.hud.toast(this.arenaAspect916 ? '9:16 Shorts framing ON' : '9:16 framing off');
+    } else if (action === 'hud') {
+      this.photo.toggleHud();
+    } else if (action === 'snapshot') {
+      this.snapshotRequested = true;
+    }
+    this.hud.setPhotoMode(this.photoStateForHud());
+  }
+
+  private photoStateForHud(): {
+    mode: 'off' | 'photo' | 'spectator';
+    frozen: boolean;
+    slowmo: boolean;
+    aspect916: boolean;
+    hudHidden: boolean;
+  } {
+    const active = this.photo.active;
+    return {
+      mode: this.photo.mode,
+      frozen: this.photo.frozen,
+      slowmo: this.photo.slowmo,
+      aspect916: this.arenaMode ? this.arenaAspect916 : active && this.photo.aspect916,
+      hudHidden: active && this.photo.hudHidden,
+    };
+  }
+
+  private togglePhotoMode(): void {
+    if (this.state !== 'playing' || this.introActive) return;
+    if (this.arenaMode) {
+      this.hud.toast('Exit the Arena before Photo Mode');
+      return;
+    }
+    if (this.photo.isPhoto) {
+      this.exitPhotoMode(true);
+      return;
+    }
+    this.hud.showSpawnMenu(false);
+    this.hud.showSettings(false);
+    this.hud.setOverlay('quests', false);
+    this.belt.closeWheel();
+    this.photo.enter('photo', this.player.pos, this.player.yaw + Math.PI + 0.5);
+    this.input.consumeLook();
+    this.hud.setPhotoMode(this.photoStateForHud());
+    this.audio.play('snapshot', 0.5);
+    this.hud.toast('Photo & 9:16 Shorts Director — freeze, orbit, snapshot');
+  }
+
+  private exitPhotoMode(notify: boolean): void {
+    if (this.photo.isPhoto) {
+      this.photo.exit();
+      this.hud.setPhotoMode(this.photoStateForHud());
+      if (notify) {
+        this.input.flushPresses();
+        this.hud.toast('Photo mode closed');
+      }
+    }
+  }
+
+  private handlePhotoAction(action: string): void {
+    if (this.state !== 'playing') return;
+    if (!this.photo.active) return;
+    if (action === 'exit') {
+      if (this.photo.isSpectator) this.stopBattle();
+      else this.exitPhotoMode(true);
+      return;
+    }
+    if (action === 'freeze') {
+      const on = this.photo.toggleFreeze();
+      this.hud.toast(on ? 'Freeze frame' : 'Live simulation');
+    } else if (action === 'slowmo') {
+      const on = this.photo.toggleSlowmo();
+      this.hud.toast(on ? 'Cinematic 0.2x slow-mo' : 'Slow-mo off');
+    } else if (action === 'aspect') {
+      if (this.arenaMode) {
+        this.handleArenaAction('aspect');
+        return;
+      }
+      const on = this.photo.toggle916();
+      this.hud.toast(on ? '9:16 Shorts framing ON' : '9:16 framing off');
+    } else if (action === 'hud') {
+      this.photo.toggleHud();
+    } else if (action === 'reset') {
+      this.photo.resetCamera();
+    } else if (action === 'snapshot') {
+      this.snapshotRequested = true;
+    }
+    this.hud.setPhotoMode(this.photoStateForHud());
+  }
+
+  private performSnapshot(): void {
+    try {
+      const url = this.canvas.toDataURL('image/png');
+      const comma = url.indexOf(',');
+      const bytes = comma >= 0 ? Math.round((url.length - comma - 1) * 0.75) : 0;
+      this.photo.noteSnapshot(bytes);
+      this.hud.flashSnapshot();
+      this.audio.play('snapshot', 0.75);
+      const link = document.createElement('a');
+      const label = this.photo.isSpectator ? 'arena' : this.photo.aspect916 ? 'shorts-916' : 'photo';
+      link.download = `raj-${this.player.heroId}-${label}-${this.photo.snapshots}.png`;
+      link.href = url;
+      link.click();
+      this.hud.toast(`Snapshot saved (${Math.round(bytes / 1024)} KB)`);
+    } catch (err) {
+      console.warn('[Game] snapshot failed', err);
+    }
+  }
+
+  private applySettings(settings: GameSettings, persist: boolean): void {
+    const next: GameSettings = { ...settings };
+    this.saveManager.data.settings = next;
+    this.savedForMode.settings = next;
+    if (this.belt) {
+      this.belt.setCanonOptions({
+        cinematicTransform: next.cinematicTransform,
+        canonTimer: next.canonTimer,
+        canonGlitch: next.canonGlitch,
+      });
+    }
+    if (this.ctx) this.ctx.setQuality(next.graphicsPreset as GraphicsPreset);
+    if (this.hud) {
+      this.hud.applySettings(next);
+      this.hud.showSettings(this.hud.isOverlayOpen('settings'), next);
+    }
+    if (persist) {
+      this.writeSave();
+      this.audio.play('ui', 0.5);
+      this.hud.toast('Settings saved');
+    }
+  }
+
+  private debugSetSetting(key: string, value: boolean | string): void {
+    const cur = this.saveManager.data.settings;
+    if (key === 'graphicsPreset' && (value === 'high' || value === 'medium' || value === 'mobile')) {
+      this.applySettings({ ...cur, graphicsPreset: value }, true);
+    } else if ((key === 'cinematicTransform' || key === 'canonTimer' || key === 'canonGlitch') && typeof value === 'boolean') {
+      const patch: Partial<GameSettings> = {};
+      patch[key] = value;
+      this.applySettings({ ...cur, ...patch }, true);
+    }
+  }
+
+  private debugCastMove(slot: string): boolean {
+    if (slot !== 'attack1' && slot !== 'attack2' && slot !== 'special' && slot !== 'ultimate') return false;
+    if (this.state !== 'playing' || this.arenaMode) return false;
+    return this.combat.tryPlayerMove(slot as MoveSlot);
+  }
+
+  private setAscended(on: boolean): boolean {
+    if (this.state !== 'playing' || this.introActive || this.arenaMode) return false;
+    return this.belt.setAscended(on);
+  }
+
+  private getTelemetry(): {
+    backend: string;
+    calls: number;
+    triangles: number;
+    geometries: number;
+    textures: number;
+    fps: number;
+    frameMs: number;
+    registryGeometries: number;
+    registryTextures: number;
+  } {
+    const info = this.ctx.renderer.info;
+    const reg = this.loader.getRegistryStats();
+    return {
+      backend: this.rendererLabel,
+      calls: info.render.calls,
+      triangles: info.render.triangles,
+      geometries: info.memory.geometries,
+      textures: info.memory.textures,
+      fps: Number(this.fps.toFixed(1)),
+      frameMs: Number(this.frameMsAvg.toFixed(2)),
+      registryGeometries: reg.geometries,
+      registryTextures: reg.textures,
+    };
+  }
+
   // ---------- Player callbacks ----------
   private onPlayerJump(pos: THREE.Vector3, isDouble: boolean): void {
     this.audio.play('jump', isDouble ? 0.75 : 0.5);
@@ -784,11 +1613,21 @@ export class Game {
     const color = MOVESETS[this.player.heroId].moves.attack1.color;
     this.audio.play('transform', 0.8);
     this.vfx.spawnTransformFlash(this.player.pos, color);
+    this.vfx.spawnEarthSpikes(this.player.pos, color, Math.max(1.6, scale * 1.1), 8);
     this.vfx.addShake(0.4, 0, 0);
-    const mult = scale > 1.2 ? 1.32 : scale < 0.8 ? 0.82 : 1;
+    const tier = scale > 1.4 ? 'giant' : scale < 0.7 ? 'mini' : 'normal';
+    const asc = this.ascendedActive ? ascendScale('makad_singh') : 1;
+    const mult = clamp((tier === 'giant' ? 1.95 : tier === 'mini' ? 0.78 : 1.08) * asc, 0.6, 2.7);
     this.springArm.targetDistance = this.springArm.baseDistance * mult;
-    this.springArm.targetFov = this.springArm.baseFov + (scale > 1.2 ? 4 : scale < 0.8 ? -2 : 0);
-    this.hud.toast(scale > 1.2 ? 'Makad Singh: Giant Form' : 'Makad Singh: Mini Form');
+    this.springArm.targetFov =
+      this.springArm.baseFov + (tier === 'giant' ? 6 : tier === 'mini' ? -3 : 0) + (this.ascendedActive ? 3 : 0);
+    this.hud.toast(
+      tier === 'giant'
+        ? 'Makad Singh: Giant Form (4.2m)'
+        : tier === 'mini'
+          ? 'Makad Singh: Mini Form (0.65m)'
+          : 'Makad Singh: Normal Form (1.9m)',
+    );
   }
 
   private onPlayerFlightChange(active: boolean): void {
@@ -818,11 +1657,34 @@ export class Game {
     const root = this.player.getRoot();
     if (root) this.vfx.setTrail(0, root, color, 0.18, new THREE.Vector3(0, 1.0, 0));
     this.dashTrailTimer = 0.45;
-    const moveName = getMoveset(newId).moves.attack1.name;
+    const moveName = (this.ascendedActive ? this.combat.getCooldowns(newId)[0]?.name : getMoveset(newId).moves.attack1.name) ?? getMoveset(newId).moves.attack1.name;
     this.hud.toast(`${ASSETS[newId].name}${oldId === newId ? '' : ' — ' + moveName}`);
     this.belt.setCurrentHero(newId);
     this.activeHeroId = newId;
     this.comboDisplayTimer = 2.4;
+
+    // Cinematic transformation: belt push-in + energy shell + ground shockwave (instant quick-swap skips it).
+    if (this.belt.cinematicTransform && this.belt.lastSwapMode === 'wheel' && !this.arenaMode) {
+      this.transformCineDuration = 0.55;
+      this.transformCineTimer = this.transformCineDuration;
+      this.vfx.spawnShockwave(pos, color, 4.6, 0.5, 0, 0.5);
+      this.vfx.spawnShockwave(pos, 0xffffff, 3.0, 0.45, 0.08, 0.3);
+      this.vfx.spawnParticles(pos, color, 20, 6.5, 0.55, 1.1);
+      this.audio.play('belt', 0.85);
+    }
+    if (this.ascendedActive) {
+      const form = ASCENDED_FORMS[newId];
+      const rootNow = this.player.getRoot();
+      this.vfx.setAscendedAura(true, form.auraColor);
+      this.vfx.setAscendedAuraAnchor(rootNow);
+      this.combat.setAscended(true);
+      this.hud.setAscendedState(true, true, 'Ascended');
+      this.springArm.targetDistance = this.springArm.baseDistance * Math.max(1.15, ascendScale(newId));
+      this.springArm.targetFov = this.springArm.baseFov + 3;
+    } else {
+      this.hud.setAscendedState(false, this.belt.ascendedUnlocked, 'Ascend');
+    }
+    this.lastAscendedHero = newId;
   }
 
   private onDamageNumber(pos: THREE.Vector3, amount: number, crit: boolean, isPlayer: boolean, weakness: boolean): void {
@@ -842,6 +1704,11 @@ export class Game {
     this.hud.toast(`${ASSETS[id].name} enters Phase ${phase}`, true);
     this.audio.play('roar', 0.8);
     this.vfx.addShake(0.6, 0, 0);
+    if (shouldAutoTriggerEclipse(id, phase)) {
+      this.setWeather('eclipse');
+      this.weather.pulseLightning(1.2);
+      this.hud.toast('Zohak tears the sky — Demon Eclipse!', true);
+    }
   }
 
   private onBossDefeated(id: BossId): void {
@@ -867,7 +1734,9 @@ export class Game {
     save.unlockedMissions = Math.max(save.unlockedMissions, Math.min(3, idx + 1));
     if (idx === 3) {
       save.masterControlUnlocked = true;
-      reward = 'Master Control unlocked — all 8 heroes and free swaps are yours';
+      save.mahashaktiUnlocked = true;
+      reward = 'Master Control + Mahashakti Ascended unlocked — press U to ascend!';
+      if (!save.unlockedHeroes.includes('avasta')) save.unlockedHeroes.push('avasta');
     }
     this.writeSave();
     this.state = 'result';
@@ -957,6 +1826,43 @@ export class Game {
       renderer: this.rendererLabel,
       fps: Number(this.fps.toFixed(1)),
       frame: this.frameCount,
+      ascended: this.ascendedActive,
+      ascendedUnlocked: this.belt?.ascendedUnlocked ?? false,
+      lockTarget: this.lockTargetId,
+      dodging: this.player?.isDodging ?? false,
+      guarding: this.player?.isGuarding ?? false,
+      counterActive: this.player?.counterActive ?? false,
+      swimming: this.player?.swimming ?? false,
+      hovering: this.player?.hovering ?? false,
+      climbing: this.player?.climbing ?? false,
+      makadTier: this.player?.makadTier ?? 'normal',
+      inWater: this.player?.inWater ?? false,
+      mahiRage: Number(this.mahiRage.toFixed(1)),
+      mahiRaging: this.mahiRaging,
+      weatherMode: this.currentWeather,
+      weather: this.weather?.getState() ?? null,
+      decals: this.vfx ? this.vfx.decals.activeCount : 0,
+      decalsSpawned: this.vfx ? this.vfx.decals.buffer.spawnedCount : 0,
+      photo: this.photo.getState(),
+      arenaMode: this.arenaMode,
+      arena: this.arena?.getState() ?? null,
+      quest: this.sideQuests?.getSnapshot() ?? null,
+      canon: this.belt
+        ? {
+            enabled: this.belt.canonTimerEnabled,
+            remaining: Number(this.belt.formTimerRemaining.toFixed(2)),
+            phase: this.belt.formTimerPhase,
+            glitchEnabled: this.belt.canonGlitchEnabled,
+            lastGlitch: this.belt.lastGlitch,
+          }
+        : null,
+      settings: this.saveManager.data.settings,
+      mahashaktiUnlocked: this.savedForMode.mahashaktiUnlocked,
+      bestCombo: this.savedForMode.bestCombo,
+      bestDps: this.savedForMode.bestDps,
+      simScale: Number(
+        Math.min(this.belt ? this.belt.slowmo : 1, this.photo.active ? this.photo.timeScale : 1).toFixed(3),
+      ),
     };
   }
 
@@ -967,6 +1873,9 @@ export class Game {
     const skipIntro = opts?.skipIntro === true || opts?.intro === false;
     const lighting = typeof opts?.lighting === 'string' ? (opts.lighting as LightingMode) : undefined;
     await this.enterMode(mode, hero, mission, { skipIntro, lighting });
+    if (typeof opts?.weather === 'string') this.setWeather(opts.weather);
+    if (opts?.ascended === true) this.setAscended(true);
+    if (typeof opts?.quest === 'string') this.startSideQuest(opts.quest);
   }
 
   private async debugStartMission(index: number): Promise<void> {
@@ -1029,6 +1938,18 @@ export class Game {
     this.frameMsAvg = this.frameMsAvg * 0.92 + frameMs * 0.08;
     this.fps = this.frameMsAvg > 0 ? 1000 / this.frameMsAvg : 60;
 
+    // Real-time V2 timers (slow-mo windows, FOV kick, camera cinematics).
+    if (this.combatSlowmoTimer > 0) this.combatSlowmoTimer = Math.max(0, this.combatSlowmoTimer - dtReal);
+    if (this.airFovTimer > 0) {
+      this.airFovTimer = Math.max(0, this.airFovTimer - dtReal);
+      this.springArm.targetFov = this.springArm.baseFov + AIR_HIT_FOV_KICK * (this.airFovTimer / 0.32);
+    }
+    if (this.transformCineTimer > 0) this.transformCineTimer = Math.max(0, this.transformCineTimer - dtReal);
+    if (this.ultimateCamTimer > 0) {
+      this.ultimateCamTimer = Math.max(0, this.ultimateCamTimer - dtReal);
+      if (this.ultimateCamTimer <= 0) this.ctx.setBloomBoost(1);
+    }
+
     if (this.state === 'menu') {
       this.menuTime += dtReal;
       this.player.menuIdle(dtReal);
@@ -1037,7 +1958,10 @@ export class Game {
       this.ctx.camera.lookAt(0, 3.4, -7.5);
       this.ctx.camera.updateMatrixWorld();
       this.ctx.setShadowFocus(0, -4);
+      this.city.update(dtReal);
       this.city.updateLods(this.ctx.camera);
+      this.weather.update(dtReal, this.ctx.camera.position);
+      this.sideQuests.fixedUpdate(dtReal, this.player.pos, 'raj');
       this.vfx.update(dtReal);
       this.ctx.render();
       return;
@@ -1046,7 +1970,11 @@ export class Game {
     this.handleRealtimeInput();
 
     const overlaysPaused =
-      this.hud.isOverlayOpen('pause') || this.hud.isOverlayOpen('spawn') || this.hud.isOverlayOpen('result');
+      this.hud.isOverlayOpen('pause') ||
+      this.hud.isOverlayOpen('spawn') ||
+      this.hud.isOverlayOpen('result') ||
+      this.hud.isOverlayOpen('settings') ||
+      this.hud.isOverlayOpen('quests');
 
     if (this.introActive) {
       if (
@@ -1059,6 +1987,7 @@ export class Game {
       }
       this.bosses.fixedUpdate(dtReal, this.player.pos, false);
       this.city.update(dtReal);
+      this.weather.update(dtReal, this.ctx.camera.position);
       this.hudTimer += dtReal;
       if (this.hudTimer > 0.08) {
         this.hudTimer = 0;
@@ -1070,7 +1999,7 @@ export class Game {
       this.springArm.update(dtReal, this.renderFeet, this.input, false);
       this.springArm.applyToCamera();
       this.intro.update(dtReal, this.ctx.camera);
-      this.vfx.update(dtReal);
+      this.vfx.update(dtReal, this.ctx.camera);
       this.player.syncRender(1);
       this.enemies.syncRender(1, this.ctx.camera.position, this.ctx.camera);
       this.bosses.syncRender(1);
@@ -1079,14 +2008,21 @@ export class Game {
       this.ctx.camera.updateMatrixWorld();
       this.city.updateLods(this.ctx.camera);
       this.ctx.render();
+      if (this.snapshotRequested) {
+        this.snapshotRequested = false;
+        this.performSnapshot();
+      }
       return;
     }
 
-    if (!overlaysPaused && this.hitstopMs > 0) {
+    const photoScale = this.photo.active ? this.photo.timeScale : 1;
+    const dodgeScale = this.combatSlowmoTimer > 0 ? PERFECT_DODGE_SLOWMO_SCALE : 1;
+    const simScale = Math.min(this.belt.slowmo, photoScale, dodgeScale);
+
+    if (!overlaysPaused && this.hitstopMs > 0 && simScale > 0) {
       this.hitstopMs = Math.max(0, this.hitstopMs - dtReal * 1000);
-    } else if (!overlaysPaused) {
-      const scale = this.belt.slowmo;
-      this.accumulator += dtReal * scale;
+    } else if (!overlaysPaused && simScale > 0) {
+      this.accumulator += dtReal * simScale;
       let steps = 0;
       while (this.accumulator >= FIXED_STEP && steps < 5) {
         this.fixedStep(FIXED_STEP);
@@ -1095,20 +2031,47 @@ export class Game {
       }
       if (steps === 5) this.accumulator = 0;
       this.alpha = clamp(this.accumulator / FIXED_STEP, 0, 1);
+    } else if (!overlaysPaused && simScale <= 0) {
+      // Freeze-frame: simulation is held while rendering continues.
+      this.alpha = clamp(this.accumulator / FIXED_STEP, 0, 1);
     } else if (this.input.takePressed('confirm') && this.hud.isOverlayOpen('pause')) {
       this.resumeFromPause();
     }
 
-    this.springArm.update(dtReal, this.interpolatedFeet(), this.input, !overlaysPaused && this.state === 'playing');
+    if (this.photo.active) {
+      this.photo.setFocus(this.arenaMode ? this.arena.center : this.player.pos);
+      this.photo.update(dtReal, this.input, this.ctx.camera);
+      this.springArm.update(dtReal, this.interpolatedFeet(), null, false);
+    } else {
+      this.springArm.update(dtReal, this.interpolatedFeet(), this.input, !overlaysPaused && this.state === 'playing');
+    }
     this.player.syncRender(this.alpha);
     this.enemies.syncRender(this.alpha, this.ctx.camera.position, this.ctx.camera);
     this.bosses.syncRender(this.alpha);
     this.combat.syncRender(this.alpha);
-    this.springArm.applyToCamera();
-    this.ctx.setShadowFocus(this.player.pos.x, this.player.pos.z);
-    this.vfx.update(overlaysPaused ? dtReal * 0.25 : dtReal, this.ctx.camera);
-    this.updateTrails(dtReal);
-    this.city.update(dtReal);
+    this.arena.syncRender(this.alpha);
+    if (!this.photo.active) this.springArm.applyToCamera();
+    if (this.transformCineTimer > 0 && !this.arenaMode && !this.photo.active) {
+      this.applyTransformCinematicCamera();
+    } else if (this.ultimateCamTimer > 0 && !this.arenaMode && !this.photo.active) {
+      this.applyUltimateCamera();
+    }
+    this.ctx.setShadowFocus(
+      this.arenaMode ? 0 : this.player.pos.x,
+      this.arenaMode ? 0 : this.player.pos.z,
+    );
+    const visualDt = this.photo.frozen ? 0 : overlaysPaused ? dtReal * 0.25 : dtReal;
+    this.vfx.update(visualDt, this.ctx.camera);
+    this.updateTrails(dtReal * (this.photo.frozen ? 0 : 1));
+    this.city.update(visualDt);
+    this.updateLockOn(dtReal);
+    if (this.arenaMode) {
+      this.arena.updateAnimations(dtReal * simScale);
+      const arenaState = this.arena.getState();
+      if (arenaState) this.hud.updateArena(arenaState);
+    }
+    this.weather.update(dtReal, this.ctx.camera.position);
+    this.updateAudioLoops(dtReal);
     this.hud.updateDamageNumbers(this.ctx.camera, dtReal);
     this.ctx.camera.updateMatrixWorld();
     this.city.updateLods(this.ctx.camera);
@@ -1121,6 +2084,68 @@ export class Game {
     if (this.belt.open) this.hud.updateBelt(this.belt.getWheelState());
 
     this.ctx.render();
+    if (this.snapshotRequested) {
+      this.snapshotRequested = false;
+      this.performSnapshot();
+    }
+  }
+
+  private applyTransformCinematicCamera(): void {
+    const t = 1 - clamp(this.transformCineTimer / Math.max(0.01, this.transformCineDuration), 0, 1);
+    const push = Math.sin(t * Math.PI);
+    const cam = this.ctx.camera;
+    const px = this.player.pos.x;
+    const py = this.player.pos.y;
+    const pz = this.player.pos.z;
+    const yaw = this.player.yaw;
+    const targetX = px + Math.sin(yaw) * 2.4 + Math.cos(yaw) * 0.6;
+    const targetY = py + 1.45;
+    const targetZ = pz + Math.cos(yaw) * 2.4 - Math.sin(yaw) * 0.6;
+    cam.position.x = lerp(cam.position.x, targetX, push * 0.85);
+    cam.position.y = lerp(cam.position.y, targetY, push * 0.85);
+    cam.position.z = lerp(cam.position.z, targetZ, push * 0.85);
+    _cineFocus.set(px, py + 1.05, pz);
+    cam.lookAt(_cineFocus);
+    cam.fov = lerp(this.springArm.baseFov, this.springArm.baseFov - 8, push);
+    cam.updateProjectionMatrix();
+  }
+
+  private applyUltimateCamera(): void {
+    const t = 1 - clamp(this.ultimateCamTimer / Math.max(0.01, this.ultimateCamDuration), 0, 1);
+    const cam = this.ctx.camera;
+    this.player.getChestPosition(_cineFocus);
+    const orbit = this.player.yaw + Math.PI * 0.8 * this.ultimateCamAngle + this.ultimateCamAngle * t * 0.9;
+    const dist = lerp(4.8, 2.7, Math.sin(t * Math.PI));
+    const height = 0.45 + Math.sin(t * Math.PI) * 0.35;
+    cam.position.set(_cineFocus.x + Math.sin(orbit) * dist, _cineFocus.y + height, _cineFocus.z + Math.cos(orbit) * dist);
+    cam.lookAt(_cineFocus);
+  }
+
+  private updateAudioLoops(dtReal: number): void {
+    this.audioLoopTimer -= dtReal;
+    if (this.audioLoopTimer > 0) return;
+    this.audioLoopTimer = 0.22;
+    if (!this.audio.isUnlocked) return;
+    const heroId = this.player.heroId;
+    const fire = this.arenaMode ? 0 : heroId === 'bhasma' ? (this.player.hovering ? 1.1 : 0.35) : 0;
+    this.audio.setLoop('fire', fire);
+    const kakaFlying = !this.arenaMode && heroId === 'kaka' && this.player.flying;
+    const arenaKaka = this.arenaMode
+      ? this.arena.getState()?.fighters.some((f) => f.id === 'kaka' && f.hp > 0)
+        ? 0.35
+        : 0
+      : 0;
+    this.audio.setLoop('wind', kakaFlying ? 0.9 : arenaKaka);
+    const boss = this.bosses.getBossState();
+    const combatActive = this.arenaMode
+      ? 0.75
+      : boss && boss.active && !boss.dead
+        ? 0.85
+        : this.enemies.aliveCount > 0
+          ? clamp(0.3 + this.combat.getComboCount() * 0.04, 0.3, 0.8)
+          : 0;
+    this.audio.setLoop('drums', combatActive);
+    this.audio.setLoop('rain', this.currentWeather === 'monsoon' ? 0.85 : 0);
   }
 
   private interpolatedFeet(): THREE.Vector3 {
@@ -1135,9 +2160,21 @@ export class Game {
 
   private handleRealtimeInput(): void {
     if (this.state !== 'playing') return;
+    if (this.input.takePressed('photo')) {
+      if (this.photo.isPhoto) this.exitPhotoMode(true);
+      else if (!this.arenaMode) this.togglePhotoMode();
+    }
     if (this.input.takePressed('pause')) {
-      if (this.belt.open) {
+      if (this.photo.isPhoto) {
+        this.exitPhotoMode(true);
+      } else if (this.arenaMode) {
+        this.stopBattle();
+      } else if (this.belt.open) {
         this.belt.closeWheel();
+      } else if (this.hud.isOverlayOpen('settings')) {
+        this.hud.showSettings(false);
+      } else if (this.hud.isOverlayOpen('quests')) {
+        this.hud.setOverlay('quests', false);
       } else if (this.hud.isOverlayOpen('spawn')) {
         this.setSpawnMenu(false);
       } else if (this.hud.isOverlayOpen('pause')) {
@@ -1146,14 +2183,26 @@ export class Game {
         this.openPause();
       }
     }
-    if (this.input.takePressed('menu') && !this.hud.isOverlayOpen('pause') && !this.hud.isOverlayOpen('result')) {
-      if (this.mode === 'sandbox') {
+    if (
+      !this.photo.isPhoto &&
+      this.input.takePressed('menu') &&
+      !this.hud.isOverlayOpen('pause') &&
+      !this.hud.isOverlayOpen('result')
+    ) {
+      if (this.arenaMode) {
+        this.hud.toast('Exit the Arena to open the world menu', true);
+      } else if (this.mode === 'sandbox' && !this.hud.isOverlayOpen('settings') && !this.hud.isOverlayOpen('quests')) {
         this.setSpawnMenu(!this.hud.isOverlayOpen('spawn'));
       } else {
         this.hud.toast('Spawn & World menu is available in Sandbox', true);
       }
     }
-    if (this.hud.isOverlayOpen('pause') || this.hud.isOverlayOpen('spawn')) {
+    if (
+      this.hud.isOverlayOpen('pause') ||
+      this.hud.isOverlayOpen('spawn') ||
+      this.hud.isOverlayOpen('settings') ||
+      this.hud.isOverlayOpen('quests')
+    ) {
       this.input.consumeLook();
     }
   }
@@ -1162,9 +2211,20 @@ export class Game {
     if (this.state !== 'playing') return;
     this.rebuildTargets();
 
+    if (this.arenaMode) {
+      this.belt.update(dt, true);
+      this.arena.fixedUpdate(dt);
+      this.physics.step();
+      this.activeHeroId = this.player.heroId;
+      return;
+    }
+
     // ----- Belt & global actions -----
     if (this.input.takePressed('belt')) {
       this.belt.toggleWheel();
+    }
+    if (this.input.takePressed('lockOn')) {
+      this.cycleLockTarget();
     }
     if (this.belt.open) {
       if (this.input.takePressed('left') || this.input.takePressed('back')) this.belt.cycle(-1);
@@ -1173,6 +2233,7 @@ export class Game {
     } else {
       if (this.input.takePressed('quickSwap')) this.belt.quickSwap();
       if (this.input.takePressed('masterControl')) this.belt.toggleMasterControl();
+      if (this.input.takePressed('ascend') && !this.photo.isPhoto) this.belt.toggleAscended();
       if (!this.player.dead) {
         if (this.pendingAbility) {
           const slot = this.pendingAbility;
@@ -1198,6 +2259,8 @@ export class Game {
     this.player.fixedUpdate(dt, this.input);
     this.enemies.fixedUpdate(dt, this.player.pos, !this.player.dead);
     this.bosses.fixedUpdate(dt, this.player.pos, !this.player.dead);
+    this.sideQuests.fixedUpdate(dt, this.player.pos, this.player.heroId);
+    this.updateCanonAvatars(dt);
     this.rebuildTargets();
     this.combat.updateFixed(dt);
     this.physics.step();
@@ -1214,6 +2277,10 @@ export class Game {
       this.dpsValue = this.dpsAccum / this.dpsTimer;
       this.dpsAccum = 0;
       this.dpsTimer = 0;
+      if (this.dpsValue > this.savedForMode.bestDps) this.saveManager.recordDps(this.dpsValue);
+      if (this.combat.getComboCount() > this.savedForMode.bestCombo) {
+        this.saveManager.recordCombo(this.combat.getComboCount());
+      }
     }
     this.activeHeroId = this.player.heroId;
 
@@ -1252,6 +2319,7 @@ export class Game {
     this.targetScratch.length = 0;
     this.enemies.appendTargets(this.targetScratch);
     this.bosses.appendTargets(this.targetScratch);
+    this.sideQuests?.appendTargets(this.targetScratch);
   }
 
   private updateTrails(dtReal: number): void {
@@ -1287,8 +2355,24 @@ export class Game {
       flying: this.player.flying,
       formScale: this.player.formScale,
       inWater: this.player.inWater,
+      ascended: this.ascendedActive,
     });
     this.hud.updateCooldowns(this.combat.getCooldowns(heroId), heroId, this.belt.energy);
+    this.hud.setAscendedState(this.ascendedActive, this.belt.ascendedUnlocked, 'Ascended');
+    this.hud.updateCanonTimer({
+      enabled: this.belt.canonTimerEnabled,
+      remaining: this.belt.formTimerRemaining,
+      phase: this.belt.formTimerPhase,
+    });
+    this.hud.setQuestTracker(this.sideQuests.getSnapshot());
+    this.hud.setPhotoMode(this.photoStateForHud());
+    if (this.arenaMode) {
+      const arenaState = this.arena.getState();
+      if (arenaState) this.hud.updateArena(arenaState);
+    }
+    if (this.combat.getComboCount() > this.savedForMode.bestCombo) {
+      this.saveManager.recordCombo(this.combat.getComboCount());
+    }
     const bossState = this.bosses.getBossState();
     if (bossState && bossState.active && !bossState.dead) {
       this.hud.setBoss({

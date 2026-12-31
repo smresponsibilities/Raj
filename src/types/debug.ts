@@ -1,3 +1,7 @@
+import type { ArenaTeamSetup, BattleSimState } from '../arena/BattleSim';
+import type { GameSettings } from '../state/SaveManager';
+import type { SideQuestSnapshot } from '../world/SideQuestManager';
+
 export interface RenderStats {
   calls: number;
   triangles: number;
@@ -50,6 +54,10 @@ export interface GameDebugApi {
   spawnEnemy(kind: string, count?: number): void;
   clearEnemies(): void;
   setLighting(mode: string): void;
+  setWeather(mode: string): void;
+  setAscended(on: boolean): boolean;
+  castMove(slot: string): boolean;
+  lockOn(): number | null;
   vramSnapshot(): {
     geometries: number;
     textures: number;
@@ -58,7 +66,18 @@ export interface GameDebugApi {
     calls: number;
     triangles: number;
   };
-  getEnemyStates(): { id: number; state: string; hp: number; alive: boolean; x: number; z: number }[];
+  getTelemetry(): {
+    backend: string;
+    calls: number;
+    triangles: number;
+    geometries: number;
+    textures: number;
+    fps: number;
+    frameMs: number;
+    registryGeometries: number;
+    registryTextures: number;
+  };
+  getEnemyStates(): { id: number; state: string; hp: number; alive: boolean; x: number; z: number; controlled: boolean; airborne: boolean }[];
   getBossState(): {
     active: boolean;
     id: string;
@@ -68,8 +87,37 @@ export interface GameDebugApi {
     phase: number;
     dead: boolean;
     introActive: boolean;
+    state: string;
   } | null;
-  getPillars(): { total: number; broken: number; debris: number };
+  getPillars(): { total: number; broken: number; debris: number; destructiblesBroken: number; destructiblesTotal: number };
+  getDecals(): { active: number; spawned: number; capacity: number };
+  getWeather(): { mode: string; rainActive: number; flashing: boolean; wetness: number; lightningTimer: number };
+  getArenaState(): (BattleSimState & { teamNames: [string, string] }) | null;
+  startBattle(teamA: ArenaTeamSetup, teamB: ArenaTeamSetup): Promise<boolean>;
+  stopBattle(): void;
+  arenaAction(action: string): void;
+  getQuestState(): SideQuestSnapshot;
+  startQuest(id: string): boolean;
+  cancelQuest(): void;
+  getPhotoState(): {
+    mode: string;
+    frozen: boolean;
+    slowmo: boolean;
+    aspect916: boolean;
+    hudHidden: boolean;
+    timeScale: number;
+    distance: number;
+    orbitYaw: number;
+    orbitPitch: number;
+    snapshots: number;
+    lastSnapshotBytes: number;
+  };
+  photoAction(action: string): void;
+  getSettings(): GameSettings;
+  setSetting(key: string, value: boolean | string): void;
+  hurtPlayer(amount: number): boolean;
+  setGlitchRoll(roll: number): void;
+  arenaFastForward(seconds: number): void;
   teleport(x: number, z: number): void;
   breakPillar(index: number): void;
   damageBoss(amount: number): void;

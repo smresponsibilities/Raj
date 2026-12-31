@@ -24,6 +24,20 @@ export interface CityFootprint {
   kind: 'roof' | 'arch' | 'stall';
 }
 
+export interface CityClimbWall {
+  x: number;
+  z: number;
+  hx: number;
+  hz: number;
+  yaw: number;
+  height: number;
+}
+
+export interface CityBanner {
+  x: number;
+  z: number;
+}
+
 export interface CityWorldHandle {
   group: THREE.Group;
   obstacles: THREE.Box3[];
@@ -32,12 +46,16 @@ export interface CityWorldHandle {
   spawnPoints: THREE.Vector3[];
   waterZones: { x: number; z: number; radius: number }[];
   footprints: CityFootprint[];
+  climbWalls: CityClimbWall[];
+  crimsonBanners: CityBanner[];
+  wetMaterials: THREE.MeshStandardMaterial[];
   breakPillar(index: number, impulse: THREE.Vector3, force: number): boolean;
   breakPillarsNear(position: THREE.Vector3, radius: number, impulse: THREE.Vector3, force: number): number;
+  breakDestructiblesNear(position: THREE.Vector3, radius: number, impulse: THREE.Vector3, force: number): number;
   resetPillars(): void;
   update(dtReal: number): void;
   updateLods(camera: THREE.Camera): void;
-  getPillarStates(): { total: number; broken: number; debris: number };
+  getPillarStates(): { total: number; broken: number; debris: number; destructiblesBroken: number; destructiblesTotal: number };
   getPillarViews(): CityPillarView[];
   isInWater(x: number, z: number): boolean;
   dispose(): void;
@@ -48,6 +66,27 @@ interface DebrisPiece {
   body: ReturnType<PhysicsWorld['createDebrisBody']>;
   geometry: THREE.BufferGeometry;
   timer: number;
+}
+
+interface DestructibleDebris {
+  mesh: THREE.Mesh;
+  body: ReturnType<PhysicsWorld['createDynamicBox']>;
+  geometry: THREE.BufferGeometry;
+  timer: number;
+}
+
+interface DestructibleRuntime {
+  kind: 'stall' | 'crate' | 'boulder';
+  position: THREE.Vector3;
+  radius: number;
+  height: number;
+  broken: boolean;
+  respawn: number;
+  collider: ReturnType<PhysicsWorld['addStaticCylinder']> | null;
+  makeCollider: () => ReturnType<PhysicsWorld['addStaticCylinder']>;
+  hide: () => void;
+  show: () => void;
+  debris: DestructibleDebris[];
 }
 
 interface PillarRuntime {
@@ -72,6 +111,118 @@ interface Placement {
 const _dummy = new THREE.Object3D();
 const _chunkOffset = new THREE.Vector3();
 const _quat = new THREE.Quaternion();
+
+function createWaterNormalTexture(assets: AssetLoader): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const img = ctx.createImageData(size, size);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const i = (y * size + x) * 4;
+        const nx = Math.sin((x / size) * Math.PI * 6 + Math.cos((y / size) * Math.PI * 4) * 1.8);
+        const ny = Math.cos((y / size) * Math.PI * 6 + Math.sin((x / size) * Math.PI * 4) * 1.8);
+        img.data[i] = Math.max(0, Math.min(255, 128 + nx * 78));
+        img.data[i + 1] = Math.max(0, Math.min(255, 128 + ny * 78));
+        img.data[i + 2] = 245;
+        img.data[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  return assets.trackGenerated(tex);
+}
+
+function createBannerTexture(assets: AssetLoader): THREE.CanvasTexture {
+  const w = 64;
+  const h = 160;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#b1172f');
+    grad.addColorStop(0.6, '#8c0f24');
+    grad.addColorStop(1, '#5c0816');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(255, 208, 110, 0.9)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(4, 4, w - 8, h - 8);
+    ctx.beginPath();
+    ctx.arc(w / 2, h * 0.38, 15, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 208, 110, 0.9)';
+    ctx.beginPath();
+    ctx.arc(w / 2, h * 0.38, 5, 0, Math.PI * 2);
+    ctx.fill();
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(w / 2 + Math.cos(a) * 17, h * 0.38 + Math.sin(a) * 17);
+      ctx.lineTo(w / 2 + Math.cos(a) * 27, h * 0.38 + Math.sin(a) * 27);
+      ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return assets.trackGenerated(tex);
+}
+
+function createWoodTexture(assets: AssetLoader): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const rng = new Rng(4411);
+  if (ctx) {
+    ctx.fillStyle = '#8a5a2f';
+    ctx.fillRect(0, 0, size, size);
+    for (let y = 0; y < size; y += 16) {
+      ctx.fillStyle = 'rgba(42, 22, 8, 0.55)';
+      ctx.fillRect(0, y, size, 2);
+      ctx.fillStyle = 'rgba(255, 214, 150, 0.08)';
+      ctx.fillRect(0, y + 2, size, 2);
+    }
+    for (let i = 0; i < 60; i++) {
+      ctx.fillStyle = `rgba(40, 20, 8, ${rng.range(0.08, 0.25).toFixed(2)})`;
+      ctx.fillRect(rng.range(0, size), rng.range(0, size), rng.range(6, 30), 1.5);
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  return assets.trackGenerated(tex);
+}
+
+function createHazeTexture(assets: AssetLoader): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 8;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createLinearGradient(0, 0, 0, 128);
+    grad.addColorStop(0, 'rgba(255, 140, 80, 0)');
+    grad.addColorStop(0.34, 'rgba(255, 132, 74, 0.4)');
+    grad.addColorStop(0.52, 'rgba(255, 110, 60, 0.55)');
+    grad.addColorStop(1, 'rgba(70, 34, 40, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 8, 128);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return assets.trackGenerated(tex);
+}
 
 function createSandstoneTexture(assets: AssetLoader): THREE.CanvasTexture {
   const rng = new Rng(9173);
@@ -240,6 +391,9 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   const obstacles: THREE.Box3[] = [];
   const footprints: CityFootprint[] = [];
   const waterZones: { x: number; z: number; radius: number }[] = [];
+  const climbWalls: CityClimbWall[] = [];
+  const crimsonBanners: CityBanner[] = [];
+  const wetMaterials: THREE.MeshStandardMaterial[] = [];
   const generated: { dispose(): void }[] = [];
   const rng = new Rng(20260117);
 
@@ -280,17 +434,21 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       emissiveIntensity: 0.75,
     }),
   );
+  const waterTex = createWaterNormalTexture(assets);
   const waterMat = assets.trackGenerated(
     new THREE.MeshStandardMaterial({
       color: 0x2a9bd8,
-      roughness: 0.14,
-      metalness: 0.55,
+      roughness: 0.08,
+      metalness: 0.66,
+      normalMap: waterTex,
+      normalScale: new THREE.Vector2(1.25, 1.25),
       transparent: true,
       opacity: 0.84,
       emissive: 0x0a3b5e,
-      emissiveIntensity: 0.7,
+      emissiveIntensity: 0.6,
     }),
   );
+  wetMaterials.push(floorMat, plazaMat, waterMat);
   const glowMat = assets.trackGenerated(new THREE.MeshBasicMaterial({ color: 0x5fd8ff }));
 
   const groundGeo = assets.trackGenerated(new THREE.CylinderGeometry(60, 60, 0.5, 48));
@@ -360,6 +518,60 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   poolRim.position.set(poolX, 0.07, poolZ);
   group.add(poolRim);
   waterZones.push({ x: poolX, z: poolZ, radius: poolRadius });
+
+  // Temple Kund & water canal (east): animated normal-rippled reflective water.
+  const kundX = 16.2;
+  const kundZ = 5.6;
+  const kundRadius = 3.1;
+  const kundGeo = assets.trackGenerated(new THREE.CircleGeometry(kundRadius, 48));
+  const kund = new THREE.Mesh(kundGeo, waterMat);
+  kund.rotation.x = -Math.PI / 2;
+  kund.position.set(kundX, 0.06, kundZ);
+  kund.name = 'temple_kund';
+  group.add(kund);
+  const kundRimGeo = assets.trackGenerated(new THREE.RingGeometry(kundRadius, kundRadius + 0.42, 48));
+  const kundRim = new THREE.Mesh(kundRimGeo, goldMat);
+  kundRim.rotation.x = -Math.PI / 2;
+  kundRim.position.set(kundX, 0.075, kundZ);
+  group.add(kundRim);
+  const kundStepGeo = assets.trackGenerated(new THREE.RingGeometry(kundRadius + 0.42, kundRadius + 1.05, 48));
+  const kundStep = new THREE.Mesh(kundStepGeo, floorMat);
+  kundStep.rotation.x = -Math.PI / 2;
+  kundStep.position.set(kundX, 0.056, kundZ);
+  kundStep.receiveShadow = true;
+  group.add(kundStep);
+  waterZones.push({ x: kundX, z: kundZ, radius: kundRadius });
+  const canalX = kundX;
+  const canalTop = 2.3;
+  const canalBottom = -5.4;
+  const canalWidth = 2.4;
+  const canalLen = Math.abs(canalTop - canalBottom);
+  const canalMid = (canalTop + canalBottom) / 2;
+  const canalGeo = assets.trackGenerated(new THREE.PlaneGeometry(canalWidth, canalLen));
+  const canal = new THREE.Mesh(canalGeo, waterMat);
+  canal.rotation.x = -Math.PI / 2;
+  canal.position.set(canalX, 0.058, canalMid);
+  canal.name = 'temple_canal';
+  group.add(canal);
+  const canalEdgeGeo = assets.trackGenerated(new THREE.BoxGeometry(0.16, 0.14, canalLen));
+  for (const side of [-1, 1]) {
+    const edge = new THREE.Mesh(canalEdgeGeo, goldMat);
+    edge.position.set(canalX + side * (canalWidth / 2 + 0.08), 0.07, canalMid);
+    group.add(edge);
+  }
+  for (let i = 0; i < 4; i++) {
+    const z = canalTop - ((i + 0.5) / 4) * canalLen;
+    waterZones.push({ x: canalX, z, radius: canalWidth * 0.74 });
+  }
+  const kundBubbleGeo = assets.trackGenerated(new THREE.RingGeometry(0.5, 0.62, 20));
+  for (let i = 0; i < 3; i++) {
+    const ripple = new THREE.Mesh(kundBubbleGeo, glowMat);
+    ripple.rotation.x = -Math.PI / 2;
+    ripple.position.set(kundX + (i - 1) * 1.4, 0.09, kundZ + ((i % 2) - 0.5) * 1.6);
+    ripple.scale.setScalar(0.6 + i * 0.25);
+    ripple.name = `kund_ripple_${i}`;
+    group.add(ripple);
+  }
 
   // Golden Temple Spire at the north edge, scaled to manifest canon height (THREE.LOD when LODs exist).
   const spireNode = spireCity.nodes.get('Temple_Spire');
@@ -516,6 +728,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
         ),
       );
       footprints.push({ x: roof.x, z: roof.z, hx, hz, yaw: roof.yaw, kind: 'roof' });
+      climbWalls.push({ x: roof.x, z: roof.z, hx, hz, yaw: roof.yaw, height: h });
     }
     if (!useRoofLods) makeInstanced(haat, roofPlacements, group, 'jumpable_rooftops');
   }
@@ -578,6 +791,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   }
 
   const stallPlacements: { node: CityNodeData; x: number; z: number; yaw: number }[] = [];
+  const destructibles: DestructibleRuntime[] = [];
   if (stallA) {
     stallPlacements.push({ node: stallA, x: 18.4, z: 9.6, yaw: -0.6 });
     stallPlacements.push({ node: stallA, x: -12.8, z: 14.4, yaw: 0.8 });
@@ -589,7 +803,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   for (const stall of stallPlacements) {
     const scale = 1.4;
     const baseName = stall.node.name;
-    makeLodOrMesh(
+    const stallMesh = makeLodOrMesh(
       `stall_${baseName}_${stall.x}`,
       group,
       stall.node,
@@ -601,7 +815,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     const hx = (stall.node.size.x * scale) / 2;
     const hz = (stall.node.size.z * scale) / 2;
     const h = stall.node.size.y * scale;
-    physics.addStaticBox(stall.x, h / 2, stall.z, hx * 0.86, h / 2, hz * 0.86, stall.yaw);
+    const collider = physics.addStaticBox(stall.x, h / 2, stall.z, hx * 0.86, h / 2, hz * 0.86, stall.yaw);
     const cs = Math.abs(Math.cos(stall.yaw));
     const sn = Math.abs(Math.sin(stall.yaw));
     obstacles.push(
@@ -611,6 +825,23 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       ),
     );
     footprints.push({ x: stall.x, z: stall.z, hx, hz, yaw: stall.yaw, kind: 'stall' });
+    destructibles.push({
+      kind: 'stall',
+      position: new THREE.Vector3(stall.x, 0, stall.z),
+      radius: Math.max(hx, hz) * 0.85,
+      height: h,
+      broken: false,
+      respawn: 0,
+      collider,
+      makeCollider: () => physics.addStaticBox(stall.x, h / 2, stall.z, hx * 0.86, h / 2, hz * 0.86, stall.yaw),
+      hide: () => {
+        stallMesh.visible = false;
+      },
+      show: () => {
+        stallMesh.visible = true;
+      },
+      debris: [],
+    });
   }
 
   const boulderSpecs: { node: CityNodeData | undefined; x: number; z: number }[] = [
@@ -621,11 +852,167 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   for (const b of boulderSpecs) {
     if (!b.node) continue;
     const scale = 1.15;
-    makeInstanced(b.node, [{ x: b.x, z: b.z, yaw: rng.range(0, Math.PI * 2), scale }], group, `boulder_${b.node.name}`);
+    const boulderMesh = makeInstanced(b.node, [{ x: b.x, z: b.z, yaw: rng.range(0, Math.PI * 2), scale }], group, `boulder_${b.node.name}`);
     const radius = Math.max(0.55, Math.min(b.node.size.x, b.node.size.z) * scale * 0.4);
     const h = b.node.size.y * scale;
-    physics.addStaticCylinder(b.x, h / 2, b.z, radius, h / 2);
+    const collider = physics.addStaticCylinder(b.x, h / 2, b.z, radius, h / 2);
+    if (boulderMesh) {
+      const meshRef = boulderMesh;
+      _dummy.position.set(b.x, 0, b.z);
+      _dummy.rotation.set(0, rng.range(-0.4, 0.4), 0);
+      _dummy.scale.setScalar(scale);
+      _dummy.updateMatrix();
+      const restoreMatrix = _dummy.matrix.clone();
+      const zeroMatrix = new THREE.Matrix4().makeScale(0.0001, 0.0001, 0.0001);
+      destructibles.push({
+        kind: 'boulder',
+        position: new THREE.Vector3(b.x, 0, b.z),
+        radius,
+        height: h,
+        broken: false,
+        respawn: 0,
+        collider,
+        makeCollider: () => physics.addStaticCylinder(b.x, h / 2, b.z, radius, h / 2),
+        hide: () => {
+          meshRef.setMatrixAt(0, zeroMatrix);
+          meshRef.instanceMatrix.needsUpdate = true;
+        },
+        show: () => {
+          meshRef.setMatrixAt(0, restoreMatrix);
+          meshRef.instanceMatrix.needsUpdate = true;
+        },
+        debris: [],
+      });
+    }
   }
+
+  // Destructible wooden crates (instanced, 1 draw call).
+  const woodTex = createWoodTexture(assets);
+  const woodMat = assets.trackGenerated(new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.86, metalness: 0.04 }));
+  const crateGeo = assets.trackGenerated(new THREE.BoxGeometry(1.05, 1.05, 1.05));
+  const crateSpots: { x: number; z: number }[] = [
+    { x: 5.4, z: 8.6 },
+    { x: 6.2, z: 8.1 },
+    { x: -3.6, z: 9.4 },
+    { x: 13.4, z: 0.2 },
+    { x: -12.6, z: 6.6 },
+    { x: 3.4, z: -8.2 },
+  ];
+  const crates = new THREE.InstancedMesh(crateGeo, woodMat, crateSpots.length);
+  crates.name = 'wooden_crates';
+  crates.castShadow = true;
+  crates.receiveShadow = true;
+  const crateMatrices: THREE.Matrix4[] = [];
+  const crateZero = new THREE.Matrix4().makeScale(0.0001, 0.0001, 0.0001);
+  for (let i = 0; i < crateSpots.length; i++) {
+    const spot = crateSpots[i];
+    const yaw = (i * 0.71) % Math.PI;
+    _dummy.position.set(spot.x, 0.525, spot.z);
+    _dummy.rotation.set(0, yaw, 0);
+    _dummy.scale.setScalar(1);
+    _dummy.updateMatrix();
+    const m = _dummy.matrix.clone();
+    crateMatrices.push(m);
+    crates.setMatrixAt(i, m);
+  }
+  crates.instanceMatrix.needsUpdate = true;
+  group.add(crates);
+  for (let i = 0; i < crateSpots.length; i++) {
+    const spot = crateSpots[i];
+    const idx = i;
+    const collider = physics.addStaticBox(spot.x, 0.52, spot.z, 0.52, 0.52, 0.52);
+    destructibles.push({
+      kind: 'crate',
+      position: new THREE.Vector3(spot.x, 0, spot.z),
+      radius: 0.62,
+      height: 1.05,
+      broken: false,
+      respawn: 0,
+      collider,
+      makeCollider: () => physics.addStaticBox(spot.x, 0.52, spot.z, 0.52, 0.52, 0.52),
+      hide: () => {
+        crates.setMatrixAt(idx, crateZero);
+        crates.instanceMatrix.needsUpdate = true;
+      },
+      show: () => {
+        crates.setMatrixAt(idx, crateMatrices[idx]);
+        crates.instanceMatrix.needsUpdate = true;
+      },
+      debris: [],
+    });
+  }
+
+  // ---------- Distant skyline spires, horizon haze, crimson banners ----------
+  if (spireNode) {
+    const spireHeight = ASSETS.temple_spire.height;
+    const spireBaseScale = spireHeight / Math.max(0.01, spireNode.size.y);
+    const distantPlacements: Placement[] = [];
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + 0.31;
+      const r = 50 + (i % 3) * 3.1;
+      distantPlacements.push({
+        x: Math.cos(a) * r,
+        z: Math.sin(a) * r,
+        yaw: -a + Math.PI,
+        scale: spireBaseScale * (0.82 + (i % 4) * 0.17),
+      });
+    }
+    makeInstanced(spireNode, distantPlacements, group, 'distant_skyline_spires');
+  }
+  const hazeTex = createHazeTexture(assets);
+  const hazeMat = assets.trackGenerated(
+    new THREE.MeshBasicMaterial({
+      map: hazeTex,
+      transparent: true,
+      opacity: 0.6,
+      depthWrite: false,
+      side: THREE.BackSide,
+      toneMapped: false,
+      fog: false,
+    }),
+  );
+  const hazeGeo = assets.trackGenerated(new THREE.CylinderGeometry(72, 72, 34, 32, 1, true));
+  const horizonHaze = new THREE.Mesh(hazeGeo, hazeMat);
+  horizonHaze.position.y = 14;
+  horizonHaze.renderOrder = -1;
+  horizonHaze.name = 'horizon_haze';
+  group.add(horizonHaze);
+
+  const bannerTex = createBannerTexture(assets);
+  const bannerMat = assets.trackGenerated(
+    new THREE.MeshStandardMaterial({ map: bannerTex, roughness: 0.82, metalness: 0.04, side: THREE.DoubleSide, emissive: 0x3a0610, emissiveIntensity: 0.45 }),
+  );
+  const bannerPositions: { x: number; z: number }[] = [
+    { x: 11.4, z: -0.4 },
+    { x: -11.4, z: -0.8 },
+    { x: 3.0, z: 10.2 },
+    { x: -3.0, z: 10.2 },
+  ];
+  const poleGeo = assets.trackGenerated(new THREE.CylinderGeometry(0.06, 0.08, 3.4, 6));
+  const goldPoleMat = assets.trackGenerated(new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.7, metalness: 0.5 }));
+  const bannerPoles = new THREE.InstancedMesh(poleGeo, goldPoleMat, bannerPositions.length);
+  bannerPoles.name = 'crimson_banner_poles';
+  const clothGeo = assets.trackGenerated(new THREE.PlaneGeometry(0.85, 2.05));
+  const bannerCloths = new THREE.InstancedMesh(clothGeo, bannerMat, bannerPositions.length);
+  bannerCloths.name = 'crimson_banners';
+  bannerCloths.castShadow = true;
+  for (let i = 0; i < bannerPositions.length; i++) {
+    const bp = bannerPositions[i];
+    const yaw = Math.atan2(-bp.x, -bp.z);
+    _dummy.position.set(bp.x, 1.7, bp.z);
+    _dummy.rotation.set(0, yaw, 0);
+    _dummy.scale.setScalar(1);
+    _dummy.updateMatrix();
+    bannerPoles.setMatrixAt(i, _dummy.matrix);
+    _dummy.position.set(bp.x + Math.cos(yaw) * 0.12, 2.25, bp.z - Math.sin(yaw) * 0.12);
+    _dummy.updateMatrix();
+    bannerCloths.setMatrixAt(i, _dummy.matrix);
+    crimsonBanners.push({ x: bp.x, z: bp.z });
+  }
+  bannerPoles.instanceMatrix.needsUpdate = true;
+  bannerCloths.instanceMatrix.needsUpdate = true;
+  group.add(bannerPoles);
+  group.add(bannerCloths);
 
   // ---------- Destructible pillars + Voronoi debris ----------
   const intactNode = pillarCity.nodes.get('pillar_intact');
@@ -686,6 +1073,67 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   ];
 
   let debrisCount = 0;
+  let elapsedTime = 0;
+  let destructiblesBroken = 0;
+  const rockDebrisMat = assets.trackGenerated(
+    new THREE.MeshStandardMaterial({ color: 0x7d6248, roughness: 0.96, metalness: 0.02 }),
+  );
+
+  const cleanupDestructibleDebris = (d: DestructibleRuntime): void => {
+    for (const piece of d.debris) {
+      physics.removeBody(piece.body);
+      group.remove(piece.mesh);
+      piece.geometry.dispose();
+      assets.registry.untrack(piece.geometry);
+    }
+    d.debris.length = 0;
+  };
+
+  const breakDestructible = (d: DestructibleRuntime, impulse: THREE.Vector3, force: number): boolean => {
+    if (d.broken) return false;
+    d.broken = true;
+    d.respawn = 16;
+    destructiblesBroken += 1;
+    d.hide();
+    physics.removeCollider(d.collider);
+    d.collider = null;
+    const chunks = d.kind === 'crate' ? 3 : 4;
+    for (let i = 0; i < chunks; i++) {
+      const geo = assets.trackGenerated(new THREE.BoxGeometry(0.42, 0.42, 0.42));
+      const mesh = new THREE.Mesh(geo, d.kind === 'boulder' ? rockDebrisMat : woodMat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      const px = d.position.x + rng.range(-0.35, 0.35);
+      const py = Math.max(0.3, d.height * (0.35 + i * 0.12));
+      const pz = d.position.z + rng.range(-0.35, 0.35);
+      mesh.position.set(px, py, pz);
+      group.add(mesh);
+      const body = physics.createDynamicBox(px, py, pz, 0.2, 0.2, 0.2);
+      body.applyImpulse(
+        {
+          x: (impulse.x * force * 0.5 + rng.range(-1.2, 1.2)) * body.mass(),
+          y: (force * 0.42 + rng.range(0.5, 1.8)) * body.mass(),
+          z: (impulse.z * force * 0.5 + rng.range(-1.2, 1.2)) * body.mass(),
+        },
+        true,
+      );
+      d.debris.push({ mesh, body, geometry: geo, timer: 4.2 });
+    }
+    return true;
+  };
+
+  const breakDestructiblesNear = (position: THREE.Vector3, radius: number, impulse: THREE.Vector3, force: number): number => {
+    let broken = 0;
+    for (const d of destructibles) {
+      if (d.broken) continue;
+      const dx = d.position.x - position.x;
+      const dz = d.position.z - position.z;
+      if (Math.hypot(dx, dz) <= radius + d.radius) {
+        if (breakDestructible(d, impulse, force)) broken += 1;
+      }
+    }
+    return broken;
+  };
 
   const spawnDebris = (pillar: PillarRuntime, impulse: THREE.Vector3, force: number): void => {
     for (const node of chunkNodes) {
@@ -761,6 +1209,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
         if (breakPillar(pillar.index, impulse, force)) broken += 1;
       }
     }
+    breakDestructiblesNear(position, radius, impulse, force);
     return broken;
   };
 
@@ -808,9 +1257,22 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
         );
       }
     }
+    for (const d of destructibles) {
+      cleanupDestructibleDebris(d);
+      if (d.broken) {
+        d.broken = false;
+        d.respawn = 0;
+        d.show();
+      }
+      if (!d.collider) d.collider = d.makeCollider();
+    }
+    destructiblesBroken = 0;
   };
 
   const update = (dtReal: number): void => {
+    elapsedTime += dtReal;
+    waterTex.offset.x = elapsedTime * 0.045;
+    waterTex.offset.y = elapsedTime * 0.03;
     for (const pillar of pillars) {
       for (let i = pillar.debris.length - 1; i >= 0; i--) {
         const piece = pillar.debris[i];
@@ -831,6 +1293,41 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       if (pillar.broken) {
         pillar.respawn -= dtReal;
         if (pillar.respawn <= 0) restorePillar(pillar);
+      }
+    }
+    for (const d of destructibles) {
+      for (let i = d.debris.length - 1; i >= 0; i--) {
+        const piece = d.debris[i];
+        const t = piece.body.translation();
+        const r = piece.body.rotation();
+        piece.mesh.position.set(t.x, t.y, t.z);
+        piece.mesh.quaternion.set(r.x, r.y, r.z, r.w);
+        piece.timer -= dtReal;
+        if (piece.timer <= 0) {
+          physics.removeBody(piece.body);
+          group.remove(piece.mesh);
+          piece.geometry.dispose();
+          assets.registry.untrack(piece.geometry);
+          d.debris.splice(i, 1);
+        }
+      }
+      if (d.broken) {
+        d.respawn -= dtReal;
+        if (d.respawn <= 0) {
+          cleanupDestructibleDebris(d);
+          d.broken = false;
+          d.respawn = 0;
+          d.show();
+          if (!d.collider) d.collider = d.makeCollider();
+          destructiblesBroken = Math.max(0, destructiblesBroken - 1);
+        }
+      }
+    }
+    for (let i = 0; i < 3; i++) {
+      const ripple = group.getObjectByName(`kund_ripple_${i}`);
+      if (ripple) {
+        const s = 0.7 + 0.22 * i + Math.sin(elapsedTime * 1.6 + i * 1.7) * 0.12;
+        ripple.scale.setScalar(Math.max(0.3, s));
       }
     }
   };
@@ -861,8 +1358,12 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     spawnPoints,
     waterZones,
     footprints,
+    climbWalls,
+    crimsonBanners,
+    wetMaterials,
     breakPillar,
     breakPillarsNear,
+    breakDestructiblesNear,
     resetPillars,
     update,
     updateLods,
@@ -870,12 +1371,15 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       total: pillars.length,
       broken: pillars.filter((p) => p.broken).length,
       debris: debrisCount,
+      destructiblesBroken,
+      destructiblesTotal: destructibles.length,
     }),
     getPillarViews,
     isInWater: (x: number, z: number) =>
       waterZones.some((w) => Math.hypot(x - w.x, z - w.z) <= w.radius + 0.4),
     dispose() {
       for (const pillar of pillars) cleanupDebris(pillar);
+      for (const d of destructibles) cleanupDestructibleDebris(d);
       for (const res of generated) res.dispose();
     },
   };

@@ -17,9 +17,39 @@ import {
 import { MOVESETS, getMoveset } from '../combat/Movesets';
 import type { HeroMoveset, MoveSlot, TraversalSpec } from '../combat/CombatTypes';
 import { HIT_INVULNERABILITY } from '../combat/CombatRules';
+import { ascendScale, getAscendedMoveset } from '../combat/Mahashakti';
+import {
+  DODGE_COOLDOWN,
+  DODGE_DURATION,
+  DODGE_SPEED,
+  PERFECT_DODGE_WINDOW,
+  COUNTER_WINDOW,
+  counterDamageScale,
+  dodgeDirection,
+  resolveIncomingHit,
+} from '../combat/ActionRules';
+import {
+  MAKAD_TIER_ORDER,
+  bhasmaWaterMoveScale,
+  makadFormScale,
+  nagaSwimSpeedMultiplier,
+  nextMakadTier,
+  type MakadTier,
+} from '../combat/CanonAvatars';
 import type { CityWorldHandle } from '../world/MysticCityBuilder';
 
-export type PlayerState = 'idle' | 'run' | 'sprint' | 'air' | 'flight' | 'dash' | 'attack' | 'hit' | 'dead' | 'cinematic';
+export type PlayerState =
+  | 'idle'
+  | 'run'
+  | 'sprint'
+  | 'air'
+  | 'flight'
+  | 'dash'
+  | 'attack'
+  | 'hit'
+  | 'dead'
+  | 'cinematic'
+  | 'swim';
 
 export interface PlayerCallbacks {
   onJump(position: THREE.Vector3, isDouble: boolean): void;
@@ -31,6 +61,8 @@ export interface PlayerCallbacks {
   onCameraSpec(heroId: HeroId): void;
   onTransform(oldId: HeroId, newId: HeroId, position: THREE.Vector3): void;
   onWaterState(heroId: HeroId, inWater: boolean): void;
+  onDodge(position: THREE.Vector3, dirX: number, dirZ: number): void;
+  onGuardStart(position: THREE.Vector3): void;
 }
 
 interface HeroSlot {
@@ -83,7 +115,26 @@ export class PlayerController {
   hitTimer = 0;
   deadTimer = 0;
   inWater = false;
+  swimming = false;
+  hovering = false;
+  climbing = false;
+  ascended = false;
+  makadTier: MakadTier = 'normal';
+  dodging = false;
+  guardActive = false;
   stepsSinceLastLand = 0;
+
+  private visualScale = 1;
+  private dodgeTimer = 0;
+  private dodgeCooldownLeft = 0;
+  private perfectDodgeWindow = 0;
+  private counterTimer = 0;
+  private guardTimer = 0;
+  private dodgeDirX = 0;
+  private dodgeDirZ = 0;
+  private lockTargetId: number | null = null;
+  private lockPoint = new THREE.Vector3();
+  private hasLock = false;
 
   private coyoteTimer = 0;
   private jumpBufferTimer = 0;
@@ -141,13 +192,89 @@ export class PlayerController {
   }
 
   private get moveset(): HeroMoveset {
-    return MOVESETS[this.heroId];
+    return this.ascended ? getAscendedMoveset(this.heroId) : MOVESETS[this.heroId];
+  }
+
+  /** Effective collision scale: Makad Singh form tier × Mahashakti ascension. */
+  private scaleTarget(): number {
+    return this.formScale * (this.ascended ? ascendScale(this.heroId) : 1);
   }
 
   private applyHeroCapsule(id: HeroId): void {
     const capsule = ASSETS[id].capsule;
     this.baseRadius = capsule.radius;
     this.baseHalfHeight = capsule.halfHeight;
+  }
+
+  setAscended(active: boolean): void {
+    if (this.ascended === active) return;
+    this.ascended = active;
+    this.rebuildScale(true);
+  }
+
+  get lockTarget(): number | null {
+    return this.hasLock ? this.lockTargetId : null;
+  }
+
+  get lockActive(): boolean {
+    return this.hasLock;
+  }
+
+  get isDodging(): boolean {
+    return this.dodging;
+  }
+
+  get isGuarding(): boolean {
+    return this.guardActive;
+  }
+
+  get counterActive(): boolean {
+    return this.counterTimer > 0;
+  }
+
+  get dodgeCooldown(): number {
+    return this.dodgeCooldownLeft;
+  }
+
+  get guardHeldTime(): number {
+    return this.guardTimer;
+  }
+
+  get visualScaleValue(): number {
+    return this.visualScale;
+  }
+
+  setLockTarget(id: number | null, x = 0, z = 0): void {
+    if (id === null) {
+      this.hasLock = false;
+      this.lockTargetId = null;
+      return;
+    }
+    this.hasLock = true;
+    this.lockTargetId = id;
+    this.lockPoint.set(x, 0, z);
+  }
+
+  updateLockTarget(x: number, z: number): void {
+    if (!this.hasLock) return;
+    this.lockPoint.set(x, 0, z);
+  }
+
+  private rebuildScale(immediate: boolean): void {
+    const scale = this.scaleTarget();
+    const slot = this.slot;
+    if (slot) {
+      if (immediate) slot.instance.root.scale.setScalar(scale);
+    }
+    if (immediate) this.visualScale = scale;
+    this.handle.collider = this.physics.rebuildCapsule(
+      this.handle,
+      this.pos.x,
+      this.pos.y,
+      this.pos.z,
+      this.baseRadius * scale,
+      this.baseHalfHeight * scale,
+    );
   }
 
   private initialiseRig(id: HeroId, immediate: boolean): void {
@@ -170,7 +297,7 @@ export class PlayerController {
   }
 
   getChestPosition(out: THREE.Vector3): THREE.Vector3 {
-    const height = ASSETS[this.heroId].height * this.formScale;
+    const height = ASSETS[this.heroId].height * this.scaleTarget();
     return out.set(this.pos.x, this.pos.y + height * 0.62, this.pos.z);
   }
 
@@ -179,11 +306,11 @@ export class PlayerController {
   }
 
   getCapsuleHeight(): number {
-    return (this.baseHalfHeight + this.baseRadius) * 2 * this.formScale;
+    return (this.baseHalfHeight + this.baseRadius) * 2 * this.scaleTarget();
   }
 
   getCapsuleRadius(): number {
-    return this.baseRadius * this.formScale;
+    return this.baseRadius * this.scaleTarget();
   }
 
   setCinematic(value: boolean): void {
@@ -202,15 +329,26 @@ export class PlayerController {
     this.prevGrounded = true;
     this.flying = false;
     this.formScale = 1;
+    this.makadTier = 'normal';
     this.dashTimer = 0;
+    this.dodgeTimer = 0;
+    this.dodging = false;
+    this.guardActive = false;
+    this.counterTimer = 0;
+    this.climbing = false;
+    this.swimming = false;
     this.attackLock = 0;
     this.dead = false;
     this.deadTimer = 0;
     this.invuln = 1.0;
-    const r = this.baseRadius;
-    const hh = this.baseHalfHeight;
+    const scale = this.scaleTarget();
+    this.visualScale = scale;
+    const r = this.baseRadius * scale;
+    const hh = this.baseHalfHeight * scale;
     this.handle.body.setTranslation({ x, y: y + hh + r, z }, true);
     this.handle.body.setNextKinematicTranslation({ x, y: y + hh + r, z });
+    const slot = this.slot;
+    if (slot) slot.instance.root.scale.setScalar(scale);
     this.syncRoots();
   }
 
@@ -225,8 +363,11 @@ export class PlayerController {
       this.showHero(heroId);
     }
     this.formScale = 1;
+    this.makadTier = 'normal';
     this.flying = false;
-    for (const slot of this.slots.values()) slot.instance.root.scale.setScalar(1);
+    const scale = this.scaleTarget();
+    this.visualScale = scale;
+    for (const slot of this.slots.values()) slot.instance.root.scale.setScalar(scale);
     this.teleport(x, 0, z, Math.PI);
     this.initialiseRig(heroId, true);
     this.callbacks.onCameraSpec(heroId);
@@ -255,18 +396,25 @@ export class PlayerController {
     this.heroId = nextId;
     this.applyHeroCapsule(nextId);
     this.formScale = 1;
+    this.makadTier = 'normal';
     this.flying = false;
+    this.swimming = false;
+    this.climbing = false;
     this.dashTimer = 0;
+    this.dodgeTimer = 0;
+    this.dodging = false;
     this.attackLock = 0;
-    next.instance.root.scale.setScalar(1);
+    const scale = this.scaleTarget();
+    this.visualScale = scale;
+    next.instance.root.scale.setScalar(scale);
     this.showHero(nextId);
     this.handle.collider = this.physics.rebuildCapsule(
       this.handle,
       this.pos.x,
       this.pos.y,
       this.pos.z,
-      this.baseRadius,
-      this.baseHalfHeight,
+      this.baseRadius * scale,
+      this.baseHalfHeight * scale,
     );
     const preserved = { vx: this.velocity.x, vy: this.velocity.y, vz: this.velocity.z, air: !this.grounded };
     this.velocity.set(preserved.vx, preserved.vy, preserved.vz);
@@ -280,18 +428,24 @@ export class PlayerController {
 
   private rebuildForForm(scale: number): void {
     this.formScale = scale;
-    const radius = this.baseRadius * scale;
-    const halfHeight = this.baseHalfHeight * scale;
-    this.handle.collider = this.physics.rebuildCapsule(this.handle, this.pos.x, this.pos.y, this.pos.z, radius, halfHeight);
-    const slot = this.slot;
-    if (slot) slot.instance.root.scale.setScalar(scale);
-    this.callbacks.onFormChange(scale);
+    const total = this.scaleTarget();
+    this.handle.collider = this.physics.rebuildCapsule(
+      this.handle,
+      this.pos.x,
+      this.pos.y,
+      this.pos.z,
+      this.baseRadius * total,
+      this.baseHalfHeight * total,
+    );
+    this.callbacks.onFormChange(total);
   }
 
   private toggleForm(): void {
     if (this.heroId !== 'makad_singh') return;
-    const next = this.formScale > 1.2 ? MINI_SCALE : GIANT_SCALE;
-    this.rebuildForForm(next);
+    const next = nextMakadTier(this.makadTier);
+    this.makadTier = next;
+    const baseHeight = ASSETS.makad_singh.height;
+    this.rebuildForForm(makadFormScale(next, baseHeight));
   }
 
   private toggleFlight(): void {
@@ -422,6 +576,87 @@ export class PlayerController {
     this.facingDashYaw = Math.atan2(dirX, dirZ);
   }
 
+  /** Mayur glide/flight burst: a short upward + forward wing surge. */
+  private tryMayurBurst(): boolean {
+    if (this.dead || this.cinematic) return false;
+    if (this.dashCooldown > 0) return false;
+    this.dashCooldown = this.moveset.traversal.dashCooldown;
+    const axis = this.currentInputAxis;
+    let dx = axis.x;
+    let dz = axis.z;
+    if (Math.hypot(dx, dz) < 0.05) {
+      dx = Math.sin(this.yaw);
+      dz = Math.cos(this.yaw);
+    } else {
+      const len = Math.hypot(dx, dz);
+      dx /= len;
+      dz /= len;
+    }
+    this.grounded = false;
+    this.coyoteTimer = 0;
+    this.velocity.x = dx * 11.5;
+    this.velocity.z = dz * 11.5;
+    this.velocity.y = Math.max(this.velocity.y, 7.4);
+    this.airJumpsLeft = Math.max(this.airJumpsLeft, 1);
+    this.dashTimer = 0;
+    _dashDir.set(dx, 0, dz);
+    this.callbacks.onDash(this.moveset.traversal.kind, this.pos, _dashDir, 0.25);
+    return true;
+  }
+
+  /** Step-back dodge with a perfect-dodge window and counter-strike reward. */
+  private tryDodge(): boolean {
+    if (this.dead || this.cinematic || this.dodging || this.dodgeCooldownLeft > 0) return false;
+    const axis = this.currentInputAxis;
+    const back = dodgeDirection(axis.x, axis.z, Math.sin(this.yaw), Math.cos(this.yaw));
+    this.dodgeDirX = back.x;
+    this.dodgeDirZ = back.z;
+    this.dodging = true;
+    this.dodgeTimer = DODGE_DURATION;
+    this.perfectDodgeWindow = PERFECT_DODGE_WINDOW;
+    this.dodgeCooldownLeft = DODGE_COOLDOWN;
+    this.attackLock = 0;
+    this.guardActive = false;
+    this.guardTimer = 0;
+    this.velocity.x = back.x * DODGE_SPEED;
+    this.velocity.z = back.z * DODGE_SPEED;
+    if (!this.grounded) this.velocity.y = Math.max(this.velocity.y, 0);
+    this.facingDashYaw = Math.atan2(-back.x, -back.z);
+    this.callbacks.onDodge(this.pos, back.x, back.z);
+    return true;
+  }
+
+  /**
+   * Resolves an incoming strike against dodge i-frames, parry window and guard.
+   * Called by CombatSystem before any damage is applied.
+   */
+  resolveDefense(damage: number): { outcome: 'dodged' | 'parry' | 'guarded' | 'hit'; damage: number } {
+    const result = resolveIncomingHit({
+      guarding: this.guardActive && this.grounded,
+      guardHeldTime: this.guardTimer,
+      dodging: this.dodging,
+      dodgeWindowRemaining: this.perfectDodgeWindow,
+      damage,
+      counterActive: this.counterTimer > 0,
+    });
+    if (result.outcome === 'dodged') {
+      this.perfectDodgeWindow = 0;
+      this.counterTimer = Math.max(this.counterTimer, result.counterSeconds);
+      this.invuln = Math.max(this.invuln, 0.3);
+      this.velocity.multiplyScalar(0.35);
+    } else if (result.outcome === 'parry') {
+      this.guardTimer = 999;
+      this.counterTimer = Math.max(this.counterTimer, result.counterSeconds);
+      this.invuln = Math.max(this.invuln, 0.35);
+    }
+    return { outcome: result.outcome, damage: result.damage };
+  }
+
+  /** Outgoing counter-strike multiplier while the counter window is open. */
+  get counterDamageScale(): number {
+    return counterDamageScale(this.counterTimer);
+  }
+
   get airborne(): boolean {
     return !this.grounded;
   }
@@ -492,6 +727,8 @@ export class PlayerController {
     this.dashCooldown = Math.max(0, this.dashCooldown - dt);
     this.attackLock = Math.max(0, this.attackLock - dt);
     if (this.comboWindow > 0) this.comboWindow = Math.max(0, this.comboWindow - dt);
+    this.dodgeCooldownLeft = Math.max(0, this.dodgeCooldownLeft - dt);
+    if (this.counterTimer > 0) this.counterTimer = Math.max(0, this.counterTimer - dt);
 
     const movement = this.moveset.movement;
     const busy = this.cinematic;
@@ -517,12 +754,29 @@ export class PlayerController {
     this.currentInputAxis.z = _moveDir.z;
     const wantSprint = !busy && input.isDown('sprint');
 
+    // Guard / parry hold state.
+    const guardHold = !busy && input.isDown('guard');
+    if (guardHold) {
+      if (!this.guardActive) {
+        this.guardActive = true;
+        this.guardTimer = 0;
+        this.callbacks.onGuardStart(this.pos);
+      }
+      this.guardTimer += dt;
+    } else {
+      this.guardActive = false;
+      this.guardTimer = 0;
+    }
+
     // Hero-specific traversal toggles / edges.
     if (!busy) {
+      if (input.takePressed('dodge')) this.tryDodge();
       if (input.takePressed('traversal')) {
         if (this.heroId === 'kaka') this.toggleFlight();
         else if (this.heroId === 'makad_singh') this.toggleForm();
-        else this.tryStartDash(true);
+        else if (this.heroId === 'mayur') {
+          if (!this.tryMayurBurst()) this.tryStartDash(true);
+        } else this.tryStartDash(true);
       }
       if (input.takePressed('dash')) {
         this.tryStartDash(false);
@@ -532,10 +786,19 @@ export class PlayerController {
     this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - dt);
 
     this.inWater = this.city.isInWater(this.pos.x, this.pos.z);
+    this.swimming = this.heroId === 'naga' && this.inWater;
     this.callbacks.onWaterState(this.heroId, this.inWater);
+
+    // Dodge timer / perfect-dodge window.
+    if (this.dodging) {
+      this.dodgeTimer -= dt;
+      this.perfectDodgeWindow = Math.max(0, this.perfectDodgeWindow - dt);
+      if (this.dodgeTimer <= 0) this.dodging = false;
+    }
 
     // ---- Flight (Kaka) ----
     if (this.flying) {
+      this.climbing = false;
       const speed = 11.5 * (wantSprint ? 1.2 : 1);
       const targetVx = _moveDir.x * speed;
       const targetVz = _moveDir.z * speed;
@@ -562,27 +825,79 @@ export class PlayerController {
       // ---- Ground / air locomotion ----
       let maxSpeed = wantSprint && moving ? movement.sprintSpeed : movement.runSpeed;
       if (wantSprint && moving && this.heroId === 'mahi') maxSpeed = movement.sprintSpeed;
-      if (this.heroId === 'naga' && this.inWater) maxSpeed *= movement.waterSpeedMultiplier;
-      if (this.formScale > 1.2) maxSpeed *= 0.86;
-      if (this.formScale < 0.8) maxSpeed *= 1.18;
+      if (this.heroId === 'naga') {
+        maxSpeed *= nagaSwimSpeedMultiplier('naga', this.inWater, this.swimming);
+      } else if (this.heroId === 'bhasma' && this.inWater) {
+        maxSpeed *= bhasmaWaterMoveScale(true);
+      }
+      if (this.guardActive) maxSpeed *= 0.55;
+      if (this.formScale > 1.4) maxSpeed *= 0.82;
+      else if (this.formScale < 0.7) maxSpeed *= 1.22;
       if (this.attackLock > 0 && this.grounded) maxSpeed *= 0.3;
 
       const accel = this.grounded ? 42 : 17;
       const targetVx = moving ? _moveDir.x * maxSpeed : 0;
       const targetVz = moving ? _moveDir.z * maxSpeed : 0;
       if (this.dashTimer <= 0) {
-        this.velocity.x = moveToward(this.velocity.x, targetVx, accel * dt);
-        this.velocity.z = moveToward(this.velocity.z, targetVz, accel * dt);
+        if (this.dodging) {
+          const prog = clamp(this.dodgeTimer / DODGE_DURATION, 0, 1);
+          const dodgeSpeed = DODGE_SPEED * (0.45 + 0.55 * prog);
+          this.velocity.x = this.dodgeDirX * dodgeSpeed;
+          this.velocity.z = this.dodgeDirZ * dodgeSpeed;
+        } else {
+          this.velocity.x = moveToward(this.velocity.x, targetVx, accel * dt);
+          this.velocity.z = moveToward(this.velocity.z, targetVz, accel * dt);
+        }
         if (this.grounded) {
-          this.velocity.y = 0;
+          if (!this.climbing) this.velocity.y = 0;
         } else {
           this.velocity.y = Math.max(-32, this.velocity.y + this.physics.gravity * dt);
         }
       }
 
-      // Glide (Mayur)
-      if (!this.grounded && movement.glide && input.isDown('jump') && this.velocity.y < 0 && !busy) {
-        this.velocity.y = Math.max(this.velocity.y, -1.6);
+      // Glide (Mayur) and fire-jet hover (Bhasma) while holding jump.
+      this.hovering = false;
+      if (!this.grounded && !busy && this.velocity.y < 0) {
+        if (movement.glide && input.isDown('jump')) {
+          this.velocity.y = Math.max(this.velocity.y, -1.6);
+        } else if (this.heroId === 'bhasma' && input.isDown('jump')) {
+          this.velocity.y = Math.max(this.velocity.y, -1.15);
+          this.hovering = true;
+        }
+      }
+
+      // Makad Singh vertical wall climb on building / rooftop faces.
+      this.climbing = false;
+      if (this.heroId === 'makad_singh' && !busy) {
+        const walls = this.city.climbWalls;
+        for (let w = 0; w < walls.length; w++) {
+          const wall = walls[w];
+          const dx = wall.x - this.pos.x;
+          const dz = wall.z - this.pos.z;
+          const cs = Math.cos(wall.yaw);
+          const sn = Math.sin(wall.yaw);
+          const lx = dx * cs - dz * sn;
+          const lz = dx * sn + dz * cs;
+          if (Math.abs(lx) > wall.hx + 1.05 || Math.abs(lz) > wall.hz + 1.05) continue;
+          if (this.pos.y >= wall.height - 0.1) continue;
+          const towardX = dx / Math.max(0.01, Math.hypot(dx, dz));
+          const towardZ = dz / Math.max(0.01, Math.hypot(dx, dz));
+          const pressing = moving ? _moveDir.x * towardX + _moveDir.z * towardZ > 0.25 : false;
+          if (input.isDown('jump') && pressing) {
+            this.climbing = true;
+            this.grounded = false;
+            this.velocity.y = 4.8;
+            this.velocity.x = _moveDir.x * 1.1;
+            this.velocity.z = _moveDir.z * 1.1;
+            if (this.pos.y >= wall.height - 0.35) {
+              this.velocity.y = 3.6;
+              this.velocity.x = towardX * 5.2;
+              this.velocity.z = towardZ * 5.2;
+              this.climbing = false;
+            }
+          }
+          break;
+        }
       }
 
       // Jump + double jump + coyote time + buffer.
@@ -608,17 +923,33 @@ export class PlayerController {
         }
       }
 
-      if (moving && this.dashTimer <= 0 && this.attackLock <= 0) {
+      // Target lock-on strafing: face the locked target instead of the move direction.
+      if (this.hasLock && !this.dodging) {
+        const lx = this.lockPoint.x - this.pos.x;
+        const lz = this.lockPoint.z - this.pos.z;
+        if (Math.hypot(lx, lz) > 0.15) {
+          this.yaw = dampAngle(this.yaw, Math.atan2(lx, lz), 16, dt);
+        }
+      } else if (moving && this.dashTimer <= 0 && this.attackLock <= 0 && !this.dodging) {
         const targetYaw = Math.atan2(_moveDir.x, _moveDir.z);
         this.yaw = dampAngle(this.yaw, targetYaw, 14, dt);
+      }
+      if (this.dodging) {
+        this.yaw = dampAngle(this.yaw, this.facingDashYaw, 16, dt);
       }
       this.pitch = damp(this.pitch, 0, 8, dt);
       this.bank = damp(this.bank, 0, 8, dt);
     }
 
+    // Keep the visual root scale smoothly lerped toward the tier/ascension target.
+    const targetScale = this.scaleTarget();
+    this.visualScale = damp(this.visualScale, targetScale, 11, dt);
+    if (Math.abs(this.visualScale - targetScale) < 0.004) this.visualScale = targetScale;
+
     // ---- Rapier KinematicCharacterController sweep ----
-    const radius = this.baseRadius * this.formScale;
-    const halfHeight = this.baseHalfHeight * this.formScale;
+    const scale = targetScale;
+    const radius = this.baseRadius * scale;
+    const halfHeight = this.baseHalfHeight * scale;
     _rapierDelta.x = this.velocity.x * dt;
     _rapierDelta.y = this.velocity.y * dt;
     _rapierDelta.z = this.velocity.z * dt;
@@ -672,8 +1003,9 @@ export class PlayerController {
   }
 
   private updateBodyTranslation(): void {
-    const radius = this.baseRadius * this.formScale;
-    const halfHeight = this.baseHalfHeight * this.formScale;
+    const scale = this.scaleTarget();
+    const radius = this.baseRadius * scale;
+    const halfHeight = this.baseHalfHeight * scale;
     _nextTranslation.x = this.pos.x;
     _nextTranslation.y = this.pos.y + halfHeight + radius;
     _nextTranslation.z = this.pos.z;
@@ -721,7 +1053,7 @@ export class PlayerController {
       rig.play(rig.has('Fly') ? 'Fly' : 'Jump', 0.18);
       return;
     }
-    if (this.dashTimer > 0) {
+    if (this.dodging || this.dashTimer > 0) {
       this.state = 'dash';
       const dashClip = this.heroId === 'kaka' && rig.has('DiveBomb') ? 'DiveBomb' : 'Jump';
       rig.play(dashClip, 0.1);
@@ -731,9 +1063,24 @@ export class PlayerController {
       this.state = 'hit';
       return;
     }
+    if (this.climbing) {
+      this.state = 'air';
+      rig.play('Jump', 0.12);
+      return;
+    }
+    if (this.swimming) {
+      this.state = 'swim';
+      rig.play(rig.has('Slither') ? 'Slither' : 'Run', 0.18, false, 1.25);
+      return;
+    }
     if (!this.grounded) {
       this.state = 'air';
       rig.play('Jump', 0.14);
+      return;
+    }
+    if (this.guardActive) {
+      this.state = 'idle';
+      rig.play('Idle', 0.12);
       return;
     }
     if (horizontalSpeed > 0.4) {
@@ -741,7 +1088,7 @@ export class PlayerController {
       const heroClip =
         this.heroId === 'naga' && rig.has('Slither')
           ? 'Slither'
-          : this.heroId === 'makad_singh' && this.formScale < 0.8 && rig.has('Crawl')
+          : this.heroId === 'makad_singh' && this.formScale < 0.7 && rig.has('Crawl')
             ? 'Crawl'
             : 'Run';
       rig.play(heroClip, 0.18, false, sprinting ? 1.35 : 1);
@@ -779,6 +1126,8 @@ export class PlayerController {
       if (!slot.instance.root.visible) continue;
       slot.instance.root.position.copy(_renderPos);
       if (id === this.heroId) {
+        slot.instance.root.scale.setScalar(this.visualScale);
+        if (this.swimming) slot.instance.root.position.y -= 0.24;
         slot.instance.root.quaternion.copy(_interpQuat);
         if (this.flying || Math.abs(this.pitch) > 0.01 || Math.abs(this.bank) > 0.01) {
           _pitchQ.setFromAxisAngle(_xAxis, this.pitch);

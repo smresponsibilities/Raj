@@ -1,5 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { clamp, easeOutCubic, easeOutQuad } from '../engine/MathUtil';
+import { DecalPool } from './DecalPool';
+import type { DecalKind } from './decalRules';
 
 const MAX_PARTICLES = 240;
 const MAX_RINGS = 24;
@@ -7,6 +9,8 @@ const MAX_FLASHES = 12;
 const MAX_TELEGRAPHS = 16;
 const MAX_SLASHES = 12;
 const MAX_BEAMS = 4;
+const MAX_SPIKES = 40;
+const AURA_RUNES = 5;
 const TRAIL_SEGMENTS = 18;
 const TRAIL_COUNT = 4;
 
@@ -92,12 +96,35 @@ const _yAxis = new THREE.Vector3(0, 1, 0);
  */
 export class VfxManager {
   readonly group = new THREE.Group();
+  readonly decals: DecalPool;
   private rings: RingFx[] = [];
   private flashes: FlashFx[] = [];
   private slashes: SlashFx[] = [];
   private beams: BeamFx[] = [];
   private telegraphs: TelegraphFx[] = [];
   private trails: TrailRuntime[] = [];
+
+  private spikes!: THREE.InstancedMesh;
+  private spikeMat!: THREE.MeshBasicMaterial;
+  private spikeLife = new Float32Array(MAX_SPIKES);
+  private spikeMax = new Float32Array(MAX_SPIKES);
+  private spikeX = new Float32Array(MAX_SPIKES);
+  private spikeY = new Float32Array(MAX_SPIKES);
+  private spikeZ = new Float32Array(MAX_SPIKES);
+  private spikeScale = new Float32Array(MAX_SPIKES);
+  private spikeYaw = new Float32Array(MAX_SPIKES);
+  private spikeCursor = 0;
+  private spikesActive = 0;
+
+  private auraGroup = new THREE.Group();
+  private auraRing!: THREE.Mesh;
+  private auraRingMat!: THREE.MeshBasicMaterial;
+  private auraRunes!: THREE.InstancedMesh;
+  private auraRuneMat!: THREE.MeshBasicMaterial;
+  private auraAnchor: THREE.Object3D | null = null;
+  private auraActive = false;
+  private auraColor = 0xffd166;
+  private auraElapsed = 0;
 
   private particles!: THREE.InstancedMesh;
   private pPos = new Float32Array(MAX_PARTICLES * 3);
@@ -127,6 +154,7 @@ export class VfxManager {
     this.group.name = 'vfx_pool';
     this.group.frustumCulled = false;
     parent.add(this.group);
+    this.decals = new DecalPool(parent);
     this.buildPools();
   }
 
@@ -318,6 +346,73 @@ export class VfxManager {
         lastPos: new THREE.Vector3(),
       });
     }
+
+    // Ground spikes (Mahi tectonic shockwaves / ascended spikes share one instanced pool).
+    const spikeGeo = this.track(new THREE.ConeGeometry(0.24, 1.35, 5));
+    this.spikeMat = this.track(
+      new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.9,
+        toneMapped: false,
+      }),
+    );
+    this.spikes = new THREE.InstancedMesh(spikeGeo, this.spikeMat, MAX_SPIKES);
+    this.spikes.name = 'earth_spikes';
+    this.spikes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.spikes.frustumCulled = false;
+    this.spikes.visible = false;
+    const spikeColor = new THREE.Color(0xffffff);
+    _dummy.position.set(0, -100, 0);
+    _dummy.scale.setScalar(0.001);
+    _dummy.updateMatrix();
+    for (let i = 0; i < MAX_SPIKES; i++) {
+      this.spikes.setMatrixAt(i, _dummy.matrix);
+      this.spikes.setColorAt(i, spikeColor);
+    }
+    this.spikes.instanceMatrix.needsUpdate = true;
+    if (this.spikes.instanceColor) this.spikes.instanceColor.needsUpdate = true;
+    this.group.add(this.spikes);
+
+    // Ascended (Mahashakti) aura: orbiting energy runes + halo ring.
+    this.auraGroup.name = 'ascended_aura';
+    this.auraGroup.visible = false;
+    const ringGeo = this.track(new THREE.TorusGeometry(1.05, 0.035, 6, 36));
+    this.auraRingMat = this.track(
+      new THREE.MeshBasicMaterial({
+        color: 0xffd166,
+        transparent: true,
+        opacity: 0.8,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+    this.auraRing = new THREE.Mesh(ringGeo, this.auraRingMat);
+    this.auraRing.rotation.x = Math.PI / 2;
+    this.auraGroup.add(this.auraRing);
+    const runeGeo = this.track(new THREE.OctahedronGeometry(0.16, 0));
+    this.auraRuneMat = this.track(
+      new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+    this.auraRunes = new THREE.InstancedMesh(runeGeo, this.auraRuneMat, AURA_RUNES);
+    this.auraRunes.frustumCulled = false;
+    for (let i = 0; i < AURA_RUNES; i++) {
+      _dummy.position.set(0, -100, 0);
+      _dummy.scale.setScalar(0.001);
+      _dummy.updateMatrix();
+      this.auraRunes.setMatrixAt(i, _dummy.matrix);
+    }
+    this.auraRunes.instanceMatrix.needsUpdate = true;
+    this.auraGroup.add(this.auraRunes);
+    this.group.add(this.auraGroup);
   }
 
   private withRing(): RingFx | null {
@@ -355,7 +450,69 @@ export class VfxManager {
     ring.mesh.scale.setScalar(startRadius);
   }
 
-  /** Transformation signature: radial flash + dual shockwave rings. */
+  /** Persistent ground decal (crater / scorch / venom / gold burn). */
+  spawnDecal(kind: DecalKind, position: THREE.Vector3, size?: number, yaw?: number, life?: number): void {
+    const angle = yaw ?? ((position.x * 13.7 + position.z * 7.3) % (Math.PI * 2));
+    this.decals.spawn(kind, position.x, position.z, size, angle, life);
+  }
+
+  /** Earth spikes erupting from the ground in a shockwave ring. */
+  spawnEarthSpikes(position: THREE.Vector3, color: number, radius: number, count = 8): void {
+    const clr = new THREE.Color(color);
+    const n = Math.min(MAX_SPIKES, Math.max(3, count));
+    for (let k = 0; k < n; k++) {
+      const i = this.spikeCursor;
+      this.spikeCursor = (this.spikeCursor + 1) % MAX_SPIKES;
+      const a = (k / n) * Math.PI * 2 + this.elapsed;
+      const r = radius * (0.38 + (((k * 7) % 10) / 10) * 0.62);
+      this.spikeX[i] = position.x + Math.cos(a) * r;
+      this.spikeY[i] = 0;
+      this.spikeZ[i] = position.z + Math.sin(a) * r;
+      this.spikeYaw[i] = a;
+      this.spikeScale[i] = 0.8 + (((k * 5) % 7) / 7) * 1.1;
+      this.spikeLife[i] = 0.72 + (((k * 3) % 5) / 5) * 0.2;
+      this.spikeMax[i] = this.spikeLife[i];
+      this.spikes.setColorAt(i, clr);
+    }
+    if (this.spikes.instanceColor) this.spikes.instanceColor.needsUpdate = true;
+    this.spikes.visible = true;
+  }
+
+  /** White steam burst (Bhasma entering Temple Kund water). */
+  spawnSteam(position: THREE.Vector3, count = 18): void {
+    this.spawnParticles(position, 0xe8f4ff, count, 4.2, 0.8, 1.2, undefined, 1.6);
+    this.spawnFlash(position, 0xd8ecff, 0.5, 2.0, 0.35, 0.5);
+    this.spawnShockwave(position, 0xcfeeff, 2.4, 0.45, 0, 0.4);
+  }
+
+  /** Sonic boom ring for Kaka at maximum flight boost. */
+  spawnSonicRing(position: THREE.Vector3, color: number, forwardDir?: THREE.Vector3): void {
+    this.spawnShockwave(position, color, 4.2, 0.4, 0, 0.5);
+    this.spawnShockwave(position, 0xffffff, 2.6, 0.34, 0.05, 0.3);
+    this.spawnFlash(position, color, 0.5, 2.2, 0.22);
+    if (forwardDir) this.spawnParticles(position, color, 16, 8.5, 0.42, 0.7, forwardDir);
+  }
+
+  /** Golden/mystic energy shield pulse (Avasta guard & parry). */
+  spawnGuardShield(position: THREE.Vector3, color: number, radius = 1.9): void {
+    this.spawnShockwave(position, color, radius, 0.28, 0, radius * 0.6);
+    this.spawnFlash(position, color, 0.4, radius * 1.1, 0.22, 0.5);
+  }
+
+  setAscendedAura(active: boolean, color?: number): void {
+    this.auraActive = active;
+    if (color !== undefined) {
+      this.auraColor = color;
+      this.auraRingMat.color.setHex(color);
+      this.auraRuneMat.color.setHex(color);
+    }
+    this.auraGroup.visible = active;
+  }
+
+  setAscendedAuraAnchor(anchor: THREE.Object3D | null): void {
+    this.auraAnchor = anchor;
+  }
+
   spawnTransformFlash(position: THREE.Vector3, color: number): void {
     this.spawnFlash(position, color, 0.7, 3.4, 0.32, 1.2);
     this.spawnShockwave(position, color, 4.4, 0.45, 0, 0.5);
@@ -542,7 +699,64 @@ export class VfxManager {
     this.updateTelegraphs(dtReal);
     this.updateParticles(dtReal);
     this.updateTrails();
+    this.updateSpikes(dtReal);
+    this.updateAura(dtReal);
+    this.decals.update(dtReal);
     if (camera) this.applyCameraShake(camera, dtReal);
+  }
+
+  private updateSpikes(dt: number): void {
+    if (!this.spikes.visible) return;
+    let active = 0;
+    for (let i = 0; i < MAX_SPIKES; i++) {
+      if (this.spikeLife[i] <= 0) continue;
+      this.spikeLife[i] -= dt;
+      if (this.spikeLife[i] <= 0) {
+        _dummy.position.set(0, -100, 0);
+        _dummy.rotation.set(0, 0, 0);
+        _dummy.scale.setScalar(0.0001);
+        _dummy.updateMatrix();
+        this.spikes.setMatrixAt(i, _dummy.matrix);
+        continue;
+      }
+      active += 1;
+      const t = 1 - this.spikeLife[i] / Math.max(0.01, this.spikeMax[i]);
+      const grow = easeOutCubic(Math.min(1, t * 5));
+      const shrink = t > 0.72 ? 1 - (t - 0.72) / 0.28 : 1;
+      const s = this.spikeScale[i] * grow * shrink;
+      _dummy.position.set(this.spikeX[i], this.spikeY[i] + 0.65 * s, this.spikeZ[i]);
+      _dummy.rotation.set(0.18 * Math.cos(this.spikeYaw[i]), this.spikeYaw[i], 0.18 * Math.sin(this.spikeYaw[i]));
+      _dummy.scale.set(s, s, s);
+      _dummy.updateMatrix();
+      this.spikes.setMatrixAt(i, _dummy.matrix);
+    }
+    this.spikesActive = active;
+    this.spikes.instanceMatrix.needsUpdate = true;
+    if (active === 0) this.spikes.visible = false;
+  }
+
+  private updateAura(dt: number): void {
+    if (!this.auraActive || !this.auraAnchor) {
+      if (this.auraActive && !this.auraAnchor) this.auraGroup.visible = false;
+      return;
+    }
+    this.auraElapsed += dt;
+    this.auraAnchor.updateWorldMatrix(true, false);
+    _v1.setFromMatrixPosition(this.auraAnchor.matrixWorld);
+    this.auraGroup.position.set(_v1.x, _v1.y + 1.05, _v1.z);
+    this.auraRing.rotation.z = this.auraElapsed * 1.6;
+    const pulse = 1 + Math.sin(this.auraElapsed * 3.2) * 0.06;
+    this.auraRing.scale.setScalar(pulse);
+    for (let i = 0; i < AURA_RUNES; i++) {
+      const a = this.auraElapsed * 1.9 + (i / AURA_RUNES) * Math.PI * 2;
+      const r = 1.0 + Math.sin(this.auraElapsed * 2.4 + i) * 0.12;
+      _dummy.position.set(Math.cos(a) * r, 0.45 + Math.sin(this.auraElapsed * 3 + i * 1.3) * 0.28, Math.sin(a) * r);
+      _dummy.rotation.set(this.auraElapsed * 1.4, a, this.auraElapsed * 0.9);
+      _dummy.scale.setScalar(1);
+      _dummy.updateMatrix();
+      this.auraRunes.setMatrixAt(i, _dummy.matrix);
+    }
+    this.auraRunes.instanceMatrix.needsUpdate = true;
   }
 
   private updateRings(dt: number): void {
@@ -719,15 +933,18 @@ export class VfxManager {
     }
   }
 
-  getActiveCounts(): { rings: number; flashes: number; particles: number } {
+  getActiveCounts(): { rings: number; flashes: number; particles: number; decals: number; spikes: number } {
     return {
       rings: this.rings.filter((r) => r.active).length,
       flashes: this.flashes.filter((f) => f.active).length,
       particles: this.particlesActive,
+      decals: this.decals.activeCount,
+      spikes: this.spikesActive,
     };
   }
 
   dispose(): void {
+    this.decals.dispose();
     this.group.removeFromParent();
     for (const res of this.owned) res.dispose();
     this.owned = [];

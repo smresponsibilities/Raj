@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   build:
-    name: Build static bundle
+    name: Build bundle + live /audit/ gallery
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 75
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -49,6 +49,52 @@ jobs:
           test -f dist/assets/models/characters/raj.glb
           test -f dist/assets/models/city/temple_spire.glb
           echo "dist contains index.html and the 17 optimized GLBs"
+
+      - name: Install Playwright Chromium
+        shell: bash
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright visual audit capture (desktop 1280x720 + mobile 390x844)
+        shell: bash
+        env:
+          CI: '1'
+        run: npm run test:audit
+
+      - name: Build mobile-first /audit/ visual gallery
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/build-audit-page.mjs --out audit-dist --reports audit-dist/reports --sheets artifacts/asset-sheets
+          test -f audit-dist/index.html
+          test -f audit-dist/audit-report.json
+          ls audit-dist/shots/audit-desktop | head -n 5
+          ls audit-dist/shots/audit-mobile | head -n 5
+
+      - name: Copy generated screenshots, contact sheets and report into dist/audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/audit
+          cp -R audit-dist/. dist/audit/
+          test -f dist/audit/index.html
+          test -f dist/audit/audit-report.json
+          test -d dist/audit/shots/audit-desktop
+          test -d dist/audit/shots/audit-mobile
+          test -d dist/audit/sheets
+          echo "dist/audit contains $(find dist/audit/shots -name '*.png' | wc -l) visual audit PNGs + $(find dist/audit/sheets -name '*.png' | wc -l) Blender contact sheets"
+
+      - name: Upload visual audit gallery artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raj-visual-audit
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            audit-dist/index.html
+            audit-dist/audit-report.json
+            audit-dist/reports/**
+            audit-dist/shots/**
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
