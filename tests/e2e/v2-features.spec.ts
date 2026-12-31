@@ -626,9 +626,11 @@ test('V2 render budget: every hero, weather and arena stay under 120 draw calls 
   }
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.setWeather('monsoon'));
   await page.waitForTimeout(350);
+  await waitFrames(page, 2);
   samples.push({ scene: 'weather:monsoon', calls: await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getTelemetry().calls) });
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.setWeather('eclipse'));
   await page.waitForTimeout(350);
+  await waitFrames(page, 2);
   samples.push({ scene: 'weather:eclipse', calls: await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getTelemetry().calls) });
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.setWeather('clear'));
   const started = await page.evaluate(() =>
@@ -640,6 +642,7 @@ test('V2 render budget: every hero, weather and arena stay under 120 draw calls 
   expect(started).toBe(true);
   await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getState().arenaMode === true, undefined, { timeout: 12_000 });
   await page.waitForTimeout(500);
+  await waitFrames(page, 2);
   samples.push({ scene: 'arena', calls: await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getTelemetry().calls) });
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.stopBattle());
   const max = samples.reduce((m, s) => (s.calls > m.calls ? s : m), samples[0]);

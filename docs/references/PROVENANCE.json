@@ -3,19 +3,25 @@
   "updated": "2026-12-31",
   "policy": "Strict asset sourcing ladder. Only CC0-1.0 / CC BY 4.0 / OpenGame Free Game License assets may enter the repo. No ripped, NC, ND or unlicensed material. Every entry records the verified source URL and license; checksums are recorded once a file is actually fetched.",
   "characters": [
-    { "id": "raj", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
-    { "id": "mahi", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
-    { "id": "bhasma", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
-    { "id": "kaka", "sourceType": "procedural-fallback", "targetSourceType": "mcp-sourced", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
-    { "id": "makad_singh", "sourceType": "procedural-fallback", "targetSourceType": "mcp-sourced", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
-    { "id": "naga", "sourceType": "procedural-fallback", "targetSourceType": "mcp-sourced", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
-    { "id": "mayur", "sourceType": "procedural-fallback", "targetSourceType": "mcp-sourced", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
-    { "id": "avasta", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
-    { "id": "demon_scout", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
-    { "id": "asudhama", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
-    { "id": "kaalicharan", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
-    { "id": "vizukama", "sourceType": "procedural-fallback", "targetSourceType": "mcp-sourced", "evidence": "docs/references/EVIDENCE_MATRIX.md" },
-    { "id": "zohak", "sourceType": "procedural-fallback", "targetSourceType": "mpfb2-cc0", "evidence": "docs/references/EVIDENCE_MATRIX.md" }
+    { "id": "raj", "sourceType": "mpfb2-cc0", "targetSourceType": "mpfb2-cc0", "evidence": "Dedicated MPFB2 body + canon kit; assets/raw/raj.glb (TRELLIS.2) overrides when present" },
+    { "id": "mahi", "sourceType": "mpfb2-cc0", "targetSourceType": "mpfb2-cc0", "evidence": "Dedicated MPFB2 body + canon kit; raw override retained" },
+    { "id": "bhasma", "sourceType": "mpfb2-cc0", "targetSourceType": "mpfb2-cc0", "evidence": "Dedicated MPFB2 body + canon kit; raw override retained" },
+    { "id": "kaka", "sourceType": "mcp-cc0-rerigged", "targetSourceType": "mcp-cc0-rerigged", "evidence": "Polyfork crow-base CC BY 4.0 in assets/cc0_kits/animals/kaka.glb, re-rigged by rig_lib.import_cc0_animal; raw override retained" },
+    { "id": "makad_singh", "sourceType": "mcp-cc0-rerigged", "targetSourceType": "mcp-cc0-rerigged", "evidence": "Polyfork tarantula-base CC BY 4.0 in assets/cc0_kits/animals/makad_singh.glb, re-rigged; raw override retained" },
+    { "id": "naga", "sourceType": "mcp-cc0-rerigged", "targetSourceType": "mcp-cc0-rerigged", "evidence": "Polyfork king-cobra-base CC BY 4.0 in assets/cc0_kits/animals/naga.glb, re-rigged; raw override retained" },
+    { "id": "mayur", "sourceType": "mcp-cc0-rerigged", "targetSourceType": "mcp-cc0-rerigged", "evidence": "Mint CC0 Peacock in assets/cc0_kits/animals/mayur.glb, re-rigged; raw override retained" },
+    { "id": "avasta", "sourceType": "mpfb2-cc0", "targetSourceType": "mpfb2-cc0", "evidence": "Dedicated MPFB2 body + canon kit; raw override retained" },
+    { "id": "demon_scout", "sourceType": "mpfb2-cc0", "targetSourceType": "mpfb2-cc0", "evidence": "Dedicated MPFB2 body + canon kit; raw override retained" },
+    { "id": "asudhama", "sourceType": "mpfb2-cc0", "targetSourceType": "mpfb2-cc0", "evidence": "Dedicated MPFB2 body + canon kit; raw override retained" },
+    { "id": "kaalicharan", "sourceType": "mpfb2-cc0", "targetSourceType": "mpfb2-cc0", "evidence": "Dedicated MPFB2 body + canon kit; raw override retained" },
+    { "id": "vizukama", "sourceType": "mpfb2-cc0", "targetSourceType": "mpfb2-cc0", "evidence": "Dedicated MPFB2 body + canon kit; raw override retained" },
+    { "id": "zohak", "sourceType": "mpfb2-cc0", "targetSourceType": "mpfb2-cc0", "evidence": "Dedicated MPFB2 body + canon kit; raw override retained" }
+  ],
+  "creatureAnimals": [
+    { "id": "makad_singh", "file": "assets/cc0_kits/animals/makad_singh.glb", "source": "Polyfork tarantula-base", "url": "https://polyfork.dev/asset/tarantula-base", "downloadUrl": "https://polyfork.dev/cdn/tarantula-base.glb", "license": "CC BY 4.0", "credit": "Tarantula by Polyfork (https://polyfork.dev/asset/tarantula-base), CC BY 4.0" },
+    { "id": "naga", "file": "assets/cc0_kits/animals/naga.glb", "source": "Polyfork king-cobra-base", "url": "https://polyfork.dev/asset/king-cobra-base", "downloadUrl": "https://polyfork.dev/cdn/king-cobra-base.glb", "license": "CC BY 4.0", "credit": "King cobra by Polyfork (https://polyfork.dev/asset/king-cobra-base), CC BY 4.0" },
+    { "id": "kaka", "file": "assets/cc0_kits/animals/kaka.glb", "source": "Polyfork crow-base", "url": "https://polyfork.dev/asset/crow-base", "downloadUrl": "https://polyfork.dev/cdn/crow-base.glb", "license": "CC BY 4.0", "credit": "Crow by Polyfork (https://polyfork.dev/asset/crow-base), CC BY 4.0" },
+    { "id": "mayur", "file": "assets/cc0_kits/animals/mayur.glb", "source": "Mint CC0 Peacock", "url": "https://mint.gg/free-3d-models/peacock", "downloadUrl": "https://mint.gg/free-3d-models/download/peacock.glb", "license": "CC0-1.0", "credit": "Peacock by Mint (https://mint.gg/free-3d-models/peacock), CC0 1.0" }
   ],
   "searches": [
     {
@@ -47,20 +53,43 @@
       "finding": "No spider, cobra, crow or peacock characters exist in the OpenGame cast (humanoid + dark quadruped monsters only); those 4 avatars source via the TRELLIS.2 image-to-3D path from harvested movie frames (raw-sculpt-trellis2) instead."
     },
     {
-      "date": "2027-01-01",
-      "tool": "polyfork mcp get_asset",
-      "query": "city modular kit props",
-      "url": "https://polyfork.dev",
-      "finding": "Six free CC BY 4.0 kit GLBs downloaded into assets/cc0_kits/city_modular/ (market stall, stone arch gate, 3 boulders, temple column run). No Indian-temple kit exists on Polyfork; Egyptian/Olympus modules used as closest modular architecture."
+      "date": "2027-01-02",
+      "tool": "polyfork mcp search_assets/get_asset + mint.gg",
+      "query": "spider / cobra snake / crow bird / peacock CC0 species meshes for non-humanoids",
+      "url": "https://polyfork.dev/asset/tarantula-base",
+      "finding": "Polyfork: tarantula-base (3,536 tris, CC BY 4.0), king-cobra-base (3,326 tris, CC BY 4.0), crow-base (2,996 tris, CC BY 4.0), all free with /cdn GLB downloads; no peacock in Polyfork, so mayur uses Mint CC0 Peacock (19,224 tris, CC0 1.0, https://mint.gg/free-3d-models/peacock). All four downloaded to assets/cc0_kits/animals/ and re-rigged as mcp-cc0-rerigged; TRELLIS.2 raw override kept higher priority."
+    },
+    {
+      "date": "2027-01-02",
+      "tool": "web_fetch (GitHub API / jsdelivr source)",
+      "query": "MPFB2 zipball layout + MakeHuman system assets pack + Quaternius itch.io flow",
+      "url": "https://github.com/makehumancommunity/mpfb2/tree/v2.0.18/src/mpfb",
+      "finding": "MPFB2 v2.0.18 tag stores blender_manifest.toml at src/mpfb (depth 3; previous find -maxdepth 2 missed it). MakeHuman system assets pack (267 MB, CC0) at files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip with packs/hair/eyes/clothes/skins. Quaternius itch.io free flow verified live: GET /purchase csrf -> POST /download_url -> GET /download/<token> -> POST /file/<upload_id>?source=game_download -> signed zip (PK magic)."
+    },
+    {
+      "date": "2027-01-02",
+      "tool": "web_fetch (YouTube URLs recorded by request)",
+      "query": "verified direct movie URLs for VIDEO_SOURCES.json",
+      "url": "docs/references/VIDEO_SOURCES.json",
+      "finding": "direct-verified URLs written: Movie 1 hTIR5zI9WNk, Movie 2 zg7tJ4dT0vA, Movie 5 LhSjZtN-XdI, Full Story Recap Yz3JRMWGdzU; remaining entries stay ytsearch with title+channel+duration verification in the harvester."
     }
   ],
   "mpfb2": {
     "repo": "https://github.com/makehumancommunity/mpfb2",
     "version": "v2.0.18",
     "zipball": "https://github.com/makehumancommunity/mpfb2/archive/refs/tags/v2.0.18.zip",
+    "zipballLayout": "mpfb2-2.0.18/src/mpfb/blender_manifest.toml (extension zipped from src/mpfb, installed with `--command extension install-file -r user_default -e`)",
     "dataLicense": "CC0-1.0 (MakeHuman base mesh + targets + rigs)",
     "codeLicense": "AGPL-3.0 (tool only; no MPFB code ships in the game or GLBs)",
-    "usage": "R8-3-T1: anatomical bodies/faces/hands for raj, avasta, bhasma, mahi, asudhama, kaalicharan, vizukama, zohak, demon_scout via mpfb_humanoid.py",
+    "usage": "R8-3-T1 / R8.5-T3: anatomical bodies/faces/hands for raj, avasta, bhasma, mahi, asudhama, kaalicharan, vizukama, zohak, demon_scout via mpfb_humanoid.py",
+    "systemAssetsPack": {
+      "name": "MakeHuman CC0 System Assets (hair, eyes, clothes, skins)",
+      "url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+      "mirror": "https://files1.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+      "page": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+      "license": "CC0-1.0",
+      "usage": "Downloaded + cached by assets-blender.yml, extracted with MPFB AssetService.fix_and_extract_asset_pack_zip and verified (counts + asset lookups) by mpfb_humanoid.ensure_system_assets; evidence in docs/evidence/mpfb2-system-assets.json"
+    },
     "sha256": null,
     "sha256Note": "recorded by assets-blender.yml into the MPFB2_SHA256 env var each run"
   },
@@ -205,7 +234,7 @@
   "fileDigestLedger": "docs/evidence/polyhaven.json (CI output; authoritative over null fields)",
   "candidateReview": [
     {"queries":["crow raven bird","snake serpent naga"],"provider":"OpenGame creature","url":"https://github.com/opengamehq/game-character-database/blob/main/LICENSE.md","result":"0 matches; redistribution prohibited"},
-    {"queries":["spider","peacock","cobra snake"],"provider":"Polyfork","urls":["https://polyfork.dev/asset/tarantula-base","https://polyfork.dev/asset/garden-orb-weaver-base","https://polyfork.dev/asset/garden-orb-weaver-b32844","https://polyfork.dev/asset/rearing-cobra-base","https://polyfork.dev/asset/king-cobra-base"],"result":"No skeleton, below 4000 triangles; peacock bass is a fish. No downloads; licence not cleared."},
+    {"queries":["spider","peacock","cobra snake"],"provider":"Polyfork","urls":["https://polyfork.dev/asset/tarantula-base","https://polyfork.dev/asset/king-cobra-base","https://polyfork.dev/asset/crow-base"],"result":"Superseded by R8.5-T2: tarantula-base, king-cobra-base and crow-base downloaded (CC BY 4.0) and re-rigged as mcp-cc0-rerigged; peacock sourced CC0 from mint.gg because Polyfork only had peacock bass."},
     {"url":"https://quaternius.com/packs/universalanimationlibrary.html","license":"CC0-1.0","result":"Partial free kit; no clip downloaded"},
     {"url":"https://api.github.com/repos/makehumancommunity/mpfb2/releases/latest","result":"v2.0.18 has no attached ZIP; not installed"},
     {"url":"https://polyhaven.com/license","license":"CC0-1.0","result":"Asset files only, not previews. Evaluated sunset_in_the_chalk_quarry and rusty_metal_02 as alternatives; sandstone_blocks_02 returned 404."}

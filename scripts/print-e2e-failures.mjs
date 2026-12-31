@@ -32,7 +32,7 @@ function walk(suite, parents) {
           .replace(/\u001b\[[0-9;]*m/g, '')
           .replace(/\r/g, '')
           .replace(/\n+/g, ' | ')
-          .slice(0, 260);
+          .slice(0, 700);
         failures.push(`[${test.projectName}] ${title} :: ${clean}`);
       }
     }

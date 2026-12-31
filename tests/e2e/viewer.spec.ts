@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { ASSETS } from '../../src/assets/manifest';
 
 const EVIDENCE_DIR = path.join(process.cwd(), 'artifacts', 'e2e');
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
@@ -23,7 +24,7 @@ test('viewer: loads assets, cross-fades clips, toggles lighting/skeleton/wirefra
   expect(rajState.clips).toContain('Idle');
   expect(rajState.clips).toContain('Attack1');
   expect(rajState.clips.length).toBeGreaterThanOrEqual(10);
-  expect(rajState.triangles).toBe(14570);
+  expect(rajState.triangles).toBe(ASSETS.raj.triangles);
   expect(rajState.stats.triangles).toBeGreaterThan(1000);
   expect(rajState.stats.calls).toBeGreaterThan(0);
 

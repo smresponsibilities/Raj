@@ -81,6 +81,45 @@ claimed as verified that was not verified.
   evidence JSON (which now carries the hardened sourceType). `TICKETS.md` and `HANDOFF.md`
   updated in the same push.
 
+## R8.5 — CI audit & pipeline hardening (fix the 5 real failure traps in `3c31def`)
+
+- **T1 real CI logs (commit `3c31def`)**: `assets-blender` job `164228491307` died in "Vendor and
+  install MPFB2" (`MPFB2 zipball layout changed` — `find -maxdepth 2` missed
+  `mpfb2-2.0.18/src/mpfb/blender_manifest.toml`); `deploy-pages` job `164228490361` failed
+  `npm run validate` → Gate C 13/13 `procedural-fallback` on the stale pre-R8 GLBs;
+  `refs-to-3d` job `164228490129` exited 2 on `--force=false` (argparse `store_true`);
+  `ci` job `164228490675` failed Playwright (`viewer.spec.ts` hard-coded triangles 14570 vs
+  12712; V2 render-budget draw-call read was polluted by between-frame PMREM renders; the V4
+  gate verify step then saw no `audit-dist/reports`). Exact commands/traces are in `TICKETS.md`.
+- **T2 non-humanoids**: Polyfork `tarantula-base` / `king-cobra-base` / `crow-base` (CC BY 4.0)
+  and Mint CC0 Peacock downloaded into `assets/cc0_kits/animals/{makad_singh,naga,kaka,mayur}.glb`
+  (~13 MB). `rig_lib.import_cc0_animal` SUBSURFs low-poly meshes, budgets triangles, remaps UVs
+  into the character's canon atlas zone(s) (scales/belly for naga, feather + fan eye-spot for
+  mayur) and binds automatic weights with a nearest-bone fallback; `character_builder` marks them
+  `raj_source=mcp-cc0` → Gate C `mcp-cc0-rerigged`. `assets/raw/<id>.glb` (TRELLIS.2) stays the
+  first, higher-priority branch in `build_from_spec`.
+- **T3 MPFB2 system assets + Quaternius + pose gate**: workflow now unzips `src/mpfb` (depth 3),
+  packs it as the extension (`--command extension install-file -r user_default -e`), copies the
+  source tree as a fallback and verifies MPFB2 + the separate **MakeHuman CC0 System Assets pack**
+  (hair/eyes/clothes/skins, 267 MB from files.makehumancommunity.org) headlessly via
+  `mpfb_humanoid.py --verify` → `docs/evidence/mpfb2-system-assets.json`.
+  `fetch-quaternius.mjs` now follows the live-verified itch.io free flow (purchase csrf →
+  `download_url` → download page upload id → `file/<id>?source=game_download` → signed `PK` zip),
+  and `quaternius_retarget.py` was rewritten with pose-space FK delta retargeting (rest alignment,
+  object-space conversion, linear retime), layered-action fcurve support and a mid-frame `Attack1`
+  sanity gate (elbow bend ≤160°, arm reach, chest bend ≤45°, neck bend ≤65°) that rejects broken
+  clips; `render_qa.py` renders the panel-7 Attack1 pose from the actual NLA strip action.
+- **T4 video refs + quota**: `VIDEO_SOURCES.json` now has direct-verified URLs for Movie 1/2/5 and
+  the Full Story Recap; the harvester rejects poster thumbnails with heavy top/bottom text edge
+  density or multi-character alpha blobs and shortens per-section downloads; `refs-to-3d.py` caps
+  each run at 3 ids ordered `raj, asudhama, bhasma, mahi` first, persists attempts/completed/quota
+  day in `artifacts/refs-to-3d/status.json` and skips the rest of a day once ZeroGPU quota is hit.
+- **T5 CI fixes**: `viewer.spec.ts` compares against the regenerated manifest triangle count
+  instead of a hard-coded number; `RendererSetup` records `lastFrameCalls` at the end of each
+  `pipeline.render()` and `Game.getTelemetry()`/`vramSnapshot()` read that stable per-frame value
+  (render-budget test still requires < 120 calls for every hero, weather and arena, now after a
+  settled frame); V4 gate thresholds untouched.
+
 ## What runs where next (verification chain)
 
 1. `Harvest Movie References` → resolves URLs, harvests refs, commits cutouts + status.

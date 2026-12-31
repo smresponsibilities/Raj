@@ -1869,9 +1869,9 @@ export class Game {
     const renderInfo = info.render as { drawCalls?: number; calls: number; triangles: number };
     return {
       backend: this.rendererLabel,
-      // three r188 WebGPURenderer: render.calls is cumulative render calls since boot,
-      // while render.drawCalls is the per-frame draw-call count compared to the budget.
-      calls: typeof renderInfo.drawCalls === 'number' ? renderInfo.drawCalls : renderInfo.calls,
+      // Recorded at the end of the last pipeline.render(): per-frame draw calls,
+      // unaffected by PMREM/env renders that happen between frames.
+      calls: this.ctx.lastFrameCalls,
       triangles: renderInfo.triangles,
       geometries: info.memory.geometries,
       textures: info.memory.textures,
@@ -2234,7 +2234,7 @@ export class Game {
       textures: info.memory.textures,
       registryGeometries: reg.geometries,
       registryTextures: reg.textures,
-      calls: typeof renderInfo.drawCalls === 'number' ? renderInfo.drawCalls : renderInfo.calls,
+      calls: this.ctx.lastFrameCalls,
       triangles: renderInfo.triangles,
     };
   }

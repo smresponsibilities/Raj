@@ -145,6 +145,8 @@ export interface RenderContext {
   isTouch: boolean;
   readonly gpuMs: number | null;
   readonly gpuTimingSupported: boolean;
+  /** Draw calls recorded by the most recent pipeline.render() (per-frame, stable). */
+  readonly lastFrameCalls: number;
   setLighting(mode: LightingMode): void;
   setWeather(mode: WeatherMode): void;
   setBloomBoost(multiplier: number): void;
@@ -272,6 +274,7 @@ export async function createRenderContext(
   }
   let gpuMs: number | null = null;
   let gpuPending = false;
+  let lastFrameCalls = 0;
   const gpuTimingSupported = (renderer.backend as { hasTimestamp?: boolean }).hasTimestamp === true;
 
   const width = Math.max(1, canvas.clientWidth || window.innerWidth);
@@ -511,6 +514,9 @@ export async function createRenderContext(
     get gpuTimingSupported() {
       return gpuTimingSupported;
     },
+    get lastFrameCalls() {
+      return lastFrameCalls;
+    },
     setLighting(mode: LightingMode) {
       applyLighting(mode);
     },
@@ -579,6 +585,8 @@ export async function createRenderContext(
         }
       }
       pipeline.render();
+      const infoRender = renderer.info.render as { drawCalls?: number; calls?: number };
+      lastFrameCalls = typeof infoRender.drawCalls === 'number' ? infoRender.drawCalls : (infoRender.calls ?? 0);
       if (gpuTimer && measured) {
         try {
           const pending = gpuTimer.end();
