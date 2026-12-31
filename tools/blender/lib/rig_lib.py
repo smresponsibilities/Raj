@@ -583,33 +583,69 @@ def _raw_triangle_count(obj):
 
 
 def _raw_budget(obj, tris_max=15500):
-    """Decimate dense sculpts down to the Gate C triangle budget.
+    """QuadriFlow quad remesh + high-to-low normal transfer for dense sculpts.
 
-    Multi-view / AI sculpts (Hunyuan3D-2, TRELLIS.2) commonly arrive at 40k-300k
-    triangles, which Gate C rejects (cap 18,000). Collapse decimation keeps the
-    authored silhouette and UVs while landing under the cap.
+    Collapse decimation destroys the edge loops around knees, elbows and
+    shoulders and pinches when the canonical rig deforms the mesh, so rigged
+    characters never use COLLAPSE (that stays reserved for static city LODs).
+    QuadriFlow produces clean all-quad topology at roughly tris_max / 2 faces
+    (6,500-7,500 quads = 13k-15k triangles), then the sculpt's normals are
+    transferred from a preserved high-poly copy. If QuadriFlow fails the source
+    topology is kept intact instead of being destructively reduced.
     """
     tris = _raw_triangle_count(obj)
     if tris <= tris_max:
         print("[raw] triangle budget OK:", tris, "<=", tris_max)
         return tris
+
+    target_quads = min(7500, int(tris_max) // 2)
+    hi = obj.copy()
+    hi.data = obj.data.copy()
+    hi.name = obj.name + "_HighPolyBake"
+    hi.hide_render = False
+    bpy.context.scene.collection.objects.link(hi)
+
     for o in bpy.context.view_layer.objects:
         o.select_set(False)
     bpy.context.view_layer.objects.active = obj
     obj.select_set(True)
-    mod = obj.modifiers.new("RawBudgetDecimate", "DECIMATE")
-    mod.decimate_type = "COLLAPSE"
-    mod.ratio = min(0.98, float(tris_max) / max(1, tris))
+    remeshed = False
     try:
-        bpy.ops.object.modifier_apply(modifier=mod.name)
+        result = bpy.ops.object.quadriflow_remesh(
+            mode='FACES', target_faces=target_quads, use_mesh_symmetry=True, use_preserve_sharp=True
+        )
+        remeshed = 'FINISHED' in result
     except Exception as exc:
-        print("[raw] budget decimate failed, keeping source topology:", exc)
+        print("[raw] quadriflow remesh failed, keeping source topology:", exc)
+
+    if not remeshed:
+        raise RuntimeError('QuadriFlow failed; provide a clean manifold sculpt')
+    if remeshed:
+        from sculpt_bake import bake_maps
+        bake_maps(hi, obj)
         try:
-            obj.modifiers.remove(mod)
-        except Exception:
-            pass
+            mod = obj.modifiers.new("RawNormalTransfer", "DATA_TRANSFER")
+            mod.object = hi
+            mod.use_loop_data = True
+            mod.data_types_loops = {"CUSTOM_NORMAL"}
+            mod.loop_mapping = "NEAREST_POLYNOR"
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+        except Exception as exc:
+            print("[raw] high-to-low normal transfer skipped:", exc)
+            try:
+                for m in list(obj.modifiers):
+                    if m.name == "RawNormalTransfer":
+                        obj.modifiers.remove(m)
+            except Exception:
+                pass
+
+    try:
+        bpy.data.objects.remove(hi, do_unlink=True)
+    except Exception:
+        pass
+
     final = _raw_triangle_count(obj)
-    print(f"[raw] decimated {tris} -> {final} triangles (budget {tris_max})")
+    print(f"[raw] quadriflow {'ok' if remeshed else 'failed'}: {tris} -> {final} triangles (budget {tris_max})")
     return final
 
 
@@ -682,8 +718,12 @@ def import_raw_and_bind(
     raw.name = f"{character_name}_Body"
     raw.data.name = f"{character_name}_BodyMesh"
 
-    _clean_raw_mesh(raw, do_quad_remesh=quad_remesh)
+    _clean_raw_mesh(raw)
     _raw_budget(raw, tris_max=int(tris_max))
+    low = min(v.co.z for v in raw.data.vertices)
+    high = max(v.co.z for v in raw.data.vertices)
+    raw.data.transform(Matrix.Scale(target_height / (high - low), 4) @ Matrix.Translation((0, 0, -low)))
+    imported = [o for o in bpy.data.objects if o not in before]
 
     # Remove imported root empties / old armatures that are not our target rig.
     for o in imported:

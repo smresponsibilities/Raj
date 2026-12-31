@@ -1,3 +1,6 @@
+> R6 supersedes collapse instructions below: dense raw sculpts now require manifold geometry for QuadriFlow (up to 7,500 target quads), new UVs and a Cycles albedo/normal bake. Inspect seams and repaint any lost roughness/metallic variation. No real sculpt has yet passed this path.
+
+
 # Drop-In Sculpt Checklist — Replacing Procedural Characters with Real Sculpts
 
 Drop a sculpted `.glb` at `assets/raw/<id>.glb`, push, and the next

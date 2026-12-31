@@ -81,8 +81,8 @@ async function inspect(file) {
     tris += countTriangles(prim);
     const pos = prim.getAttribute('POSITION');
     if (!pos) continue;
-    const lo = pos.getMin();
-    const hi = pos.getMax();
+    const lo = pos.getMin([]);
+    const hi = pos.getMax([]);
     if (!lo || !hi) continue;
     for (let i = 0; i < 3; i++) {
       if (!Number.isFinite(lo[i]) || !Number.isFinite(hi[i])) nan = true;
@@ -155,7 +155,7 @@ async function main() {
     }
 
     const warn = [];
-    if (info.tris > IMPORT_TRIS_BUDGET) warn.push(`${info.tris} tris will be collapse-decimated to ${IMPORT_TRIS_BUDGET}`);
+    if (info.tris > IMPORT_TRIS_BUDGET) warn.push(`${info.tris} tris will use QuadriFlow; budget ${IMPORT_TRIS_BUDGET}`);
     const canon = CANON_HEIGHT[id];
     if (Math.abs(info.height - canon) / canon > 0.08) {
       warn.push(`height ${info.height.toFixed(2)} m differs from canonical ${canon} m by >8% (rescaled at import)`);
@@ -165,7 +165,7 @@ async function main() {
       warn.push('embedded texture exceeds 4096 px (gltf-transform resizes to 1024)');
     }
     if (info.materials > 12) warn.push(`${info.materials} materials (gltf-transform keeps them; consider joining)`);
-    if (strict) failures.push(`${rel}: ${warn.join('; ') || 'strict mode'}`);
+    if (strict && warn.length) failures.push(`${rel}: ${warn.join('; ') || 'strict mode'}`);
     else warnings.push(...warn.map((w) => `${rel}: ${w}`));
 
     console.log(
