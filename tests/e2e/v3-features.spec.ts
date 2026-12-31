@@ -108,3 +108,61 @@ test('V3 quality: soft-particle gating, GPU timer telemetry and GPU HUD row work
   expect(statsText ?? '').toMatch(/ms|n\/a/);
   expect(errors).toEqual([]);
 });
+
+test('V3 9:16 Shorts recorder: 1-tap Record Clip captures canvas + audio and produces a saveable clip', async ({ page }) => {
+  test.setTimeout(260_000);
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await bootSandbox(page, 'raj');
+
+  await page.keyboard.press('p');
+  await page.waitForFunction(
+    () => (window.__RAJ_DEBUG__!.game!.getState().photo as { mode?: string }).mode === 'photo',
+    undefined,
+    { timeout: 8000 },
+  );
+  await page.evaluate(() => window.__RAJ_DEBUG__!.game!.photoAction('aspect'));
+  await expect(page.locator('[data-ref="record-timer"]')).toHaveText('0:00.0');
+  await expect(page.locator('[data-photo-action="record"]')).toContainText('Record Clip');
+  await expect(page.locator('[data-photo-action="saveClip"]')).toBeDisabled();
+
+  // 1-tap start: real UI button captures the 9:16 canvas stream + AudioEngine master-gain tap.
+  await page.locator('[data-photo-action="record"]').click();
+  await page.waitForFunction(
+    () => {
+      const r = window.__RAJ_DEBUG__!.game!.getRecorderState();
+      return r.recording === true && r.elapsedMs >= 350 && r.audioTrack === true;
+    },
+    undefined,
+    { timeout: 12000, polling: 100 },
+  );
+  const live = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getRecorderState());
+  expect(live.recording).toBe(true);
+  expect(live.paused).toBe(false);
+  expect(live.audioTrack).toBe(true);
+  await expect(page.locator('[data-photo-action="record"]')).toContainText('Stop Clip');
+  await expect(page.locator('[data-ref="record-timer"]')).toHaveClass(/is-recording/);
+
+  // 1-tap stop: tracks are released inside onstop after final chunks flush.
+  await page.locator('[data-photo-action="record"]').click();
+  await page.waitForFunction(
+    () => {
+      const r = window.__RAJ_DEBUG__!.game!.getRecorderState();
+      return r.recording === false && r.clips >= 1 && r.lastBytes > 500;
+    },
+    undefined,
+    { timeout: 20000, polling: 100 },
+  );
+  const clip = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getRecorderState());
+  expect(clip.extension === 'mp4' || clip.extension === 'webm').toBe(true);
+  expect(clip.mime.length).toBeGreaterThan(4);
+  expect(clip.lastFilename).toMatch(/^raj-shorts-.*\.(mp4|webm)$/);
+  expect(clip.lastBytes).toBeGreaterThan(500);
+  expect(clip.audioTrack).toBe(true);
+  await expect(page.locator('[data-photo-action="record"]')).toContainText('Record Clip');
+  await expect(page.locator('[data-photo-action="saveClip"]')).toBeEnabled();
+  await expect(page.locator('[data-photo-action="shareClip"]')).toBeEnabled();
+  await page.locator('[data-photo-action="saveClip"]').click();
+  await page.evaluate(() => window.__RAJ_DEBUG__!.game!.photoAction('exit'));
+  expect(errors).toEqual([]);
+});

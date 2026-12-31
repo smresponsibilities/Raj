@@ -1,7 +1,7 @@
 import './styles.css';
 import type { RajDebugGlobal } from './types/debug';
 
-const VERSION = '2.0.0';
+const VERSION = '3.0.0';
 
 function detectMode(): 'viewer' | 'game' | 'audit' {
   const params = new URLSearchParams(window.location.search);

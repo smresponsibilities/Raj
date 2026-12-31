@@ -12,6 +12,7 @@ import type { WeatherMode } from '../world/WeatherRules';
 import { QUESTS, QUEST_ORDER, type QuestId, type QuestMedal } from '../world/QuestRules';
 import type { SideQuestSnapshot } from '../world/SideQuestManager';
 import type { PhotoDirectorMode } from '../camera/PhotoDirector';
+import type { RecorderState } from '../camera/ClipRecorder';
 
 export type GameMode = 'adventure' | 'sandbox' | 'training';
 
@@ -79,7 +80,7 @@ export interface HudCallbacks {
   onGraphicsPreset(preset: GraphicsPreset): void;
   onRendererMode(mode: RendererMode): void;
   onResolutionScale(scale: ResolutionScale): void;
-  onPhotoAction(action: 'freeze' | 'slowmo' | 'aspect' | 'hud' | 'snapshot' | 'reset' | 'exit'): void;
+  onPhotoAction(action: 'freeze' | 'slowmo' | 'aspect' | 'hud' | 'snapshot' | 'reset' | 'exit' | 'record' | 'saveClip' | 'shareClip'): void;
 }
 
 interface DamageNumberSlot {
@@ -603,6 +604,10 @@ export class Hud {
             <button class="btn btn-small" type="button" data-photo-action="aspect">9:16 Mask</button>
             <button class="btn btn-small" type="button" data-photo-action="hud">Hide HUD</button>
             <button class="btn btn-small" type="button" data-photo-action="reset">Reset Cam</button>
+            <button class="btn btn-small photo-record-btn" type="button" data-photo-action="record"><span class="rec-dot"></span><span data-ref="record-label">Record Clip</span></button>
+            <span class="record-timer" data-ref="record-timer">0:00.0</span>
+            <button class="btn btn-small" type="button" data-photo-action="saveClip">Save Clip</button>
+            <button class="btn btn-small" type="button" data-photo-action="shareClip">Share Clip</button>
             <button class="btn btn-small btn-primary" type="button" data-photo-action="snapshot">Snapshot PNG</button>
             <button class="btn btn-small" type="button" data-photo-action="exit">Exit (P)</button>
           </div>
@@ -752,7 +757,10 @@ export class Hud {
           | 'hud'
           | 'snapshot'
           | 'reset'
-          | 'exit';
+          | 'exit'
+          | 'record'
+          | 'saveClip'
+          | 'shareClip';
         this.callbacks.onPhotoAction(action);
       });
     });
@@ -1047,6 +1055,31 @@ export class Hud {
     flash.classList.remove('is-flashing');
     void (flash as HTMLElement).offsetWidth;
     flash.classList.add('is-flashing');
+  }
+
+  /** Live 9:16 Shorts recorder UI: timer, record/stop label and Save/Share enablement. */
+  setRecorderState(state: RecorderState): void {
+    const overlay = this.uiRoot.querySelector('[data-ref="photo-overlay"]');
+    const recBtn = this.uiRoot.querySelector('[data-photo-action="record"]');
+    const label = this.uiRoot.querySelector('[data-ref="record-label"]');
+    const timer = this.uiRoot.querySelector('[data-ref="record-timer"]') as HTMLElement | null;
+    const saveBtn = this.uiRoot.querySelector('[data-photo-action="saveClip"]') as HTMLButtonElement | null;
+    const shareBtn = this.uiRoot.querySelector('[data-photo-action="shareClip"]') as HTMLButtonElement | null;
+    const active = state.recording || state.paused;
+    const ms = active ? state.elapsedMs : state.lastDurationMs;
+    const secs = Math.max(0, ms / 1000);
+    const mins = Math.floor(secs / 60);
+    const rem = (secs % 60).toFixed(1).padStart(4, '0');
+    if (timer) {
+      timer.textContent = state.paused ? `⏸ ${mins}:${rem}` : `${mins}:${rem}`;
+      timer.classList.toggle('is-recording', active);
+    }
+    if (recBtn) recBtn.classList.toggle('is-recording', active);
+    if (label) label.textContent = state.recording ? 'Stop Clip' : 'Record Clip';
+    const hasClip = state.clips > 0 && state.lastBytes > 0;
+    if (saveBtn) saveBtn.disabled = !hasClip;
+    if (shareBtn) shareBtn.disabled = !hasClip;
+    if (overlay) overlay.classList.toggle('is-recording', active);
   }
 
   showArena(teamA: string, teamB: string): void {

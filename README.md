@@ -1,9 +1,10 @@
 # MY NAME IS RAJ — 3D Asset Pipeline + Mystic City Action Game
 
-100% free, zero-API-key, deterministic 3D asset production pipeline (Blender 5.2 LTS + `@gltf-transform/cli@4.5.1`) and a playable Three.js r188 + Rapier3D action game built from the verified 17 GLBs, now upgraded to the V2 Galvan-Killer edition with a live visual audit gallery.
+100% free, zero-API-key, deterministic 3D asset production pipeline (Blender 5.2 LTS + `@gltf-transform/cli@4.5.1`) and a playable Three.js r188 + Rapier3D action game built from the verified 17 GLBs, now on the V3 edition: live visual audit gallery, in-app `?mode=audit` sheets, async shader pre-warm, GPUTimer telemetry, iOS touch hardening and a 1-tap 9:16 YT Shorts recorder with game audio.
 
-- **Play the game:** https://smresponsibilities.github.io/Raj/
-- **Live visual audit gallery (desktop 1280×720 + mobile 390×844):** https://smresponsibilities.github.io/Raj/audit/
+- **Play the game:** https://shivammahajan.com/Raj/ (also https://smresponsibilities.github.io/Raj/)
+- **Live visual audit gallery (desktop 1280×720 + mobile 390×844):** https://shivammahajan.com/Raj/audit/
+- **Audit preview branch:** the deploy workflow publishes compressed WebP thumbnails (≤ 80 KB) + a telemetry README to the orphan `audit-preview` branch for instant viewing in the GitHub mobile app.
 
 ## Game
 
@@ -14,7 +15,9 @@
 - **V2 combat & traversal**: target lock-on (`F`), step-back dodge (`Ctrl`) with perfect-dodge 0.25× slow-mo + counter-strike, guard/parry (`X`) shockwave, air launchers & juggle combos, cinematic ultimate camera.
 - **Mahashakti Ascended forms (`U`)**: heightened scale, orbiting runes + aura and upgraded movesets for every hero; Sandbox/Training unlock immediately, Adventure unlocks after Zohak.
 - **Canon belt mechanics**: cinematic transformation sequence, toggleable instant quick-swap, active-form timer with pulsing warning + revert, optional 15% mistransformation glitch (Settings/Sandbox).
-- **Photo & 9:16 YT Shorts Director (`P`)**: freeze-frame or 0.2× slow-mo, orbit/dolly free-cam, 9:16 mask, hide-HUD and 1-tap PNG snapshot.
+- **Photo & 9:16 YT Shorts Director (`P`)**: freeze-frame or 0.2× slow-mo, orbit/dolly free-cam, 9:16 mask, hide-HUD, 1-tap PNG snapshot, and 1-tap **Record Clip** (canvas + AudioEngine SFX via `MediaRecorder`, MP4 on iOS Safari / WebM fallback) with live timer and Save/Share.
+- **V3 engine & iOS**: async `renderer.compileAsync()` shader pre-warm across city, all 8 heroes and VFX pools with loading progress; r188 `GPUTimer` frame-ms telemetry (graceful `null`); TSL depth-faded soft particles on Desktop/High only; physical clearcoat Temple Kund water; iOS-safe touch/overscroll/safe-area CSS; Settings toggles for Renderer (Auto WebGPU / Compatibility WebGL2) and Resolution Scale (0.75x / 1.0x / Native); portrait + landscape adaptive touch arc.
+- **Audit mode (`?mode=audit`, linked from the viewer top bar)**: bundled Blender 4-view sheets (`public/audit-sheets/`) plus an in-browser **Capture Live Gallery** runner that renders 6 live scenes with telemetry and PNG downloads.
 - **AI vs AI Battle Arena** (Sandbox `M` → VS Battle): pick Team A vs Team B (hero/boss/squad, Normal/Ascended), watch autonomous combat with spectator free-cam, 9:16 framing, split health bars and winner banner.
 - **Living city**: Temple Kund & canal with animated water, 4 side quests (Rooftop Speed Rings, Villager Rescue, Mini-Boss Bounty, Pillar Smash Blitz), ambient guards & floating lanterns, dynamic weather (Clear / Monsoon Rain / Demon Eclipse), pooled 48-slot ground decals, layered foley audio and persistent `localStorage` save.
 - Controls: `WASD` move · `Shift` sprint · `Space` jump ×2 · `E` dash · `Ctrl` dodge · `X` guard/parry · `J`/LMB attack · `K`/RMB heavy · `C` special · `R` ultimate · `F` lock-on · `U` ascend · `G` flight/form/traverse · `Q`/Tab belt wheel · `V` quick-swap · `T` Master Control · `M` world menu · `P` photo mode · `Esc` pause.
@@ -32,12 +35,15 @@
 | `src/vfx/` | `VfxManager` (shockwaves, flashes, slashes, beams, telegraphs, particles, trails, earth spikes, sonic rings, steam, guarded shields, Ascended aura) + `DecalPool` (48 pooled ground decals) |
 | `src/arena/` | `BattleSim` deterministic AI-vs-AI rules engine + `BattleArena` renderer |
 | `src/camera/PhotoDirector.ts` | Free-cam orbit/dolly, freeze-frame, 0.2× slow-mo, 9:16 framing, snapshot telemetry |
+| `src/camera/ClipRecorder.ts`, `src/camera/recordingRules.ts` | 1-tap 9:16 Shorts recorder (9:16 crop canvas, `captureStream`, `AudioEngine` master-gain `MediaStreamAudioDestinationNode` tap, Safari-first MIME probe, visibility pause, Save/Share) |
+| `src/audit/AuditApp.ts`, `scripts/publish-audit-preview.mjs` | `?mode=audit` Blender sheets + live capture runner; orphan `audit-preview` WebP/telemetry publisher |
+| `src/vfx/softParticles.ts`, `src/vfx/softParticleRules.ts` | r188 TSL depth-fade soft particles (viewportLinearDepth/linearDepth) gated to Desktop High |
 | `src/audio/`, `src/state/` | Layered Web Audio foley (`FoleySpecs` + `AudioEngine` loops) and `SaveManager` persistent save |
 | `src/state/SaveManager.ts` | Versioned `localStorage` save (v1 migration, unlocks, medals, best combo/DPS, settings) |
 | `src/enemies/`, `src/bosses/`, `src/cinematics/` | Pooled demon_scout squad AI (mind control, airborne juggle, DoT), 4 multi-phase bosses, skippable boss intro director |
 | `src/ui/Hud.ts`, `src/styles.css` | Responsive HUD/menus/touch controls (16 touch buttons), world/VS/quests/settings/photo overlays, minimap radar, arena health bars |
-| `tests/unit/`, `tests/e2e/` | 126 Vitest unit tests and 25 Playwright E2E cases (desktop + 390×844 mobile) + 2 visual-audit capture runs |
-| `.github/workflows/deploy-pages.yml` | Builds the bundle, runs the Playwright visual audit, generates `dist/audit/` and deploys game + gallery to GitHub Pages |
+| `tests/unit/`, `tests/e2e/` | 140+ Vitest unit tests and 30+ Playwright E2E cases (desktop + 390×844 mobile + 844×390 landscape) + 2 visual-audit capture runs |
+| `.github/workflows/deploy-pages.yml` | Builds the bundle, runs the Playwright visual audit, generates `dist/audit/`, publishes the orphan `audit-preview` branch, deploys to GitHub Pages and verifies the live URLs on `shivammahajan.com/Raj/` (non-blocking) |
 
 ## Outputs
 
@@ -124,6 +130,7 @@ npm test                  # Vitest unit tests
 npm run test:e2e          # Playwright desktop + mobile E2E (25+ real-render cases)
 npm run test:audit        # Playwright visual audit capture → audit-dist/shots + reports
 npm run audit:page        # Build audit-dist/index.html + audit-report.json gallery
+npm run audit:publish     # Build audit-preview README + WebP thumbs from audit-dist (used by deploy-pages.yml)
 npm run validate:lods     # Gate C-LOD after the Blender LOD pass
 ```
 

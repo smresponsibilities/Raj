@@ -143,6 +143,34 @@ export class AudioEngine {
     return this.muted;
   }
 
+  /**
+   * Taps the master gain into a MediaStreamAudioDestinationNode so recorded
+   * 9:16 Shorts clips include the live foley SFX and ambient beds.
+   */
+  createRecordingTap(): { stream: MediaStream; disconnect: () => void } | null {
+    if (!this.ctx || !this.master) return null;
+    try {
+      const ctx = this.ctx;
+      const master = this.master;
+      if (typeof ctx.createMediaStreamDestination !== 'function') return null;
+      const destination = ctx.createMediaStreamDestination();
+      master.connect(destination);
+      return {
+        stream: destination.stream,
+        disconnect: () => {
+          try {
+            master.disconnect(destination);
+          } catch (err) {
+            console.warn('[AudioEngine] recording tap disconnect failed', err);
+          }
+        },
+      };
+    } catch (err) {
+      console.warn('[AudioEngine] recording tap unavailable', err);
+      return null;
+    }
+  }
+
   /** Plays a layered foley SFX. Unknown names fall back to the UI tick. */
   play(name: SoundName | string, intensity = 1): void {
     if (!this.ctx || !this.master || !this.noiseBuffer || this.muted) return;

@@ -2837,3 +2837,62 @@ body {
     padding-bottom: calc(6px + var(--safe-b));
   }
 }
+
+
+
+/* ============================================================
+   V3 1-tap 9:16 Shorts clip recorder controls
+   ============================================================ */
+.photo-record-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.photo-record-btn.is-recording {
+  border-color: #ff4f5e;
+  color: #ffd7db;
+  background: linear-gradient(160deg, rgba(160, 34, 48, 0.75), rgba(40, 12, 20, 0.85));
+  box-shadow: 0 0 14px rgba(255, 79, 94, 0.5);
+}
+.rec-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff4f5e;
+  flex: 0 0 auto;
+}
+.photo-record-btn.is-recording .rec-dot {
+  animation: rec-pulse 0.9s ease-in-out infinite;
+}
+.record-timer {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  min-width: 46px;
+  text-align: center;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(244, 196, 105, 0.2);
+  background: rgba(12, 9, 22, 0.6);
+}
+.record-timer.is-recording {
+  color: #ff9aa4;
+  border-color: rgba(255, 79, 94, 0.45);
+}
+.photo-controls .btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+@keyframes rec-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+}

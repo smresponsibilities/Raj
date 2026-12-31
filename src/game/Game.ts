@@ -32,6 +32,7 @@ import {
 import { WeatherSystem } from '../world/WeatherSystem';
 import { SideQuestManager } from '../world/SideQuestManager';
 import { PhotoDirector } from '../camera/PhotoDirector';
+import { ClipRecorder, type RecorderState } from '../camera/ClipRecorder';
 import { BattleArena } from '../arena/BattleArena';
 import type { ArenaTeamSetup, BattleSimState } from '../arena/BattleSim';
 import { isWeatherMode, shouldAutoTriggerEclipse, type WeatherMode } from '../world/WeatherRules';
@@ -105,6 +106,7 @@ export class Game {
   private sideQuests!: SideQuestManager;
   private arena!: BattleArena;
   private readonly photo = new PhotoDirector();
+  private clipRecorder!: ClipRecorder;
   private lockReticle!: THREE.Mesh;
   private lockReticleMat!: THREE.MeshBasicMaterial;
   private heroInstances = new Map<HeroId, CharacterInstance>();
@@ -228,6 +230,7 @@ export class Game {
       startQuest: (id) => this.startSideQuest(id),
       cancelQuest: () => this.cancelSideQuest(),
       getPhotoState: () => this.photo.getState(),
+      getRecorderState: () => this.currentRecorderState(),
       photoAction: (action) => this.handlePhotoAction(action),
       getSettings: () => ({ ...this.saveManager.data.settings }),
       setSetting: (key, value) => this.debugSetSetting(key, value),
@@ -312,6 +315,21 @@ export class Game {
     this.audio = new AudioEngine();
     this.hud = new Hud(this.hudRoot, this.uiRoot, this.buildHudCallbacks());
     this.hud.setHudVisible(false);
+    this.clipRecorder = new ClipRecorder({
+      canvas: this.canvas,
+      audio: this.audio,
+      onState: (state) => this.hud?.setRecorderState(state),
+      onWarning: (message) => {
+        if (message) this.hud?.toast(message, true);
+      },
+      onComplete: (clip) => {
+        this.hud?.setRecorderState(this.clipRecorder.getState());
+        this.hud?.toast(
+          `Clip saved (${Math.round(clip.bytes / 1024)} KB · ${(clip.durationMs / 1000).toFixed(1)}s · ${clip.extension.toUpperCase()})`,
+        );
+        this.audio.play('snapshot', 0.85);
+      },
+    });
 
     this.player = new PlayerController({
       assets: this.loader,
@@ -1527,11 +1545,13 @@ export class Game {
     this.photo.enter('photo', this.player.pos, this.player.yaw + Math.PI + 0.5);
     this.input.consumeLook();
     this.hud.setPhotoMode(this.photoStateForHud());
+    this.hud.setRecorderState(this.currentRecorderState());
     this.audio.play('snapshot', 0.5);
-    this.hud.toast('Photo & 9:16 Shorts Director — freeze, orbit, snapshot');
+    this.hud.toast('Photo & 9:16 Shorts Director — freeze, orbit, snapshot, record clip');
   }
 
   private exitPhotoMode(notify: boolean): void {
+    if (this.clipRecorder?.isRecording) this.clipRecorder.stop();
     if (this.photo.isPhoto) {
       this.photo.exit();
       this.hud.setPhotoMode(this.photoStateForHud());
@@ -1569,8 +1589,43 @@ export class Game {
       this.photo.resetCamera();
     } else if (action === 'snapshot') {
       this.snapshotRequested = true;
+    } else if (action === 'record') {
+      if (this.clipRecorder.isRecording) {
+        this.clipRecorder.stop();
+      } else {
+        const started = this.clipRecorder.start({ aspect916: this.photo.isPhoto && this.photo.aspect916 });
+        if (started) {
+          this.hud.toast(
+            this.photo.aspect916 ? 'Recording 9:16 Shorts clip — tap Stop Clip to finish' : 'Recording clip — tap Stop Clip to finish',
+          );
+        }
+      }
+    } else if (action === 'saveClip') {
+      if (!this.clipRecorder.downloadLast()) this.hud.toast('No clip recorded yet', true);
+    } else if (action === 'shareClip') {
+      void this.clipRecorder.shareLast().then((ok) => {
+        if (ok) this.hud.toast('Clip ready to share');
+        else this.hud.toast('Record a clip first', true);
+      });
     }
     this.hud.setPhotoMode(this.photoStateForHud());
+    this.hud.setRecorderState(this.currentRecorderState());
+  }
+
+  private currentRecorderState(): RecorderState {
+    if (this.clipRecorder) return this.clipRecorder.getState();
+    return {
+      recording: false,
+      paused: false,
+      elapsedMs: 0,
+      mime: 'video/webm',
+      extension: 'webm',
+      clips: 0,
+      lastBytes: 0,
+      lastFilename: '',
+      lastDurationMs: 0,
+      audioTrack: false,
+    };
   }
 
   private performSnapshot(): void {
@@ -1964,6 +2019,7 @@ export class Game {
       decals: this.vfx ? this.vfx.decals.activeCount : 0,
       decalsSpawned: this.vfx ? this.vfx.decals.buffer.spawnedCount : 0,
       photo: this.photo.getState(),
+      recorder: this.currentRecorderState(),
       arenaMode: this.arenaMode,
       arena: this.arena?.getState() ?? null,
       quest: this.sideQuests?.getSnapshot() ?? null,

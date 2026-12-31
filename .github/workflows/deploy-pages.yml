@@ -137,3 +137,50 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
         continue-on-error: true
+
+      - name: Verify live URLs on shivammahajan.com/Raj (non-blocking)
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -uo pipefail
+          check() {
+            local url="$1"
+            local kind="$2"
+            local tmp code size
+            tmp=$(mktemp)
+            code=$(curl -sS -L -o "$tmp" -w "%{http_code}" --max-time 30 "$url" || echo "000")
+            size=$(stat -c%s "$tmp" 2>/dev/null || echo 0)
+            echo "$url -> HTTP $code, $size bytes"
+            if [ "$code" != "200" ] || [ "$size" -le 0 ]; then
+              rm -f "$tmp"
+              return 1
+            fi
+            if [ "$kind" = "html" ]; then
+              if [ "$size" -lt 200 ]; then
+                rm -f "$tmp"
+                return 1
+              fi
+              # Built with Vite relative base: no root-absolute asset links that would 404 under /Raj/.
+              if grep -Eq '(src|href)="/assets/' "$tmp"; then
+                echo "broken root-absolute subpath link found in $url"
+                rm -f "$tmp"
+                return 1
+              fi
+            fi
+            rm -f "$tmp"
+            return 0
+          }
+          for attempt in 1 2 3 4 5; do
+            echo "Live verification attempt $attempt"
+            if check "https://shivammahajan.com/Raj/" html \
+              && check "https://shivammahajan.com/Raj/audit/" html \
+              && check "https://shivammahajan.com/Raj/audit/audit-report.json" binary \
+              && check "https://shivammahajan.com/Raj/assets/models/characters/raj.glb" binary \
+              && check "https://shivammahajan.com/Raj/og-card.png" binary; then
+              echo "Live verification PASSED: game, /audit/, audit-report, GLB and OG card all HTTP 200 with subpath-safe links"
+              exit 0
+            fi
+            sleep 8
+          done
+          echo "Live verification failed after 5 attempts (non-blocking)"
+          exit 1

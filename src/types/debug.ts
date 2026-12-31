@@ -1,4 +1,5 @@
 import type { ArenaTeamSetup, BattleSimState } from '../arena/BattleSim';
+import type { RecorderState } from '../camera/ClipRecorder';
 import type { GameSettings } from '../state/SaveManager';
 import type { SideQuestSnapshot } from '../world/SideQuestManager';
 
@@ -118,6 +119,7 @@ export interface GameDebugApi {
     lastSnapshotBytes: number;
   };
   photoAction(action: string): void;
+  getRecorderState(): RecorderState;
   getSettings(): GameSettings;
   setSetting(key: string, value: boolean | string): void;
   hurtPlayer(amount: number): boolean;
