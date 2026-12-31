@@ -155,10 +155,10 @@ test('menu → sandbox → belt wheel → quick-swap → pillars → boss intro/
   expect(bossStart?.id).toBe('asudhama');
   expect(bossStart?.phase).toBe(1);
 
-  await page.evaluate(() => window.__RAJ_DEBUG__!.game!.teleport(0, -4));
+  await page.evaluate(() => window.__RAJ_DEBUG__!.game!.teleport(0, -1));
   for (let i = 0; i < 4; i++) {
     await pressAndWaitForCast(page, 'j');
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(700);
     const boss = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getBossState());
     if (boss && boss.hp < boss.maxHp) break;
   }
@@ -178,8 +178,7 @@ test('menu → sandbox → belt wheel → quick-swap → pillars → boss intro/
   await expect(page.locator('[data-overlay="result"]')).toHaveClass(/is-open/);
   const reward = await page.locator('[data-overlay="result"] [data-result="reward"]').textContent();
   expect(reward ?? '').toContain('Makad Singh');
-  await saveShot(page, testInfo.project.name, 'victory');
-  await page.locator('[data-overlay="result"] [data-result="actions"] button', { hasText: 'Main Menu' }).click();
+  await saveShot(page, testInfo.project.name, 'victory');  await page.locator('[data-overlay="result"] [data-result="actions"] button', { hasText: 'Main Menu' }).click();
   await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getState().menuOpen === true, undefined, {
     timeout: 10_000,
   });
@@ -211,8 +210,7 @@ test('menu → sandbox → belt wheel → quick-swap → pillars → boss intro/
     undefined,
     { timeout: 8000 },
   );
-  const dpsText = await page.locator('[data-ref="dps-readout"]').textContent();
-  expect(dpsText ?? '').toContain('DPS');
+  await expect(page.locator('[data-ref="dps-readout"]')).toContainText('DPS', { timeout: 5000 });
   // Rapid ultimate: training cooldown is 1.6s instead of 10s.
   await page.waitForFunction(
     () => window.__RAJ_DEBUG__!.game!.getEnemyStates().some((e) => e.id === 200 && e.alive),

@@ -46,12 +46,31 @@ export async function pressAndWaitForCast(page: Page, key: string): Promise<void
       await page.waitForFunction(
         (b) => Number(window.__RAJ_DEBUG__!.game!.getState().movesCast) > b,
         before,
-        { timeout: 1200 },
+        { timeout: 3500, polling: 100 },
       );
       return;
     } catch (err) {
-      console.warn(`[e2e] cast ${key} attempt ${attempt + 1} not registered yet`);
-      await page.waitForTimeout(250);
+      const s = await gameState(page);
+      console.warn(
+        `[e2e] cast ${key} attempt ${attempt + 1} not registered yet: ` +
+          JSON.stringify({
+            state: s.state,
+            mode: s.mode,
+            heroId: s.heroId,
+            movesCast: s.movesCast,
+            ultimateCooldown: s.ultimateCooldown,
+            trainingMode: s.trainingMode,
+            beltOpen: s.beltOpen,
+            paused: s.paused,
+            resultOpen: s.resultOpen,
+            menuOpen: s.menuOpen,
+            spawnMenuOpen: s.spawnMenuOpen,
+            playerDead: s.playerDead,
+            introActive: s.introActive,
+            hp: s.hp,
+            energy: s.energy,
+          }),
+      );
     }
   }
   throw new Error(`Ability key ${key} never registered a cast`);

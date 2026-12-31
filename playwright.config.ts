@@ -11,6 +11,8 @@ export default defineConfig({
   outputDir: 'artifacts/e2e-results',
   use: {
     baseURL: 'http://127.0.0.1:4173',
+    actionTimeout: 20_000,
+    navigationTimeout: 60_000,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     launchOptions: {

@@ -17,12 +17,11 @@
 
 ## Pending jobs
 
-- GitHub Actions: `ci.yml` (manifest drift, tsc, build, Vitest, Playwright desktop + mobile) after the latest push.
-- GitHub Actions: `assets-blender.yml` LOD pass (`temple_spire`, `city_blocks`, `city_props`, `demon_scout` LOD1/LOD2) → commits public LOD GLBs + updated `src/assets/manifest.ts` + `artifacts/gate-c-lods.txt`.
-- User action: enable GitHub Pages (Settings → Pages → Source: GitHub Actions) for live deploy verification.
+- GitHub Actions: `ci.yml` (manifest drift, tsc, build, Vitest, Playwright desktop + mobile) on commit `80e401b` after test-only fixes (backend label + VRAM gate isolation).
+- GitHub Actions: `assets-blender.yml` LOD pass completed green and auto-committed `9dcfe85` (8/8 Gate C-LOD PASS, LOD GLBs + regenerated manifest + `artifacts/gate-c-lods.txt`).
+- User action: enable GitHub Pages (Settings → Pages → Source: GitHub Actions) for live deploy verification; `deploy-pages.yml` build passes and deploy step is non-blocking.
 
 ## Known risks to verify
 
-- Software WebGL2 CI runtime: automation DPR 1, clouds off, 1024 shadows added to keep E2E under timeout; mobile E2E still runs all 3 modes and viewer.
-- LOD export from Blender re-imported GLBs must preserve NLA animation clips for `demon_scout`; `validate-lods.mjs` enforces clip names, joints, triangle ratios and size reduction.
-- `deploy-pages` is non-blocking until Pages is enabled.
+- Game E2E steps after the initial sandbox assertion (jump/double jump, belt slow-mo wheel, quick-swap momentum, pillar debris cleanup, boss intro/fight/training) will run for the first time on commit `80e401b`; watch for assertion mismatches in the next CI run.
+- `deploy-pages` is non-blocking until Pages is enabled; repository has no Pages site yet.

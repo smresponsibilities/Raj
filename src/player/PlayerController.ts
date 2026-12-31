@@ -53,6 +53,9 @@ const _pitchQ = new THREE.Quaternion();
 const _bankQ = new THREE.Quaternion();
 const _xAxis = new THREE.Vector3(1, 0, 0);
 const _zAxis = new THREE.Vector3(0, 0, 1);
+const _axisScratch = { x: 0, y: 0 };
+const _rapierDelta = { x: 0, y: 0, z: 0 };
+const _nextTranslation = { x: 0, y: 0, z: 0 };
 
 const MINI_SCALE = 0.55;
 const GIANT_SCALE = 1.65;
@@ -495,9 +498,14 @@ export class PlayerController {
 
     // Camera-relative movement basis (reused temp vectors).
     this.springArm.getBasis(_forward, _right);
-    const axis = busy ? { x: 0, y: 0 } : input.getMoveAxis();
-    const moveX = axis.x;
-    const moveZ = axis.y;
+    if (busy) {
+      _axisScratch.x = 0;
+      _axisScratch.y = 0;
+    } else {
+      input.getMoveAxisInto(_axisScratch);
+    }
+    const moveX = _axisScratch.x;
+    const moveZ = _axisScratch.y;
     _moveDir.set(
       _forward.x * moveZ + _right.x * moveX,
       0,
@@ -611,12 +619,10 @@ export class PlayerController {
     // ---- Rapier KinematicCharacterController sweep ----
     const radius = this.baseRadius * this.formScale;
     const halfHeight = this.baseHalfHeight * this.formScale;
-    _desired.set(this.velocity.x * dt, this.velocity.y * dt, this.velocity.z * dt);
-    this.handle.controller.computeColliderMovement(this.handle.collider, {
-      x: _desired.x,
-      y: _desired.y,
-      z: _desired.z,
-    });
+    _rapierDelta.x = this.velocity.x * dt;
+    _rapierDelta.y = this.velocity.y * dt;
+    _rapierDelta.z = this.velocity.z * dt;
+    this.handle.controller.computeColliderMovement(this.handle.collider, _rapierDelta);
     const computed = this.handle.controller.computedMovement();
     const wasGrounded = this.grounded;
     const fallSpeed = -this.velocity.y;
@@ -668,11 +674,10 @@ export class PlayerController {
   private updateBodyTranslation(): void {
     const radius = this.baseRadius * this.formScale;
     const halfHeight = this.baseHalfHeight * this.formScale;
-    this.handle.body.setNextKinematicTranslation({
-      x: this.pos.x,
-      y: this.pos.y + halfHeight + radius,
-      z: this.pos.z,
-    });
+    _nextTranslation.x = this.pos.x;
+    _nextTranslation.y = this.pos.y + halfHeight + radius;
+    _nextTranslation.z = this.pos.z;
+    this.handle.body.setNextKinematicTranslation(_nextTranslation);
   }
 
   private updateStateAndAnimation(dt: number, input: InputController): void {

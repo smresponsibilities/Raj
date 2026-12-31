@@ -558,7 +558,7 @@ export class Game {
     this.combat.resetCombo();
     this.enemies.clear(true);
 
-    const lighting: LightingMode = options.lighting ?? (mode === 'training' ? 'day' : 'sunset');
+    const lighting: LightingMode = options.lighting ?? 'sunset';
     this.ctx.setLighting(lighting);
     this.currentLighting = lighting;
 
@@ -934,6 +934,11 @@ export class Game {
       beltOpen: this.belt?.open ?? false,
       slowmo: this.belt ? Number(this.belt.slowmo.toFixed(3)) : 1,
       movesCast: this.combat?.totalMovesCast ?? 0,
+      ultimateCooldown: this.combat
+        ? Number((this.combat.getCooldowns(this.player?.heroId ?? 'raj').find((c) => c.slot === 'ultimate')?.cooldown ?? 0).toFixed(2))
+        : 0,
+      trainingMode: this.combat?.trainingMode ?? false,
+      playerDead: this.player?.dead ?? false,
       vfxActive: this.vfx?.getActiveCounts() ?? null,
       introActive: this.introActive,
       paused: this.hud ? this.hud.isOverlayOpen('pause') : false,

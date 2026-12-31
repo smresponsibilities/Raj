@@ -219,9 +219,11 @@ export class InputController {
     this.lookY += dy;
   }
 
-  getMoveAxis(): { x: number; y: number } {
+  getMoveAxisInto(out: { x: number; y: number }): void {
     if (Math.abs(this.joyX) > 0.01 || Math.abs(this.joyY) > 0.01) {
-      return { x: this.joyX, y: this.joyY };
+      out.x = this.joyX;
+      out.y = this.joyY;
+      return;
     }
     let x = 0;
     let y = 0;
@@ -234,7 +236,14 @@ export class InputController {
       x /= len;
       y /= len;
     }
-    return { x, y };
+    out.x = x;
+    out.y = y;
+  }
+
+  getMoveAxis(): { x: number; y: number } {
+    const out = { x: 0, y: 0 };
+    this.getMoveAxisInto(out);
+    return out;
   }
 
   consumeLook(): { x: number; y: number } {

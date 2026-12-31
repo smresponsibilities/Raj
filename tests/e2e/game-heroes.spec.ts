@@ -28,11 +28,12 @@ test('all 8 heroes cast 4-move kits, traversal toggles work, 20-swap VRAM gate h
   expect((await gameState(page)).masterControl).toBe(true);
   await waitFrames(page, 3);
 
-  // Warm up every hero once so GPU resources are allocated before the VRAM gate.
+  // Warm up every hero once so GPU resources (including LOD uploads) are allocated before the VRAM gate.
   await page.evaluate(async (ids: string[]) => {
     const g = window.__RAJ_DEBUG__!.game!;
     for (const id of ids) {
       await g.swapHero(id);
+      await new Promise<void>((resolve) => setTimeout(resolve, 500));
       await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     }
   }, [...HERO_ORDER]);
