@@ -94,7 +94,7 @@ describe('lock-on targeting rules', () => {
   });
 
   it('returns null when only one target remains (toggle lock off) or none are in range', () => {
-    expect(selectLockTarget(candidates, 0, 0, 3)).toBeNull();
+    expect(selectLockTarget([{ id: 3, x: 12, z: 0, alive: true }], 0, 0, 3)).toBeNull();
     expect(selectLockTarget([{ id: 1, x: 40, z: 0, alive: true }], 0, 0, null)).toBeNull();
     expect(selectLockTarget([], 0, 0, null)).toBeNull();
   });

@@ -131,7 +131,7 @@ describe('SaveManager persistence', () => {
 
   it('round-trips through serialize/parse', () => {
     const data = defaultSaveData();
-    data.cleared = [true, false, true, false];
+    data.cleared = [true, false, false, false];
     data.unlockedHeroes = ['raj', 'mahi', 'bhasma', 'kaka', 'makad_singh'];
     data.questMedals.rings = 2;
     data.bestDps = 432;

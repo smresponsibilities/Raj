@@ -1,27 +1,43 @@
 # MY NAME IS RAJ — 3D Asset Pipeline + Mystic City Action Game
 
-100% free, zero-API-key, deterministic 3D asset production pipeline (Blender 5.2 LTS + `@gltf-transform/cli@4.5.1`) and a playable Three.js r188 + Rapier3D action game built from the verified 17 GLBs. Clean `bpy` generators, a strictly typed asset manifest, a `?mode=viewer` inspector, three game modes, four canon bosses, mobile touch controls and CI/E2E gates run entirely from GitHub Actions.
+100% free, zero-API-key, deterministic 3D asset production pipeline (Blender 5.2 LTS + `@gltf-transform/cli@4.5.1`) and a playable Three.js r188 + Rapier3D action game built from the verified 17 GLBs, now upgraded to the V2 Galvan-Killer edition with a live visual audit gallery.
+
+- **Play the game:** https://smresponsibilities.github.io/Raj/
+- **Live visual audit gallery (desktop 1280×720 + mobile 390×844):** https://smresponsibilities.github.io/Raj/audit/
 
 ## Game
 
-- **Adventure**: 4 boss missions (Asudhama → Kaalicharan → Vizukama → Zohak) unlocking heroes and Master Control.
-- **Sandbox**: all 8 heroes, Master Control, `M` Spawn & World menu, breakable Voronoi pillars, Sunset/Day/Night lighting.
+- **Adventure**: 4 boss missions (Asudhama → Kaalicharan → Vizukama → Zohak) unlocking heroes, Master Control and Mahashakti Ascended. Zohak's final phase tears open the Demon Eclipse.
+- **Sandbox**: all 8 heroes, Master Control, `M` Spawn & World menu (spawns, lighting, 3 weather presets, VS Battle arena, side quests), destructible Voronoi pillars, market stalls, wooden crates and boulders.
 - **Training**: respawning dummy, combo counter, live DPS and rapid ultimates.
 - **Viewer**: `?mode=viewer` interactive inspector for every character and city kit (clip cross-fade, 0.25×–1.5× speed, skeleton/wireframe, 10-clone stress, HUD stats).
-- Controls, hero kits, boss tables and architecture: `docs/GAME_DESIGN.md`.
+- **V2 combat & traversal**: target lock-on (`F`), step-back dodge (`Ctrl`) with perfect-dodge 0.25× slow-mo + counter-strike, guard/parry (`X`) shockwave, air launchers & juggle combos, cinematic ultimate camera.
+- **Mahashakti Ascended forms (`U`)**: heightened scale, orbiting runes + aura and upgraded movesets for every hero; Sandbox/Training unlock immediately, Adventure unlocks after Zohak.
+- **Canon belt mechanics**: cinematic transformation sequence, toggleable instant quick-swap, active-form timer with pulsing warning + revert, optional 15% mistransformation glitch (Settings/Sandbox).
+- **Photo & 9:16 YT Shorts Director (`P`)**: freeze-frame or 0.2× slow-mo, orbit/dolly free-cam, 9:16 mask, hide-HUD and 1-tap PNG snapshot.
+- **AI vs AI Battle Arena** (Sandbox `M` → VS Battle): pick Team A vs Team B (hero/boss/squad, Normal/Ascended), watch autonomous combat with spectator free-cam, 9:16 framing, split health bars and winner banner.
+- **Living city**: Temple Kund & canal with animated water, 4 side quests (Rooftop Speed Rings, Villager Rescue, Mini-Boss Bounty, Pillar Smash Blitz), ambient guards & floating lanterns, dynamic weather (Clear / Monsoon Rain / Demon Eclipse), pooled 48-slot ground decals, layered foley audio and persistent `localStorage` save.
+- Controls: `WASD` move · `Shift` sprint · `Space` jump ×2 · `E` dash · `Ctrl` dodge · `X` guard/parry · `J`/LMB attack · `K`/RMB heavy · `C` special · `R` ultimate · `F` lock-on · `U` ascend · `G` flight/form/traverse · `Q`/Tab belt wheel · `V` quick-swap · `T` Master Control · `M` world menu · `P` photo mode · `Esc` pause.
+- Hero kits, boss tables and architecture: `docs/GAME_DESIGN.md`.
 
 | Path | Purpose |
 | --- | --- |
 | `src/assets/manifest.ts` | Auto-generated typed manifest (stats, clips, nodes, canon capsule/camera/weakness, LODs) |
 | `scripts/generate-manifest.mjs` | Manifest generator + `--check` drift mode |
-| `src/engine/` | `AssetLoader` (Meshopt + SkeletonUtils + disposal registry), `RendererSetup` (WebGPURenderer, AgX, SkyMesh HDR env, bloom), `PhysicsWorld` (Rapier 0.21), `SpringArm`, `InputController`, `AnimationRig` |
-| `src/world/MysticCityBuilder.ts` | Golden Temple Plaza, instanced city kits, THREE.LOD wiring, jumpable rooftops, destructible pillars + Rapier debris |
-| `src/player/` | Fixed-60Hz FSM controller + Mystical Belt radial slow-mo wheel / quick-swap |
-| `src/combat/` | Moveset tables for all 8 heroes, damage/weakness rules, pooled projectile/hitbox system |
-| `src/vfx/VfxManager.ts` | Pooled shockwaves, flashes, slashes, beams, telegraphs, instanced particles, ribbon trails, camera shake |
-| `src/enemies/`, `src/bosses/`, `src/cinematics/` | Pooled demon_scout squad AI, 4 multi-phase bosses, skippable boss intro director |
-| `src/ui/Hud.ts`, `src/audio/AudioEngine.ts` | Responsive HUD/menus/touch controls/minimap radar and procedural Web Audio |
-| `tests/unit/`, `tests/e2e/` | Vitest unit suites and Playwright desktop + 390×844 mobile regression |
+| `scripts/build-audit-page.mjs` | Mobile-first visual audit gallery builder (`audit-dist/index.html` + `audit-report.json` + contact sheets) |
+| `src/engine/` | `AssetLoader` (Meshopt + SkeletonUtils + disposal registry), `RendererSetup` (WebGPURenderer, AgX, SkyMesh HDR env, bloom, weather/quality/bloom-boost controls), `PhysicsWorld` (Rapier 0.21), `SpringArm`, `InputController`, `AnimationRig` |
+| `src/world/` | `MysticCityBuilder` (Golden Temple Plaza, Temple Kund & canal, THREE.LOD, destructible pillars/stalls/crates/boulders, crimson banners, skyline spires, horizon haze), `WeatherSystem`, `QuestRules`, `SideQuestManager` |
+| `src/player/` | Fixed-60Hz FSM controller (lock-on strafing, dodge/perfect dodge, guard/parry, wall climb, swim, hover, 3-tier Makad Singh, Ascended scale) + `BeltSystem` (wheel, quick-swap, Master Control, canon timer/glitch, Mahashakti) |
+| `src/combat/` | Moveset tables for all 8 heroes, damage/weakness rules, pooled projectile/hitbox system, `Mahashakti` ascended movesets, `ActionRules`, `BeltCanonRules`, `CanonAvatars` |
+| `src/vfx/` | `VfxManager` (shockwaves, flashes, slashes, beams, telegraphs, particles, trails, earth spikes, sonic rings, steam, guarded shields, Ascended aura) + `DecalPool` (48 pooled ground decals) |
+| `src/arena/` | `BattleSim` deterministic AI-vs-AI rules engine + `BattleArena` renderer |
+| `src/camera/PhotoDirector.ts` | Free-cam orbit/dolly, freeze-frame, 0.2× slow-mo, 9:16 framing, snapshot telemetry |
+| `src/audio/`, `src/state/` | Layered Web Audio foley (`FoleySpecs` + `AudioEngine` loops) and `SaveManager` persistent save |
+| `src/state/SaveManager.ts` | Versioned `localStorage` save (v1 migration, unlocks, medals, best combo/DPS, settings) |
+| `src/enemies/`, `src/bosses/`, `src/cinematics/` | Pooled demon_scout squad AI (mind control, airborne juggle, DoT), 4 multi-phase bosses, skippable boss intro director |
+| `src/ui/Hud.ts`, `src/styles.css` | Responsive HUD/menus/touch controls (16 touch buttons), world/VS/quests/settings/photo overlays, minimap radar, arena health bars |
+| `tests/unit/`, `tests/e2e/` | 126 Vitest unit tests and 25 Playwright E2E cases (desktop + 390×844 mobile) + 2 visual-audit capture runs |
+| `.github/workflows/deploy-pages.yml` | Builds the bundle, runs the Playwright visual audit, generates `dist/audit/` and deploys game + gallery to GitHub Pages |
 
 ## Outputs
 
@@ -105,7 +121,9 @@ npm run manifest          # scan GLBs -> src/assets/manifest.ts
 npm run typecheck         # tsc --noEmit
 npm run build             # production bundle in dist/
 npm test                  # Vitest unit tests
-npm run test:e2e          # Playwright desktop + mobile E2E
+npm run test:e2e          # Playwright desktop + mobile E2E (25+ real-render cases)
+npm run test:audit        # Playwright visual audit capture → audit-dist/shots + reports
+npm run audit:page        # Build audit-dist/index.html + audit-report.json gallery
 npm run validate:lods     # Gate C-LOD after the Blender LOD pass
 ```
 
@@ -126,7 +144,7 @@ xvfb-run -a blender --background --factory-startup --python tools/blender/lib/re
   --glb build/raw/raj.glb --out artifacts/asset-sheets/raj.png --label raj
 ```
 
-CI (`.github/workflows/ci.yml`) runs manifest generation + drift check, `tsc --noEmit`, `vite build`, Vitest and Playwright E2E (desktop + 390×844 mobile). `assets-blender.yml` builds, optimizes, validates (Gate C + Gate C-LOD), renders QA sheets and commits optimized GLBs, LOD1/LOD2 variants, the regenerated manifest and reports back to `main`. `deploy-pages.yml` builds the static bundle for GitHub Pages (enable Pages → Source: GitHub Actions once in repository settings to activate the deploy job).
+CI (`.github/workflows/ci.yml`) runs manifest generation + drift check, `tsc --noEmit`, `vite build`, Vitest (~126 deterministic tests), Playwright E2E (desktop + 390×844 mobile) and the Playwright visual audit that builds the `audit-dist/` gallery (uploaded as `raj-visual-audit-ci`). `assets-blender.yml` builds, optimizes, validates (Gate C + Gate C-LOD), renders QA sheets and commits optimized GLBs, LOD1/LOD2 variants, the regenerated manifest and reports back to `main`. `deploy-pages.yml` builds the static bundle, runs the visual audit before `upload-pages-artifact`, copies screenshots + `artifacts/asset-sheets/` + `audit-report.json` into `dist/audit/` and deploys both the game (`https://smresponsibilities.github.io/Raj/`) and the live audit gallery (`https://smresponsibilities.github.io/Raj/audit/`). Raw Playwright PNGs are never committed to git history (`.gitignore` excludes `audit-dist/`).
 
 ## Gate C validation rules
 
