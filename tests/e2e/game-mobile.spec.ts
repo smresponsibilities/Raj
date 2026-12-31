@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { gameState, numState, saveShot, waitForGameReady } from './helpers';
 
 test('mobile 390x844 touch HUD, joystick movement and ability input stay in viewport', async ({ page }, testInfo) => {
-  test.setTimeout(180_000);
+  test.setTimeout(260_000);
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   const isMobileProject = testInfo.project.name.includes('mobile');

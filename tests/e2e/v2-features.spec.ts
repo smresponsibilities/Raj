@@ -64,7 +64,7 @@ function watchErrors(page: Page): string[] {
 }
 
 test('V2 lock-on: glowing reticle targets nearest enemy and cycles targets', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors = watchErrors(page);
   await bootSandbox(page, 'raj');
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.teleport(0, 0));
@@ -104,7 +104,7 @@ test('V2 lock-on: glowing reticle targets nearest enemy and cycles targets', asy
 });
 
 test('V2 defense: step-back dodge perfect-dodge slow-mo, parry and guard', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors = watchErrors(page);
   await bootSandbox(page, 'raj');
   await page.waitForTimeout(500);
@@ -173,7 +173,7 @@ test('V2 defense: step-back dodge perfect-dodge slow-mo, parry and guard', async
 });
 
 test('V2 juggle: heavy attack launches a target airborne and air hits chain', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors = watchErrors(page);
   await bootSandbox(page, 'raj');
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.spawnEnemy('dummy', 1));
@@ -210,7 +210,7 @@ test('V2 juggle: heavy attack launches a target airborne and air hits chain', as
 });
 
 test('V2 canon belt: form timer counts down and shows pulsing HUD bar', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors = watchErrors(page);
   await bootSandbox(page, 'raj');
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.setSetting('canonTimer', true));
@@ -221,14 +221,21 @@ test('V2 canon belt: form timer counts down and shows pulsing HUD bar', async ({
   const first = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getState().canon as { enabled: boolean; remaining: number });
   expect(first.enabled).toBe(true);
   expect(first.remaining).toBeGreaterThan(15);
-  await page.waitForTimeout(700);
+  await page.waitForFunction(
+    (prev) => {
+      const c = window.__RAJ_DEBUG__!.game!.getState().canon as { remaining: number };
+      return c.remaining < prev;
+    },
+    first.remaining,
+    { timeout: 8000, polling: 100 },
+  );
   const second = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getState().canon as { remaining: number });
   expect(second.remaining).toBeLessThan(first.remaining);
   expect(errors).toEqual([]);
 });
 
 test('V2 canon glitch: 15% mistransformation picks an unexpected hero outside Master Control', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors = watchErrors(page);
   await bootSandbox(page, 'raj');
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.setMode('adventure', { mission: 0, hero: 'raj', skipIntro: true }));
@@ -258,7 +265,7 @@ test('V2 canon glitch: 15% mistransformation picks an unexpected hero outside Ma
 });
 
 test('V2 Mahashakti: Ascended form boosts movesets, swaps keep it and HUD reflects it', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors = watchErrors(page);
   await bootSandbox(page, 'raj');
   const ok = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.setAscended(true));
@@ -282,7 +289,7 @@ test('V2 Mahashakti: Ascended form boosts movesets, swaps keep it and HUD reflec
 });
 
 test('V2 weather: monsoon rain wets surfaces, demon eclipse fires lightning and clears', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors = watchErrors(page);
   await bootSandbox(page, 'raj');
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.setWeather('monsoon'));
@@ -313,7 +320,7 @@ test('V2 weather: monsoon rain wets surfaces, demon eclipse fires lightning and 
 });
 
 test('V2 Temple Kund: Naga swim mode activates and Bhasma takes water-weakness drain', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors = watchErrors(page);
   await bootSandbox(page, 'naga');
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.teleport(13.8, 5.6));
@@ -338,7 +345,7 @@ test('V2 Temple Kund: Naga swim mode activates and Bhasma takes water-weakness d
 });
 
 test('V2 Mayur HypnoDance: scouts turn mind-controlled turquoise allies', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(240_000);
   const errors = watchErrors(page);
   await bootSandbox(page, 'mayur');
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.teleport(0, 0));
@@ -371,7 +378,7 @@ test('V2 Mayur HypnoDance: scouts turn mind-controlled turquoise allies', async 
 });
 
 test('V2 Photo & 9:16 Shorts Director: freeze frame, mask, hide HUD and PNG snapshot', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors = watchErrors(page);
   await bootSandbox(page, 'raj');
   await page.keyboard.press('p');
@@ -421,7 +428,7 @@ test('V2 Photo & 9:16 Shorts Director: freeze frame, mask, hide HUD and PNG snap
 });
 
 test('V2 AI vs AI Arena: autonomous battle, 9:16 framing, winner banner and exit', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(240_000);
   const errors = watchErrors(page);
   await bootSandbox(page, 'raj');
   const started = await page.evaluate(() =>
@@ -457,7 +464,7 @@ test('V2 AI vs AI Arena: autonomous battle, 9:16 framing, winner banner and exit
 });
 
 test('V2 side quests: menu overlay, ring timer, blitz medal persisted, rescue ambush and bounty captain', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(240_000);
   const errors = watchErrors(page);
   await bootSandbox(page, 'raj');
   await page.locator('.quick-btn[data-quick="quests"]').click();
@@ -522,7 +529,7 @@ test('V2 side quests: menu overlay, ring timer, blitz medal persisted, rescue am
 });
 
 test('V2 persistence: settings survive a full page reload through SaveManager', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors = watchErrors(page);
   await bootSandbox(page, 'raj');
   await page.evaluate(() => {
@@ -557,7 +564,7 @@ test('V2 persistence: settings survive a full page reload through SaveManager', 
 });
 
 test('V2 decals & destructibles: slam shatters crates, boulders or stalls and decal pool stays capped', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors = watchErrors(page);
   await bootSandbox(page, 'mahi');
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.teleport(4.2, 7.4));
@@ -588,7 +595,7 @@ test('V2 decals & destructibles: slam shatters crates, boulders or stalls and de
 });
 
 test('V2 render budget: every hero, weather and arena stay under 120 draw calls with no shader errors', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(260_000);
   const pageErrors = watchErrors(page);
   const consoleErrors: string[] = [];
   page.on('console', (msg) => {

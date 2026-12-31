@@ -111,3 +111,8 @@ jobs:
             echo "Run 'npm run manifest' and commit the result." >&2
             exit 1
           fi
+
+      - name: Print Playwright failure summary (final)
+        if: failure()
+        shell: bash
+        run: node scripts/print-e2e-failures.mjs || true

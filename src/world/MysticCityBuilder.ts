@@ -92,7 +92,7 @@ interface DestructibleRuntime {
 interface PillarRuntime {
   index: number;
   position: THREE.Vector3;
-  mesh: THREE.Mesh;
+  matrix: THREE.Matrix4;
   collider: ReturnType<PhysicsWorld['addStaticCylinder']> | null;
   radius: number;
   broken: boolean;
@@ -674,10 +674,6 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   ];
   if (haat) {
     const roofPlacements: Placement[] = [];
-    const haatLod1 = blockLod1?.nodes.get('block_haat');
-    const haatLod2 = blockLod2?.nodes.get('block_haat');
-    const useRoofLods = Boolean(haatLod1 || haatLod2);
-    let roofIndex = 0;
     for (const roof of roofSpecs) {
       let scale = roof.targetH / Math.max(0.2, haat.size.y);
       const maxFoot = 6.6;
@@ -687,10 +683,6 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       const hx = (haat.size.x * scale) / 2;
       const hz = (haat.size.z * scale) / 2;
       roofPlacements.push({ x: roof.x, z: roof.z, yaw: roof.yaw, scale });
-      if (useRoofLods) {
-        makeLodOrMesh(`rooftop_${roofIndex}`, group, haat, haatLod1, haatLod2, { x: roof.x, z: roof.z, yaw: roof.yaw, scale }, [0, 18, 32]);
-      }
-      roofIndex += 1;
       physics.addStaticBox(roof.x, h / 2, roof.z, hx * 0.94, h / 2, hz * 0.94, roof.yaw);
       const cs = Math.abs(Math.cos(roof.yaw));
       const sn = Math.abs(Math.sin(roof.yaw));
@@ -705,7 +697,8 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       footprints.push({ x: roof.x, z: roof.z, hx, hz, yaw: roof.yaw, kind: 'roof' });
       climbWalls.push({ x: roof.x, z: roof.z, hx, hz, yaw: roof.yaw, height: h });
     }
-    if (!useRoofLods) makeInstanced(haat, roofPlacements, group, 'jumpable_rooftops');
+    // All five jumpable rooftops share one instanced draw (and one shadow draw).
+    makeInstanced(haat, roofPlacements, group, 'jumpable_rooftops');
   }
 
   // ---------- City props (instanced, with static colliders) ----------
@@ -767,6 +760,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
 
   const stallPlacements: { node: CityNodeData; x: number; z: number; yaw: number }[] = [];
   const destructibles: DestructibleRuntime[] = [];
+  const hiddenMatrix = new THREE.Matrix4().makeScale(0.0001, 0.0001, 0.0001);
   if (stallA) {
     stallPlacements.push({ node: stallA, x: 18.4, z: 9.6, yaw: -0.6 });
     stallPlacements.push({ node: stallA, x: -12.8, z: 14.4, yaw: 0.8 });
@@ -775,18 +769,43 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     stallPlacements.push({ node: stallB, x: 14.6, z: -13.4, yaw: -2.2 });
     stallPlacements.push({ node: stallB, x: -16.8, z: -9.2, yaw: 2.4 });
   }
+  // Market stalls of each type share one instanced draw; breaking zeroes the instance matrix.
+  const stallScale = 1.4;
+  const stallGroups = new Map<string, { node: CityNodeData; placements: Placement[] }>();
   for (const stall of stallPlacements) {
-    const scale = 1.4;
+    const entry = stallGroups.get(stall.node.name) ?? { node: stall.node, placements: [] };
+    entry.placements.push({ x: stall.x, z: stall.z, yaw: stall.yaw, scale: stallScale });
+    stallGroups.set(stall.node.name, entry);
+  }
+  const stallInstances = new Map<string, { mesh: THREE.InstancedMesh; matrices: THREE.Matrix4[] }>();
+  for (const [name, entry] of stallGroups) {
+    const mesh = new THREE.InstancedMesh(entry.node.normalized, entry.node.material, entry.placements.length);
+    mesh.name = `stalls_${name}`;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    const matrices: THREE.Matrix4[] = [];
+    for (let i = 0; i < entry.placements.length; i++) {
+      const p = entry.placements[i];
+      _dummy.position.set(p.x, p.y ?? 0, p.z);
+      _dummy.rotation.set(0, p.yaw, 0);
+      _dummy.scale.setScalar(p.scale);
+      _dummy.updateMatrix();
+      const matrix = _dummy.matrix.clone();
+      matrices.push(matrix);
+      mesh.setMatrixAt(i, matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    group.add(mesh);
+    stallInstances.set(name, { mesh, matrices });
+  }
+  const stallCursor = new Map<string, number>();
+  for (const stall of stallPlacements) {
     const baseName = stall.node.name;
-    const stallMesh = makeLodOrMesh(
-      `stall_${baseName}_${stall.x}`,
-      group,
-      stall.node,
-      propLod1?.nodes.get(baseName),
-      propLod2?.nodes.get(baseName),
-      { x: stall.x, z: stall.z, yaw: stall.yaw, scale },
-      [0, 14, 26],
-    );
+    const inst = stallInstances.get(baseName);
+    if (!inst) continue;
+    const instanceIndex = stallCursor.get(baseName) ?? 0;
+    stallCursor.set(baseName, instanceIndex + 1);
+    const scale = stallScale;
     const hx = (stall.node.size.x * scale) / 2;
     const hz = (stall.node.size.z * scale) / 2;
     const h = stall.node.size.y * scale;
@@ -810,10 +829,12 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       collider,
       makeCollider: () => physics.addStaticBox(stall.x, h / 2, stall.z, hx * 0.86, h / 2, hz * 0.86, stall.yaw),
       hide: () => {
-        stallMesh.visible = false;
+        inst.mesh.setMatrixAt(instanceIndex, hiddenMatrix);
+        inst.mesh.instanceMatrix.needsUpdate = true;
       },
       show: () => {
-        stallMesh.visible = true;
+        inst.mesh.setMatrixAt(instanceIndex, inst.matrices[instanceIndex]);
+        inst.mesh.instanceMatrix.needsUpdate = true;
       },
       debris: [],
     });
@@ -824,21 +845,21 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     { node: boulderB, x: -6.6, z: -11.2 },
     { node: boulderC, x: 12.6, z: -2.8 },
   ];
+  let boulderMesh: THREE.InstancedMesh | null = null;
   for (const b of boulderSpecs) {
     if (!b.node) continue;
     const scale = 1.15;
-    const boulderMesh = makeInstanced(b.node, [{ x: b.x, z: b.z, yaw: rng.range(0, Math.PI * 2), scale }], group, `boulder_${b.node.name}`);
+    const boulderMesh2 = makeInstanced(b.node, [{ x: b.x, z: b.z, yaw: rng.range(0, Math.PI * 2), scale }], group, `boulder_${b.node.name}`);
     const radius = Math.max(0.55, Math.min(b.node.size.x, b.node.size.z) * scale * 0.4);
     const h = b.node.size.y * scale;
     const collider = physics.addStaticCylinder(b.x, h / 2, b.z, radius, h / 2);
-    if (boulderMesh) {
-      const meshRef = boulderMesh;
+    if (boulderMesh2) {
+      const meshRef = boulderMesh2;
       _dummy.position.set(b.x, 0, b.z);
       _dummy.rotation.set(0, rng.range(-0.4, 0.4), 0);
       _dummy.scale.setScalar(scale);
       _dummy.updateMatrix();
       const restoreMatrix = _dummy.matrix.clone();
-      const zeroMatrix = new THREE.Matrix4().makeScale(0.0001, 0.0001, 0.0001);
       destructibles.push({
         kind: 'boulder',
         position: new THREE.Vector3(b.x, 0, b.z),
@@ -849,7 +870,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
         collider,
         makeCollider: () => physics.addStaticCylinder(b.x, h / 2, b.z, radius, h / 2),
         hide: () => {
-          meshRef.setMatrixAt(0, zeroMatrix);
+          meshRef.setMatrixAt(0, hiddenMatrix);
           meshRef.instanceMatrix.needsUpdate = true;
         },
         show: () => {
@@ -860,6 +881,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       });
     }
   }
+  void boulderMesh;
 
   // Destructible wooden crates (instanced, 1 draw call).
   const woodTex = createWoodTexture(assets);
@@ -998,26 +1020,30 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     if (node) chunkNodes.push(node);
   }
   const pillars: PillarRuntime[] = [];
+  let pillarInstanced: THREE.InstancedMesh | null = null;
   if (intactNode) {
     const scale = ASSETS.destructible_pillar.height / Math.max(0.01, intactNode.size.y);
     const pillarHeight = intactNode.size.y * scale;
     const pillarRadius = Math.max(0.45, Math.min(intactNode.size.x, intactNode.size.z) * scale * 0.48);
+    pillarInstanced = new THREE.InstancedMesh(intactNode.normalized, intactNode.material, 8);
+    pillarInstanced.name = 'destructible_pillars';
+    pillarInstanced.castShadow = true;
+    pillarInstanced.receiveShadow = true;
     for (let i = 0; i < 8; i++) {
       const angle = (i / 8) * Math.PI * 2 + Math.PI / 8;
       const x = Math.cos(angle) * PILLAR_RING;
       const z = Math.sin(angle) * PILLAR_RING;
-      const mesh = new THREE.Mesh(intactNode.normalized, intactNode.material);
-      mesh.name = `pillar_${i}`;
-      mesh.position.set(x, 0, z);
-      mesh.scale.setScalar(scale);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      group.add(mesh);
+      _dummy.position.set(x, 0, z);
+      _dummy.rotation.set(0, 0, 0);
+      _dummy.scale.setScalar(scale);
+      _dummy.updateMatrix();
+      const matrix = _dummy.matrix.clone();
+      pillarInstanced.setMatrixAt(i, matrix);
       const collider = physics.addStaticCylinder(x, pillarHeight / 2, z, pillarRadius, pillarHeight / 2);
       pillars.push({
         index: i,
         position: new THREE.Vector3(x, 0, z),
-        mesh,
+        matrix,
         collider,
         radius: pillarRadius,
         broken: false,
@@ -1026,6 +1052,8 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       });
       footprints.push({ x, z, hx: pillarRadius, hz: pillarRadius, yaw: 0, kind: 'roof' });
     }
+    pillarInstanced.instanceMatrix.needsUpdate = true;
+    group.add(pillarInstanced);
   }
 
   const arenaWalls = [
@@ -1168,7 +1196,10 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     if (!pillar || pillar.broken) return false;
     pillar.broken = true;
     pillar.respawn = 14;
-    pillar.mesh.visible = false;
+    if (pillarInstanced) {
+      pillarInstanced.setMatrixAt(pillar.index, hiddenMatrix);
+      pillarInstanced.instanceMatrix.needsUpdate = true;
+    }
     physics.removeCollider(pillar.collider);
     pillar.collider = null;
     spawnDebris(pillar, impulse, force);
@@ -1205,7 +1236,10 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     cleanupDebris(pillar);
     pillar.broken = false;
     pillar.respawn = 0;
-    pillar.mesh.visible = true;
+    if (pillarInstanced) {
+      pillarInstanced.setMatrixAt(pillar.index, pillar.matrix);
+      pillarInstanced.instanceMatrix.needsUpdate = true;
+    }
     const pillarHeight = ASSETS.destructible_pillar.height;
     pillar.collider = physics.addStaticCylinder(
       pillar.position.x,
@@ -1221,7 +1255,9 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       cleanupDebris(pillar);
       pillar.broken = false;
       pillar.respawn = 0;
-      pillar.mesh.visible = true;
+      if (pillarInstanced) {
+        pillarInstanced.setMatrixAt(pillar.index, pillar.matrix);
+      }
       if (!pillar.collider && intactNode) {
         const pillarHeight = ASSETS.destructible_pillar.height;
         pillar.collider = physics.addStaticCylinder(
@@ -1233,6 +1269,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
         );
       }
     }
+    if (pillarInstanced) pillarInstanced.instanceMatrix.needsUpdate = true;
     for (const d of destructibles) {
       cleanupDestructibleDebris(d);
       if (d.broken) {

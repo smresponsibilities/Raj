@@ -32,8 +32,8 @@ function walk(suite, parents) {
           .replace(/\u001b\[[0-9;]*m/g, '')
           .replace(/\r/g, '')
           .replace(/\n+/g, ' | ')
-          .slice(0, 420);
-        failures.push(`[${test.projectName}] ${title}\n    ${clean}`);
+          .slice(0, 260);
+        failures.push(`[${test.projectName}] ${title} :: ${clean}`);
       }
     }
   }

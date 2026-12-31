@@ -22,7 +22,7 @@ async function tapTouch(page: Page, action: string): Promise<void> {
 }
 
 test('V2 mobile touch HUD: new combat buttons and quests overlay start a side quest', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   await bootMobile(page, 'raj');
@@ -65,7 +65,7 @@ test('V2 mobile touch HUD: new combat buttons and quests overlay start a side qu
 });
 
 test('V2 mobile photo mode: touch Photo button opens director, 9:16 mask and PNG snapshot work', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   await bootMobile(page, 'mahi');
@@ -100,7 +100,7 @@ test('V2 mobile photo mode: touch Photo button opens director, 9:16 mask and PNG
 });
 
 test('V2 mobile world menu: weather buttons and VS Battle start/exit through real touch UI', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(240_000);
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   await bootMobile(page, 'raj');

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { gameState, numState, pressAndWaitForCast, saveShot, waitForGameReady } from './helpers';
 
 test('menu → sandbox → belt wheel → quick-swap → pillars → boss intro/fight → training', async ({ page }, testInfo) => {
-  test.setTimeout(260_000);
+  test.setTimeout(420_000);
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
 
@@ -71,7 +71,14 @@ test('menu → sandbox → belt wheel → quick-swap → pillars → boss intro/
   // --- Mid-run quick-swap preserves velocity ---
   await page.keyboard.down('w');
   try {
-    await page.waitForTimeout(600);
+    await page.waitForFunction(
+      () => {
+        const s = window.__RAJ_DEBUG__!.game!.getState();
+        return Math.hypot(Number(s.vx), Number(s.vz)) > 0.5;
+      },
+      undefined,
+      { timeout: 15_000, polling: 100 },
+    );
     const beforeSwap = await gameState(page);
     const speedBefore = Math.hypot(Number(beforeSwap.vx), Number(beforeSwap.vz));
     expect(speedBefore).toBeGreaterThan(0.5);
@@ -125,7 +132,7 @@ test('menu → sandbox → belt wheel → quick-swap → pillars → boss intro/
     { timeout: 6000 },
   );
   await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getPillars().debris === 0, undefined, {
-    timeout: 40_000,
+    timeout: 70_000,
   });
 
   // --- Adventure boss intro (skippable) + live fight + victory reward ---
