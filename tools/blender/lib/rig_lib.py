@@ -561,7 +561,10 @@ def raw_asset_exists(character_id):
 def _clean_raw_mesh(obj, do_quad_remesh=False):
     bpy.context.view_layer.objects.active = obj
     for o in bpy.context.view_layer.objects:
-        o.select_set(False)
+        try:
+            o.select_set(False)
+        except Exception:
+            pass
     obj.select_set(True)
     if do_quad_remesh:
         try:
@@ -649,6 +652,93 @@ def _raw_budget(obj, tris_max=15500):
     return final
 
 
+def _mesh_tri_total(obj):
+    return sum(max(0, len(p.vertices) - 2) for p in obj.data.polygons)
+
+
+def _in_gltf_helper_collection(obj):
+    """Bone-shape icospheres created by the glTF importer live in a hidden helper collection."""
+    for coll in obj.users_collection:
+        if (coll.name or "").startswith("glTF_not_exported"):
+            return True
+    return False
+
+
+def _import_gltf_meshes(glb_path):
+    """Import a GLB and return (imported_objects, meshes sorted biggest-first).
+
+    Blender's glTF importer with the default bone_heuristic='BLENDER' creates a
+    hidden 80-triangle icosphere pose-bone shape in a 'glTF_not_exported'
+    collection for every skinned file (known as gltf.bone_shape). Those helper
+    meshes must never be mistaken for the character body, so we ask for the
+    TEMPERANCE heuristic (no bone shapes) and still filter the helper collection
+    as a fallback, then pick the actual body mesh by triangle count instead of
+    relying on selection-sensitive join().
+    """
+    before = set(bpy.data.objects)
+    try:
+        bpy.ops.import_scene.gltf(filepath=glb_path, bone_heuristic="TEMPERANCE")
+    except TypeError:
+        bpy.ops.import_scene.gltf(filepath=glb_path)
+    imported = [o for o in bpy.data.objects if o not in before]
+    meshes = [o for o in imported if o.type == "MESH" and not _in_gltf_helper_collection(o)]
+    if not meshes:
+        meshes = [o for o in imported if o.type == "MESH"]
+    if not meshes:
+        raise RuntimeError("GLB contains no mesh objects: " + glb_path)
+    meshes.sort(key=_mesh_tri_total, reverse=True)
+    return imported, meshes
+
+
+def _prepare_imported_mesh(raw, imported, arm, label="raw"):
+    """Detach the chosen import mesh from its source rig and remove all other imported objects."""
+    mw = raw.matrix_world.copy()
+    raw.parent = None
+    raw.matrix_world = mw
+    for m in list(raw.modifiers):
+        if m.type == "ARMATURE":
+            raw.modifiers.remove(m)
+    try:
+        if len(raw.vertex_groups):
+            raw.vertex_groups.clear()
+    except Exception as exc:
+        print(f"[{label}] vertex group clear skipped:", exc)
+
+    if bpy.context.mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+    for o in imported:
+        if o is raw or o is arm:
+            continue
+        try:
+            bpy.data.objects.remove(o, do_unlink=True)
+        except Exception:
+            pass
+    for coll in list(bpy.data.collections):
+        if (coll.name or "").startswith("glTF_not_exported") and not coll.objects:
+            try:
+                bpy.data.collections.remove(coll)
+            except Exception:
+                pass
+
+    scene_coll = bpy.context.scene.collection
+    if scene_coll.objects.get(raw.name) is None:
+        for coll in list(raw.users_collection):
+            if (coll.name or "").startswith("glTF_not_exported"):
+                coll.objects.unlink(raw)
+        scene_coll.objects.link(raw)
+
+    bpy.context.view_layer.update()
+    for o in bpy.context.view_layer.objects:
+        try:
+            o.select_set(False)
+        except Exception:
+            pass
+    raw.select_set(True)
+    bpy.context.view_layer.objects.active = raw
+    return raw
+
+
 def import_raw_and_bind(
     arm,
     glb_path,
@@ -659,36 +749,10 @@ def import_raw_and_bind(
     tris_max=15500,
 ):
     """Import assets/raw/<id>.glb, normalize, clean, budget, and bind automatic weights."""
-    before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=glb_path)
-    imported = [o for o in bpy.data.objects if o not in before]
-    meshes = [o for o in imported if o.type == "MESH"]
-    if not meshes:
-        raise RuntimeError("Raw GLB contains no mesh objects: " + glb_path)
-
+    imported, meshes = _import_gltf_meshes(glb_path)
     # A dropped sculpt may arrive already skinned to its own rig; strip that rig
     # so the canonical armature below is the only source of skin weights.
-    for o in meshes:
-        for m in list(o.modifiers):
-            if m.type == "ARMATURE":
-                o.modifiers.remove(m)
-        try:
-            if len(o.vertex_groups):
-                o.vertex_groups.clear()
-        except Exception as exc:
-            print("[raw] vertex group clear skipped:", exc)
-
-    for o in bpy.context.view_layer.objects:
-        o.select_set(False)
-    for o in meshes:
-        mw = o.matrix_world.copy()
-        o.parent = None
-        o.matrix_world = mw
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = meshes[0]
-    if len(meshes) > 1:
-        bpy.ops.object.join()
-    raw = bpy.context.view_layer.objects.active
+    raw = _prepare_imported_mesh(meshes[0], imported, arm, label="raw")
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
 
     # Optional yaw correction for generators that export facing -Z (or sideways)
@@ -723,21 +787,13 @@ def import_raw_and_bind(
     low = min(v.co.z for v in raw.data.vertices)
     high = max(v.co.z for v in raw.data.vertices)
     raw.data.transform(Matrix.Scale(target_height / (high - low), 4) @ Matrix.Translation((0, 0, -low)))
-    imported = [o for o in bpy.data.objects if o not in before]
-
-    # Remove imported root empties / old armatures that are not our target rig.
-    for o in imported:
-        if o is raw or o is arm:
-            continue
-        if o.type in {"ARMATURE", "EMPTY"}:
-            try:
-                bpy.data.objects.remove(o, do_unlink=True)
-            except Exception:
-                pass
 
     # Automatic weights with a deterministic nearest-bone fallback.
     for o in bpy.context.view_layer.objects:
-        o.select_set(False)
+        try:
+            o.select_set(False)
+        except Exception:
+            pass
     raw.select_set(True)
     arm.select_set(True)
     bpy.context.view_layer.objects.active = arm
@@ -786,10 +842,14 @@ def cc0_animal_exists(character_id):
 def _apply_modifier(obj, mod, label):
     bpy.context.view_layer.objects.active = obj
     for o in bpy.context.view_layer.objects:
-        o.select_set(False)
+        try:
+            o.select_set(False)
+        except Exception:
+            pass
     obj.select_set(True)
     try:
         bpy.ops.object.modifier_apply(modifier=mod.name)
+        bpy.context.view_layer.update()
         return True
     except Exception as exc:
         print(f"[cc0-animal] modifier {label} failed: {exc}")
@@ -853,50 +913,25 @@ def import_cc0_animal(arm, glb_path, target_height, character_name, material, at
     """
     import bmesh
 
-    before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=glb_path)
-    imported = [o for o in bpy.data.objects if o not in before]
-    meshes = [o for o in imported if o.type == "MESH"]
-    if not meshes:
-        raise RuntimeError("CC0 species GLB contains no mesh objects: " + glb_path)
-
-    for o in meshes:
-        for m in list(o.modifiers):
-            if m.type == "ARMATURE":
-                o.modifiers.remove(m)
-        try:
-            if len(o.vertex_groups):
-                o.vertex_groups.clear()
-        except Exception:
-            pass
-
-    for o in bpy.context.view_layer.objects:
-        o.select_set(False)
-    for o in meshes:
-        mw = o.matrix_world.copy()
-        o.parent = None
-        o.matrix_world = mw
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = meshes[0]
-    if len(meshes) > 1:
-        bpy.ops.object.join()
-    raw = bpy.context.view_layer.objects.active
+    imported, meshes = _import_gltf_meshes(glb_path)
+    raw = _prepare_imported_mesh(meshes[0], imported, arm, label="cc0-animal")
+    if _raw_triangle_count(raw) < 400:
+        print(f"[cc0-animal] warning: chosen mesh has only {_raw_triangle_count(raw)} triangles ({raw.name})")
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
 
-    # Remove the source rig/empties now that the mesh is detached.
-    for o in imported:
-        if o is raw or o is arm:
-            continue
-        if o.type in {"ARMATURE", "EMPTY"}:
+    def _activate(o):
+        for x in bpy.context.view_layer.objects:
             try:
-                bpy.data.objects.remove(o, do_unlink=True)
+                x.select_set(False)
             except Exception:
                 pass
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
 
     if abs(float(yaw_deg)) > 1e-6:
         raw.rotation_mode = "XYZ"
         raw.rotation_euler[2] = math.radians(float(yaw_deg))
-        bpy.context.view_layer.objects.active = raw
+        _activate(raw)
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
 
     # Normalize height, feet at Z=0, centred in X/Y (same convention as raw drop-ins).
@@ -905,13 +940,13 @@ def import_cc0_animal(arm, glb_path, target_height, character_name, material, at
     mx = Vector((max(p.x for p in coords), max(p.y for p in coords), max(p.z for p in coords)))
     scale = float(target_height) / max(1e-5, mx.z - mn.z)
     raw.scale = (scale, scale, scale)
-    bpy.context.view_layer.objects.active = raw
+    _activate(raw)
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     coords = [raw.matrix_world @ v.co for v in raw.data.vertices]
     mn = Vector((min(p.x for p in coords), min(p.y for p in coords), min(p.z for p in coords)))
     mx = Vector((max(p.x for p in coords), max(p.y for p in coords), max(p.z for p in coords)))
     raw.location = (-(mn.x + mx.x) * 0.5, -(mn.y + mx.y) * 0.5, -mn.z)
-    bpy.context.view_layer.objects.active = raw
+    _activate(raw)
     bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
     raw.name = f"{character_name}_Body"
     raw.data.name = f"{character_name}_BodyMesh"
@@ -926,9 +961,23 @@ def import_cc0_animal(arm, glb_path, target_height, character_name, material, at
         alt_zone = None
     mesh = raw.data
     uv_layer = mesh.uv_layers.active or (mesh.uv_layers[0] if len(mesh.uv_layers) else None)
+    has_source_uv = uv_layer is not None
     if uv_layer is None:
         uv_layer = mesh.uv_layers.new(name="UVMap")
+    mesh.update()
     height = max(1e-5, max(v.co.z for v in mesh.vertices) - min(v.co.z for v in mesh.vertices))
+    if not has_source_uv:
+        # Polyfork species meshes ship vertex colours only (no UVs): box-project
+        # local coordinates so the canon atlas pattern tiles across the body.
+        xs = [v.co.x for v in mesh.vertices]
+        ys = [v.co.y for v in mesh.vertices]
+        zs = [v.co.z for v in mesh.vertices]
+        mnx, mxx = min(xs), max(xs)
+        mny, mxy = min(ys), max(ys)
+        mnz, mxz = min(zs), max(zs)
+        sx = max(1e-5, mxx - mnx)
+        sy = max(1e-5, mxy - mny)
+        sz = max(1e-5, mxz - mnz)
     for poly in mesh.polygons:
         pzone = zone
         if alt_zone is not None:
@@ -938,11 +987,27 @@ def import_cc0_animal(arm, glb_path, target_height, character_name, material, at
             elif alt_rule == "lower":
                 if poly.center.z < height * 0.45:
                     pzone = alt_zone
-        for li in poly.loop_indices:
-            uv = uv_layer.data[li].uv
-            tu = (float(uv.x) * 2.0) % 1.0
-            tv = (float(uv.y) * 2.0) % 1.0
-            uv_layer.data[li].uv = atlas.map_uv(pzone, tu, tv)
+        if has_source_uv:
+            for li in poly.loop_indices:
+                uv = uv_layer.data[li].uv
+                tu = (float(uv.x) * 2.0) % 1.0
+                tv = (float(uv.y) * 2.0) % 1.0
+                uv_layer.data[li].uv = atlas.map_uv(pzone, tu, tv)
+        else:
+            n = poly.normal
+            ax = max(range(3), key=lambda i: abs(n[i]))
+            for li in poly.loop_indices:
+                co = mesh.vertices[mesh.loops[li].vertex_index].co
+                if ax == 0:
+                    tu = (co.y - mny) / sy
+                    tv = (co.z - mnz) / sz
+                elif ax == 1:
+                    tu = (co.x - mnx) / sx
+                    tv = (co.z - mnz) / sz
+                else:
+                    tu = (co.x - mnx) / sx
+                    tv = (co.y - mny) / sy
+                uv_layer.data[li].uv = atlas.map_uv(pzone, tu % 1.0, tv % 1.0)
         poly.use_smooth = True
         poly.material_index = 0
 
@@ -965,7 +1030,10 @@ def import_cc0_animal(arm, glb_path, target_height, character_name, material, at
 
     # Automatic weights with a deterministic nearest-bone fallback.
     for o in bpy.context.view_layer.objects:
-        o.select_set(False)
+        try:
+            o.select_set(False)
+        except Exception:
+            pass
     raw.select_set(True)
     arm.select_set(True)
     bpy.context.view_layer.objects.active = arm

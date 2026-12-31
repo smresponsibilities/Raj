@@ -298,6 +298,7 @@ jobs:
       - name: Gate C (raw) — structure, clips, skins, NaN check
         shell: bash
         run: |
+          set +e
           set -uo pipefail
           node scripts/validate-assets.mjs --characters build/raw --city build/raw --raw | tee artifacts/gate-c-raw.txt
           rc=${PIPESTATUS[0]}
