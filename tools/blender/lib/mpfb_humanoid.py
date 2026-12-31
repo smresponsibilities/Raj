@@ -95,6 +95,54 @@ def _patch_extension_path_user():
     _butils.extension_path_user = _extension_path_user
 
 
+def _install_preference_shim(mod):
+    """Supply MPFB preference defaults when the add-on isn't registered in bpy preferences.
+
+    MPFB modules do `from .. import get_preference` at import time (e.g. UiService reads
+    'mpfb_shelf_label'), which raises "The '<package>' addon does not exist" when the
+    package was imported manually instead of enabled through Blender's add-on system.
+    """
+    if getattr(mod, "_raj_pref_patched", False):
+        return
+    orig_get = getattr(mod, "get_preference", None)
+    orig_set = getattr(mod, "set_preference", None)
+    defaults = {
+        "mpfb_shelf_label": "MPFB",
+        "mpfb_user_data": "",
+        "mpfb_second_root": "",
+        "mh_user_data": "",
+        "mh_auto_user_data": False,
+        "mpfb_show_start_here": False,
+        "mpfb_codechecks": False,
+    }
+
+    def _get_preference(name):
+        if orig_get is not None:
+            try:
+                value = orig_get(name)
+                if value is not None:
+                    return value
+            except Exception:
+                pass
+        return defaults.get(name, "")
+
+    def _set_preference(name, value):
+        if orig_set is not None:
+            try:
+                return orig_set(name, value)
+            except Exception:
+                pass
+        defaults[name] = value
+        return True
+
+    mod.get_preference = _get_preference
+    mod.set_preference = _set_preference
+    try:
+        mod._raj_pref_patched = True
+    except Exception:
+        pass
+
+
 def enable_mpfb():
     """Import MPFB2 from the installed extension shim or a vendored source tree."""
     import importlib
@@ -141,6 +189,7 @@ def enable_mpfb():
             "MPFB_IMPORT_ROOT; alternatively put its src/ tree on MPFB_SRC_DIR/sys.path.")
 
     _patch_extension_path_user()
+    _install_preference_shim(mod)
     if not getattr(mod, "_raj_registered", False):
         try:
             mod.register()
