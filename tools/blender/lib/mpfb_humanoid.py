@@ -497,7 +497,7 @@ def build_canon_accessories(b):
 def _hero_hair(b):
     """Compact authored layered hair cap for the human-headed humanoids."""
     L, lk, H = b.L, b.spec["look"], b.L["H"]
-    hc = L["head_center"]
+    hc = V(0.0, 0.0, L["head_center_z"])
     hw = L["head_w"]
     hh = L["head_h"]
     style = lk.get("hair_style", "quiff")
