@@ -64,18 +64,29 @@ function parseArgs(argv) {
     characters: 'public/assets/models/characters',
     city: 'public/assets/models/city',
     raw: false,
+    evidence: 'artifacts/gate-c-evidence.json',
   };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--characters') args.characters = argv[++i];
     else if (a === '--city') args.city = argv[++i];
     else if (a === '--raw') args.raw = true;
+    else if (a === '--evidence') args.evidence = argv[++i];
     else if (a === '--help' || a === '-h') {
-      console.log('Usage: node scripts/validate-assets.mjs [--characters DIR] [--city DIR] [--raw]');
+      console.log('Usage: node scripts/validate-assets.mjs [--characters DIR] [--city DIR] [--raw] [--evidence FILE]');
       process.exit(0);
     }
   }
   return args;
+}
+
+/** Map the embedded `raj_source` extras property to the Gate C evidence vocabulary. */
+function resolveSourceType(extras) {
+  const raw = String((extras && extras.raj_source) || '').toLowerCase();
+  if (raw === 'mpfb2') return 'mpfb2-cc0';
+  if (raw === 'mcp') return 'mcp-sourced';
+  if (raw === 'raw') return 'raw-sculpt';
+  return 'procedural-fallback';
 }
 
 function fmtBytes(n) {
@@ -116,11 +127,23 @@ async function inspectGlb(io, filePath) {
   const nodes = root.listNodes().map((n) => n.getName()).filter(Boolean);
   let triangles = 0;
   let primitiveCount = 0;
+  let vertexCount = 0;
+  let uvPrimitives = 0;
   let missingNormal = 0;
   let missingUv = 0;
   let missingSkinAttrs = 0;
   let nonFinite = 0;
   let skinPrimitiveCount = 0;
+  let minY = null;
+  const extrasAcc = {};
+  for (const node of root.listNodes()) {
+    const ex = node.getExtras ? node.getExtras() : null;
+    if (ex && typeof ex === 'object') {
+      for (const [k, v] of Object.entries(ex)) {
+        if (k === 'raj_source' || k === 'raj_provenance') extrasAcc[k] = v;
+      }
+    }
+  }
   const textures = root.listTextures().map((t) => ({
     name: t.getName(),
     mime: t.getMimeType(),
@@ -132,6 +155,13 @@ async function inspectGlb(io, filePath) {
       primitiveCount += 1;
       triangles += countTriangles(prim);
       const sem = new Set(prim.listSemantics());
+      const posAttr = prim.getAttribute('POSITION');
+      if (posAttr) {
+        vertexCount += posAttr.getCount();
+        const lo = posAttr.getMin ? posAttr.getMin() : null;
+        if (lo && Number.isFinite(lo[1])) minY = minY === null ? lo[1] : Math.min(minY, lo[1]);
+      }
+      if (sem.has('TEXCOORD_0')) uvPrimitives += 1;
       if (!sem.has('NORMAL')) missingNormal += 1;
       if (!sem.has('TEXCOORD_0')) missingUv += 1;
       if (sem.has('JOINTS_0') || sem.has('WEIGHTS_0')) skinPrimitiveCount += 1;
@@ -166,6 +196,10 @@ async function inspectGlb(io, filePath) {
     nodes,
     triangles,
     primitiveCount,
+    vertexCount,
+    uvPrimitives,
+    minY,
+    extras: extrasAcc,
     missingNormal,
     missingUv,
     skinPrimitiveCount,
@@ -213,7 +247,39 @@ function validateCharacterReport(id, spec, stat, info, rawMode) {
   if (info.pbrSlots.metallicRoughness < 1) warns.push('no metallicRoughnessTexture bound on any material');
   if (info.pbrSlots.normal < 1) warns.push('no normalTexture bound on any material');
   if (info.primitiveCount > 8) warns.push(`${info.primitiveCount} primitives (consider merging)`);
+  if (resolveSourceType(info.extras || {}) === 'procedural-fallback') {
+    warns.push('procedural-fallback: built by primitive glyph builders (MPFB2 / MCP / raw sculpt not yet wired)');
+  }
   return { fails, warns, sizeMiB };
+}
+
+/** Forensic evidence row rendered on /Raj/audit/ (R6-3-T2). */
+function buildEvidenceEntry(kind, id, spec, stat, info, sourceType, provenanceUrl) {
+  const prims = Math.max(1, info.primitiveCount || 1);
+  return {
+    id,
+    kind,
+    sourceType,
+    provenanceUrl,
+    vertexCount: info.vertexCount,
+    triangleCount: info.triangles,
+    boneCount: info.maxJoints,
+    uvCoverage: Number(((info.uvPrimitives || 0) / prims).toFixed(3)),
+    textureMapsPresent: {
+      albedo: info.pbrSlots.baseColor > 0,
+      normal: info.pbrSlots.normal > 0,
+      roughnessMetallic: info.pbrSlots.metallicRoughness > 0,
+      emissive: info.pbrSlots.emissive > 0 || info.emissiveMaterials > 0,
+      embeddedTextures: info.textures.length,
+    },
+    fileSizeKB: Math.round(stat.size / 1024),
+    animationClipCount: info.animations.length,
+    minFootY: info.minY === null || info.minY === undefined ? null : Number(info.minY.toFixed(4)),
+    warning:
+      kind === 'char' && sourceType === 'procedural-fallback'
+        ? 'procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt'
+        : null,
+  };
 }
 
 function validateCityReport(id, spec, stat, info, rawMode) {
@@ -247,6 +313,7 @@ async function main() {
   let failed = 0;
   let warned = 0;
   const rows = [];
+  const evidenceRows = [];
 
   for (const spec of CHARACTERS) {
     total += 1;
@@ -262,9 +329,13 @@ async function main() {
       const { fails, warns, sizeMiB } = validateCharacterReport(spec.id, spec, stat, info, args.raw);
       if (fails.length) failed += 1;
       if (warns.length) warned += 1;
+      const sourceType = resolveSourceType(info.extras || {});
+      const provenanceUrl =
+        (info.extras && info.extras.raj_provenance) || 'procedural://tools/blender/lib/archetypes.py';
+      evidenceRows.push(buildEvidenceEntry('char', spec.id, spec, stat, info, sourceType, provenanceUrl));
       rows.push({
         kind: 'char', id: spec.id, status: fails.length ? 'FAIL' : 'PASS',
-        detail: `${sizeMiB.toFixed(2)}MB tris=${info.triangles} joints=${info.maxJoints} clips=${info.animations.length} skins=${info.skins} pbr=${info.pbrSlots.baseColor}/${info.pbrSlots.metallicRoughness}/${info.pbrSlots.normal}/${info.pbrSlots.emissive} emis=${info.emissiveStrength.toFixed(1)}x`,
+        detail: `${sizeMiB.toFixed(2)}MB tris=${info.triangles} verts=${info.vertexCount} joints=${info.maxJoints} clips=${info.animations.length} skins=${info.skins} pbr=${info.pbrSlots.baseColor}/${info.pbrSlots.metallicRoughness}/${info.pbrSlots.normal}/${info.pbrSlots.emissive} emis=${info.emissiveStrength.toFixed(1)}x src=${sourceType}`,
         fails, warns,
       });
     } catch (err) {
@@ -287,6 +358,7 @@ async function main() {
       const { fails, warns, sizeMiB } = validateCityReport(spec.id, spec, stat, info, args.raw);
       if (fails.length) failed += 1;
       if (warns.length) warned += 1;
+      evidenceRows.push(buildEvidenceEntry('city', spec.id, spec, stat, info, 'procedural', 'procedural://tools/blender/city/mystic_city.py'));
       rows.push({
         kind: 'city', id: spec.id, status: fails.length ? 'FAIL' : 'PASS',
         detail: `${sizeMiB.toFixed(2)}MB tris=${info.triangles} nodes=${info.nodes.length} tex=${info.textures.length}`,
@@ -307,6 +379,35 @@ async function main() {
     for (const w of r.warns || []) console.log(`         warn: ${w}`);
   }
   console.log(`\nSummary: ${total - failed}/${total} passed, ${failed} failed, ${warned} with warnings.`);
+
+  // Forensic evidence pack (R6-3-T2) — committed for the /audit/ page.
+  const fallbackChars = evidenceRows.filter((r) => r.kind === 'char' && r.sourceType === 'procedural-fallback').length;
+  const sourcedChars = evidenceRows.filter((r) => r.kind === 'char' && r.sourceType !== 'procedural-fallback').length;
+  const evidenceOut = args.raw ? args.evidence.replace(/\.json$/, '-raw.json') : args.evidence;
+  try {
+    fs.mkdirSync(path.dirname(path.resolve(evidenceOut)), { recursive: true });
+    fs.writeFileSync(
+      path.resolve(evidenceOut),
+      JSON.stringify(
+        {
+          generatedAt: new Date().toISOString(),
+          mode: args.raw ? 'raw' : 'final',
+          summary: {
+            characters: evidenceRows.filter((r) => r.kind === 'char').length,
+            sourcedCharacters: sourcedChars,
+            proceduralFallbackCharacters: fallbackChars,
+            cityAssets: evidenceRows.filter((r) => r.kind === 'city').length,
+          },
+          models: evidenceRows,
+        },
+        null,
+        2,
+      ),
+    );
+    console.log(`[evidence] wrote ${evidenceOut} — sourced=${sourcedChars} procedural-fallback=${fallbackChars}`);
+  } catch (err) {
+    console.error(`[evidence] failed to write ${evidenceOut}: ${err.message}`);
+  }
 
   if (failed > 0) {
     console.error('\nGATE C FAILED.');

@@ -196,6 +196,7 @@ def finalize_body(builder, mesh_name=None):
     body.name = mesh_name or f"{idn}_Body"
     body.data.name = (mesh_name or f"{idn}_Body") + "Mesh"
     body["raj_source"] = "procedural"
+    body["raj_provenance"] = "procedural://tools/blender/lib/archetypes.py"
 
     target_min = int(spec.get("tris_min", 8000))
     target_max = int(spec.get("tris_max", 16000))
@@ -285,6 +286,7 @@ def export_character(arm, body, spec, L, out_path, tris, source="procedural"):
         export_cameras=False,
         export_lights=False,
         check_existing=False,
+        export_extras=True,
         export_animation_mode="NLA_TRACKS",
     )
     try:
@@ -298,6 +300,7 @@ def export_character(arm, body, spec, L, out_path, tris, source="procedural"):
         "id": spec["id"],
         "name": spec.get("name", spec["id"]),
         "source": source,
+        "provenance": str(body.get("raj_provenance", "")),
         "triangles": int(tris),
         "joints": len(arm.data.bones),
         "clips": clips,
@@ -335,6 +338,7 @@ def build_from_spec(spec, out_dir=None):
         )
         tris = tri_count_object(body)
         body["raj_source"] = "raw"
+        body["raj_provenance"] = "file://assets/raw/" + idn + ".glb"
         return export_character(arm, body, spec, L, out_path, tris, source="raw")
 
     from archetypes import build_archetype

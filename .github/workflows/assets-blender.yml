@@ -260,6 +260,7 @@ jobs:
             public/assets/models/city/*.glb
             artifacts/asset-sheets/*.png
             artifacts/gate-c-*.txt
+            artifacts/gate-c-*.json
             build/raw/*.glb
             build/lods/*.glb
             build/stats/*.json
@@ -273,7 +274,7 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git checkout -B main
           node scripts/generate-manifest.mjs
-          git add -f public/assets/models/characters public/assets/models/city artifacts/asset-sheets artifacts/gate-c-raw.txt artifacts/gate-c-final.txt artifacts/gate-c-lods.txt src/assets/manifest.ts
+          git add -f public/assets/models/characters public/assets/models/city artifacts/asset-sheets artifacts/gate-c-raw.txt artifacts/gate-c-final.txt artifacts/gate-c-lods.txt artifacts/gate-c-evidence.json artifacts/gate-c-evidence-raw.json src/assets/manifest.ts
           if git diff --cached --quiet; then
             echo "No optimized asset, LOD, manifest or sheet changes to commit."
             exit 0
