@@ -26,8 +26,8 @@ This project ships only **CC0 / public-domain-equivalent** third-party assets an
 | --- | --- | --- | --- |
 | MPFB2 2.0.18 human generator for Blender (Blender 4.2–5.2) | https://extensions.blender.org/add-ons/mpfb/ · https://github.com/makehumancommunity/mpfb2 | GPL-3.0 build-time tool (never committed to repo) + CC0 MakeHuman system assets | Evaluated; CI install path documented in `docs/references/PROVENANCE.json`; not yet wired into character builds |
 | Quaternius Universal Animation Library | https://quaternius.com | CC0-1.0 | Candidate for authored humanoid clips; not yet downloaded |
-| OpenGame Characters (GCD) via MCP | https://characters.opengame.io/mcp | OpenGame Free Game License (per-model terms) | Candidate search pending in-chat MCP pass |
-| Polyfork assets via MCP | https://polyfork.dev/mcp | CC BY 4.0 (per asset) | Candidate search pending in-chat MCP pass |
+| OpenGame Characters (GCD) via MCP | https://characters.opengame.io/mcp | OpenGame Free Game License (per-model terms) | Search results rejected; no files used (see PROVENANCE.json) |
+| Polyfork assets via MCP | https://polyfork.dev/mcp | CC BY 4.0 (per asset) | Search results rejected; no files used (see PROVENANCE.json) |
 
 ## Audio
 

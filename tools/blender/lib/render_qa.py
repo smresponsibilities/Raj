@@ -499,7 +499,8 @@ def render_contact_sheet(glb_path, out_path, label="", engine="auto", turnaround
     base = (label or os.path.splitext(os.path.basename(out_path))[0]).replace(" ", "_")
     view_defs = (
         [("1 FRONT", 0.0), ("2 3/4 FRONT", 35.0), ("3 LEFT PROFILE", 90.0),
-         ("4 RIGHT PROFILE", -90.0), ("5 BACK", 180.0), ("6 HERO LOW-ANGLE", None)]
+         ("4 BACK", 180.0), ("5 HEAD DETAIL", None), ("6 GLB TRI WIRES", None),
+         ("7 ATTACK1 MID", None), ("8 RAJ 1.68M REF", None)]
         if turnaround
         else [("1 FRONT", 0.0), ("2 3/4", -38.0), ("3 SIDE", -90.0), ("4 BACK", 180.0)]
     )
@@ -508,7 +509,59 @@ def render_contact_sheet(glb_path, out_path, label="", engine="auto", turnaround
     def _render_all():
         for idx, (vname, deg) in enumerate(view_defs):
             if deg is None:
-                _render_hero_low(scene, cam_obj, center, span, mn, tmp_paths[idx])
+                arm = next(o for o in scene.objects if o.type == 'ARMATURE')
+                if idx == 4:
+                    head = arm.pose.bones.get('Head')
+                    aim = arm.matrix_world @ head.center if head else Vector((center.x, center.y, mx.z - span * .15))
+                    _look_at(cam_obj, aim + Vector((0, -6, 0)), aim)
+                    cam_data.ortho_scale = span * .46
+                    scene.render.filepath = tmp_paths[idx]
+                    bpy.ops.render.render(write_still=True)
+                elif idx == 5:
+                    mods = []
+                    try:
+                        for obj in meshes:
+                            mod = obj.modifiers.new('Topology', 'WIREFRAME')
+                            mods.append((obj, mod))
+                            mod.use_replace = False
+                            mod.thickness = span * .0012
+                            mod.material_offset = len(obj.data.materials)
+                            obj.data.materials.append(_simple_material('Ink', (.002, .005, .01)))
+                        _render_ortho(scene, cam_obj, points, center, span, 35, tmp_paths[idx])
+                    finally:
+                        for obj, mod in mods:
+                            obj.modifiers.remove(mod)
+                            obj.data.materials.pop(index=len(obj.data.materials)-1)
+                elif idx == 6:
+                    action = next(a for a in bpy.data.actions if 'attack1' in a.name.lower())
+                    try:
+                        arm.animation_data_create().action = action
+                        if len(action.slots):
+                            arm.animation_data.action_slot = action.slots[0]
+                        scene.frame_set(round(sum(action.frame_range) / 2))
+                        _render_ortho(scene, cam_obj, _collect_points(meshes), center, span, 35, tmp_paths[idx])
+                    finally:
+                        _reset_pose_and_collect()
+                else:
+                    before = set(scene.objects)
+                    try:
+                        bpy.ops.import_scene.gltf(filepath=os.path.join(os.path.dirname(glb_abs), 'raj.glb'))
+                        refs = [o for o in scene.objects if o not in before]
+                        _reset_pose_and_collect()
+                        bodies = [o for o in refs if o.type == 'MESH']
+                        coords = _collect_points(bodies)
+                        floor = min(p.z for p in coords)
+                        scale = 1.68 / (max(p.z for p in coords) - floor)
+                        for obj in refs:
+                            if not obj.parent:
+                                obj.scale *= scale
+                                obj.location = obj.location * scale + Vector((mx.x + .85, 0, mn.z - floor * scale))
+                        bpy.context.view_layer.update()
+                        _render_ortho(scene, cam_obj, points + _collect_points(bodies), center, span, 0, tmp_paths[idx])
+                    finally:
+                        for obj in list(scene.objects):
+                            if obj not in before:
+                                bpy.data.objects.remove(obj, do_unlink=True)
             else:
                 _render_ortho(scene, cam_obj, points, center, span, deg, tmp_paths[idx])
             print(f"[render_qa] rendered {vname} -> {tmp_paths[idx]}")
@@ -528,7 +581,7 @@ def render_contact_sheet(glb_path, out_path, label="", engine="auto", turnaround
         else:
             raise
 
-    cols, rows = (3, 2) if turnaround else (4, 1)
+    cols, rows = (4, 2) if turnaround else (4, 1)
     _stitch(tmp_paths, out_path, label, cols, rows, [v[0] for v in view_defs])
     for p in tmp_paths:
         try:

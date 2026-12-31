@@ -146,6 +146,14 @@
       }
     ]
   },
+  "fileDigestLedger": "docs/evidence/polyhaven.json (CI output; authoritative over null fields)",
+  "candidateReview": [
+    {"queries":["crow raven bird","snake serpent naga"],"provider":"OpenGame creature","url":"https://github.com/opengamehq/game-character-database/blob/main/LICENSE.md","result":"0 matches; redistribution prohibited"},
+    {"queries":["spider","peacock","cobra snake"],"provider":"Polyfork","urls":["https://polyfork.dev/asset/tarantula-base","https://polyfork.dev/asset/garden-orb-weaver-base","https://polyfork.dev/asset/garden-orb-weaver-b32844","https://polyfork.dev/asset/rearing-cobra-base","https://polyfork.dev/asset/king-cobra-base"],"result":"No skeleton, below 4000 triangles; peacock bass is a fish. No downloads; licence not cleared."},
+    {"url":"https://quaternius.com/packs/universalanimationlibrary.html","license":"CC0-1.0","result":"Partial free kit; no clip downloaded"},
+    {"url":"https://api.github.com/repos/makehumancommunity/mpfb2/releases/latest","result":"v2.0.18 has no attached ZIP; not installed"},
+    {"url":"https://polyhaven.com/license","license":"CC0-1.0","result":"Asset files only, not previews. Evaluated sunset_in_the_chalk_quarry and rusty_metal_02 as alternatives; sandstone_blocks_02 returned 404."}
+  ],
   "rejected": [
     { "candidate": "Any frame/model ripped from the My Name is Raj films or Ben 10", "reason": "Copyright / unlicensed; strictly banned by policy." },
     { "candidate": "Mixamo / Adobe assets", "reason": "Account-bound license not compatible with this repo's CC0-only distribution." },

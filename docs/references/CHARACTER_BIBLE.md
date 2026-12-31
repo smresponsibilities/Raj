@@ -270,7 +270,7 @@ Sources and confidence tags: [`EVIDENCE_MATRIX.md`](./EVIDENCE_MATRIX.md). These
 | **Avasta** | Raj's own face/hair in a sleek **helmetless** celestial power suit; teleportation, portals, reality-warping energy. | `[BRIEF]` + `[VERIFIED]` "Raj in power ranger suit without helmet", "Reality Warping" |
 | **Asudhama** | First-film demon antagonist (*Raj aur Asudhama Ki Ladai*, 2011); armoured greatsword warlord. | `[VERIFIED]` film title + `[BRIEF]` design |
 | **Kaalicharan** | Series-wide demon king who covets the belt; lich skull/crown/cowl. | `[VERIFIED]` 2011 plot + `[BRIEF]` design |
-| **Vizukama** | 4th-film dream-world monster: 5-foot Frankenstein-like frame, bluish-purple; paired with flute demon Nidrasaur. | `[VERIFIED]` 2017 film premise + `[BRIEF]` in-game scale |
+| **Vizukama** | 4th-film dream-world monster: 5-foot Frankenstein-like frame; the bluish-purple description refers to flute demon Nidrasaur. | `[VERIFIED]` 2017 film premise + `[BRIEF]` in-game scale |
 | **Zohak** | 5th-film (2018) demon king, stronger than earlier foes; twin shoulder serpents + crown. | `[VERIFIED]` 2018 film premise + `[BRIEF]` design |
 | **Mystical Belt** | Monk-gifted belt tapped at the buckle; form timer with timeout, cooldown, optional mistransformation glitch. | `[VERIFIED]` belt origin + `[BRIEF]` rules (see `src/combat/BeltCanonRules.ts`) |
 
