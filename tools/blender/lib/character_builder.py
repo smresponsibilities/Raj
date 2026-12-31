@@ -19,9 +19,34 @@ from rig_lib import (
     raw_asset_path,
     import_raw_and_bind,
     nearest_bone_name,
+    cc0_animal_exists,
+    cc0_animal_path,
+    import_cc0_animal,
 )
 
 from mpfb_humanoid import MPFB_HUMANOIDS
+
+# R8.5-T2: the four non-humanoid avatars use real CC0/CC-BY species meshes committed under
+# assets/cc0_kits/animals/, re-rigged onto the canonical armature with the shared canon PBR
+# atlas (sourceType mcp-cc0-rerigged). An assets/raw/<id>.glb TRELLIS.2 sculpt still wins.
+CC0_SPECIES = {
+    "makad_singh": {
+        "zone": "chitin", "alt": None, "rule": None,
+        "provenance": "Polyfork tarantula-base (https://polyfork.dev/asset/tarantula-base) CC BY 4.0 — Tarantula by Polyfork; rerigged via rig_lib.import_cc0_animal",
+    },
+    "naga": {
+        "zone": "scales", "alt": "belly", "rule": "lower",
+        "provenance": "Polyfork king-cobra-base (https://polyfork.dev/asset/king-cobra-base) CC BY 4.0 — King cobra by Polyfork; rerigged via rig_lib.import_cc0_animal",
+    },
+    "kaka": {
+        "zone": "feather", "alt": None, "rule": None,
+        "provenance": "Polyfork crow-base (https://polyfork.dev/asset/crow-base) CC BY 4.0 — Crow by Polyfork; rerigged via rig_lib.import_cc0_animal",
+    },
+    "mayur": {
+        "zone": "feather", "alt": "peacock_eye", "rule": "fan",
+        "provenance": "Mint CC0 Peacock (https://mint.gg/free-3d-models/peacock) CC0 1.0; rerigged via rig_lib.import_cc0_animal",
+    },
+}
 
 
 class AssetBuilder:
@@ -364,6 +389,23 @@ def build_from_spec(spec, out_dir=None):
         body = build_mpfb_character(arm, spec, L, builder)
         tris = tri_count_object(body)
         return export_character(arm, body, spec, L, out_path, tris, source="mpfb2")
+
+    if idn in CC0_SPECIES and cc0_animal_exists(idn):
+        cfg = CC0_SPECIES[idn]
+        look = spec.get("look", {})
+        zone = look.get(cfg["zone"], cfg["zone"])
+        alt = look.get(cfg["alt"], cfg["alt"]) if cfg.get("alt") else None
+        body = import_cc0_animal(
+            arm, cc0_animal_path(idn), float(spec.get("raw_height", spec["height"])), idn,
+            builder.material, builder.atlas, zone, alt_zone=alt, alt_rule=cfg.get("rule"),
+            yaw_deg=float(spec.get("raw_yaw_deg", 0.0)),
+            tris_min=int(spec.get("tris_min", 8000)),
+            tris_max=int(spec.get("raw_tris_max", 15500)),
+        )
+        tris = tri_count_object(body)
+        body["raj_source"] = "mcp-cc0"
+        body["raj_provenance"] = cfg["provenance"]
+        return export_character(arm, body, spec, L, out_path, tris, source="mcp-cc0")
 
     build_archetype(builder)
     body, tris = finalize_body(builder)

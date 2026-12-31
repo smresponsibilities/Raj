@@ -766,3 +766,250 @@ def import_raw_and_bind(
             mod = raw.modifiers.new("Armature", "ARMATURE")
             mod.object = arm
     return raw
+
+
+# ---------------------------------------------------------------------------
+# CC0 species mesh rerig (R8.5-T2): real spider / cobra / crow / peacock GLBs
+# ---------------------------------------------------------------------------
+
+CC0_ANIMAL_DIR = os.path.join(ROOT_DIR, "assets", "cc0_kits", "animals")
+
+
+def cc0_animal_path(character_id):
+    return os.path.join(CC0_ANIMAL_DIR, character_id + ".glb")
+
+
+def cc0_animal_exists(character_id):
+    return os.path.isfile(cc0_animal_path(character_id))
+
+
+def _apply_modifier(obj, mod, label):
+    bpy.context.view_layer.objects.active = obj
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    obj.select_set(True)
+    try:
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        return True
+    except Exception as exc:
+        print(f"[cc0-animal] modifier {label} failed: {exc}")
+        try:
+            obj.modifiers.remove(mod)
+        except Exception:
+            pass
+        return False
+
+
+def _cc0_budget(obj, tris_min, tris_max, subsurf_below):
+    """SUBSURF low-poly CC0 species meshes, then keep the triangle count in budget."""
+    tris = _raw_triangle_count(obj)
+    if tris < subsurf_below:
+        mod = obj.modifiers.new("Cc0Subsurf", "SUBSURF")
+        mod.levels = 1
+        mod.render_levels = 1
+        if _apply_modifier(obj, mod, "SUBSURF"):
+            tris = _raw_triangle_count(obj)
+            print(f"[cc0-animal] SUBSURF -> {tris} triangles")
+    if tris > tris_max:
+        ratio = min(0.98, (float(tris_max) * 0.96) / max(1, tris))
+        mod = obj.modifiers.new("Cc0Decimate", "DECIMATE")
+        mod.decimate_type = "COLLAPSE"
+        mod.ratio = ratio
+        if _apply_modifier(obj, mod, "DECIMATE"):
+            tris = _raw_triangle_count(obj)
+            print(f"[cc0-animal] DECIMATE -> {tris} triangles")
+    if tris < tris_min:
+        mod = obj.modifiers.new("Cc0Subsurf2", "SUBSURF")
+        mod.levels = 1
+        mod.render_levels = 1
+        if _apply_modifier(obj, mod, "SUBSURF2"):
+            tris = _raw_triangle_count(obj)
+            if tris > tris_max:
+                mod2 = obj.modifiers.new("Cc0Decimate2", "DECIMATE")
+                mod2.decimate_type = "COLLAPSE"
+                mod2.ratio = min(0.98, (float(tris_max) * 0.96) / max(1, tris))
+                if _apply_modifier(obj, mod2, "DECIMATE2"):
+                    tris = _raw_triangle_count(obj)
+            print(f"[cc0-animal] second SUBSURF -> {tris} triangles")
+    return tris
+
+
+def _is_fan_face(poly, height):
+    """Tail-fan heuristic for the peacock: broad surfaces facing front/back above the legs."""
+    n = poly.normal
+    c = poly.center
+    return abs(n.y) > 0.72 and c.z > height * 0.30
+
+
+def import_cc0_animal(arm, glb_path, target_height, character_name, material, atlas, zone,
+                      alt_zone=None, alt_rule=None, yaw_deg=0.0, tris_min=8500,
+                      tris_max=15500, subsurf_below=5200):
+    """Import a CC0 species GLB, SUBSURF/budget it, map canon atlas UVs and auto-weight it.
+
+    This is the non-humanoid path (spider, cobra, crow, peacock). The mesh arrives with
+    its own material/UVs; we re-texture it with the character's shared canon PBR atlas
+    (so Gate C sees 4/4 PBR maps) and bind it to the canonical armature with automatic
+    weights. assets/raw/<id>.glb (TRELLIS.2) still takes precedence in build_from_spec().
+    """
+    import bmesh
+
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=glb_path)
+    imported = [o for o in bpy.data.objects if o not in before]
+    meshes = [o for o in imported if o.type == "MESH"]
+    if not meshes:
+        raise RuntimeError("CC0 species GLB contains no mesh objects: " + glb_path)
+
+    for o in meshes:
+        for m in list(o.modifiers):
+            if m.type == "ARMATURE":
+                o.modifiers.remove(m)
+        try:
+            if len(o.vertex_groups):
+                o.vertex_groups.clear()
+        except Exception:
+            pass
+
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    for o in meshes:
+        mw = o.matrix_world.copy()
+        o.parent = None
+        o.matrix_world = mw
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    if len(meshes) > 1:
+        bpy.ops.object.join()
+    raw = bpy.context.view_layer.objects.active
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+
+    # Remove the source rig/empties now that the mesh is detached.
+    for o in imported:
+        if o is raw or o is arm:
+            continue
+        if o.type in {"ARMATURE", "EMPTY"}:
+            try:
+                bpy.data.objects.remove(o, do_unlink=True)
+            except Exception:
+                pass
+
+    if abs(float(yaw_deg)) > 1e-6:
+        raw.rotation_mode = "XYZ"
+        raw.rotation_euler[2] = math.radians(float(yaw_deg))
+        bpy.context.view_layer.objects.active = raw
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+
+    # Normalize height, feet at Z=0, centred in X/Y (same convention as raw drop-ins).
+    coords = [raw.matrix_world @ v.co for v in raw.data.vertices]
+    mn = Vector((min(p.x for p in coords), min(p.y for p in coords), min(p.z for p in coords)))
+    mx = Vector((max(p.x for p in coords), max(p.y for p in coords), max(p.z for p in coords)))
+    scale = float(target_height) / max(1e-5, mx.z - mn.z)
+    raw.scale = (scale, scale, scale)
+    bpy.context.view_layer.objects.active = raw
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    coords = [raw.matrix_world @ v.co for v in raw.data.vertices]
+    mn = Vector((min(p.x for p in coords), min(p.y for p in coords), min(p.z for p in coords)))
+    mx = Vector((max(p.x for p in coords), max(p.y for p in coords), max(p.z for p in coords)))
+    raw.location = (-(mn.x + mx.x) * 0.5, -(mn.y + mx.y) * 0.5, -mn.z)
+    bpy.context.view_layer.objects.active = raw
+    bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
+    raw.name = f"{character_name}_Body"
+    raw.data.name = f"{character_name}_BodyMesh"
+
+    _clean_raw_mesh(raw)
+    tris = _cc0_budget(raw, int(tris_min), int(tris_max), int(subsurf_below))
+
+    # Canon PBR atlas: remap the species UVs into the character's atlas zone(s).
+    if zone not in atlas.zone_info:
+        zone = next(iter(atlas.zone_info))
+    if alt_zone is not None and alt_zone not in atlas.zone_info:
+        alt_zone = None
+    mesh = raw.data
+    uv_layer = mesh.uv_layers.active or (mesh.uv_layers[0] if len(mesh.uv_layers) else None)
+    if uv_layer is None:
+        uv_layer = mesh.uv_layers.new(name="UVMap")
+    height = max(1e-5, max(v.co.z for v in mesh.vertices) - min(v.co.z for v in mesh.vertices))
+    for poly in mesh.polygons:
+        pzone = zone
+        if alt_zone is not None:
+            if alt_rule == "fan":
+                if _is_fan_face(poly, height):
+                    pzone = alt_zone
+            elif alt_rule == "lower":
+                if poly.center.z < height * 0.45:
+                    pzone = alt_zone
+        for li in poly.loop_indices:
+            uv = uv_layer.data[li].uv
+            tu = (float(uv.x) * 2.0) % 1.0
+            tv = (float(uv.y) * 2.0) % 1.0
+            uv_layer.data[li].uv = atlas.map_uv(pzone, tu, tv)
+        poly.use_smooth = True
+        poly.material_index = 0
+
+    # Single canon atlas material for the whole body.
+    mesh.materials.clear()
+    mesh.materials.append(material)
+    try:
+        bpy.context.view_layer.objects.active = raw
+        raw.select_set(True)
+        bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    except Exception:
+        pass
+
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+
+    # Automatic weights with a deterministic nearest-bone fallback.
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    raw.select_set(True)
+    arm.select_set(True)
+    bpy.context.view_layer.objects.active = arm
+    bound = False
+    try:
+        bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+        bound = bool(raw.vertex_groups)
+    except Exception as exc:
+        print("[cc0-animal] automatic weights failed, nearest-bone fallback:", exc)
+    if not bound:
+        raw.parent = arm
+        groups = {}
+        for v in raw.data.vertices:
+            bn = nearest_bone_name(arm, v.co)
+            vg = groups.get(bn)
+            if vg is None:
+                vg = raw.vertex_groups.get(bn) or raw.vertex_groups.new(name=bn)
+                groups[bn] = vg
+            vg.add([v.index], 1.0, "REPLACE")
+    else:
+        if raw.parent is not arm:
+            raw.parent = arm
+    if not any(m.type == "ARMATURE" for m in raw.modifiers):
+        mod = raw.modifiers.new("Armature", "ARMATURE")
+        mod.object = arm
+
+    # Every vertex must be influenced by a bone on the canonical armature.
+    bone_names = [b.name for b in arm.data.bones]
+    valid = {g.index: g.name for g in raw.vertex_groups if g.name in bone_names}
+    fallback = {}
+    for v in raw.data.vertices:
+        has = any((g.group in valid and g.weight > 1e-6) for g in v.groups)
+        if not has:
+            bn = nearest_bone_name(arm, v.co)
+            vg = fallback.get(bn)
+            if vg is None:
+                vg = raw.vertex_groups.get(bn) or raw.vertex_groups.new(name=bn)
+                fallback[bn] = vg
+            vg.add([v.index], 1.0, "REPLACE")
+    for g in list(raw.vertex_groups):
+        if g.name not in bone_names:
+            try:
+                raw.vertex_groups.remove(g)
+            except Exception:
+                pass
+    print(f"[cc0-animal] {character_name}: {tris} triangles bound to {len(bone_names)} bones from {glb_path}")
+    return raw
