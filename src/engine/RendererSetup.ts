@@ -36,7 +36,7 @@ interface SkyPreset {
 
 const PRESETS: Record<LightingMode, SkyPreset> = {
   sunset: {
-    elevation: 22, azimuth: 212, rayleigh: 2.4, mieCoefficient: 0.016, mieDirectionalG: 0.84,
+    elevation: 18, azimuth: 212, rayleigh: 2.4, mieCoefficient: 0.016, mieDirectionalG: 0.84,
     cloudCoverage: 0.42, cloudDensity: 0.36, sunDisc: 1,
     sunColor: 0xffb066, sunIntensity: 3.6, hemiSky: 0x93b4ff, hemiGround: 0x5a3320, hemiIntensity: 0.6,
     exposure: 1.05, fogColor: 0xff9a5a, fogNear: 65, fogFar: 270, envIntensity: 0.85,
@@ -456,7 +456,7 @@ export async function createRenderContext(
     const glowColor = weather === 'eclipse' ? 0xff6a48 : mode === 'night' ? 0xbfd4ff : mode === 'day' ? 0xfff0d0 : 0xfff2d6;
     sunGlowMat.color.setHex(glowColor);
     sunGlowMat.opacity = weather === 'monsoon' ? 0.28 : weather === 'eclipse' ? 0.55 : mode === 'night' ? 0.5 : 0.95;
-    const glowScale = weather === 'eclipse' ? 50 : mode === 'night' ? 22 : mode === 'day' ? 44 : 60;
+    const glowScale = weather === 'eclipse' ? 40 : mode === 'night' ? 16 : mode === 'day' ? 38 : 46;
     sunGlow.scale.setScalar(glowScale);
     lastGlowDir.copy(glowDir).normalize();
     applyBloom(preset);
@@ -547,7 +547,9 @@ export async function createRenderContext(
       // finite geometry stays inside the far plane and shows no parallax.
       sky.position.copy(camera.position);
       skyDome.position.copy(camera.position);
-      sunGlow.position.copy(camera.position).addScaledVector(lastGlowDir, 220);
+      // 150m keeps the glow sprite in front of the 180m SkyMesh box while
+      // still letting nearer buildings occlude it.
+      sunGlow.position.copy(camera.position).addScaledVector(lastGlowDir, 150);
       let measured = false;
       if (gpuTimer && !gpuPending) {
         try {

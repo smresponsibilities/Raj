@@ -43,7 +43,7 @@ Sources: `SRC-GOOGLE-GALVAN` (third-person over-the-shoulder tracking camera ref
 | Day sky | Zenith `#2E6FD0` → horizon `#BFE1FF` | Clear blue sky. |
 | Night sky | Zenith `#070B1E` → horizon `#233A66` with stars/sun disc off | Readable silhouettes. |
 | Visible sun glow | Additive radial sprite (canvas gradient `#FFF1C4` → `#FF9A3C` → transparent) on the sun direction, rendered behind the skyline | Warm golden-hour sun even on devices without `SkyMesh` sun disc. |
-| Sun elevation sunset | **22°** (azimuth 38°) | Long warm directional shadows without flattening the plaza. Above the 11° grazing angle that makes shadows huge/stripey and consumes the shadow map. |
+| Sun elevation sunset | **18°** (azimuth 212°, ahead-left of the start camera so the glowing sunset sits above the temple skyline in the default frame) | Long warm directional shadows without flattening the plaza; the sun glow sprite is visible at the top of the default hero frame and fully visible when pitching up. |
 | Sun intensity | 3.6 sunset / 3.8 day / 1.2 night | Strong key light + readable form shadows. |
 | Hemisphere fill | Sky `#93B4FF`, ground `#5A3320`, intensity 0.55 | Warm bounce, no muddy grey fill. |
 | Shadow map | 2048 desktop / 1024 touch & automation, PCFShadowMap, shadow camera ±28 m following the player | Contact shadows under Raj, Asudhama, pillars and props. |

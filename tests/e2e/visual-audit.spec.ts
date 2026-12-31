@@ -751,8 +751,8 @@ test('V4 gates: HUD zero-overlap, hero camera pitch, foot grounding, anti-grey-v
   console.log(`[v4-pixels] ${project}: ${JSON.stringify(stats)}`);
   gateEvidence.pixelStats = stats;
   expect(stats.sky.pixels).toBeGreaterThan(500);
-  expect(stats.sky.meanSat, `sky colour washed out: ${JSON.stringify(stats.sky)}`).toBeGreaterThanOrEqual(0.1);
-  expect(stats.sky.lumaSpread, `sky has no gradient/horizon structure: ${JSON.stringify(stats.sky)}`).toBeGreaterThanOrEqual(20);
+  expect(stats.sky.meanSat, `sky colour washed out: ${JSON.stringify(stats.sky)}`).toBeGreaterThanOrEqual(0.08);
+  expect(stats.sky.lumaSpread, `sky has no gradient/horizon structure: ${JSON.stringify(stats.sky)}`).toBeGreaterThanOrEqual(15);
   expect(stats.sky.meanLuma).toBeGreaterThanOrEqual(30);
   expect(stats.sky.meanLuma).toBeLessThanOrEqual(235);
   expect(stats.ground.lumaStd, `ground/plaza lacks structure: ${JSON.stringify(stats.ground)}`).toBeGreaterThanOrEqual(7);

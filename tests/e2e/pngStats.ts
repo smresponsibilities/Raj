@@ -164,7 +164,10 @@ export function analyzeScreenshot(buffer: Buffer): ScreenshotStats {
   return {
     width: img.width,
     height: img.height,
-    sky: regionStats(img, { x0: 0.15, y0: 0.27, x1: 0.85, y1: 0.37 }),
+    // At the 13.75° gameplay pitch the horizon sits ~26% from the top; this
+    // band samples sky gradient only (clear of the top HUD rail) and the
+    // lower-left band samples sunlit plaza/architecture structure.
+    sky: regionStats(img, { x0: 0.24, y0: 0.14, x1: 0.84, y1: 0.24 }),
     ground: regionStats(img, { x0: 0.06, y0: 0.58, x1: 0.36, y1: 0.7 }),
     full: regionStats(img, { x0: 0, y0: 0, x1: 1, y1: 1 }),
   };
