@@ -298,8 +298,39 @@ jobs:
       - name: Gate C (raw) — structure, clips, skins, NaN check
         shell: bash
         run: |
-          set -euo pipefail
+          set -uo pipefail
           node scripts/validate-assets.mjs --characters build/raw --city build/raw --raw | tee artifacts/gate-c-raw.txt
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" != "0" ]; then
+            node - <<'NODE'
+          const fs = require('fs');
+          for (const id of ['kaka', 'makad_singh', 'naga', 'mayur', 'raj']) {
+            const sp = `build/stats/${id}.json`;
+            const stats = fs.existsSync(sp) ? JSON.parse(fs.readFileSync(sp, 'utf8')) : null;
+            const gp = `build/raw/${id}.glb`;
+            const buf = fs.existsSync(gp) ? fs.readFileSync(gp) : null;
+            let glb = null;
+            if (buf && buf.length > 20) {
+              const len = buf.readUInt32LE(12);
+              const j = JSON.parse(buf.slice(20, 20 + len).toString('utf8'));
+              const attrs = [];
+              let prims = 0;
+              for (const m of j.meshes || []) for (const p of m.primitives) { prims += 1; attrs.push(...Object.keys(p.attributes)); }
+              glb = {
+                meshes: (j.meshes || []).length, prims, attrs: [...new Set(attrs)],
+                mats: (j.materials || []).map((m) => m.name),
+                nodeExtras: [...new Set((j.nodes || []).flatMap((n) => Object.keys(n.extras || {})))],
+                textures: (j.textures || []).length, anims: (j.animations || []).length, skins: (j.skins || []).length,
+              };
+            }
+            console.log('CC0DBG', id, JSON.stringify({
+              stats: stats ? { source: stats.source, triangles: stats.triangles, provenance: stats.provenance } : null,
+              glb,
+            }));
+          }
+          NODE
+          fi
+          exit $rc
 
       - name: Generate LOD1 / LOD2 variants (Blender --generate-lods)
         shell: bash
