@@ -4,6 +4,14 @@ import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { weatherModifiers, type WeatherMode } from '../world/WeatherRules';
+import {
+  CAMERA_FAR,
+  SKY_DOME_MATERIAL,
+  SKY_DOME_RADIUS,
+  SKY_MESH_MATERIAL,
+  SKY_MESH_SCALE,
+  SUN_GLOW_DISTANCE,
+} from './skyGeometry';
 
 export type LightingMode = 'sunset' | 'day' | 'night';
 export type QualityPreset = 'high' | 'medium' | 'mobile';
@@ -178,6 +186,8 @@ function applySkyPreset(sky: SkyMesh, preset: SkyPreset, disableClouds: boolean)
   const theta = THREE.MathUtils.degToRad(preset.azimuth);
   const dir = new THREE.Vector3().setFromSphericalCoords(1, phi, theta);
   sky.sunPosition.value.copy(dir);
+  // r188 deprecated SkyMesh.turbidity; never assign it. Aerosol haze is driven
+  // through mieCoefficient alone (see PRESETS and weather derived presets).
   sky.rayleigh.value = preset.rayleigh;
   sky.mieCoefficient.value = preset.mieCoefficient;
   sky.mieDirectionalG.value = preset.mieDirectionalG;
@@ -272,11 +282,11 @@ export async function createRenderContext(
   // Deep-indigo clear fallback so a missing sky can never present as grey.
   renderer.setClearColor(0x1a1340, 1);
   scene.background = new THREE.Color(0x1a1340);
-  const camera = new THREE.PerspectiveCamera(options.fov ?? 58, width / height, 0.1, 420);
+  const camera = new THREE.PerspectiveCamera(options.fov ?? 58, width / height, 0.1, CAMERA_FAR);
   camera.position.set(0, 3, 7);
 
   // Fallback gradient dome (always visible if SkyMesh is clipped/unsupported),
-  // sized inside the 420m far plane and kept centred on the camera every frame.
+  // sized inside the camera far plane and kept centred on the camera every frame.
   const skyGradientTextures: Record<LightingMode, THREE.CanvasTexture> = {
     sunset: createSkyGradientTexture(SKY_GRADIENTS.sunset),
     day: createSkyGradientTexture(SKY_GRADIENTS.day),
@@ -285,11 +295,11 @@ export async function createRenderContext(
   const skyDomeMat = new THREE.MeshBasicMaterial({
     map: skyGradientTextures.sunset,
     side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
+    fog: SKY_DOME_MATERIAL.fog,
+    depthWrite: SKY_DOME_MATERIAL.depthWrite,
     toneMapped: false,
   });
-  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(185, 32, 16), skyDomeMat);
+  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(SKY_DOME_RADIUS, 32, 16), skyDomeMat);
   skyDome.name = 'sky_gradient_dome';
   skyDome.renderOrder = -20;
   skyDome.frustumCulled = false;
@@ -312,12 +322,15 @@ export async function createRenderContext(
   scene.add(sunGlow);
 
   const sky = new SkyMesh();
-  // r188 SkyMesh is a unit box: scale 360 (half-extent 180m) fits inside the
-  // 420m far plane; the old scale 10000 was clipped by far=260 and vanished.
-  sky.scale.setScalar(360);
+  // r188 SkyMesh is a unit box: scale into the camera far plane. The old scale
+  // 10000 was clipped by a short far plane and vanished.
+  sky.scale.setScalar(SKY_MESH_SCALE);
   sky.frustumCulled = false;
   const skyMat = sky.material as THREE.Material & { fog?: boolean };
-  if (skyMat) skyMat.fog = false;
+  if (skyMat) {
+    skyMat.fog = SKY_MESH_MATERIAL.fog;
+    skyMat.needsUpdate = true;
+  }
   scene.add(sky);
 
   const envSky = new SkyMesh();
@@ -547,9 +560,9 @@ export async function createRenderContext(
       // finite geometry stays inside the far plane and shows no parallax.
       sky.position.copy(camera.position);
       skyDome.position.copy(camera.position);
-      // 150m keeps the glow sprite in front of the 180m SkyMesh box while
-      // still letting nearer buildings occlude it.
-      sunGlow.position.copy(camera.position).addScaledVector(lastGlowDir, 150);
+      // SUN_GLOW_DISTANCE keeps the glow sprite in front of both sky shells
+      // while still letting nearer buildings occlude it.
+      sunGlow.position.copy(camera.position).addScaledVector(lastGlowDir, SUN_GLOW_DISTANCE);
       let measured = false;
       if (gpuTimer && !gpuPending) {
         try {
