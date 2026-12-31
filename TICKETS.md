@@ -41,25 +41,25 @@ Verified CI evidence: final run `52865808251` (job `163658605650`, commit `71142
 - [ ] S1-T3 `IN_PROGRESS` | Build `?mode=viewer` interactive inspector + `window.__RAJ_DEBUG__` + Playwright viewer smoke test (Raj, Kaka, Kaalicharan, Temple Spire screenshots) | Target files: `src/viewer/Viewer.ts`, `tests/e2e/viewer.spec.ts`.
 
 ### Stage 2 — Mystic City World & Fixed-60Hz Rapier Controller
-- [ ] S2-T1 `TODO` | Assemble open-world Mystic City (`src/world/MysticCityBuilder.ts`) with InstancedMesh, jumpable sandstone rooftops, perimeter bounds, static Rapier colliders, breakable `destructible_pillar` spawners with 8 Voronoi Rapier debris chunks, 4s cleanup and `.dispose()`.
-- [ ] S2-T2 `TODO` | Build typed FSM third-person controller (`src/player/PlayerController.ts`) with Rapier `KinematicCharacterController` at fixed `1/60s`, coyote time, jump buffer, air dash, double jump, collision-aware SpringArm camera and AnimationMixer cross-fades.
+- [ ] S2-T1 `IN_PROGRESS` | Assemble open-world Mystic City (`src/world/MysticCityBuilder.ts`) with InstancedMesh, jumpable sandstone rooftops, perimeter bounds, static Rapier colliders, breakable `destructible_pillar` spawners with 8 Voronoi Rapier debris chunks, 4s cleanup and `.dispose()`. | Implemented; awaiting CI verification.
+- [ ] S2-T2 `IN_PROGRESS` | Build typed FSM third-person controller (`src/player/PlayerController.ts`) with Rapier `KinematicCharacterController` at fixed `1/60s`, coyote time, jump buffer, air dash, double jump, collision-aware SpringArm camera and AnimationMixer cross-fades. | Implemented; awaiting CI verification.
 
 ### Stage 3 — Mystical Belt Radial Wheel, Mid-Combo Quick-Swap & VRAM Gate
-- [ ] S3-T1 `TODO` | Build `src/player/BeltSystem.ts` + radial hologram wheel UI with slow-motion time dilation, energy/cooldown logic, Master Control toggle, and mid-combo/mid-air quick-swap preserving velocity.
-- [ ] S3-T2 `TODO` | Rapier-safe capsule resizing on avatar swap, camera distance/FOV tween, Vitest + Playwright 20-swap VRAM stability gate (zero monotonic geometries/textures growth).
+- [ ] S3-T1 `IN_PROGRESS` | Build `src/player/BeltSystem.ts` + radial hologram wheel UI with slow-motion time dilation, energy/cooldown logic, Master Control toggle, and mid-combo/mid-air quick-swap preserving velocity. | Implemented; awaiting CI verification.
+- [ ] S3-T2 `IN_PROGRESS` | Rapier-safe capsule resizing on avatar swap, camera distance/FOV tween, Vitest + Playwright 20-swap VRAM stability gate (zero monotonic geometries/textures growth). | Capsule/camera tween implemented; VRAM gate tests in progress.
 
 ### Stage 4 — Pooled Combat VFX Kit & All 7 Canon Avatar Movesets
-- [ ] S4-T1 `TODO` | Build pooled `src/vfx/VfxManager.ts` (transformation flash + dual shockwave ring, bone-attached ribbon trails, instanced elemental particles, 45ms hitstop, directional camera shake, floating damage numbers).
-- [ ] S4-T2 `TODO` | Implement combat hitboxes/hurtboxes (`src/combat/CombatSystem.ts`) + full 4-move kits and traversal for Raj, Mahi, Bhasma, Kaka.
-- [ ] S4-T3 `TODO` | Implement full 4-move kits and traversal for Makad Singh, Naga, Mayur, Avasta.
+- [ ] S4-T1 `IN_PROGRESS` | Build pooled `src/vfx/VfxManager.ts` (transformation flash + dual shockwave ring, bone-attached ribbon trails, instanced elemental particles, 45ms hitstop, directional camera shake, floating damage numbers). | Implemented; awaiting CI verification.
+- [ ] S4-T2 `IN_PROGRESS` | Implement combat hitboxes/hurtboxes (`src/combat/CombatSystem.ts`) + full 4-move kits and traversal for Raj, Mahi, Bhasma, Kaka. | Implemented; awaiting CI verification.
+- [ ] S4-T3 `IN_PROGRESS` | Implement full 4-move kits and traversal for Makad Singh, Naga, Mayur, Avasta. | Implemented; awaiting CI verification.
 
 ### Stage 5 — Enemy Squads, 4 Canon Bosses & Boss Intro Clips
-- [ ] S5-T1 `TODO` | Build pooled `demon_scout` AI (SkeletonUtils.clone) with patrol, chase, telegraphed strike rings, stagger, knockback, death dissolve.
-- [ ] S5-T2 `TODO` | Build multi-phase boss AI + telegraphed AoE attacks + boss HUD bar for Asudhama, Kaalicharan, Vizukama, Zohak.
-- [ ] S5-T3 `TODO` | Build `src/cinematics/BossIntroDirector.ts` (skippable 2.5s spline camera intro, letterbox, title card, VFX flare + Web Audio roar, blend back to gameplay camera).
+- [ ] S5-T1 `IN_PROGRESS` | Build pooled `demon_scout` AI (SkeletonUtils.clone) with patrol, chase, telegraphed strike rings, stagger, knockback, death dissolve. | Implemented; awaiting CI verification.
+- [ ] S5-T2 `IN_PROGRESS` | Build multi-phase boss AI + telegraphed AoE attacks + boss HUD bar for Asudhama, Kaalicharan, Vizukama, Zohak. | Implemented; awaiting CI verification.
+- [ ] S5-T3 `IN_PROGRESS` | Build `src/cinematics/BossIntroDirector.ts` (skippable 2.5s spline camera intro, letterbox, title card, VFX flare + Web Audio roar, blend back to gameplay camera). | Implemented; awaiting CI verification.
 
 ### Stage 6 — Modes, Mobile Touch HUD, Web Audio, LODs & Final Release
-- [ ] S6-T1 `TODO` | Implement Adventure (4 boss missions unlocking Master Control), Sandbox (Master Control + M Spawn & World menu), Training (respawning dummy, combo counter, live DPS, rapid ultimate), responsive mobile touch controls, minimap radar, procedural Web Audio.
+- [ ] S6-T1 `IN_PROGRESS` | Implement Adventure (4 boss missions unlocking Master Control), Sandbox (Master Control + M Spawn & World menu), Training (respawning dummy, combo counter, live DPS, rapid ultimate), responsive mobile touch controls, minimap radar, procedural Web Audio. | Implemented; awaiting CI verification.
 - [ ] S6-T2 `TODO` | Add automated `--generate-lods` pass in `tools/blender/` + `assets-blender.yml` for `city_blocks`, `city_props`, `temple_spire`, `demon_scout`, wired to `THREE.LOD` in `MysticCityBuilder.ts`.
 - [ ] S6-T3 `TODO` | Run non-blocking `gh run list --limit 5` equivalent (`github_checks`), resolve any `FIX-CI-*` failures, execute full Playwright E2E regression (desktop + 390x844 mobile, all 3 modes, all 8 heroes, boss intro + fight, 20-swap VRAM check), verify live GitHub Pages deploy (`deploy-pages.yml`).
 

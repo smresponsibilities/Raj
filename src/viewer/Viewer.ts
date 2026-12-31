@@ -627,7 +627,7 @@ export class Viewer {
     };
   }
 
-  private getAssetState(): ViewerDebugApi['getAssetState'] {
+  private getAssetState(): ReturnType<ViewerDebugApi['getAssetState']> {
     const e = this.currentEntry;
     return {
       id: e?.id ?? '',
