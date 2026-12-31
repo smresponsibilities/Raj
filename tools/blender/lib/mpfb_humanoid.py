@@ -574,6 +574,38 @@ def build_mpfb_character(arm, spec, L, builder):
         body.select_set(True)
         bpy.ops.object.join()
     builder.objects = []
+
+    # Budget the combined MPFB2 body + canon accessories to the Gate C target
+    # (the body alone was budgeted in build_mpfb_body; accessories add geometry).
+    from character_builder import tri_count_object, _apply_single_modifier
+    arm_mods = [m for m in list(body.modifiers) if m.type == "ARMATURE"]
+    for m in arm_mods:
+        body.modifiers.remove(m)
+    target_min = int(spec.get("tris_min", 8000))
+    target_max = int(spec.get("tris_max", 15500))
+    combined = tri_count_object(body)
+    if combined > target_max:
+        mod = body.modifiers.new("MpfbJoinBudgetDecimate", "DECIMATE")
+        mod.decimate_type = "COLLAPSE"
+        mod.ratio = min(0.98, (target_max * 0.94) / max(1, combined))
+        _apply_single_modifier(body, mod)
+    elif combined < target_min:
+        mod = body.modifiers.new("MpfbJoinBudgetSubsurf", "SUBSURF")
+        mod.levels = 1
+        mod.render_levels = 1
+        _apply_single_modifier(body, mod)
+        now = tri_count_object(body)
+        if now > target_max:
+            mod2 = body.modifiers.new("MpfbJoinBudgetDecimate2", "DECIMATE")
+            mod2.decimate_type = "COLLAPSE"
+            mod2.ratio = min(0.98, (target_max * 0.94) / max(1, now))
+            _apply_single_modifier(body, mod2)
+    print(f"[{idn}] combined body+accessories triangles: {tri_count_object(body)} (was {combined})")
+    arm_mod = body.modifiers.new("Armature", "ARMATURE")
+    arm_mod.object = arm
+    arm_mod.use_vertex_groups = True
+    body.parent = arm
+    body.matrix_parent_inverse = arm.matrix_world.inverted()
     return body
 
 
