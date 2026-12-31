@@ -238,7 +238,11 @@ def ensure_system_assets(mod=None, required=None):
 # ---------------------------------------------------------------------------
 
 def _strip_mpfb_rig(basemesh):
-    """Remove MPFB's own armature + weights so our canonical rig is the only one."""
+    """Remove MPFB's own armature + weights so our canonical rig is the only one.
+
+    The Hide-helpers MASK modifier is kept: it is applied in build_mpfb_body after
+    the macro shape keys have been baked and before vertex groups are cleared.
+    """
     parent = basemesh.parent
     if parent is not None and parent.type == "ARMATURE":
         try:
@@ -247,13 +251,6 @@ def _strip_mpfb_rig(basemesh):
             pass
     for m in list(basemesh.modifiers):
         if m.type == "ARMATURE":
-            basemesh.modifiers.remove(m)
-    try:
-        basemesh.vertex_groups.clear()
-    except Exception:
-        pass
-    for m in list(basemesh.modifiers):
-        if m.type == "MASK":
             basemesh.modifiers.remove(m)
     basemesh.parent = None
 
@@ -317,16 +314,27 @@ def build_mpfb_body(arm, spec, L):
     macro.setdefault("race", {"asian": 0.8, "caucasian": 0.15, "african": 0.05})
 
     basemesh = HumanService.create_human(
-        mask_helpers=False, detailed_helpers=False, extra_vertex_groups=False,
+        mask_helpers=True, detailed_helpers=False, extra_vertex_groups=False,
         feet_on_ground=True, scale=0.1, macro_detail_dict=macro)
     if basemesh is None:
         raise RuntimeError(f"{idn}: MPFB2 create_human returned None")
+
+    # MPFB stores macro phenotypes as shape keys. Bake them into the mesh before
+    # scaling/budgeting/joining so the anatomical body shape is real geometry and
+    # modifiers (Hide helpers MASK, SUBSURF/DECIMATE) can be applied.
+    if basemesh.data.shape_keys:
+        try:
+            TargetService.bake_targets(basemesh)
+        except Exception as exc:
+            print(f"[{idn}] mpfb bake_targets failed:", exc)
 
     # Canon body shape targets (safe, bulk-loaded; unknown names warn, not crash).
     targets = list(spec.get("mpfb_targets", []))
     if targets:
         try:
             TargetService.bulk_load_targets(basemesh, targets)
+            if basemesh.data.shape_keys:
+                TargetService.bake_targets(basemesh)
         except Exception as exc:
             print(f"[{idn}] mpfb target load skipped:", exc)
 
@@ -343,6 +351,10 @@ def build_mpfb_body(arm, spec, L):
     except RuntimeError:
         pass  # already linked by create_human
     _apply_modifiers(basemesh)
+    try:
+        basemesh.vertex_groups.clear()
+    except Exception:
+        pass
     _normalize(basemesh, float(spec["height"]))
     _budget(basemesh, int(spec.get("tris_min", 8000)), int(spec.get("raw_tris_max", 15500)))
 
