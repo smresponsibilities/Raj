@@ -588,6 +588,7 @@ export class Hud {
                 <button class="btn btn-small" type="button" data-resolution="native">Native</button>
               </span>
             </div>
+            <div class="settings-row is-static"><span>Credits</span><b>3D environments &amp; HDRI lighting powered by Poly Haven (CC0)</b></div>
           </div>
           <div class="menu-actions">
             <button class="btn btn-primary" type="button" data-settings-close="1">Done</button>
