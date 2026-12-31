@@ -63,6 +63,7 @@ def kit_prop_installed(prop_id, temp_name=None):
         print(f"[city-kit] import failed for {glb_path}: {exc}")
         return None
     imported = [o for o in bpy.data.objects if o not in before]
+    imported_names = [o.name for o in imported]
     meshes = [o for o in imported if o.type == "MESH"]
     if not meshes:
         print(f"[city-kit] {glb_path} has no mesh objects")
@@ -70,7 +71,8 @@ def kit_prop_installed(prop_id, temp_name=None):
         return None
 
     for o in bpy.context.view_layer.objects:
-        o.select_set(False)
+        if o is not None:
+            o.select_set(False)
     for o in meshes:
         mw = o.matrix_world.copy()
         o.parent = None
@@ -88,7 +90,7 @@ def kit_prop_installed(prop_id, temp_name=None):
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
 
     # Normalise: feet at z=0, centred, canonical width.
-    coords = [o.matrix_world @ v.co for v in obj.data.vertices]
+    coords = [obj.matrix_world @ v.co for v in obj.data.vertices]
     if not coords:
         _purge(imported + [obj])
         return None
@@ -124,15 +126,20 @@ def kit_prop_installed(prop_id, temp_name=None):
     print(f"[city-kit] using CC0 kit mesh for {prop_id} <- {filename} "
           f"({KIT_CREDITS.get(filename, 'unknown credit')})")
 
-    # Remove leftover import empties/armatures; keep only the kit mesh.
-    for o in imported:
-        if o is obj:
+    # Remove leftover import empties/armatures; keep only the kit mesh. Joined-away
+    # mesh objects are already invalidated, so iterate live objects by recorded name.
+    for o in list(bpy.data.objects):
+        if o is obj or o.name not in imported_names:
             continue
         if o.type in {"ARMATURE", "EMPTY"}:
             try:
                 bpy.data.objects.remove(o, do_unlink=True)
             except Exception:
                 pass
+    try:
+        bpy.context.view_layer.update()
+    except Exception:
+        pass
     return obj
 
 
@@ -142,3 +149,7 @@ def _purge(objects):
             bpy.data.objects.remove(o, do_unlink=True)
         except Exception:
             pass
+    try:
+        bpy.context.view_layer.update()
+    except Exception:
+        pass
