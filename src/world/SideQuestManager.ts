@@ -169,6 +169,7 @@ export class SideQuestManager implements Damageable {
     this.rings = new THREE.InstancedMesh(geo, this.ringMat, MAX_RINGS);
     this.rings.name = 'speed_rings';
     this.rings.frustumCulled = false;
+    this.rings.visible = false;
     for (let i = 0; i < MAX_RINGS; i++) this.rings.setMatrixAt(i, _zero);
     this.rings.instanceMatrix.needsUpdate = true;
     this.group.add(this.rings);
@@ -179,12 +180,14 @@ export class SideQuestManager implements Damageable {
     const bodyMat = this.track(new THREE.MeshStandardMaterial({ color: 0xf0c27a, roughness: 0.85, metalness: 0.02, emissive: 0x3b2408, emissiveIntensity: 0.4 }));
     this.villagerBodies = new THREE.InstancedMesh(bodyGeo, bodyMat, MAX_VILLAGERS);
     this.villagerBodies.name = 'villagers_body';
-    this.villagerBodies.castShadow = true;
+    this.villagerBodies.castShadow = false;
+    this.villagerBodies.visible = false;
     const headGeo = this.track(new THREE.SphereGeometry(0.23, 10, 8));
     const headMat = this.track(new THREE.MeshStandardMaterial({ color: 0xd79a5e, roughness: 0.8, metalness: 0.04 }));
     this.villagerHeads = new THREE.InstancedMesh(headGeo, headMat, MAX_VILLAGERS);
     this.villagerHeads.name = 'villagers_head';
-    this.villagerHeads.castShadow = true;
+    this.villagerHeads.castShadow = false;
+    this.villagerHeads.visible = false;
     for (let i = 0; i < MAX_VILLAGERS; i++) {
       this.villagerFreedFlags.push(false);
       this.villagerBodies.setMatrixAt(i, _zero);
@@ -201,7 +204,7 @@ export class SideQuestManager implements Damageable {
     const guardMat = this.track(new THREE.MeshStandardMaterial({ color: 0x5b6f9a, roughness: 0.7, metalness: 0.25, emissive: 0x101c2c, emissiveIntensity: 0.5 }));
     this.guards = new THREE.InstancedMesh(guardBodyGeo, guardMat, GUARD_COUNT);
     this.guards.name = 'city_guards';
-    this.guards.castShadow = true;
+    this.guards.castShadow = false;
     const headGeo = this.track(new THREE.SphereGeometry(0.2, 8, 6));
     const headMat = this.track(new THREE.MeshStandardMaterial({ color: 0xe0b37c, roughness: 0.8 }));
     this.guardHeads = new THREE.InstancedMesh(headGeo, headMat, GUARD_COUNT);
@@ -325,9 +328,14 @@ export class SideQuestManager implements Damageable {
     }
     this.villagerBodies.instanceMatrix.needsUpdate = true;
     this.villagerHeads.instanceMatrix.needsUpdate = true;
+    this.villagerBodies.visible = false;
+    this.villagerHeads.visible = false;
   }
 
   private syncVillagers(): void {
+    const show = this.activeQuest === 'rescue';
+    this.villagerBodies.visible = show;
+    this.villagerHeads.visible = show;
     for (let i = 0; i < MAX_VILLAGERS; i++) {
       if (this.activeQuest !== 'rescue') {
         this.villagerBodies.setMatrixAt(i, _zero);

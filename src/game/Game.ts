@@ -2067,8 +2067,6 @@ export class Game {
     this.updateLockOn(dtReal);
     if (this.arenaMode) {
       this.arena.updateAnimations(dtReal * simScale);
-      const arenaState = this.arena.getState();
-      if (arenaState) this.hud.updateArena(arenaState);
     }
     this.weather.update(dtReal, this.ctx.camera.position);
     this.updateAudioLoops(dtReal);

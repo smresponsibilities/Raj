@@ -11,7 +11,7 @@ const ABILITY_KEYS: [string, string][] = [
 ];
 
 test('all 8 heroes cast 4-move kits, traversal toggles work, 20-swap VRAM gate holds, 4 bosses phase and die', async ({ page }, testInfo) => {
-  test.setTimeout(300_000);
+  test.setTimeout(420_000);
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
 

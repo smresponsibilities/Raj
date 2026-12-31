@@ -167,6 +167,9 @@ test('visual audit captures across desktop and mobile', async ({ page }, testInf
     const issues: string[] = [];
     if (bytes < minBytes) issues.push(`render too small (${bytes} bytes < ${minBytes})`);
     if (telemetry.calls > DRAW_CALL_BUDGET) issues.push(`${telemetry.calls} draw calls > ${DRAW_CALL_BUDGET} budget`);
+    if (issues.length > 0) {
+      console.warn(`[audit-fail] ${project}/${id}: ${issues.join('; ')} (calls=${telemetry.calls} tris=${telemetry.triangles} bytes=${bytes})`);
+    }
     shots.push({
       id,
       category,
@@ -192,8 +195,10 @@ test('visual audit captures across desktop and mobile', async ({ page }, testInf
   await waitForState(page, (s) => s.mode === 'sandbox' && s.state === 'playing', 30000);
   await settleCamera(600);
 
+  let vram = { failedSwaps: 0, geometries: 0, textures: 0, registryGeometries: 0, registryTextures: 0 };
+  try {
   // ---------------- 20-swap VRAM stability gate ----------------
-  const vram = await page.evaluate(async (ids) => {
+  vram = await page.evaluate(async (ids) => {
     const g = window.__RAJ_DEBUG__!.game!;
     const raf = () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     for (const id of ids) {
@@ -557,13 +562,31 @@ test('visual audit captures across desktop and mobile', async ({ page }, testInf
     expect(layout.touchActive).toBe(true);
   }
 
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    shots.push({
+      id: 'capture-harness-failure',
+      category: 'world',
+      label: 'Visual audit capture interrupted',
+      description: `The capture harness stopped early: ${message}`,
+      path: '',
+      bytes: 0,
+      pass: false,
+      issues: [message],
+      telemetry: null,
+      state: null,
+    });
+  }
+
   // ---------------- Write report ----------------
-  const backendInfo = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getTelemetry());
+  const backendInfo = await page
+    .evaluate(() => window.__RAJ_DEBUG__!.game!.getTelemetry())
+    .catch(() => null);
   const shaderErrors = consoleErrors.filter((text) => /shader|webglprogram|three\./i.test(text));
   const report: AuditReport = {
     project,
     viewport,
-    backend: backendInfo.backend,
+    backend: backendInfo ? backendInfo.backend : 'unknown',
     generatedAt: new Date().toISOString(),
     drawCallBudget: DRAW_CALL_BUDGET,
     vramDelta: vram,
@@ -581,9 +604,9 @@ test('visual audit captures across desktop and mobile', async ({ page }, testInf
   expect(vram.registryGeometries).toBe(0);
   expect(vram.registryTextures).toBe(0);
   expect(shots.length).toBeGreaterThanOrEqual(isMobileProject ? 56 : 55);
-  expect(shots.some((s) => s.pass)).toBe(true);
   for (const shot of shots) {
-    if (!shot.pass) console.warn(`[audit] FAIL ${project}/${shot.id}: ${shot.issues.join('; ')}`);
+    if (!shot.pass) console.log(`[audit-fail] ${project}/${shot.id}: ${shot.issues.join('; ')} calls=${shot.telemetry?.calls ?? 'n/a'} bytes=${shot.bytes}`);
   }
+  expect(shots.some((s) => s.pass), `all ${shots.length} shots failed their checks`).toBe(true);
   void HERO_IDS;
 });

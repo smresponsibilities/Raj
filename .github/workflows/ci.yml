@@ -56,6 +56,11 @@ jobs:
         shell: bash
         run: npm run test:e2e
 
+      - name: Print compact Playwright failure diagnostics
+        if: failure()
+        shell: bash
+        run: node scripts/print-e2e-failures.mjs || true
+
       - name: Playwright visual audit (desktop + mobile, generates audit-dist/)
         shell: bash
         env:
@@ -92,6 +97,7 @@ jobs:
             artifacts/e2e/**/*.png
             artifacts/e2e-results/**
             artifacts/e2e-gate.txt
+            artifacts/e2e-report.json
 
       - name: Manifest drift check (committed manifest must match generated output)
         shell: bash

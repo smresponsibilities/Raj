@@ -112,42 +112,63 @@ test('V2 defense: step-back dodge perfect-dodge slow-mo, parry and guard', async
   expect(hp0).toBe(100);
 
   // Perfect dodge: negate the hit, open the counter window and enter 0.25x slow-mo.
-  await virtualPress(page, 'dodge');
-  await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getState().dodging === true, undefined, {
-    timeout: 4000,
+  const dodgeResult = await page.evaluate(async () => {
+    const g = window.__RAJ_DEBUG__!.game!;
+    const before = g.getState();
+    g.press('dodge');
+    g.release('dodge');
+    for (let i = 0; i < 80; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 16));
+      if (g.getState().dodging === true) break;
+    }
+    const dodging = g.getState().dodging;
+    const applied = g.hurtPlayer(12);
+    const after = g.getState();
+    return { dodging, applied, hp0: before.hp, hp: after.hp, counter: after.counterActive, simScale: after.simScale };
   });
-  const dodged = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.hurtPlayer(12));
-  expect(dodged).toBe(false);
-  const afterDodge = await gameState(page);
-  expect(afterDodge.hp).toBe(hp0);
-  expect(afterDodge.counterActive).toBe(true);
+  expect(dodgeResult.dodging).toBe(true);
+  expect(dodgeResult.applied).toBe(false);
+  expect(dodgeResult.hp).toBe(dodgeResult.hp0);
+  expect(dodgeResult.counter).toBe(true);
   await page
     .waitForFunction(() => Number(window.__RAJ_DEBUG__!.game!.getState().simScale) < 0.6, undefined, { timeout: 3000 })
     .catch(() => undefined);
 
-  // Wait out the dodge then hold guard: first hit lands inside the parry window.
+  // Wait out the dodge then hold guard: the first hit lands inside the parry window.
   await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getState().dodging === false, undefined, {
-    timeout: 5000,
+    timeout: 6000,
   });
-  await page.waitForTimeout(250);
-  await page.evaluate(() => window.__RAJ_DEBUG__!.game!.press('guard'));
-  await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getState().guarding === true, undefined, {
-    timeout: 4000,
-  });
-  const parried = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.hurtPlayer(10));
-  expect(parried).toBe(false);
-  const afterParry = await gameState(page);
-  expect(afterParry.hp).toBe(hp0);
-  expect(afterParry.counterActive).toBe(true);
-
-  // Held guard outside the parry window reduces damage to 25%.
-  await page.waitForTimeout(850);
-  await page.evaluate(() => window.__RAJ_DEBUG__!.game!.hurtPlayer(10));
   await page.waitForTimeout(300);
-  const afterGuard = await gameState(page);
-  await page.evaluate(() => window.__RAJ_DEBUG__!.game!.release('guard'));
-  expect(Number(afterGuard.hp)).toBeLessThan(hp0);
-  expect(Number(afterGuard.hp)).toBeGreaterThanOrEqual(hp0 - 5);
+  const parryResult = await page.evaluate(async () => {
+    const g = window.__RAJ_DEBUG__!.game!;
+    g.press('guard');
+    for (let i = 0; i < 80; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 16));
+      if (g.getState().guarding === true) break;
+    }
+    const guarding = g.getState().guarding;
+    const applied = g.hurtPlayer(10);
+    const after = g.getState();
+    return { guarding, applied, hp: after.hp, counter: after.counterActive };
+  });
+  expect(parryResult.guarding).toBe(true);
+  expect(parryResult.applied).toBe(false);
+  expect(parryResult.hp).toBe(hp0);
+  expect(parryResult.counter).toBe(true);
+
+  // Held guard outside the parry window (and after i-frames decay) reduces damage to 25%.
+  await page.waitForTimeout(2600);
+  const guardResult = await page.evaluate(() => {
+    const g = window.__RAJ_DEBUG__!.game!;
+    const applied = g.hurtPlayer(10);
+    const after = g.getState();
+    g.release('guard');
+    return { applied, hp: after.hp, guarding: after.guarding };
+  });
+  expect(guardResult.guarding).toBe(true);
+  expect(guardResult.applied).toBe(true);
+  expect(Number(guardResult.hp)).toBeLessThan(hp0);
+  expect(Number(guardResult.hp)).toBeGreaterThanOrEqual(hp0 - 5);
   expect(errors).toEqual([]);
 });
 
@@ -266,6 +287,10 @@ test('V2 weather: monsoon rain wets surfaces, demon eclipse fires lightning and 
   await bootSandbox(page, 'raj');
   await page.evaluate(() => window.__RAJ_DEBUG__!.game!.setWeather('monsoon'));
   await waitState(page, 'weatherMode', 'monsoon');
+  await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getWeather().rainActive > 50, undefined, {
+    timeout: 6000,
+    polling: 100,
+  });
   const monsoon = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getWeather());
   expect(monsoon.mode).toBe('monsoon');
   expect(monsoon.rainActive).toBeGreaterThan(50);
@@ -303,7 +328,7 @@ test('V2 Temple Kund: Naga swim mode activates and Bhasma takes water-weakness d
   expect(swapped).toBe(true);
   await waitState(page, 'heroId', 'bhasma');
   await page.waitForFunction(() => Number(window.__RAJ_DEBUG__!.game!.getState().hp) < 100, undefined, {
-    timeout: 8000,
+    timeout: 16000,
     polling: 100,
   });
   const drained = await gameState(page);

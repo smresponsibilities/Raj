@@ -380,6 +380,14 @@ const html = `<!doctype html>
     return shot.category === state.filter;
   }
 
+  function imgSrc(shot) {
+    if (shot.path) return esc(shot.path);
+    const label = encodeURIComponent('NO CAPTURE');
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" fill="#150d24"/><text x="50%" y="50%" fill="#ff5a6e" font-family="sans-serif" font-size="28" font-weight="700" text-anchor="middle">' + decodeURIComponent(label) + '</text></svg>',
+    );
+  }
+
   function render() {
     state.list = DATA.shots.filter(matches);
     if (state.list.length === 0) {
@@ -395,7 +403,7 @@ const html = `<!doctype html>
       const failClass = shot.pass ? '' : ' is-fail';
       html += '<article class="card' + failClass + '" data-index="' + idx + '" tabindex="0" role="button" aria-label="Open ' + esc(shot.label) + '">' +
         '<div class="thumb">' +
-          '<img loading="lazy" decoding="async" src="' + esc(shot.path) + '" alt="' + esc(shot.label) + '" />' +
+          '<img loading="lazy" decoding="async" src="' + imgSrc(shot) + '" alt="' + esc(shot.label) + '" />' +
           '<span class="badge-status' + (shot.pass ? '' : ' fail') + '">' + (shot.pass ? 'PASS' : 'FAIL') + '</span>' +
           '<span class="badge-vp">' + esc(shot.viewport ? (shot.viewport.width + '×' + shot.viewport.height) : projectLabel(shot.project)) + '</span>' +
         '</div>' +
@@ -427,7 +435,7 @@ const html = `<!doctype html>
     if (index < 0 || index >= state.list.length) return;
     state.index = index;
     const shot = state.list[index];
-    lbImg.src = shot.path;
+    lbImg.src = imgSrc(shot);
     lbImg.alt = shot.label;
     lbTitle.textContent = shot.label;
     lbDesc.textContent = (shot.description || '') + (shot.issues && shot.issues.length ? ' · Issues: ' + shot.issues.join('; ') : '');

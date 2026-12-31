@@ -113,6 +113,10 @@ test('V2 mobile world menu: weather buttons and VS Battle start/exit through rea
   await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getState().weatherMode === 'monsoon', undefined, {
     timeout: 5000,
   });
+  await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getWeather().rainActive > 50, undefined, {
+    timeout: 6000,
+    polling: 100,
+  });
   expect((await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getWeather())).rainActive).toBeGreaterThan(50);
   await page.locator('[data-vs-select="a"]').selectOption('hero:kaka');
   await page.locator('[data-vs-select="b"]').selectOption('squad:demon_scout');

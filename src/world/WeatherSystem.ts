@@ -76,8 +76,13 @@ export class WeatherSystem {
       this.rainPos[i * 3 + 1] = Math.random() * RAIN_HEIGHT;
       this.rainPos[i * 3 + 2] = (Math.random() - 0.5) * RAIN_AREA;
       this.rainSpeed[i] = 26 + Math.random() * 14;
+      _dummy.position.set(0, -100, 0);
+      _dummy.scale.setScalar(0.0001);
+      _dummy.updateMatrix();
       this.rain.setMatrixAt(i, _dummy.matrix);
     }
+    this.rain.instanceMatrix.needsUpdate = true;
+    this.rain.count = 0;
     this.group.add(this.rain);
 
     this.lightning = new THREE.DirectionalLight(0xd9e6ff, 0);
@@ -164,6 +169,7 @@ export class WeatherSystem {
   private updateRain(dtReal: number, focus: THREE.Vector3): void {
     const count = Math.min(MAX_RAIN, weatherModifiers('monsoon').rainCount);
     this.rain.visible = true;
+    this.rain.count = count;
     this.rainVisible = count;
     for (let i = 0; i < count; i++) {
       const o = i * 3;

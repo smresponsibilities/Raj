@@ -71,6 +71,7 @@ interface ProjectileSlot {
   active: boolean;
   owner: 'player' | 'enemy';
   heroId: HeroId;
+  slot: MoveSlot;
   kind: ProjectileKind;
   element: ElementId;
   pos: THREE.Vector3;
@@ -200,6 +201,7 @@ export class CombatSystem {
         active: false,
         owner: 'player',
         heroId: 'raj',
+        slot: 'attack1',
         kind: 'fireball',
         element: 'mystic',
         pos: new THREE.Vector3(),
@@ -611,6 +613,7 @@ export class CombatSystem {
       p.active = true;
       p.owner = 'player';
       p.heroId = this.player.heroId;
+      p.slot = move.slot;
       p.kind = move.projectileKind;
       p.element = move.element;
       p.pos.copy(origin).addScaledVector(dir, 0.7);
@@ -653,6 +656,7 @@ export class CombatSystem {
       p.active = true;
       p.owner = 'enemy';
       p.heroId = 'raj';
+      p.slot = 'attack1';
       p.kind = kind;
       p.element = element;
       p.pos.copy(from);
@@ -1073,7 +1077,7 @@ export class CombatSystem {
 
   private syntheticMove(p: ProjectileSlot): MoveSpec {
     return {
-      slot: 'attack1',
+      slot: p.slot,
       name: p.kind,
       clip: 'Attack1',
       kind: 'projectile',

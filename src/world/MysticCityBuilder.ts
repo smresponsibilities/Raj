@@ -320,11 +320,12 @@ function makeInstanced(
   placements: Placement[],
   parent: THREE.Object3D,
   name: string,
+  castShadow = true,
 ): THREE.InstancedMesh | null {
   if (!placements.length) return null;
   const mesh = new THREE.InstancedMesh(node.normalized, node.material, placements.length);
   mesh.name = name;
-  mesh.castShadow = true;
+  mesh.castShadow = castShadow;
   mesh.receiveShadow = true;
   for (let i = 0; i < placements.length; i++) {
     const p = placements[i];
@@ -396,6 +397,8 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   const wetMaterials: THREE.MeshStandardMaterial[] = [];
   const generated: { dispose(): void }[] = [];
   const rng = new Rng(20260117);
+  let rippleMesh: THREE.InstancedMesh | null = null;
+  const ripplePositions: { x: number; z: number; base: number }[] = [];
 
   const [spireCity, blocksCity, propsCity, pillarCity, spireLod1, spireLod2, blockLod1, blockLod2, propLod1, propLod2] = await Promise.all([
     assets.loadCity('temple_spire'),
@@ -466,80 +469,92 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   plaza.name = 'golden_temple_plaza';
   group.add(plaza);
 
-  const ringGeo = assets.trackGenerated(new THREE.RingGeometry(ARENA_RADIUS - 0.45, ARENA_RADIUS + 0.15, 72));
-  const outerRing = new THREE.Mesh(ringGeo, goldMat);
-  outerRing.rotation.x = -Math.PI / 2;
-  outerRing.position.y = 0.045;
-  group.add(outerRing);
-
-  const innerRingGeo = assets.trackGenerated(new THREE.RingGeometry(7.8, 8.15, 64));
-  const innerRing = new THREE.Mesh(innerRingGeo, goldMat);
-  innerRing.rotation.x = -Math.PI / 2;
-  innerRing.position.y = 0.05;
-  group.add(innerRing);
+  const ringGeo = assets.trackGenerated(new THREE.RingGeometry(0.96, 1.0, 64));
+  const goldRings = new THREE.InstancedMesh(ringGeo, goldMat, 4);
+  goldRings.name = 'plaza_gold_rings';
+  _dummy.position.set(0, 0.045, 0);
+  _dummy.rotation.set(-Math.PI / 2, 0, 0);
+  _dummy.scale.set(ARENA_RADIUS + 0.15, ARENA_RADIUS + 0.15, 1);
+  _dummy.updateMatrix();
+  goldRings.setMatrixAt(0, _dummy.matrix);
+  _dummy.position.set(0, 0.05, 0);
+  _dummy.scale.set(8.15, 8.15, 1);
+  _dummy.updateMatrix();
+  goldRings.setMatrixAt(1, _dummy.matrix);
 
   const spokeGeo = assets.trackGenerated(new THREE.PlaneGeometry(0.16, ARENA_RADIUS - 8.4));
+  const spokes = new THREE.InstancedMesh(spokeGeo, goldMat, 8);
+  spokes.name = 'plaza_spokes';
   for (let i = 0; i < 8; i++) {
-    const spoke = new THREE.Mesh(spokeGeo, goldMat);
     const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
     const rMid = (8.2 + ARENA_RADIUS - 0.4) / 2;
-    spoke.position.set(Math.cos(a) * rMid, 0.043, Math.sin(a) * rMid);
-    spoke.rotation.set(-Math.PI / 2, 0, -a + Math.PI / 2);
-    group.add(spoke);
+    _dummy.position.set(Math.cos(a) * rMid, 0.043, Math.sin(a) * rMid);
+    _dummy.rotation.set(-Math.PI / 2, 0, -a + Math.PI / 2);
+    _dummy.scale.setScalar(1);
+    _dummy.updateMatrix();
+    spokes.setMatrixAt(i, _dummy.matrix);
   }
+  spokes.instanceMatrix.needsUpdate = true;
+  group.add(spokes);
 
-  // Temple courtyard steps (collidable, autostep-friendly 0.25m risers).
+  // Temple courtyard steps (collidable, autostep-friendly 0.25m risers) as one instanced draw.
   const stepRadii = [8.6, 7.5, 6.4, 5.4];
+  const stepGeo = assets.trackGenerated(new THREE.CylinderGeometry(1, 1, 0.25, 48));
+  const steps = new THREE.InstancedMesh(stepGeo, floorMat, stepRadii.length);
+  steps.name = 'temple_steps';
+  steps.receiveShadow = true;
   for (let i = 0; i < stepRadii.length; i++) {
     const r = stepRadii[i];
-    const h = 0.25;
-    const y = 0.125 + i * h;
-    const geo = assets.trackGenerated(new THREE.CylinderGeometry(r, r + 0.18, h, 48));
-    const step = new THREE.Mesh(geo, i % 2 === 0 ? plazaMat : floorMat);
-    step.position.set(0, y, -19);
-    step.receiveShadow = true;
-    step.castShadow = true;
-    group.add(step);
-    physics.addStaticCylinder(0, y, -19, r, h / 2);
+    const y = 0.125 + i * 0.25;
+    _dummy.position.set(0, y, -19);
+    _dummy.rotation.set(0, 0, 0);
+    _dummy.scale.set(r + 0.09, 1, r + 0.09);
+    _dummy.updateMatrix();
+    steps.setMatrixAt(i, _dummy.matrix);
+    physics.addStaticCylinder(0, y, -19, r, 0.125);
   }
+  steps.instanceMatrix.needsUpdate = true;
+  group.add(steps);
 
-  // Sacred water pool to the west (Naga water-dash boost zone).
+  // Sacred water pool + Temple Kund (instanced circles share one animated water material).
   const poolX = -17.4;
   const poolZ = 4.2;
   const poolRadius = 2.9;
-  const poolGeo = assets.trackGenerated(new THREE.CircleGeometry(poolRadius, 40));
-  const pool = new THREE.Mesh(poolGeo, waterMat);
-  pool.rotation.x = -Math.PI / 2;
-  pool.position.set(poolX, 0.06, poolZ);
-  group.add(pool);
-  const poolRimGeo = assets.trackGenerated(new THREE.RingGeometry(poolRadius, poolRadius + 0.35, 40));
-  const poolRim = new THREE.Mesh(poolRimGeo, goldMat);
-  poolRim.rotation.x = -Math.PI / 2;
-  poolRim.position.set(poolX, 0.07, poolZ);
-  group.add(poolRim);
-  waterZones.push({ x: poolX, z: poolZ, radius: poolRadius });
-
-  // Temple Kund & water canal (east): animated normal-rippled reflective water.
   const kundX = 16.2;
   const kundZ = 5.6;
   const kundRadius = 3.1;
-  const kundGeo = assets.trackGenerated(new THREE.CircleGeometry(kundRadius, 48));
-  const kund = new THREE.Mesh(kundGeo, waterMat);
-  kund.rotation.x = -Math.PI / 2;
-  kund.position.set(kundX, 0.06, kundZ);
-  kund.name = 'temple_kund';
-  group.add(kund);
-  const kundRimGeo = assets.trackGenerated(new THREE.RingGeometry(kundRadius, kundRadius + 0.42, 48));
-  const kundRim = new THREE.Mesh(kundRimGeo, goldMat);
-  kundRim.rotation.x = -Math.PI / 2;
-  kundRim.position.set(kundX, 0.075, kundZ);
-  group.add(kundRim);
+  const waterCircle = assets.trackGenerated(new THREE.CircleGeometry(1, 48));
+  const waterDiscs = new THREE.InstancedMesh(waterCircle, waterMat, 2);
+  waterDiscs.name = 'sacred_water_discs';
+  _dummy.position.set(poolX, 0.06, poolZ);
+  _dummy.rotation.set(-Math.PI / 2, 0, 0);
+  _dummy.scale.set(poolRadius, poolRadius, 1);
+  _dummy.updateMatrix();
+  waterDiscs.setMatrixAt(0, _dummy.matrix);
+  _dummy.position.set(kundX, 0.06, kundZ);
+  _dummy.scale.set(kundRadius, kundRadius, 1);
+  _dummy.updateMatrix();
+  waterDiscs.setMatrixAt(1, _dummy.matrix);
+  waterDiscs.instanceMatrix.needsUpdate = true;
+  group.add(waterDiscs);
+  _dummy.position.set(poolX, 0.07, poolZ);
+  _dummy.rotation.set(-Math.PI / 2, 0, 0);
+  _dummy.scale.set(poolRadius + 0.35, poolRadius + 0.35, 1);
+  _dummy.updateMatrix();
+  goldRings.setMatrixAt(2, _dummy.matrix);
+  _dummy.position.set(kundX, 0.075, kundZ);
+  _dummy.scale.set(kundRadius + 0.42, kundRadius + 0.42, 1);
+  _dummy.updateMatrix();
+  goldRings.setMatrixAt(3, _dummy.matrix);
+  goldRings.instanceMatrix.needsUpdate = true;
+  group.add(goldRings);
   const kundStepGeo = assets.trackGenerated(new THREE.RingGeometry(kundRadius + 0.42, kundRadius + 1.05, 48));
   const kundStep = new THREE.Mesh(kundStepGeo, floorMat);
   kundStep.rotation.x = -Math.PI / 2;
   kundStep.position.set(kundX, 0.056, kundZ);
   kundStep.receiveShadow = true;
   group.add(kundStep);
+  waterZones.push({ x: poolX, z: poolZ, radius: poolRadius });
   waterZones.push({ x: kundX, z: kundZ, radius: kundRadius });
   const canalX = kundX;
   const canalTop = 2.3;
@@ -554,24 +569,41 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   canal.name = 'temple_canal';
   group.add(canal);
   const canalEdgeGeo = assets.trackGenerated(new THREE.BoxGeometry(0.16, 0.14, canalLen));
-  for (const side of [-1, 1]) {
-    const edge = new THREE.Mesh(canalEdgeGeo, goldMat);
-    edge.position.set(canalX + side * (canalWidth / 2 + 0.08), 0.07, canalMid);
-    group.add(edge);
+  const canalEdges = new THREE.InstancedMesh(canalEdgeGeo, goldMat, 2);
+  canalEdges.name = 'canal_edges';
+  for (let i = 0; i < 2; i++) {
+    const side = i === 0 ? -1 : 1;
+    _dummy.position.set(canalX + side * (canalWidth / 2 + 0.08), 0.07, canalMid);
+    _dummy.rotation.set(0, 0, 0);
+    _dummy.scale.setScalar(1);
+    _dummy.updateMatrix();
+    canalEdges.setMatrixAt(i, _dummy.matrix);
   }
+  canalEdges.instanceMatrix.needsUpdate = true;
+  group.add(canalEdges);
   for (let i = 0; i < 4; i++) {
     const z = canalTop - ((i + 0.5) / 4) * canalLen;
     waterZones.push({ x: canalX, z, radius: canalWidth * 0.74 });
   }
   const kundBubbleGeo = assets.trackGenerated(new THREE.RingGeometry(0.5, 0.62, 20));
+  rippleMesh = new THREE.InstancedMesh(kundBubbleGeo, glowMat, 3);
+  rippleMesh.name = 'kund_ripples';
+  rippleMesh.frustumCulled = false;
+  rippleMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  ripplePositions.push(
+    { x: kundX - 1.4, z: kundZ - 0.8, base: 0.6 },
+    { x: kundX, z: kundZ + 0.8, base: 0.85 },
+    { x: kundX + 1.4, z: kundZ - 0.2, base: 1.1 },
+  );
   for (let i = 0; i < 3; i++) {
-    const ripple = new THREE.Mesh(kundBubbleGeo, glowMat);
-    ripple.rotation.x = -Math.PI / 2;
-    ripple.position.set(kundX + (i - 1) * 1.4, 0.09, kundZ + ((i % 2) - 0.5) * 1.6);
-    ripple.scale.setScalar(0.6 + i * 0.25);
-    ripple.name = `kund_ripple_${i}`;
-    group.add(ripple);
+    _dummy.position.set(ripplePositions[i].x, 0.09, ripplePositions[i].z);
+    _dummy.rotation.set(-Math.PI / 2, 0, 0);
+    _dummy.scale.set(ripplePositions[i].base, ripplePositions[i].base, 1);
+    _dummy.updateMatrix();
+    rippleMesh.setMatrixAt(i, _dummy.matrix);
   }
+  rippleMesh.instanceMatrix.needsUpdate = true;
+  group.add(rippleMesh);
 
   // Golden Temple Spire at the north edge, scaled to manifest canon height (THREE.LOD when LODs exist).
   const spireNode = spireCity.nodes.get('Temple_Spire');
@@ -626,67 +658,10 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     }
     skylineSets.push({ node: spec.node, placements });
   }
-  const hasBlockLods = Boolean(blockLod1 || blockLod2);
-  if (hasBlockLods) {
-    const lodDistances = [0, 32, 56];
-    const quadrants = new Map<number, typeof buildings>();
-    for (const b of buildings) {
-      const ang = (Math.atan2(b.z, b.x) + Math.PI * 2) % (Math.PI * 2);
-      const q = Math.floor(ang / (Math.PI / 2)) % 4;
-      const list = quadrants.get(q) ?? [];
-      list.push(b);
-      quadrants.set(q, list);
-    }
-    for (const [q, list] of quadrants) {
-      if (!list.length) continue;
-      let cx = 0;
-      let cz = 0;
-      for (const b of list) {
-        cx += b.x;
-        cz += b.z;
-      }
-      cx /= list.length;
-      cz /= list.length;
-      const cluster = new THREE.LOD();
-      cluster.name = `skyline_cluster_${q}`;
-      cluster.position.set(cx, 0, cz);
-      const levelGroups: THREE.Group[] = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
-      for (const typeName of ['block_haat', 'block_haveli', 'block_tower']) {
-        const levelNodes: (CityNodeData | undefined)[] = [
-          blocksCity.nodes.get(typeName),
-          blockLod1?.nodes.get(typeName),
-          blockLod2?.nodes.get(typeName),
-        ];
-        const typePlacements: Placement[] = list
-          .filter((b) => b.node.name === typeName)
-          .map((b) => ({ x: b.x - cx, z: b.z - cz, yaw: b.yaw, scale: b.scale }));
-        if (!typePlacements.length) continue;
-        for (let lvl = 0; lvl < 3; lvl++) {
-          const node = levelNodes[lvl];
-          if (!node) continue;
-          makeInstanced(node, typePlacements, levelGroups[lvl], `skyline_${typeName}_lod${lvl}`);
-        }
-      }
-      for (let lvl = 0; lvl < 3; lvl++) {
-        if (levelGroups[lvl].children.length > 0) {
-          cluster.addLevel(levelGroups[lvl], lodDistances[lvl]);
-        }
-      }
-      if (cluster.levels.length > 1) {
-        group.add(cluster);
-      } else {
-        for (const levelGroup of levelGroups) {
-          for (const child of levelGroup.children.slice()) {
-            levelGroup.remove(child);
-            const inst = child as THREE.Object3D;
-            inst.position.set(cx, 0, cz);
-            group.add(inst);
-          }
-        }
-      }
-    }
-  } else {
-    for (const set of skylineSets) makeInstanced(set.node, set.placements, group, `skyline_${set.node.name}`);
+  // Skyline blocks: one InstancedMesh per block type across the whole ring keeps the
+  // distant city at 3 draw calls (LOD detail is reserved for rooftops, stalls and spire).
+  for (const set of skylineSets) {
+    makeInstanced(set.node, set.placements, group, `skyline_${set.node.name}`, false);
   }
 
   // Jumpable rooftops (scaled to double-jump reachable heights) with Rapier boxes.
@@ -957,7 +932,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
         scale: spireBaseScale * (0.82 + (i % 4) * 0.17),
       });
     }
-    makeInstanced(spireNode, distantPlacements, group, 'distant_skyline_spires');
+    makeInstanced(spireNode, distantPlacements, group, 'distant_skyline_spires', false);
   }
   const hazeTex = createHazeTexture(assets);
   const hazeMat = assets.trackGenerated(
@@ -992,10 +967,11 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   const goldPoleMat = assets.trackGenerated(new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.7, metalness: 0.5 }));
   const bannerPoles = new THREE.InstancedMesh(poleGeo, goldPoleMat, bannerPositions.length);
   bannerPoles.name = 'crimson_banner_poles';
+  bannerPoles.castShadow = false;
   const clothGeo = assets.trackGenerated(new THREE.PlaneGeometry(0.85, 2.05));
   const bannerCloths = new THREE.InstancedMesh(clothGeo, bannerMat, bannerPositions.length);
   bannerCloths.name = 'crimson_banners';
-  bannerCloths.castShadow = true;
+  bannerCloths.castShadow = false;
   for (let i = 0; i < bannerPositions.length; i++) {
     const bp = bannerPositions[i];
     const yaw = Math.atan2(-bp.x, -bp.z);
@@ -1323,12 +1299,17 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
         }
       }
     }
-    for (let i = 0; i < 3; i++) {
-      const ripple = group.getObjectByName(`kund_ripple_${i}`);
-      if (ripple) {
-        const s = 0.7 + 0.22 * i + Math.sin(elapsedTime * 1.6 + i * 1.7) * 0.12;
-        ripple.scale.setScalar(Math.max(0.3, s));
+    if (rippleMesh) {
+      for (let i = 0; i < ripplePositions.length; i++) {
+        const rp = ripplePositions[i];
+        const s = rp.base + Math.sin(elapsedTime * 1.6 + i * 1.7) * 0.14;
+        _dummy.position.set(rp.x, 0.09, rp.z);
+        _dummy.rotation.set(-Math.PI / 2, 0, 0);
+        _dummy.scale.set(Math.max(0.3, s), Math.max(0.3, s), 1);
+        _dummy.updateMatrix();
+        rippleMesh.setMatrixAt(i, _dummy.matrix);
       }
+      rippleMesh.instanceMatrix.needsUpdate = true;
     }
   };
 
