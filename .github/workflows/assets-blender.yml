@@ -132,6 +132,16 @@ jobs:
           set -euo pipefail
           node scripts/preflight-raw-assets.mjs --dir assets/raw
 
+      - uses: actions/cache@v4
+        with:
+          path: public/assets/polyhaven
+          key: scans-${{ hashFiles('tools/assets/fetch-polyhaven.mjs') }}
+      - name: Fetch and fingerprint CC0 environment
+        run: |
+          npm run fetch:polyhaven
+          mkdir -p docs/evidence
+          cp public/assets/polyhaven/manifest.json docs/evidence/polyhaven.json
+
       - name: Build 13 characters and Mystic City raw GLBs
         shell: bash
         run: |
@@ -274,6 +284,8 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git checkout -B main
           node scripts/generate-manifest.mjs
+          cp artifacts/gate-c-evidence.json docs/evidence/models.json
+          git add -f docs/evidence public/assets/polyhaven/hdri public/assets/polyhaven/manifest.json public/assets/polyhaven/textures/cobblestone_floor_08
           git add -f public/assets/models/characters public/assets/models/city artifacts/asset-sheets artifacts/gate-c-raw.txt artifacts/gate-c-final.txt artifacts/gate-c-lods.txt artifacts/gate-c-evidence.json artifacts/gate-c-evidence-raw.json src/assets/manifest.ts
           if git diff --cached --quiet; then
             echo "No optimized asset, LOD, manifest or sheet changes to commit."

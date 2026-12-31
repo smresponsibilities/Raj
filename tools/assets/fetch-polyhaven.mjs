@@ -114,6 +114,8 @@ async function main() {
     textures: [],
   };
 
+  const catalog = await getJson(`${API}/assets`);
+  for (const { id } of [HDRI, ...TEXTURES]) if (!Object.hasOwn(catalog, id)) throw Error(`Unknown asset ${id}`);
   // --- HDRI ---
   const hdriFiles = await getJson(`${API}/files/${HDRI.id}`);
   const hdriEntry = pickFile(hdriFiles, 'hdri', HDRI.res, [HDRI.fmt]);
@@ -149,6 +151,12 @@ async function main() {
   const manifestPath = path.join(outRoot, 'manifest.json');
   if (!args.dryRun) {
     fs.mkdirSync(outRoot, { recursive: true });
+    for (const f of [manifest.hdri, ...manifest.textures.flatMap(t => Object.values(t.maps))]) {
+      if (!f.md5) throw Error(`No published digest: ${f.path}`);
+      f.sha256 = crypto.createHash('sha256').update(fs.readFileSync(path.join(outRoot, f.path))).digest('hex');
+      delete f.status;
+    }
+    delete manifest.fetchedAt;
     fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
     console.log(`[polyhaven] manifest written: ${manifestPath}`);
   }

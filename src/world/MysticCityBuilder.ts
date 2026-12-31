@@ -561,6 +561,21 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       emissiveIntensity: 0.16,
     }),
   );
+  if (import.meta.env.R6_SCANS) {
+    const loader = new THREE.TextureLoader();
+    const [albedo, normal, rough] = await Promise.all(['albedo', 'normal', 'roughness'].map(async role => {
+      const tex = assets.trackGenerated(await loader.loadAsync(`assets/polyhaven/textures/cobblestone_floor_08/cobblestone_floor_08_${role}.jpg`));
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(8, 8);
+      return tex;
+    }));
+    albedo.colorSpace = THREE.SRGBColorSpace;
+    plazaMat.map = albedo;
+    plazaMat.color.setHex(0xffce92);
+    plazaMat.normalMap = normal;
+    plazaMat.roughnessMap = rough;
+    plazaMat.bumpMap = null;
+  }
   const goldMat = assets.trackGenerated(
     new THREE.MeshStandardMaterial({
       color: 0xf0bf62,

@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { NodeIO } from '@gltf-transform/core';
+import { NodeIO, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 
@@ -134,7 +134,8 @@ async function inspectGlb(io, filePath) {
   let missingSkinAttrs = 0;
   let nonFinite = 0;
   let skinPrimitiveCount = 0;
-  let minY = null;
+  const minY = getBounds(root.getDefaultScene() ?? root.listScenes()[0]).min[1];
+  if (!Number.isFinite(minY)) throw Error('Invalid scene bounds');
   const extrasAcc = {};
   for (const node of root.listNodes()) {
     const ex = node.getExtras ? node.getExtras() : null;
@@ -158,8 +159,7 @@ async function inspectGlb(io, filePath) {
       const posAttr = prim.getAttribute('POSITION');
       if (posAttr) {
         vertexCount += posAttr.getCount();
-        const lo = posAttr.getMin ? posAttr.getMin() : null;
-        if (lo && Number.isFinite(lo[1])) minY = minY === null ? lo[1] : Math.min(minY, lo[1]);
+        // Bounds are measured on scene instances, not quantized local coordinates.
       }
       if (sem.has('TEXCOORD_0')) uvPrimitives += 1;
       if (!sem.has('NORMAL')) missingNormal += 1;
@@ -269,7 +269,7 @@ function buildEvidenceEntry(kind, id, spec, stat, info, sourceType, provenanceUr
       albedo: info.pbrSlots.baseColor > 0,
       normal: info.pbrSlots.normal > 0,
       roughnessMetallic: info.pbrSlots.metallicRoughness > 0,
-      emissive: info.pbrSlots.emissive > 0 || info.emissiveMaterials > 0,
+      emissive: info.pbrSlots.emissive > 0,
       embeddedTextures: info.textures.length,
     },
     fileSizeKB: Math.round(stat.size / 1024),
@@ -406,7 +406,7 @@ async function main() {
     );
     console.log(`[evidence] wrote ${evidenceOut} — sourced=${sourcedChars} procedural-fallback=${fallbackChars}`);
   } catch (err) {
-    console.error(`[evidence] failed to write ${evidenceOut}: ${err.message}`);
+    throw Error(`[evidence] failed to write ${evidenceOut}: ${err.message}`);
   }
 
   if (failed > 0) {

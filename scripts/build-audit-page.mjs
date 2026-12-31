@@ -163,6 +163,12 @@ const reportOut = {
 };
 fs.writeFileSync(path.join(outDir, 'audit-report.json'), JSON.stringify(reportOut, null, 2));
 
+for (const file of ['docs/evidence/R6_EVIDENCE_REPORT.md','docs/references/PROVENANCE.json','docs/references/EVIDENCE_MATRIX.md','docs/evidence/polyhaven.json','CREDITS.md']) {
+  if (fs.existsSync(file)) fs.copyFileSync(file, path.join(outDir, path.basename(file)));
+}
+const metrics = 'artifacts/gate-c-evidence.json';
+if (fs.existsSync(metrics)) fs.copyFileSync(metrics, path.join(outDir, 'models.json'));
+else fs.writeFileSync(path.join(outDir, 'models.json'), '{"models":[]}');
 const embedded = JSON.stringify(reportOut).replace(/</g, '\\u003c').replace(/-->/g, '--\\u003e');
 
 const html = `<!doctype html>
@@ -257,6 +263,21 @@ const html = `<!doctype html>
   <div class="filters" id="filters" role="tablist" aria-label="Audit categories"></div>
 </header>
 <main>
+  <details style="overflow:auto;padding:14px;background:#162133;border-radius:12px;margin-bottom:16px" open>
+    <summary>Gate C · model evidence</summary>
+    <p><a style="color:#8fdfff" href="R6_EVIDENCE_REPORT.md">Report</a> · <a style="color:#8fdfff" href="PROVENANCE.json">Sources</a> · <a style="color:#8fdfff" href="models.json">Metrics JSON</a></p>
+    <table style="white-space:nowrap;border-spacing:14px 5px;text-align:right"><thead><tr><th>Model</th><th>Source</th><th>Vertices</th><th>Triangles</th><th>Bones</th><th>UV prims</th><th>Maps</th><th>KiB</th><th>Clips</th><th>Min Y (rest)</th></tr></thead><tbody id="metrics"></tbody></table>
+  </details>
+  <script type="module">
+    const data = await (await fetch('models.json')).json();
+    for (const m of data.models) {
+      const row = document.querySelector('#metrics').insertRow();
+      if (m.sourceType === 'procedural-fallback') row.style.color = '#ffcf56';
+      const maps = Object.keys(m.textureMapsPresent).filter(k => m.textureMapsPresent[k] === true);
+      for (const val of [m.id,m.sourceType,m.vertexCount,m.triangleCount,m.boneCount,Math.round(m.uvCoverage*100)+'%',maps.join(', '),m.fileSizeKB,m.animationClipCount,m.minFootY]) row.insertCell().textContent = val;
+      row.title = m.provenanceUrl;
+    }
+  </script>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden></div>
 </main>

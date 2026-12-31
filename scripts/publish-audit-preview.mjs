@@ -217,6 +217,11 @@ if (rows.length === 0) {
   }
 }
 lines.push('');
+for (const file of ['models.json','R6_EVIDENCE_REPORT.md','PROVENANCE.json','EVIDENCE_MATRIX.md','polyhaven.json','CREDITS.md']) {
+  if (!fs.existsSync(path.join(auditDir, file))) continue;
+  fs.copyFileSync(path.join(auditDir, file), path.join(outDir, file));
+  lines.push(`- [${file}](${file})`);
+}
 fs.writeFileSync(path.join(outDir, 'README.md'), lines.join('\n'));
 console.log(
   `[audit-preview] wrote ${path.join(args.out, 'README.md')} — ${rows.length} shots, ${encodedCount} WebP thumbs (${Math.round(totalWebpBytes / 1024)} KB total, ${overBudget} over ${Math.round(args.maxBytes / 1024)} KB)`,

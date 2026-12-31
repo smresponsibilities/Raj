@@ -572,6 +572,29 @@ class AtlasMaterial:
             normal[y0:y1, x0:x1, 1] = 0.5 + 0.5 * ny
             normal[y0:y1, x0:x1, 2] = 0.5 + 0.5 * nz
 
+            scans = {'sandstone': 'medieval_blocks_02', 'sandstone_carved': 'stone_wall_04',
+                     'stone_dark': 'stone_wall_04', 'marble': 'cobblestone_floor_08',
+                     'gold_trim': 'metal_plate_02', 'gold': 'metal_plate_02'}
+            folder = 'public/assets/polyhaven/textures'
+            if 'sandstone' in self.zone_list or 'sandstone_carved' in self.zone_list:
+                scan = scans.get(zone_name)
+                if scan and os.path.isdir(folder):
+                    def sample(role):
+                        file = os.path.abspath(f'{folder}/{scan}/{scan}_{role}.jpg')
+                        img = bpy.data.images.load(file, check_existing=False)
+                        img.colorspace_settings.name = 'Non-Color'
+                        img.scale(ts, ts)
+                        buf = np.empty(ts * ts * 4, dtype=np.float32)
+                        img.pixels.foreach_get(buf)
+                        bpy.data.images.remove(img)
+                        return buf.reshape(ts, ts, 4)[:, :, :3]
+                    area = np.s_[y0:y1, x0:x1]
+                    diffuse = sample('albedo')
+                    detail = diffuse.mean(axis=2, keepdims=True)
+                    albedo[area] = np.clip(a_tile * (0.3 + 0.7 * detail / max(0.1, detail.mean())), 0, 1)
+                    normal[area] = sample('normal')
+                    orm[area][..., 1] = 0.55 * r_tile + 0.45 * sample('roughness')[..., 0]
+
             if emission_color is not None:
                 emission[y0:y1, x0:x1, :] = emission_color[None, None, :] * e_tile[..., None]
             else:

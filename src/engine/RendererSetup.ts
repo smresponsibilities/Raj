@@ -440,7 +440,7 @@ export async function createRenderContext(
     envScene.add(envSky);
     if (envTarget) envTarget.dispose();
     envTarget = pmrem.fromScene(envScene, 0.04, 0.1, 1000);
-    scene.environment = envTarget.texture;
+    scene.environment = mode === 'sunset' && hdrTarget ? hdrTarget.texture : envTarget.texture;
     scene.environmentIntensity = preset.envIntensity;
 
     const phi = THREE.MathUtils.degToRad(90 - preset.elevation);
@@ -483,6 +483,12 @@ export async function createRenderContext(
     cam.updateProjectionMatrix();
   };
   applyLighting(lighting, true);
+  if (import.meta.env.R6_SCANS) {
+    const hdr = await loadHdrTexture('assets/polyhaven/hdri/venice_sunset_2k.hdr');
+    hdrTarget = pmrem.fromEquirectangular(hdr);
+    hdr.dispose();
+    if (lighting === 'sunset') scene.environment = hdrTarget.texture;
+  }
 
   const backendLabel = resolveBackendLabel(renderer);
 
