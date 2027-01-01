@@ -1,5 +1,4 @@
-// Temporary probe v6: instrument ctx.render as soon as the game exposes it
-// (before ready) to catch long stalls inside or between frames.
+// Temporary probe v7: does the HUD / backdrop-filter CSS stall compositor frames?
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 
@@ -31,71 +30,64 @@ try {
   browser = await chromium.launch({
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
   });
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  page.setDefaultTimeout(600_000);
-  page.on('pageerror', (err) => console.log('[perf6][pageerror]', err.message));
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') console.log('[perf6][console-error]', msg.text().slice(0, 300));
-  });
 
-  const t0 = Date.now();
-  await page.goto(PAGE_URL, { waitUntil: 'domcontentloaded', timeout: 120_000 });
-  await page.waitForFunction(() => Boolean(window.__RAJ_PERF__), undefined, { timeout: 120_000 });
-  console.log(`[perf6] perf_hook_ms=${Date.now() - t0}`);
-
-  await page.evaluate(() => {
-    const { ctx } = window.__RAJ_PERF__;
-    window.__frameLog = [];
-    window.__compileLog = [];
-    const origCompile = ctx.compileAsync.bind(ctx);
-    ctx.compileAsync = async (object, camera, targetScene, onProgress) => {
-      const s = performance.now();
-      const label = object?.name || object?.type || 'object';
-      const res = await origCompile(object, camera, targetScene, onProgress);
-      window.__compileLog.push({ label, ms: Math.round(performance.now() - s) });
-      return res;
-    };
-    const origRender = ctx.render.bind(ctx);
-    ctx.render = () => {
-      const s = performance.now();
-      origRender();
-      const e = performance.now();
-      window.__frameLog.push({ s: Math.round(s), e: Math.round(e), dur: Math.round(e - s), calls: ctx.lastFrameCalls });
-      if (window.__frameLog.length > 400) window.__frameLog.splice(0, 100);
-    };
-  });
-
-  await page.waitForFunction(
-    () => window.__RAJ_DEBUG__?.ready === true && window.__RAJ_DEBUG__?.game?.ready === true,
-    undefined,
-    { timeout: 480_000 },
-  );
-  console.log(`[perf6] ready_ms=${Date.now() - t0}`);
-
-  for (let i = 0; i < 12; i++) {
-    await sleep(2000);
+  const runMode = async (label, css) => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    page.setDefaultTimeout(120_000);
+    page.on('pageerror', (err) => console.log(`[perf7][${label}][pageerror]`, err.message));
+    if (css) {
+      await page.addInitScript((styleText) => {
+        const style = document.createElement('style');
+        style.textContent = styleText;
+        const attach = () => {
+          (document.head || document.documentElement).appendChild(style);
+        };
+        if (document.documentElement) attach();
+        else document.addEventListener('DOMContentLoaded', attach);
+      }, css);
+    }
+    const t0 = Date.now();
+    await page.goto(PAGE_URL, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+    await page.waitForFunction(
+      () => window.__RAJ_DEBUG__?.ready === true && window.__RAJ_DEBUG__?.game?.ready === true,
+      undefined,
+      { timeout: 180_000 },
+    );
+    const readyMs = Date.now() - t0;
+    await page.evaluate(() => {
+      window.__frames = [];
+      let last = performance.now();
+      const tick = () => {
+        const now = performance.now();
+        window.__frames.push([Math.round(now), Math.round(now - last)]);
+        last = now;
+        if (window.__frames.length < 400) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await sleep(8000);
     const res = await page.evaluate(() => ({
-      t: Math.round(performance.now()),
-      ready: window.__RAJ_DEBUG__?.ready,
-      err: window.__RAJ_DEBUG__?.error ?? null,
-      frames: window.__frameLog.slice(-4),
-      compiles: window.__compileLog.slice(-6),
-      tele: window.__RAJ_DEBUG__?.game?.getTelemetry ? { calls: window.__RAJ_DEBUG__.game.getTelemetry().calls, fps: Math.round(window.__RAJ_DEBUG__.game.getTelemetry().fps) } : null,
+      n: window.__frames.length,
+      first: window.__frames.slice(0, 4),
+      last: window.__frames.slice(-4),
+      maxGap: Math.max(0, ...window.__frames.map((f) => f[1])),
     }));
-    console.log(`[perf6] poll i=${i} ${JSON.stringify(res)}`);
-  }
+    console.log(`[perf7] ${label} ready_ms=${readyMs} frames=${res.n} maxGap=${res.maxGap} first=${JSON.stringify(res.first)} last=${JSON.stringify(res.last)}`);
+    const s = Date.now();
+    try {
+      const buf = await page.screenshot({ timeout: 15_000, animations: 'allow' });
+      console.log(`[perf7] ${label} shot ok ms=${Date.now() - s} bytes=${buf.length}`);
+    } catch (err) {
+      console.log(`[perf7] ${label} shot FAIL ms=${Date.now() - s} ${String(err).slice(0, 120)}`);
+    }
+    await page.close();
+  };
 
-  const shotStart = Date.now();
-  try {
-    const buf = await page.screenshot({ timeout: 15_000, animations: 'allow' });
-    console.log(`[perf6] shot ok ms=${Date.now() - shotStart} bytes=${buf.length}`);
-  } catch (err) {
-    console.log(`[perf6] shot FAIL ms=${Date.now() - shotStart} ${String(err).slice(0, 140)}`);
-  }
-
-  await page.close();
+  await runMode('control', '');
+  await runMode('no_backdrop_filter', '*{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}');
+  await runMode('hud_hidden', '#hud-root,#ui-root{display:none !important;}');
 } finally {
   if (browser) await browser.close().catch(() => undefined);
   server.kill('SIGTERM');
 }
-console.log('[perf6] done');
+console.log('[perf7] done');
