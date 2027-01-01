@@ -1,4 +1,5 @@
-// Temporary probe v5: timeline of rAF gaps, evaluate round-trips and screenshots.
+// Temporary probe v6: instrument ctx.render as soon as the game exposes it
+// (before ready) to catch long stalls inside or between frames.
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 
@@ -30,81 +31,66 @@ try {
   browser = await chromium.launch({
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
   });
-
-  // 1) Plain page screenshot baseline in the same browser.
-  const blank = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  await blank.setContent('<h1 style="font:48px sans-serif">blank test</h1>');
-  let s = Date.now();
-  try {
-    const buf = await blank.screenshot({ timeout: 10_000 });
-    console.log(`[perf5] blank_shot ok ms=${Date.now() - s} bytes=${buf.length}`);
-  } catch (err) {
-    console.log(`[perf5] blank_shot FAIL ms=${Date.now() - s} ${String(err).slice(0, 160)}`);
-  }
-  await blank.close();
-
-  // 2) Game page timeline.
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  page.setDefaultTimeout(120_000);
-  page.on('pageerror', (err) => console.log('[perf5][pageerror]', err.message));
+  page.setDefaultTimeout(600_000);
+  page.on('pageerror', (err) => console.log('[perf6][pageerror]', err.message));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') console.log('[perf6][console-error]', msg.text().slice(0, 300));
+  });
+
   const t0 = Date.now();
   await page.goto(PAGE_URL, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+  await page.waitForFunction(() => Boolean(window.__RAJ_PERF__), undefined, { timeout: 120_000 });
+  console.log(`[perf6] perf_hook_ms=${Date.now() - t0}`);
+
+  await page.evaluate(() => {
+    const { ctx } = window.__RAJ_PERF__;
+    window.__frameLog = [];
+    window.__compileLog = [];
+    const origCompile = ctx.compileAsync.bind(ctx);
+    ctx.compileAsync = async (object, camera, targetScene, onProgress) => {
+      const s = performance.now();
+      const label = object?.name || object?.type || 'object';
+      const res = await origCompile(object, camera, targetScene, onProgress);
+      window.__compileLog.push({ label, ms: Math.round(performance.now() - s) });
+      return res;
+    };
+    const origRender = ctx.render.bind(ctx);
+    ctx.render = () => {
+      const s = performance.now();
+      origRender();
+      const e = performance.now();
+      window.__frameLog.push({ s: Math.round(s), e: Math.round(e), dur: Math.round(e - s), calls: ctx.lastFrameCalls });
+      if (window.__frameLog.length > 400) window.__frameLog.splice(0, 100);
+    };
+  });
+
   await page.waitForFunction(
     () => window.__RAJ_DEBUG__?.ready === true && window.__RAJ_DEBUG__?.game?.ready === true,
     undefined,
     { timeout: 480_000 },
   );
-  console.log(`[perf5] boot_ms=${Date.now() - t0}`);
+  console.log(`[perf6] ready_ms=${Date.now() - t0}`);
 
-  await page.evaluate(() => {
-    window.__gaps = [];
-    let last = performance.now();
-    const tick = () => {
-      const now = performance.now();
-      window.__gaps.push([Math.round(now), Math.round(now - last)]);
-      last = now;
-      if (window.__gaps.length < 2000) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
-
-  for (let i = 0; i < 8; i++) {
-    await sleep(1500);
-    const s2 = Date.now();
-    try {
-      const st = await page.evaluate(() => ({
-        t: Math.round(performance.now()),
-        n: window.__gaps.length,
-        tail: window.__gaps.slice(-6),
-        tele: window.__RAJ_DEBUG__.game.getTelemetry(),
-      }));
-      console.log(
-        `[perf5] poll i=${i} rt=${Date.now() - s2}ms t=${st.t} frames=${st.n} tail=${JSON.stringify(st.tail)} calls=${st.tele.calls} fps=${Math.round(st.tele.fps)}`,
-      );
-    } catch (err) {
-      console.log(`[perf5] poll i=${i} FAIL rt=${Date.now() - s2}ms ${String(err).slice(0, 160)}`);
-    }
+  for (let i = 0; i < 12; i++) {
+    await sleep(2000);
+    const res = await page.evaluate(() => ({
+      t: Math.round(performance.now()),
+      ready: window.__RAJ_DEBUG__?.ready,
+      err: window.__RAJ_DEBUG__?.error ?? null,
+      frames: window.__frameLog.slice(-4),
+      compiles: window.__compileLog.slice(-6),
+      tele: window.__RAJ_DEBUG__?.game?.getTelemetry ? { calls: window.__RAJ_DEBUG__.game.getTelemetry().calls, fps: Math.round(window.__RAJ_DEBUG__.game.getTelemetry().fps) } : null,
+    }));
+    console.log(`[perf6] poll i=${i} ${JSON.stringify(res)}`);
   }
 
-  s = Date.now();
+  const shotStart = Date.now();
   try {
-    const buf = await page.screenshot({ timeout: 10_000, animations: 'allow' });
-    console.log(`[perf5] game_shot ok ms=${Date.now() - s} bytes=${buf.length}`);
+    const buf = await page.screenshot({ timeout: 15_000, animations: 'allow' });
+    console.log(`[perf6] shot ok ms=${Date.now() - shotStart} bytes=${buf.length}`);
   } catch (err) {
-    console.log(`[perf5] game_shot FAIL ms=${Date.now() - s} ${String(err).slice(0, 160)}`);
-  }
-
-  // 3) Pause the animation loop and try again.
-  await page.evaluate(() => {
-    window.__RAJ_PERF__.ctx.renderer.setAnimationLoop(null);
-  });
-  await sleep(300);
-  s = Date.now();
-  try {
-    const buf = await page.screenshot({ timeout: 10_000, animations: 'allow' });
-    console.log(`[perf5] stopped_shot ok ms=${Date.now() - s} bytes=${buf.length}`);
-  } catch (err) {
-    console.log(`[perf5] stopped_shot FAIL ms=${Date.now() - s} ${String(err).slice(0, 160)}`);
+    console.log(`[perf6] shot FAIL ms=${Date.now() - shotStart} ${String(err).slice(0, 140)}`);
   }
 
   await page.close();
@@ -112,4 +98,4 @@ try {
   if (browser) await browser.close().catch(() => undefined);
   server.kill('SIGTERM');
 }
-console.log('[perf5] done');
+console.log('[perf6] done');
