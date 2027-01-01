@@ -627,8 +627,31 @@ interface HudLayoutResult {
   outOfBounds: string[];
 }
 
-async function readVisibleHud(page: Page): Promise<HudLayoutResult> {
-  return page.evaluate(() => {
+async function readVisibleHud(page: Page, showNotifications = false): Promise<HudLayoutResult> {
+  return page.evaluate(async (show) => {
+    if (show) {
+      const g = window.__RAJ_DEBUG__!.game!;
+      g.banner('Mission 1 · Asudhama', "Raj vs Asudhama's Fight");
+      g.toast('Boss Fight!');
+      // Wait for both notifications to finish fading in, then measure in the
+      // same JS task so slow software-WebGL frames cannot outrun their 2.6s
+      // auto-hide timers between two separate evaluate() calls.
+      const deadline = performance.now() + 2000;
+      while (performance.now() < deadline) {
+        const banner = document.querySelector('[data-ref="mission-banner"]');
+        const toast = document.querySelector('.toast');
+        const bOp = banner ? parseFloat(getComputedStyle(banner).opacity || '0') : 0;
+        const tOp = toast ? parseFloat(getComputedStyle(toast).opacity || '0') : 0;
+        if (bOp > 0.9 && tOp > 0.9) break;
+        await new Promise<void>((resolve) => {
+          const fallback = window.setTimeout(resolve, 120);
+          window.requestAnimationFrame(() => {
+            window.clearTimeout(fallback);
+            resolve();
+          });
+        });
+      }
+    }
     const selectors: [string, string][] = [
       ['player-hud', '[data-ref="player-hud"]'],
       ['style-rank', '[data-ref="style-rank"]'],
@@ -695,7 +718,7 @@ async function readVisibleHud(page: Page): Promise<HudLayoutResult> {
       overlaps,
       outOfBounds,
     };
-  });
+  }, showNotifications);
 }
 
 test('V4 gates: HUD zero-overlap, hero camera pitch, foot grounding, anti-grey-void pixels and 6 live angles', async ({ page }, testInfo: TestInfo) => {
@@ -772,13 +795,7 @@ test('V4 gates: HUD zero-overlap, hero camera pitch, foot grounding, anti-grey-v
   async function checkHud(w: number, h: number): Promise<HudLayoutResult> {
     await page.setViewportSize({ width: w, height: h });
     await page.waitForTimeout(400);
-    await page.evaluate(() => {
-      const g = window.__RAJ_DEBUG__!.game!;
-      g.banner('Mission 1 · Asudhama', "Raj vs Asudhama's Fight");
-      g.toast('Boss Fight!');
-    });
-    await page.waitForTimeout(500);
-    const res = await readVisibleHud(page);
+    const res = await readVisibleHud(page, true);
     expect(res.overlaps, `HUD overlaps at ${w}x${h}: ${res.overlaps.join(' | ')}`).toEqual([]);
     expect(res.outOfBounds, `HUD clipped at ${w}x${h}: ${res.outOfBounds.join(' | ')}`).toEqual([]);
     const labels = res.rects.map((r) => r.label);

@@ -625,23 +625,29 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   group.add(plaza);
 
   const ringGeo = assets.trackGenerated(new THREE.RingGeometry(0.96, 1.0, 64));
-  const goldRings = new THREE.InstancedMesh(ringGeo, goldMat, 4);
+  const goldRings = new THREE.InstancedMesh(ringGeo, goldMat, 6);
   goldRings.name = 'plaza_gold_rings';
-  _dummy.position.set(0, 0.045, 0);
-  _dummy.rotation.set(-Math.PI / 2, 0, 0);
-  _dummy.scale.set(ARENA_RADIUS + 0.15, ARENA_RADIUS + 0.15, 1);
-  _dummy.updateMatrix();
-  goldRings.setMatrixAt(0, _dummy.matrix);
-  _dummy.position.set(0, 0.05, 0);
-  _dummy.scale.set(8.15, 8.15, 1);
-  _dummy.updateMatrix();
-  goldRings.setMatrixAt(1, _dummy.matrix);
+  // Instances 2 and 3 are the pool/kund rim inlays assigned below.
+  const plazaRingRadii: [number, number][] = [
+    [0, ARENA_RADIUS + 0.15],
+    [1, 8.15],
+    [4, 9.6],
+    [5, 11.2],
+  ];
+  for (const [idx, radius] of plazaRingRadii) {
+    _dummy.position.set(0, 0.045, 0);
+    _dummy.rotation.set(-Math.PI / 2, 0, 0);
+    _dummy.scale.set(radius, radius, 1);
+    _dummy.updateMatrix();
+    goldRings.setMatrixAt(idx, _dummy.matrix);
+  }
+  goldRings.instanceMatrix.needsUpdate = true;
 
   const spokeGeo = assets.trackGenerated(new THREE.PlaneGeometry(0.16, ARENA_RADIUS - 8.4));
-  const spokes = new THREE.InstancedMesh(spokeGeo, goldMat, 8);
+  const spokes = new THREE.InstancedMesh(spokeGeo, goldMat, 16);
   spokes.name = 'plaza_spokes';
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2 + Math.PI / 16;
     const rMid = (8.2 + ARENA_RADIUS - 0.4) / 2;
     _dummy.position.set(Math.cos(a) * rMid, 0.043, Math.sin(a) * rMid);
     _dummy.rotation.set(-Math.PI / 2, 0, -a + Math.PI / 2);
