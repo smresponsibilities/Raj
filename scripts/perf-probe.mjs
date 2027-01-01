@@ -1,5 +1,5 @@
-// Temporary probe: measure full/reduced categories with AA off and with pixel
-// ratio 0.25 to see whether the remaining per-frame cost is fragment-bound.
+// Temporary probe: test cheaper automation materials (Lambert / Basic) and
+// pixel ratio 0.5 on the full city to find a fast software-WebGL CI mode.
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 
@@ -38,40 +38,55 @@ try {
   const t0 = Date.now();
   await page.goto(PAGE_URL, { waitUntil: 'domcontentloaded', timeout: 120_000 });
   await page.waitForFunction(() => Boolean(window.__RAJ_PERF__), undefined, { timeout: 120_000 });
-  await page.evaluate((rawCfg) => {
-    const { ctx, city } = window.__RAJ_PERF__;
-    let cfg = rawCfg;
-    if (cfg.endsWith('_pr025')) {
-      ctx.renderer.setPixelRatio(0.25);
+  await page.evaluate((cfg) => {
+    const { ctx, city, THREE: T } = window.__RAJ_PERF__;
+    if (cfg.includes('_pr05')) {
+      ctx.renderer.setPixelRatio(0.5);
       ctx.resize(window.innerWidth, window.innerHeight);
-      cfg = cfg.slice(0, -'_pr025'.length);
     }
-    if (cfg === 'control' || cfg === 'only_skyline' || cfg === 'only_spire' || cfg === 'only_roofs' || cfg === 'only_pillars' || cfg === 'only_props' || cfg === 'only_distant_spires') {
-      const baseNames = new Set([
-        'ground',
-        'golden_temple_plaza',
-        'temple_steps',
-        'plaza_gold_rings',
-        'plaza_spokes',
-        'sacred_water_discs',
-        'temple_canal',
-        'canal_edges',
-        'kund_ripples',
-      ]);
-      const patterns = {
-        control: /.*/,
-        only_skyline: /^skyline_/,
-        only_spire: /Temple_Spire_LOD/i,
-        only_roofs: /^jumpable_rooftops$/,
-        only_pillars: /^destructible_pillars_/,
-        only_props: /^(lanterns_|stalls_|boulder_|arch_gate|wooden_crates|crimson_banner|horizon_haze)/,
-        only_distant_spires: /^distant_skyline_spires_/,
-      };
-      const pattern = patterns[cfg];
-      for (const c of city.group.children) {
-        if (!baseNames.has(c.name) && !pattern.test(c.name)) c.visible = false;
+    if (cfg.startsWith('no_env') || cfg.includes('noenv')) ctx.scene.environment = null;
+    const kind = cfg.startsWith('lambert') ? 'lambert' : cfg.startsWith('basic') ? 'basic' : null;
+    if (!kind) return;
+    const cache = new Map();
+    const convert = (mat) => {
+      if (!mat || mat.isMeshBasicMaterial) return mat;
+      const cached = cache.get(mat);
+      if (cached) return cached;
+      let out;
+      if (kind === 'lambert') {
+        out = new T.MeshLambertMaterial({
+          color: mat.color ?? 0xffffff,
+          map: mat.map ?? null,
+          emissive: mat.emissive ?? 0x000000,
+          emissiveMap: mat.emissiveMap ?? null,
+          emissiveIntensity: mat.emissiveIntensity ?? 1,
+          transparent: mat.transparent,
+          opacity: mat.opacity,
+          alphaTest: mat.alphaTest,
+          side: mat.side,
+          fog: mat.fog,
+          depthWrite: mat.depthWrite,
+        });
+      } else {
+        out = new T.MeshBasicMaterial({
+          color: mat.color ?? 0xffffff,
+          map: mat.map ?? null,
+          transparent: mat.transparent,
+          opacity: mat.opacity,
+          side: mat.side,
+          fog: mat.fog,
+          toneMapped: false,
+        });
       }
-    }
+      cache.set(mat, out);
+      return out;
+    };
+    const root = cfg.startsWith('lambert_all') || cfg.startsWith('basic_all') ? ctx.scene : city.group;
+    root.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      if (Array.isArray(o.material)) o.material = o.material.map(convert);
+      else o.material = convert(o.material);
+    });
   }, CONFIG);
   await page.waitForFunction(
     () => window.__RAJ_DEBUG__?.ready === true && window.__RAJ_DEBUG__?.game?.ready === true,
@@ -90,7 +105,7 @@ try {
     };
     requestAnimationFrame(tick);
   });
-  await sleep(10000);
+  await sleep(8000);
   const res = await page.evaluate(() => {
     const f = window.__frames;
     const gaps = f.map((x) => x[1]);
@@ -98,13 +113,14 @@ try {
     return {
       n: f.length,
       maxGap: Math.max(0, ...gaps),
-      tail: f.slice(-5),
+      median: gaps.slice().sort((a, b) => a - b)[Math.floor(gaps.length / 2)] ?? 0,
+      tail: f.slice(-4),
       calls: tel.calls,
       tris: tel.triangles,
       pr: tel.pixelRatio,
     };
   });
-  console.log(`[probe] ${CONFIG} ready_ms=${readyMs} frames=${res.n} maxGap=${res.maxGap} calls=${res.calls} tris=${res.tris} pr=${res.pr} tail=${JSON.stringify(res.tail)}`);
+  console.log(`[probe] ${CONFIG} ready_ms=${readyMs} frames=${res.n} median=${res.median} maxGap=${res.maxGap} calls=${res.calls} tris=${res.tris} pr=${res.pr} tail=${JSON.stringify(res.tail)}`);
   const s = Date.now();
   try {
     const buf = await page.screenshot({ timeout: 12_000, animations: 'allow' });

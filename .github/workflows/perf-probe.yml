@@ -19,13 +19,13 @@ jobs:
       matrix:
         config:
           - control
-          - only_spire
-          - only_spire_pr025
-          - only_pillars
-          - only_pillars_pr025
-          - only_distant_spires
-          - only_distant_spires_pr025
-          - only_skyline_pr025
+          - lambert_city
+          - lambert_city_pr05
+          - lambert_all
+          - lambert_all_pr05
+          - basic_all_pr05
+          - no_env_pr05
+          - lambert_all_pr05_noenv
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
