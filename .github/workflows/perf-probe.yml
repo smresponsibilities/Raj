@@ -18,14 +18,12 @@ jobs:
       max-parallel: 8
       matrix:
         config:
-          - control
-          - lambert_city
-          - lambert_city_pr05
-          - lambert_all
-          - lambert_all_pr05
-          - basic_all_pr05
-          - no_env_pr05
-          - lambert_all_pr05_noenv
+          - lambertall_pr05_noshadow
+          - lambertall_pr05_noshadow_no_distant
+          - lambertall_pr05_noshadow_no_distant_no_roofs_pillars
+          - lambertcity_pr05_noshadow
+          - basicall_pr05_noshadow
+          - lambertall_pr05_noshadow_noenv
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

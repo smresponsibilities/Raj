@@ -1,5 +1,5 @@
-// Temporary probe: test cheaper automation materials (Lambert / Basic) and
-// pixel ratio 0.5 on the full city to find a fast software-WebGL CI mode.
+// Temporary probe: Lambert/Basic + 0.5 DPR + no shadow pass, and hide distant
+// spires / roofs / pillars to estimate the frame time of the final CI mode.
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 
@@ -44,7 +44,23 @@ try {
       ctx.renderer.setPixelRatio(0.5);
       ctx.resize(window.innerWidth, window.innerHeight);
     }
-    if (cfg.startsWith('no_env') || cfg.includes('noenv')) ctx.scene.environment = null;
+    if (cfg.includes('noenv')) ctx.scene.environment = null;
+    if (cfg.includes('noshadow')) {
+      ctx.renderer.shadowMap.enabled = false;
+      ctx.scene.traverse((o) => {
+        if (o.isLight && 'castShadow' in o) o.castShadow = false;
+      });
+    }
+    if (cfg.includes('no_distant')) {
+      city.group.traverse((o) => {
+        if (/^distant_skyline_spires_/.test(o.name)) o.visible = false;
+      });
+    }
+    if (cfg.includes('no_roofs_pillars')) {
+      city.group.traverse((o) => {
+        if (/^jumpable_rooftops$|^destructible_pillars_/.test(o.name)) o.visible = false;
+      });
+    }
     const kind = cfg.startsWith('lambert') ? 'lambert' : cfg.startsWith('basic') ? 'basic' : null;
     if (!kind) return;
     const cache = new Map();
@@ -110,17 +126,19 @@ try {
     const f = window.__frames;
     const gaps = f.map((x) => x[1]);
     const tel = window.__RAJ_DEBUG__.game.getTelemetry();
+    const first = f[0]?.[0] ?? 0;
+    const lastT = f[f.length - 1]?.[0] ?? first;
     return {
       n: f.length,
+      avgGap: f.length > 1 ? Math.round((lastT - first) / (f.length - 1)) : 0,
       maxGap: Math.max(0, ...gaps),
-      median: gaps.slice().sort((a, b) => a - b)[Math.floor(gaps.length / 2)] ?? 0,
       tail: f.slice(-4),
       calls: tel.calls,
       tris: tel.triangles,
       pr: tel.pixelRatio,
     };
   });
-  console.log(`[probe] ${CONFIG} ready_ms=${readyMs} frames=${res.n} median=${res.median} maxGap=${res.maxGap} calls=${res.calls} tris=${res.tris} pr=${res.pr} tail=${JSON.stringify(res.tail)}`);
+  console.log(`[probe] ${CONFIG} ready_ms=${readyMs} frames=${res.n} avgGap=${res.avgGap} maxGap=${res.maxGap} calls=${res.calls} tris=${res.tris} pr=${res.pr} tail=${JSON.stringify(res.tail)}`);
   const s = Date.now();
   try {
     const buf = await page.screenshot({ timeout: 12_000, animations: 'allow' });
