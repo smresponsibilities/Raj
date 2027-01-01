@@ -9,7 +9,7 @@ on:
       - 'tools/assets/harvest-video-refs.py'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: harvest-refs-${{ github.ref }}
@@ -17,9 +17,9 @@ concurrency:
 
 jobs:
   harvest:
-    name: Resolve videos, captions, thumbnails and reference frames
+    name: Review Hindi film frames
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 180
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,51 +27,20 @@ jobs:
       - name: Setup yt-dlp (ffmpeg + aria2 + ejs-node)
         uses: AnimMouse/setup-yt-dlp@v3
 
-      - name: Load YouTube cookies (optional secret)
-        if: ${{ env.YOUTUBE_COOKIES != '' }}
-        uses: AnimMouse/setup-yt-dlp/cookies@v3
-        env:
-          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
-
-      - name: Setup Python deps (Pillow, numpy, rembg)
+      - name: Install review dependencies
         run: |
-          python3 -m pip install --upgrade pip
-          python3 -m pip install --quiet pillow numpy
-          python3 -m pip install --quiet rembg onnxruntime || echo "rembg unavailable; raw-frame scoring only"
+          python3 -m pip install pillow
+          ffmpeg -version
+          yt-dlp --version
 
-      - name: Run reference harvester
-        env:
-          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
-        run: |
-          python3 tools/assets/harvest-video-refs.py
-          ls -R assets/refs | head -80
-          test -f artifacts/ref-sheets/movie-refs-sheet.png || echo "WARN: no contact sheet (no frames could be harvested)"
+      - name: Sample five Hindi films
+        run: python3 tools/assets/harvest-video-refs.py
 
-      - name: Upload harvest bundle
+      - name: Upload review sheets and source log even on partial failure
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: movie-ref-harvest
-          if-no-files-found: warn
-          retention-days: 30
-          path: |
-            assets/refs/*.png
-            artifacts/ref-sheets/movie-refs-sheet.png
-            artifacts/ref-harvest/status.json
-
-      - name: Commit harvested references (frames kept uncommitted, cutouts + status committed)
-        if: success()
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git checkout -B main
-          git add -f assets/refs/*.png docs/references/VIDEO_SOURCES.json artifacts/ref-harvest/status.json 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "No resolved URLs or reference cutouts to commit."
-            exit 0
-          fi
-          git commit -m "chore(r8-1): harvest movie reference cutouts, resolved video ids and harvest status [skip ci]"
-          git pull --rebase origin main || true
-          git push origin main
+          name: hindi-film-review
+          if-no-files-found: error
+          retention-days: 7
+          path: artifacts/ref-harvest/

@@ -27,60 +27,66 @@ const CHARACTER_DIR = path.join(ROOT, 'public/assets/models/characters');
 const CITY_DIR = path.join(ROOT, 'public/assets/models/city');
 
 /** Canonical gameplay metadata (design locked, independent of GLB bytes). */
+const roster = JSON.parse(fs.readFileSync(path.join(ROOT,
+  'raj_v8_ultimate_all_in_one_pack/specs/CANON_ROSTER_SPEC_V6.json'), 'utf8'));
 const CHARACTER_CANON = [
   {
-    id: 'raj', kind: 'hero', name: 'Raj', element: 'mystic', weakness: 'none',
-    height: 1.8, capsuleRadius: 0.36, camera: { distance: 5.8, height: 2.1, fov: 58 },
+    id: 'raj', kind: 'hero', element: 'mystic', weakness: 'none',
+    capsuleRadius: 0.36, camera: { distance: 5.8, height: 2.1, fov: 58 },
   },
   {
-    id: 'mahi', kind: 'hero', name: 'Mahi', element: 'earth', weakness: 'red',
-    height: 2.0, capsuleRadius: 0.5, camera: { distance: 6.8, height: 2.5, fov: 60 },
+    id: 'mahi', kind: 'hero', element: 'earth', weakness: 'red',
+    capsuleRadius: 0.5, camera: { distance: 6.8, height: 2.5, fov: 60 },
   },
   {
-    id: 'bhasma', kind: 'hero', name: 'Bhasma', element: 'fire', weakness: 'water',
-    height: 1.8, capsuleRadius: 0.36, camera: { distance: 6.0, height: 2.2, fov: 58 },
+    id: 'bhasma', kind: 'hero', element: 'fire', weakness: 'water',
+    capsuleRadius: 0.36, camera: { distance: 6.0, height: 2.2, fov: 58 },
   },
   {
-    id: 'kaka', kind: 'hero', name: 'Kaka', element: 'air', weakness: 'none',
-    height: 1.7, capsuleRadius: 0.34, camera: { distance: 5.6, height: 2.0, fov: 60 },
+    id: 'kaka', kind: 'hero', element: 'air', weakness: 'none',
+    capsuleRadius: 0.34, camera: { distance: 5.6, height: 2.0, fov: 60 },
   },
   {
-    id: 'makad_singh', kind: 'hero', name: 'Makad Singh', element: 'web', weakness: 'none',
-    height: 1.9, capsuleRadius: 0.4, camera: { distance: 6.4, height: 2.4, fov: 60 },
+    id: 'makad_singh', kind: 'hero', element: 'web', weakness: 'none',
+    capsuleRadius: 0.4, camera: { distance: 6.4, height: 2.4, fov: 60 },
   },
   {
-    id: 'naga', kind: 'hero', name: 'Naga', element: 'water', weakness: 'none',
-    height: 2.0, capsuleRadius: 0.44, camera: { distance: 6.6, height: 2.4, fov: 60 },
+    id: 'naga', kind: 'hero', element: 'water', weakness: 'none',
+    capsuleRadius: 0.44, camera: { distance: 6.6, height: 2.4, fov: 60 },
   },
   {
-    id: 'mayur', kind: 'hero', name: 'Mayur', element: 'light', weakness: 'none',
-    height: 1.8, capsuleRadius: 0.36, camera: { distance: 5.8, height: 2.1, fov: 58 },
+    id: 'mayur', kind: 'hero', element: 'light', weakness: 'none',
+    capsuleRadius: 0.36, camera: { distance: 5.8, height: 2.1, fov: 58 },
   },
   {
-    id: 'avasta', kind: 'hero', name: 'Avasta', element: 'gold', weakness: 'none',
-    height: 1.9, capsuleRadius: 0.36, camera: { distance: 6.2, height: 2.2, fov: 58 },
+    id: 'avasta', kind: 'hero', element: 'gold', weakness: 'none',
+    capsuleRadius: 0.36, camera: { distance: 6.2, height: 2.2, fov: 58 },
   },
   {
-    id: 'demon_scout', kind: 'enemy', name: 'Demon Scout', element: 'shadow', weakness: 'fire',
-    height: 1.7, capsuleRadius: 0.36, camera: { distance: 5.5, height: 2.0, fov: 60 },
+    id: 'demon_scout', kind: 'enemy', element: 'shadow', weakness: 'fire',
+    capsuleRadius: 0.36, camera: { distance: 5.5, height: 2.0, fov: 60 },
   },
   {
-    id: 'asudhama', kind: 'boss', name: 'Asudhama', element: 'red', weakness: 'mystic',
-    height: 2.4, capsuleRadius: 0.6, camera: { distance: 9.0, height: 3.2, fov: 62 },
+    id: 'asudhama', kind: 'boss', element: 'red', weakness: 'mystic',
+    capsuleRadius: 0.6, camera: { distance: 9.0, height: 3.2, fov: 62 },
   },
   {
-    id: 'kaalicharan', kind: 'boss', name: 'Kaalicharan', element: 'shadow', weakness: 'light',
-    height: 2.3, capsuleRadius: 0.55, camera: { distance: 8.5, height: 3.0, fov: 62 },
+    id: 'kaalicharan', kind: 'boss', element: 'shadow', weakness: 'light',
+    capsuleRadius: 0.55, camera: { distance: 8.5, height: 3.0, fov: 62 },
   },
   {
-    id: 'vizukama', kind: 'boss', name: 'Vizukama', element: 'water', weakness: 'fire',
-    height: 2.5, capsuleRadius: 0.65, camera: { distance: 9.5, height: 3.4, fov: 62 },
+    id: 'vizukama', kind: 'boss', element: 'water', weakness: 'fire',
+    capsuleRadius: 0.65, camera: { distance: 9.5, height: 3.4, fov: 62 },
   },
   {
-    id: 'zohak', kind: 'boss', name: 'Zohak', element: 'fire', weakness: 'water',
-    height: 2.6, capsuleRadius: 0.65, camera: { distance: 10.0, height: 3.6, fov: 62 },
+    id: 'zohak', kind: 'boss', element: 'fire', weakness: 'water',
+    capsuleRadius: 0.65, camera: { distance: 10.0, height: 3.6, fov: 62 },
   },
-];
+].map((entry) => {
+  const character = roster.characters.find((row) => row.asset_id === entry.id);
+  if (!character) throw new Error('Missing v8 roster entry for ' + entry.id);
+  return { ...entry, name: character.display_name, height: character.height_m };
+});
 
 const CITY_CANON = [
   {
@@ -100,10 +106,6 @@ const CITY_CANON = [
     height: 3.2, capsuleRadius: 0, camera: { distance: 16, height: 5.2, fov: 55 },
   },
 ];
-
-function round2(value) {
-  return Number(value.toFixed(2));
-}
 
 function countTriangles(prim) {
   const mode = prim.getMode();
@@ -147,7 +149,7 @@ function buildEntry(canon, isCharacter, scan) {
     ? `assets/models/characters/${canon.id}.glb`
     : `assets/models/city/${canon.id}.glb`;
   const halfHeight = canon.capsuleRadius > 0
-    ? round2(Math.max(0.05, canon.height / 2 - canon.capsuleRadius))
+    ? Number(Math.max(0.05, canon.height / 2 - canon.capsuleRadius).toFixed(3))
     : 0;
   return {
     id: canon.id,

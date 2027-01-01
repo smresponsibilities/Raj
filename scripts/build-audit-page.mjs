@@ -2,7 +2,7 @@
 /**
  * Builds the mobile-first visual audit gallery (audit-dist/index.html +
  * audit-dist/audit-report.json) from Playwright capture reports and the
- * Blender contact sheets in artifacts/asset-sheets/.
+ * model contact sheets in artifacts/asset-sheets/.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -40,7 +40,7 @@ const CATEGORY_LABELS = {
   bosses: 'Bosses',
   world: 'World',
   mobile: 'Mobile',
-  sheets: 'Blender Contact Sheets',
+  sheets: 'Model Contact Sheets',
 };
 
 function readJson(file) {
@@ -106,7 +106,7 @@ if (fs.existsSync(reportsDir)) {
   }
 }
 
-// Copy Blender contact sheets into the gallery so /audit/ is fully self-contained.
+// Copy model contact sheets into the gallery so /audit/ is fully self-contained.
 const sheetsOutDir = path.join(outDir, 'sheets');
 if (fs.existsSync(sheetsDir)) {
   const sheetFiles = fs
@@ -129,7 +129,7 @@ if (fs.existsSync(sheetsDir)) {
         project: 'blender',
         viewport: null,
         category: 'sheets',
-        label: `${label} · Blender inspection sheet`,
+        label: `${label} · model inspection sheet`,
         description: 'Studio render from the raw export. Wireframes show triangulated output, not source quads.',
         path: `sheets/${file}`,
         bytes: stat.size,
@@ -302,7 +302,7 @@ const html = `<!doctype html>
 <script>
 (function () {
   const DATA = JSON.parse(document.getElementById('audit-data').textContent);
-  const CATEGORY_LABELS = { heroes: 'Heroes', combat: 'Combat', bosses: 'Bosses', world: 'World', mobile: 'Mobile', sheets: 'Blender Contact Sheets' };
+  const CATEGORY_LABELS = { heroes: 'Heroes', combat: 'Combat', bosses: 'Bosses', world: 'World', mobile: 'Mobile', sheets: 'Model Contact Sheets' };
   const state = { filter: 'all', list: [], index: -1 };
   const grid = document.getElementById('grid');
   const empty = document.getElementById('empty');
@@ -334,7 +334,7 @@ const html = `<!doctype html>
   function projectLabel(p) {
     if (p === 'audit-mobile') return 'MOBILE 390×844';
     if (p === 'audit-desktop') return 'DESKTOP 1280×720';
-    if (p === 'blender') return 'BLENDER SHEETS';
+    if (p === 'blender') return 'MODEL SHEETS';
     return String(p).toUpperCase();
   }
 
@@ -350,7 +350,7 @@ const html = `<!doctype html>
     '<span class="pill">' + totals.shots + ' shots</span>' +
     '<span class="pill">Draw-call budget &lt; ' + (DATA.drawCallBudget || 120) + '</span>' + vram;
 
-  // Filters: All / Heroes / Combat / Bosses / World / Mobile / Blender Contact Sheets
+  // Filters: All / Heroes / Combat / Bosses / World / Mobile / Model Contact Sheets
   const filterDefs = [{ id: 'all', label: 'All', count: DATA.shots.length }];
   for (const cat of ['heroes', 'combat', 'bosses', 'world', 'mobile', 'sheets']) {
     const count = DATA.shots.filter((s) => (cat === 'mobile' ? s.category === 'mobile' || s.project === 'audit-mobile' : s.category === cat)).length;

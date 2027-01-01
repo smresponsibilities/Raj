@@ -22,7 +22,8 @@
     "test:e2e": "playwright test",
     "test:audit": "playwright test -c playwright.audit.config.ts",
     "audit:page": "node scripts/build-audit-page.mjs",
-    "audit:publish": "node scripts/publish-audit-preview.mjs"
+    "audit:publish": "node scripts/publish-audit-preview.mjs",
+    "roster:v8": "node scripts/build-v8-roster.mjs && npm run manifest"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
@@ -36,6 +37,7 @@
     "@types/node": "^22.16.0",
     "@types/three": "0.188.0",
     "meshoptimizer": "1.2.0",
+    "sharp": "0.35.6",
     "typescript": "5.9.3",
     "vite": "8.4.6",
     "vitest": "5.1.2"

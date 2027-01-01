@@ -1,3 +1,4 @@
+import { effectiveHit } from '../combat/Health';
 import * as THREE from 'three/webgpu';
 import { ASSETS } from '../assets/manifest';
 import type { AssetLoader, CharacterInstance } from '../engine/AssetLoader';
@@ -12,7 +13,7 @@ import type { ElementId } from '../assets/manifest';
 const MAX_ENEMIES = 6;
 const ENEMY_HP = 78;
 const ENEMY_RADIUS = 0.42;
-const ENEMY_HEIGHT = 1.7;
+const ENEMY_HEIGHT = ASSETS.demon_scout.height;
 const DUMMY_HP = 620;
 const STRIKE_RADIUS = 2.7;
 const STRIKE_DAMAGE = 12;
@@ -106,7 +107,9 @@ class EnemyRuntime implements Damageable {
     },
   ): { applied: number; killed: boolean } {
     if (!this.active || !this.alive) return { applied: 0, killed: false };
-    this.hp = Math.max(0, this.hp - amount);
+    const applied = effectiveHit(this.hp, amount);
+    if (!applied) return { applied: 0, killed: false };
+    this.hp -= applied;
     if (opts.stun > 0) this.stunTimer = Math.max(this.stunTimer, opts.stun);
     this.staggerTimer = Math.max(this.staggerTimer, opts.heavy ? 0.42 : 0.26);
     this.knockVel.x += opts.knockbackX * 0.9;
@@ -120,17 +123,20 @@ class EnemyRuntime implements Damageable {
       this.dotTimer = Math.max(this.dotTimer, opts.burnDuration);
     }
     if (this.state === 'telegraph') {
-      this.timer = Math.max(this.timer, 0.25);
+      // Interrupt the wind-up. Never resume a strike after its warning expires.
+      this.state = 'recover';
+      this.timer = 0.32;
     }
     if (this.dummy) {
       const killedDummy = this.hp <= 0;
+      this.rig?.play(killedDummy ? 'Defeat' : 'HitReact', 0.055, true, 1, killedDummy ? 1.1 : 0.3);
       if (killedDummy) {
         this.alive = false;
         this.state = 'dead';
         this.deadTimer = 0;
-        return { applied: amount, killed: false };
+        return { applied, killed: false };
       }
-      return { applied: amount, killed: false };
+      return { applied, killed: false };
     }
     if (this.hp <= 0) {
       this.alive = false;
@@ -140,12 +146,10 @@ class EnemyRuntime implements Damageable {
       this.controlledTimer = 0;
       if (this.mindAura) this.mindAura.visible = false;
       if (this.rig) this.rig.play('Defeat', 0.12, true, 1, 1.1);
-      return { applied: amount, killed: true };
+      return { applied, killed: true };
     }
-    if (this.stunTimer <= 0) {
-      if (this.rig) this.rig.play('HitReact', 0.08, true, 1, 0.3);
-    }
-    return { applied: amount, killed: false };
+    this.rig?.play('HitReact', 0.055, true, 1, 0.3);
+    return { applied, killed: false };
   }
 }
 
@@ -157,7 +161,7 @@ class EnemyRuntime implements Damageable {
  */
 export class EnemyManager {
   readonly enemies: EnemyRuntime[] = [];
-  private readonly all: EnemyRuntime[] = [];
+  readonly all: readonly EnemyRuntime[];
   private readonly dummy: EnemyRuntime;
   private readonly rng = new Rng(9907);
   private readonly assets: AssetLoader;
@@ -258,6 +262,9 @@ export class EnemyManager {
     for (const enemy of this.enemies) {
       if (!enemy.active || !enemy.alive) continue;
       if (Math.hypot(enemy.pos.x - x, enemy.pos.z - z) > radius + ENEMY_RADIUS) continue;
+      enemy.state = 'recover';
+      enemy.timer = 0.32;
+      enemy.rig?.play('HitReact', 0.055, true, 1, 0.34);
       enemy.stunTimer = Math.max(enemy.stunTimer, stun);
       enemy.staggerTimer = Math.max(enemy.staggerTimer, 0.5);
       affected += 1;
@@ -375,6 +382,7 @@ export class EnemyManager {
     d.deadTimer = 0;
     d.staggerTimer = 0;
     d.stunTimer = 0;
+    d.dotTimer = d.dotDps = 0;
     d.timer = 0;
     d.knockVel.set(0, 0, 0);
     d.airborneVelY = 0;
@@ -451,6 +459,9 @@ export class EnemyManager {
         if (enemy.deadTimer > 1.5) {
           enemy.alive = true;
           enemy.hp = enemy.maxHp;
+          enemy.dotTimer = enemy.dotDps = enemy.airborneVelY = 0;
+          enemy.stunTimer = enemy.staggerTimer = 0;
+          enemy.knockVel.set(0, 0, 0);
           enemy.state = 'dummy';
           enemy.deadTimer = 0;
           enemy.root.visible = true;
@@ -483,9 +494,18 @@ export class EnemyManager {
     }
 
     if (enemy.dotTimer > 0) {
-      enemy.dotTimer -= dt;
-      const tick = enemy.dotDps * dt;
-      enemy.hp = Math.max(1, enemy.hp - tick);
+      const tick = enemy.dotDps * Math.min(dt, enemy.dotTimer);
+      enemy.dotTimer = Math.max(0, enemy.dotTimer - dt);
+      if (enemy.dotTimer === 0) enemy.dotDps = 0;
+      if (tick >= enemy.hp) {
+        const result = enemy.takeDamage(tick, 'fire', { knockbackX: 0, knockbackZ: 0, stun: 0, crit: false, heavy: false });
+        if (result.killed) {
+          this.hooks.onEnemyKilled(enemy);
+          this.hooks.onSound('defeat', 0.5);
+        }
+        return;
+      }
+      enemy.hp -= tick;
     }
 
     // Mind-control expiry (Mayur HypnoDance).
@@ -507,13 +527,15 @@ export class EnemyManager {
 
     if (enemy.dummy) {
       enemy.yaw = dampAngle(enemy.yaw, Math.atan2(dirX, dirZ), 4, dt);
-      enemy.rig.update(dt);
+      if (enemy.rig.update(dt)) enemy.rig.play('Idle', 0.12);
+      enemy.root.rotation.y = enemy.yaw;
       enemy.root.position.set(enemy.pos.x, enemy.pos.y, enemy.pos.z);
       return;
     }
 
     if (enemy.stunTimer > 0) {
       enemy.stunTimer -= dt;
+      enemy.staggerTimer = Math.max(0, enemy.staggerTimer - dt);
       enemy.knockVel.multiplyScalar(Math.max(0, 1 - 5 * dt));
       enemy.pos.addScaledVector(enemy.knockVel, dt);
       enemy.rig.update(dt);
@@ -584,8 +606,9 @@ export class EnemyManager {
           enemy.state = 'strike';
           enemy.timer = 0.2;
           enemy.rig.play('Attack2', 0.08, true, 1, 0.35);
-          this.combat.damagePlayerInRadius(enemy.pos, STRIKE_RADIUS, STRIKE_DAMAGE, 'shadow', 6, 0xff4f6d);
-          this.vfx.spawnShockwave(enemy.pos, 0xff4f6d, STRIKE_RADIUS, 0.32, 0, 0.35);
+          if (playerAlive && Math.abs(playerPos.y - enemy.pos.y) < 1.45) {
+            this.combat.damagePlayerInRadius(enemy.pos, STRIKE_RADIUS, STRIKE_DAMAGE, 'shadow', 6, 0xff4f6d);
+          }
           this.hooks.onSound('swing', 0.5);
         }
         break;

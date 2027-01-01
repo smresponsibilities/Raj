@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-31T22:56:20.888Z",
+  "generatedAt": "2027-01-01T20:20:02.823Z",
   "mode": "final",
   "summary": {
     "characters": 13,
-    "sourcedCharacters": 13,
-    "proceduralFallbackCharacters": 0,
+    "sourcedCharacters": 0,
+    "proceduralFallbackCharacters": 13,
     "cityAssets": 4
   },
   "models": [
     {
       "id": "raj",
       "kind": "char",
-      "sourceType": "mpfb2-cc0",
-      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
-      "vertexCount": 9672,
-      "triangleCount": 14570,
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_24.png",
+      "vertexCount": 8244,
+      "triangleCount": 15292,
       "boneCount": 22,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -24,18 +24,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 354,
-      "animationClipCount": 10,
-      "minFootY": -1,
-      "warning": null
+      "fileSizeKB": 526,
+      "animationClipCount": 15,
+      "minFootY": -0.9942,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
     },
     {
       "id": "mahi",
       "kind": "char",
-      "sourceType": "mpfb2-cc0",
-      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
-      "vertexCount": 9698,
-      "triangleCount": 14569,
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_12.png",
+      "vertexCount": 7054,
+      "triangleCount": 13008,
       "boneCount": 26,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -45,18 +45,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 378,
-      "animationClipCount": 10,
-      "minFootY": -1,
-      "warning": null
+      "fileSizeKB": 555,
+      "animationClipCount": 15,
+      "minFootY": -0.9858,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
     },
     {
       "id": "bhasma",
       "kind": "char",
-      "sourceType": "mpfb2-cc0",
-      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
-      "vertexCount": 10920,
-      "triangleCount": 14569,
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_25.png",
+      "vertexCount": 6638,
+      "triangleCount": 12224,
       "boneCount": 22,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -66,39 +66,39 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 368,
-      "animationClipCount": 10,
-      "minFootY": -1,
-      "warning": null
+      "fileSizeKB": 471,
+      "animationClipCount": 15,
+      "minFootY": -0.9941,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
     },
     {
       "id": "kaka",
       "kind": "char",
-      "sourceType": "mcp-cc0-rerigged",
-      "provenanceUrl": "Polyfork crow-base (https://polyfork.dev/asset/crow-base) CC BY 4.0 — Crow by Polyfork; rerigged via rig_lib.import_cc0_animal",
-      "vertexCount": 10165,
-      "triangleCount": 14880,
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_26.png",
+      "vertexCount": 6048,
+      "triangleCount": 11032,
       "boneCount": 32,
       "uvCoverage": 1,
       "textureMapsPresent": {
         "albedo": true,
         "normal": true,
         "roughnessMetallic": true,
-        "emissive": false,
+        "emissive": true,
         "embeddedTextures": 3
       },
-      "fileSizeKB": 528,
-      "animationClipCount": 12,
-      "minFootY": -0.7009,
-      "warning": null
+      "fileSizeKB": 563,
+      "animationClipCount": 17,
+      "minFootY": -0.9678,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
     },
     {
       "id": "makad_singh",
       "kind": "char",
-      "sourceType": "mcp-cc0-rerigged",
-      "provenanceUrl": "Polyfork tarantula-base (https://polyfork.dev/asset/tarantula-base) CC BY 4.0 — Tarantula by Polyfork; rerigged via rig_lib.import_cc0_animal",
-      "vertexCount": 11848,
-      "triangleCount": 14880,
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_27.png",
+      "vertexCount": 4980,
+      "triangleCount": 9160,
       "boneCount": 33,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -108,18 +108,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 485,
-      "animationClipCount": 12,
-      "minFootY": -0.3592,
-      "warning": null
+      "fileSizeKB": 542,
+      "animationClipCount": 17,
+      "minFootY": -0.4291,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
     },
     {
       "id": "naga",
       "kind": "char",
-      "sourceType": "mcp-cc0-rerigged",
-      "provenanceUrl": "Polyfork king-cobra-base (https://polyfork.dev/asset/king-cobra-base) CC BY 4.0 — King cobra by Polyfork; rerigged via rig_lib.import_cc0_animal",
-      "vertexCount": 11792,
-      "triangleCount": 14880,
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_21.png",
+      "vertexCount": 5595,
+      "triangleCount": 10276,
       "boneCount": 21,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -129,18 +129,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 507,
-      "animationClipCount": 12,
-      "minFootY": -0.5078,
-      "warning": null
+      "fileSizeKB": 553,
+      "animationClipCount": 17,
+      "minFootY": -0.9862,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
     },
     {
       "id": "mayur",
       "kind": "char",
-      "sourceType": "mcp-cc0-rerigged",
-      "provenanceUrl": "Mint CC0 Peacock (https://mint.gg/free-3d-models/peacock) CC0 1.0; rerigged via rig_lib.import_cc0_animal",
-      "vertexCount": 10139,
-      "triangleCount": 14880,
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_22.png",
+      "vertexCount": 8914,
+      "triangleCount": 15608,
       "boneCount": 35,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -150,18 +150,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 579,
-      "animationClipCount": 11,
-      "minFootY": -0.9187,
-      "warning": null
+      "fileSizeKB": 688,
+      "animationClipCount": 16,
+      "minFootY": -0.9855,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
     },
     {
       "id": "avasta",
       "kind": "char",
-      "sourceType": "mpfb2-cc0",
-      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
-      "vertexCount": 12710,
-      "triangleCount": 14570,
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_23.png",
+      "vertexCount": 6122,
+      "triangleCount": 11372,
       "boneCount": 22,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -171,18 +171,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 376,
-      "animationClipCount": 10,
-      "minFootY": -1,
-      "warning": null
+      "fileSizeKB": 481,
+      "animationClipCount": 15,
+      "minFootY": -0.9937,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
     },
     {
       "id": "demon_scout",
       "kind": "char",
-      "sourceType": "mpfb2-cc0",
-      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
-      "vertexCount": 10539,
-      "triangleCount": 12972,
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_20.png",
+      "vertexCount": 4790,
+      "triangleCount": 8780,
       "boneCount": 22,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -192,18 +192,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 356,
-      "animationClipCount": 10,
-      "minFootY": -1,
-      "warning": null
+      "fileSizeKB": 428,
+      "animationClipCount": 15,
+      "minFootY": -0.9907,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
     },
     {
       "id": "asudhama",
       "kind": "char",
-      "sourceType": "mpfb2-cc0",
-      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
-      "vertexCount": 10401,
-      "triangleCount": 12971,
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_16.png",
+      "vertexCount": 5900,
+      "triangleCount": 10856,
       "boneCount": 31,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -213,18 +213,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 438,
-      "animationClipCount": 10,
-      "minFootY": -1,
-      "warning": null
+      "fileSizeKB": 561,
+      "animationClipCount": 15,
+      "minFootY": -0.9654,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
     },
     {
       "id": "kaalicharan",
       "kind": "char",
-      "sourceType": "mpfb2-cc0",
-      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
-      "vertexCount": 8660,
-      "triangleCount": 12972,
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_17.png",
+      "vertexCount": 5802,
+      "triangleCount": 10704,
       "boneCount": 31,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -234,18 +234,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 416,
-      "animationClipCount": 10,
-      "minFootY": -1,
-      "warning": null
+      "fileSizeKB": 507,
+      "animationClipCount": 15,
+      "minFootY": -0.879,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
     },
     {
       "id": "vizukama",
       "kind": "char",
-      "sourceType": "mpfb2-cc0",
-      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
-      "vertexCount": 9075,
-      "triangleCount": 12971,
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_18.png",
+      "vertexCount": 6660,
+      "triangleCount": 12256,
       "boneCount": 32,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -255,18 +255,18 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 452,
-      "animationClipCount": 10,
-      "minFootY": -1,
-      "warning": null
+      "fileSizeKB": 557,
+      "animationClipCount": 15,
+      "minFootY": -0.9434,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
     },
     {
       "id": "zohak",
       "kind": "char",
-      "sourceType": "mpfb2-cc0",
-      "provenanceUrl": "https://github.com/makehumancommunity/mpfb2 v2.0.18 (CC0 system data) + tools/blender/lib/mpfb_humanoid.py canon accessory kit",
-      "vertexCount": 10650,
-      "triangleCount": 13160,
+      "sourceType": "procedural-fallback",
+      "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_19.png",
+      "vertexCount": 6800,
+      "triangleCount": 12536,
       "boneCount": 32,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -276,10 +276,10 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 508,
-      "animationClipCount": 10,
-      "minFootY": -1,
-      "warning": null
+      "fileSizeKB": 592,
+      "animationClipCount": 15,
+      "minFootY": -0.9864,
+      "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
     },
     {
       "id": "temple_spire",

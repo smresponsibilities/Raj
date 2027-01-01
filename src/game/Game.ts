@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { playable_heroes } from '../../raj_v8_ultimate_all_in_one_pack/specs/MOVES_AND_TRANSFORMATIONS_ALL_5_MOVIES.json';
 import { ASSETS, BOSS_IDS, HERO_IDS, type BossId, type HeroId } from '../assets/manifest';
 import { AssetLoader, type CharacterInstance } from '../engine/AssetLoader';
 import {
@@ -413,8 +414,9 @@ export class Game {
         spendEnergy: (amount) => this.spendEnergy(amount),
         getOutgoingDamageScale: (heroId, slot) => this.getOutgoingDamageScale(heroId, slot),
         getIncomingDamageScale: (heroId) => this.getIncomingDamageScale(heroId),
+        onDefenseEnergy: (amount) => { this.belt.energy = Math.min(100, this.belt.energy + amount); },
         onPerfectDodge: () => this.onPerfectDodge(),
-        onParry: (x, z) => this.onParry(x, z),
+        onParry: (x, z, reflected) => this.onParry(x, z, reflected),
         onAirHit: () => this.onAirHit(),
         onUltimateStart: (heroId, move) => this.onUltimateStart(heroId, move),
       },
@@ -430,7 +432,7 @@ export class Game {
       combat: this.combat,
       hooks: {
         onSound: (name, intensity) => this.audio.play(name, intensity ?? 1),
-        onEnemyKilled: () => undefined,
+        onEnemyKilled: (target) => this.onEnemyKilled(target),
       },
     });
     await this.enemies.init();
@@ -1402,12 +1404,12 @@ export class Game {
     this.vfx.spawnSonicRing(this.player.pos, 0x8fe9ff);
   }
 
-  private onParry(x: number, z: number): void {
+  private onParry(x: number, z: number, reflected: boolean): void {
     this.combatSlowmoTimer = Math.max(this.combatSlowmoTimer, 0.16);
     this.enemies.staggerNear(x, z, 4.6, 1.2);
     this.bosses.staggerActive(0.95);
     this.sideQuests.parryCaptain();
-    this.hud.toast('Perfect Parry! Shockwave counter');
+    this.hud.toast(reflected ? 'Shot reflected! Attack to counter' : 'Perfect parry! Attack to counter');
     this.vfx.addShake(0.45, 0, 0);
   }
 
@@ -1989,13 +1991,15 @@ export class Game {
     if (root) this.vfx.setTrail(0, root, color, 0.18, new THREE.Vector3(0, 1.0, 0));
     this.dashTrailTimer = 0.45;
     const moveName = (this.ascendedActive ? this.combat.getCooldowns(newId)[0]?.name : getMoveset(newId).moves.attack1.name) ?? getMoveset(newId).moves.attack1.name;
-    this.hud.toast(`${ASSETS[newId].name}${oldId === newId ? '' : ' — ' + moveName}`);
+    const cinematic = this.belt.cinematicTransform && this.belt.lastSwapMode === 'wheel' && !this.arenaMode;
+    const callout = cinematic ? playable_heroes[newId].catchphrase : moveName;
+    this.hud.toast(`${ASSETS[newId].name}${oldId === newId ? '' : ' — ' + callout}`);
     this.belt.setCurrentHero(newId);
     this.activeHeroId = newId;
     this.comboDisplayTimer = 2.4;
 
     // Cinematic transformation: belt push-in + energy shell + ground shockwave (instant quick-swap skips it).
-    if (this.belt.cinematicTransform && this.belt.lastSwapMode === 'wheel' && !this.arenaMode) {
+    if (cinematic) {
       this.transformCineDuration = 0.55;
       this.transformCineTimer = this.transformCineDuration;
       this.vfx.spawnShockwave(pos, color, 4.6, 0.5, 0, 0.5);
@@ -2027,8 +2031,12 @@ export class Game {
     }
   }
 
-  private onEnemyKilled(_target: Damageable): void {
-    // Combat hooks already play the defeat cue; mission progression flows through the boss manager.
+  private onEnemyKilled(target: Damageable): void {
+    if (this.mode !== 'adventure' || target.targetKind !== 'enemy' || this.player.dead) return;
+    const hp = this.player.hp;
+    this.player.hp = Math.min(this.player.maxHp, hp + 0.05 * this.player.maxHp);
+    const recovered = Math.ceil(this.player.hp) - Math.ceil(hp);
+    if (recovered > 0) this.hud.toast('+' + recovered + ' HP');
   }
 
   private onBossPhaseChange(id: BossId, phase: number): void {
@@ -2413,8 +2421,9 @@ export class Game {
     }
     this.weather.update(dtReal, this.ctx.camera.position);
     this.updateAudioLoops(dtReal);
-    this.hud.updateDamageNumbers(this.ctx.camera, dtReal);
     this.ctx.camera.updateMatrixWorld();
+    this.hud.updateHealthBars(this.ctx.camera, this.enemies.all);
+    this.hud.updateDamageNumbers(this.ctx.camera, dtReal);
     this.city.updateLods(this.ctx.camera);
 
     this.hudTimer += dtReal;
@@ -2697,6 +2706,8 @@ export class Game {
       formScale: this.player.formScale,
       inWater: this.player.inWater,
       ascended: this.ascendedActive,
+      counter: this.player.counterActive,
+      guarding: this.player.isGuarding,
     });
     this.hud.updateCooldowns(this.combat.getCooldowns(heroId), heroId, this.belt.energy);
     this.hud.setAscendedState(this.ascendedActive, this.belt.ascendedUnlocked, 'Ascended');

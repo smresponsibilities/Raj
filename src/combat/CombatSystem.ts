@@ -50,8 +50,9 @@ export interface CombatHooks {
   spendEnergy(amount: number): boolean;
   getOutgoingDamageScale(heroId: HeroId, slot: MoveSlot): number;
   getIncomingDamageScale(heroId: HeroId): number;
+  onDefenseEnergy(amount: number): void;
   onPerfectDodge(): void;
-  onParry(x: number, z: number): void;
+  onParry(x: number, z: number, reflected: boolean): void;
   onAirHit(): void;
   onUltimateStart(heroId: HeroId, move: MoveSpec): void;
 }
@@ -328,7 +329,7 @@ export class CombatSystem {
     rec[slot] = getMoveCooldown(heroId, slot, this.trainingMode);
     this.totalMovesCast += 1;
     const outScale =
-      this.hooks.getOutgoingDamageScale(heroId, slot) * this.player.counterDamageScale;
+      this.hooks.getOutgoingDamageScale(heroId, slot) * (slot === 'attack1' ? this.player.counterDamageScale : 1);
     const move: MoveSpec =
       Math.abs(outScale - 1) < 0.001
         ? baseMove
@@ -840,7 +841,7 @@ export class CombatSystem {
   ): DamageResult {
     const targetAirborne = target.airborne === true;
     const juggle = juggleScale(this.player.airborne, targetAirborne);
-    if (juggle > 1) this.hooks.onAirHit();
+
     const calc = calculateDamage({
       baseDamage,
       attackElement: element,
@@ -864,6 +865,8 @@ export class CombatSystem {
       burnDps,
       burnDuration: burnDps ? 3.2 : undefined,
     });
+    if (!result.applied) return { applied: 0, weaknessMultiplier: calc.weaknessMultiplier, killed: false, crit: false };
+    if (juggle > 1) this.hooks.onAirHit();
     _center.set(target.position.x, target.position.y + target.height * 0.75, target.position.z);
     this.hooks.onDamageNumber(_center, result.applied, calc.crit, false, calc.weaknessMultiplier > 1);
     this.vfx.spawnImpact(
@@ -893,7 +896,7 @@ export class CombatSystem {
     };
   }
 
-  damagePlayer(amount: number, element: ElementId, knockback: number, dirX: number, dirZ: number): boolean {
+  damagePlayer(amount: number, element: ElementId, knockback: number, dirX: number, dirZ: number, projectile?: ProjectileSlot): boolean {
     if (this.player.dead) return false;
     const heroId = this.player.heroId;
     const weakness = ASSETS[heroId].weakness;
@@ -905,6 +908,7 @@ export class CombatSystem {
     const nx = dirX / len;
     const nz = dirZ / len;
     const defense = this.player.resolveDefense(finalAmount);
+    if (defense.energyRefund > 0) this.hooks.onDefenseEnergy(defense.energyRefund);
     if (defense.outcome === 'dodged') {
       this.hooks.onPerfectDodge();
       this.hooks.onSound('dodge', 0.85);
@@ -913,7 +917,21 @@ export class CombatSystem {
       return false;
     }
     if (defense.outcome === 'parry') {
-      this.hooks.onParry(this.player.pos.x, this.player.pos.z);
+      if (projectile) {
+        // Return the same pooled projectile. Keep its element and aim back along its path.
+        projectile.owner = 'player';
+        projectile.heroId = heroId;
+        projectile.slot = 'attack1';
+        projectile.vel.multiplyScalar(-1.22);
+        projectile.gravity = 0;
+        projectile.life = Math.max(projectile.life, 1.8);
+        projectile.damage = Math.round(projectile.damage * 1.5);
+        projectile.stun = 0.42;
+        projectile.color = 0xffdc79;
+        projectile.material.color.setHex(projectile.color);
+        this.orientProjectile(projectile);
+      }
+      this.hooks.onParry(this.player.pos.x, this.player.pos.z, !!projectile);
       this.hooks.onSound('parry', 0.95);
       this.hooks.onHitstop(70);
       this.vfx.spawnShockwave(this.player.pos, 0xffe27a, PARRY_SHOCKWAVE_RADIUS, 0.45, 0, 0.45);
@@ -923,7 +941,7 @@ export class CombatSystem {
       return false;
     }
     const guarded = defense.outcome === 'guarded';
-    const dmg = guarded ? defense.damage : finalAmount;
+    const dmg = Math.min(this.player.hp, guarded ? defense.damage : finalAmount);
     const kb = guarded ? knockback * 0.35 : knockback;
     const applied = this.player.takeDamage(dmg, kb, nx, nz);
     if (!applied) return false;
@@ -1035,7 +1053,8 @@ export class CombatSystem {
         const dz = p.pos.z - pc.z;
         if (Math.hypot(dx, dy, dz) <= p.radius + this.player.getCapsuleRadius() + 0.55) {
           const len = Math.hypot(p.vel.x, p.vel.z) || 1;
-          this.damagePlayer(p.damage, p.element, p.knockback, p.vel.x / len, p.vel.z / len);
+          this.damagePlayer(p.damage, p.element, p.knockback, p.vel.x / len, p.vel.z / len, p);
+          if (p.owner !== 'enemy') continue;
           this.vfx.spawnImpact(p.pos.clone(), p.color, false);
           this.deactivateProjectile(p);
         }
@@ -1048,7 +1067,7 @@ export class CombatSystem {
     const dirX = p.vel.x / len;
     const dirZ = p.vel.z / len;
     const move = this.syntheticMove(p);
-    const before = target.alive;
+
     this.applyDamageToTarget(target, p.damage, p.element, dirX, dirZ, move, 1);
     const impactPoint = new THREE.Vector3(target.position.x, target.position.y, target.position.z);
     if (p.kind === 'web') {
@@ -1077,7 +1096,7 @@ export class CombatSystem {
     if (p.breaksPillars) {
       this.city.breakPillarsNear(new THREE.Vector3(target.position.x, target.position.y, target.position.z), p.impactAoe || 1.5, _v1.set(dirX, 0, dirZ), 6);
     }
-    void before;
+
     this.deactivateProjectile(p);
   }
 

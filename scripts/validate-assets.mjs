@@ -132,6 +132,7 @@ async function inspectGlb(io, filePath) {
   const nodes = root.listNodes().map((n) => n.getName()).filter(Boolean);
   let triangles = 0;
   let primitiveCount = 0;
+  let missingMaterial = 0;
   let vertexCount = 0;
   let uvPrimitives = 0;
   let missingNormal = 0;
@@ -159,6 +160,7 @@ async function inspectGlb(io, filePath) {
   for (const mesh of root.listMeshes()) {
     for (const prim of mesh.listPrimitives()) {
       primitiveCount += 1;
+      if (!prim.getMaterial()) missingMaterial++;
       triangles += countTriangles(prim);
       const sem = new Set(prim.listSemantics());
       const posAttr = prim.getAttribute('POSITION');
@@ -201,6 +203,7 @@ async function inspectGlb(io, filePath) {
     nodes,
     triangles,
     primitiveCount,
+    missingMaterial,
     vertexCount,
     uvPrimitives,
     minY,
@@ -248,6 +251,7 @@ function validateCharacterReport(id, spec, stat, info, rawMode) {
     fails.push(`only ${info.animations.length} clips, expected >= ${requiredClips.length}`);
   }
   if (info.textures.length < 2) warns.push(`only ${info.textures.length} embedded texture(s)`);
+  if (info.missingMaterial) fails.push(`${info.missingMaterial} character primitive(s) have no material and will render default white`);
   if (info.pbrSlots.baseColor < 1) warns.push('no baseColorTexture bound on any material');
   if (info.pbrSlots.metallicRoughness < 1) warns.push('no metallicRoughnessTexture bound on any material');
   if (info.pbrSlots.normal < 1) warns.push('no normalTexture bound on any material');

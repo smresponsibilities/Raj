@@ -14,7 +14,7 @@ on:
       commit_assets:
         description: 'Commit optimized GLBs and QA contact sheets back to main'
         required: false
-        default: 'true'
+        default: 'false'
         type: choice
         options:
           - 'true'
@@ -445,7 +445,7 @@ jobs:
             build/stats/*.json
 
       - name: Commit optimized GLBs and contact sheets
-        if: success() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.commit_assets != 'false'))
+        if: success() && github.event_name == 'workflow_dispatch' && github.event.inputs.commit_assets == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -454,6 +454,8 @@ jobs:
           git checkout -B main
           node scripts/generate-manifest.mjs
           cp artifacts/gate-c-evidence.json docs/evidence/models.json
+          cp artifacts/asset-sheets/*.png public/audit-sheets/
+          git add -f public/audit-sheets
           cp artifacts/mpfb-system-assets.json docs/evidence/mpfb2-system-assets.json 2>/dev/null || true
           cp artifacts/quaternius-status.json docs/evidence/quaternius.json 2>/dev/null || true
           git add -f docs/evidence public/assets/polyhaven/hdri public/assets/polyhaven/manifest.json public/assets/polyhaven/textures/cobblestone_floor_08

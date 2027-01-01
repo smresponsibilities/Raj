@@ -100,18 +100,8 @@ const RADAR_SIZE = 132;
 
 const _proj = new Vector3();
 
-const actionLetters: Record<HeroId, string> = {
-  raj: 'R',
-  mahi: 'M',
-  bhasma: 'B',
-  kaka: 'K',
-  makad_singh: 'MS',
-  naga: 'N',
-  mayur: 'P',
-  avasta: 'A',
-};
-
-const slotGlyph = (id: HeroId): string => actionLetters[id];
+const portrait = (id: HeroId): string =>
+  `<img class="form-portrait" alt="" src="${import.meta.env.BASE_URL}assets/portraits/${id}.webp">`;
 const elementLabel = (e: ElementId): string => (e === 'none' ? '—' : e.charAt(0).toUpperCase() + e.slice(1));
 
 export class Hud {
@@ -121,6 +111,7 @@ export class Hud {
   private readonly isTouch: boolean;
   private readonly refs: Record<string, HTMLElement> = {};
   private readonly damageSlots: DamageNumberSlot[] = [];
+  private readonly healthBars: HTMLDivElement[] = [];
   private readonly touchButtons = new Map<string, HTMLButtonElement[]>();
   private readonly abilityButtons = new Map<MoveSlot, HTMLButtonElement[]>();
   private readonly beltSlots: HTMLButtonElement[] = [];
@@ -176,7 +167,7 @@ export class Hud {
               <span class="hero-tag" data-ref="hero-tag">Mystic</span>
               <span class="style-rank" data-ref="style-rank" data-rank="D">STYLE D</span>
             </div>
-            <div class="meter hp-meter"><div class="meter-fill hp-fill" data-ref="hp-fill"></div></div>
+            <div class="meter hp-meter"><div class="hp-trail" data-ref="hp-trail"></div><div class="meter-fill hp-fill" data-ref="hp-fill"></div></div>
             <div class="meter energy-meter"><div class="meter-fill energy-fill" data-ref="energy-fill"></div></div>
             <div class="hero-substats">
               <span data-ref="hp-text">100 / 100</span>
@@ -304,6 +295,7 @@ export class Hud {
     this.refs.heroTag = this.q('[data-ref="hero-tag"]');
     this.refs.styleRank = this.q('[data-ref="style-rank"]');
     this.refs.playerHud = this.q('[data-ref="player-hud"]');
+    this.refs.hpTrail = this.q('[data-ref="hp-trail"]');
     this.refs.hpFill = this.q('[data-ref="hp-fill"]');
     this.refs.energyFill = this.q('[data-ref="energy-fill"]');
     this.refs.hpText = this.q('[data-ref="hp-text"]');
@@ -443,7 +435,7 @@ export class Hud {
           <div class="mode-grid">
             <button class="mode-card" type="button" data-mode="adventure">
               <h3>Adventure</h3>
-              <p>Four boss missions. Defeat Asudhama, Kaalicharan, Vizukama and Zohak to unlock Master Control.</p>
+              <p>Four boss missions. Defeat Asudhama, Kaalicharan, Vizzukama and Zohak to unlock Master Control.</p>
             </button>
             <button class="mode-card" type="button" data-mode="sandbox">
               <h3>Sandbox</h3>
@@ -500,7 +492,7 @@ export class Hud {
               <button class="btn btn-small" type="button" data-spawn="dummy">Training Dummy</button>
               <button class="btn btn-small" type="button" data-spawn="asudhama">Asudhama</button>
               <button class="btn btn-small" type="button" data-spawn="kaalicharan">Kaalicharan</button>
-              <button class="btn btn-small" type="button" data-spawn="vizukama">Vizukama</button>
+              <button class="btn btn-small" type="button" data-spawn="vizukama">Vizzukama</button>
               <button class="btn btn-small" type="button" data-spawn="zohak">Zohak</button>
             </div>
           </div>
@@ -966,7 +958,7 @@ export class Hud {
       btn.dataset.beltIndex = String(i);
       btn.style.left = `${50 + Math.cos(angle) * 37}%`;
       btn.style.top = `${50 + Math.sin(angle) * 37}%`;
-      btn.innerHTML = `<span class="slot-glyph">${slotGlyph(id)}</span><span class="slot-name">${ASSETS[id].name}</span>`;
+      btn.innerHTML = `<span class="slot-glyph">${portrait(id)}</span><span class="slot-name">${ASSETS[id].name}</span>`;
       btn.addEventListener('pointerdown', (ev) => {
         ev.stopPropagation();
         this.callbacks.onBeltSelect(i);
@@ -1015,17 +1007,26 @@ export class Hud {
     formScale: number;
     inWater: boolean;
     ascended?: boolean;
+    counter?: boolean;
+    guarding?: boolean;
   }): void {
     const entry = ASSETS[state.heroId];
-    this.refs.heroGlyph.textContent = slotGlyph(state.heroId);
+    if (this.refs.heroGlyph.dataset.hero !== state.heroId) {
+      this.refs.heroGlyph.dataset.hero = state.heroId;
+      this.refs.heroGlyph.innerHTML = portrait(state.heroId);
+    }
     this.refs.heroName.textContent = entry.name;
     this.refs.heroTag.textContent = elementLabel(entry.element);
     this.refs.hpFill.style.width = `${Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100))}%`;
+    this.refs.hpTrail.style.width = this.refs.hpFill.style.width;
+    this.refs.hpFill.classList.toggle('is-critical', state.hp <= state.maxHp * .25);
     this.refs.energyFill.style.width = `${Math.max(0, Math.min(100, (state.energy / state.maxEnergy) * 100))}%`;
     this.refs.hpText.textContent = `${Math.ceil(state.hp)} / ${state.maxHp}`;
     this.refs.energyText.textContent = `${Math.round(state.energy)}%`;
     let form = '';
-    if (state.ascended) form = 'Mahashakti';
+    if (state.counter) form = 'Counter';
+    else if (state.guarding) form = 'Guard';
+    else if (state.ascended) form = 'Mahashakti';
     else if (state.flying) form = 'Flight';
     else if (state.formScale > 1.4) form = 'Giant';
     else if (state.formScale < 0.7) form = 'Mini';
@@ -1360,6 +1361,38 @@ export class Hud {
     slot.el.style.opacity = '1';
   }
 
+  updateHealthBars(camera: PerspectiveCamera, targets: readonly {
+    active: boolean; alive: boolean; root: {position: Vector3} | null; height: number;
+    hp: number; maxHp: number; controlled: boolean; state: string; dummy: boolean;
+  }[]): void {
+    for (let i = 0; i < targets.length; i++) {
+      const target = targets[i];
+      let bar = this.healthBars[i];
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.className = 'enemy-health';
+        bar.innerHTML = '<i></i><b></b>';
+        this.refs.damageLayer.appendChild(bar);
+        this.healthBars.push(bar);
+      }
+      bar.hidden = true;
+      if (!target.active || !target.alive || !target.root) continue;
+      const distance = camera.position.distanceTo(target.root.position);
+      if (distance > 22 || (distance > 12 && target.hp === target.maxHp && !target.dummy)) continue;
+      _proj.copy(target.root.position);
+      _proj.y += target.height + .25;
+      _proj.project(camera);
+      if (Math.abs(_proj.z) > 1 || Math.abs(_proj.x) > .95 || Math.abs(_proj.y) > .92) continue;
+      bar.hidden = false;
+      bar.style.left = (50 + _proj.x * 50) + '%';
+      bar.style.top = (50 - _proj.y * 50) + '%';
+      bar.style.setProperty('--remaining', String(target.hp / target.maxHp));
+      bar.classList.toggle('windup', target.state === 'telegraph');
+      bar.classList.toggle('ally', target.controlled);
+      bar.lastChild!.textContent = target.state === 'telegraph' ? '!' : String(Math.ceil(target.hp));
+    }
+  }
+
   updateDamageNumbers(camera: PerspectiveCamera, dt: number): void {
     const width = this.hudRoot.clientWidth || window.innerWidth;
     const height = this.hudRoot.clientHeight || window.innerHeight;
@@ -1552,7 +1585,7 @@ export class Hud {
         btn.type = 'button';
         btn.className = `hero-card${id === state.heroId ? ' is-active' : ''}${unlocked ? '' : ' is-locked'}`;
         btn.dataset.hero = id;
-        btn.innerHTML = `<span class="card-glyph">${slotGlyph(id)}</span><span class="card-name">${entry.name}</span><span class="card-meta">${elementLabel(entry.element)}${entry.weakness !== 'none' ? ` · weak ${elementLabel(entry.weakness)}` : ''}</span>`;
+        btn.innerHTML = `<span class="card-glyph">${portrait(id)}</span><span class="card-name">${entry.name}</span><span class="card-meta">${elementLabel(entry.element)}${entry.weakness !== 'none' ? ` · weak ${elementLabel(entry.weakness)}` : ''}</span>`;
         btn.addEventListener('click', () => {
           if (!this.menuState) return;
           if (this.menuState.mode === 'adventure' && !this.menuState.unlockedHeroes.includes(id)) return;

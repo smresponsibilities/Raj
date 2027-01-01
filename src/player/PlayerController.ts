@@ -1,3 +1,4 @@
+import { FORM_HP, transferHp, effectiveHit } from '../combat/Health';
 import * as THREE from 'three/webgpu';
 import { ASSETS, type HeroId } from '../assets/manifest';
 import type { AssetLoader, CharacterInstance } from '../engine/AssetLoader';
@@ -353,6 +354,7 @@ export class PlayerController {
   }
 
   resetForHero(heroId: HeroId, x: number, z: number): void {
+    this.maxHp = FORM_HP[heroId];
     this.hp = this.maxHp;
     this.dead = false;
     this.deadTimer = 0;
@@ -392,6 +394,8 @@ export class PlayerController {
     const next = this.slots.get(nextId);
     if (!next || this.dead) return false;
     const oldId = this.heroId;
+    this.hp = transferHp(this.hp, this.maxHp, nextId);
+    this.maxHp = FORM_HP[nextId];
     this.hideHero(oldId);
     this.heroId = nextId;
     this.applyHeroCapsule(nextId);
@@ -529,8 +533,10 @@ export class PlayerController {
     const slotRig = this.slot?.rig;
     if (!slotRig) return;
     const move = this.moveset.moves[slot];
-    const clip = slotRig.has(move.clip) ? move.clip : 'Attack1';
-    slotRig.play(clip, 0.1, true, 1, duration);
+    const riposte = slot === 'attack1' && this.counterActive && slotRig.has('Counter');
+    if (riposte) this.counterTimer = 0;
+    const clip = riposte ? 'Counter' : slotRig.has(move.clip) ? move.clip : 'Attack1';
+    slotRig.play(clip, riposte ? 0.035 : Math.min(0.085, duration * 0.2), true, 1, duration);
     this.attackLock = Math.max(this.attackLock, duration);
     this.state = 'attack';
   }
@@ -630,7 +636,7 @@ export class PlayerController {
    * Resolves an incoming strike against dodge i-frames, parry window and guard.
    * Called by CombatSystem before any damage is applied.
    */
-  resolveDefense(damage: number): { outcome: 'dodged' | 'parry' | 'guarded' | 'hit'; damage: number } {
+  resolveDefense(damage: number): { outcome: 'dodged' | 'parry' | 'guarded' | 'hit'; damage: number; energyRefund: number } {
     const result = resolveIncomingHit({
       guarding: this.guardActive && this.grounded,
       guardHeldTime: this.guardTimer,
@@ -646,10 +652,14 @@ export class PlayerController {
       this.velocity.multiplyScalar(0.35);
     } else if (result.outcome === 'parry') {
       this.guardTimer = 999;
+      if (this.currentRig?.has('Parry')) {
+        this.attackLock = 0;
+        this.currentRig.play('Parry', 0.03, true);
+      }
       this.counterTimer = Math.max(this.counterTimer, result.counterSeconds);
       this.invuln = Math.max(this.invuln, 0.35);
     }
-    return { outcome: result.outcome, damage: result.damage };
+    return { outcome: result.outcome, damage: result.damage, energyRefund: result.energyRefund };
   }
 
   /** Outgoing counter-strike multiplier while the counter window is open. */
@@ -679,7 +689,9 @@ export class PlayerController {
 
   private applyHpLoss(amount: number, knockback: number, dirX: number, dirZ: number): boolean {
     if (this.dead) return false;
-    this.hp = Math.max(0, this.hp - amount);
+    const applied = effectiveHit(this.hp, amount);
+    if (applied === 0) return false;
+    this.hp -= applied;
     this.hitTimer = 0.35;
     this.velocity.x += dirX * knockback;
     this.velocity.z += dirZ * knockback;
@@ -982,6 +994,9 @@ export class PlayerController {
       }
       if (!wasGrounded && fallSpeed > 2.5) {
         this.callbacks.onLand(this.pos, fallSpeed);
+        if (this.currentRig?.has('Land') && !this.currentRig.playingOneShot && !this.guardActive && !this.dodging && this.dashTimer <= 0) {
+          this.currentRig.play('Land', 0.038, true, 1, clamp(fallSpeed * 0.021, 0.12, 0.26));
+        }
       }
     } else {
       this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
@@ -1030,24 +1045,14 @@ export class PlayerController {
     const horizontalSpeed = Math.hypot(this.velocity.x, this.velocity.z);
     const sprinting = input.isDown('sprint') && horizontalSpeed > movement.runSpeed * 1.08;
 
-    if (this.attackLock > 0) {
-      this.state = 'attack';
-      rig.update(dt);
-      if (!rig.playingOneShot) {
-        rig.recoverFromOneShot('Idle', 0.14);
-      }
-      return;
-    }
-
-    if (rig.playingOneShot) {
-      const finished = rig.update(dt);
-      if (!finished) {
-        this.state = 'attack';
+    rig.update(dt);
+    if (this.attackLock > 0 || rig.playingOneShot) {
+      if (rig.clipName === 'Land' && (!this.grounded || this.dodging || this.guardActive || this.dashTimer > 0)) {
+        // Landing recovery yields immediately to movement and defense.
+      } else {
+        this.state = rig.clipName === 'HitReact' ? 'hit' : rig.clipName === 'Land' || rig.clipName === 'Parry' ? 'idle' : 'attack';
         return;
       }
-      rig.recoverFromOneShot('Idle', 0.14);
-    } else {
-      rig.update(dt);
     }
 
     if (this.dead) {
@@ -1066,7 +1071,7 @@ export class PlayerController {
     }
     if (this.dodging || this.dashTimer > 0) {
       this.state = 'dash';
-      const dashClip = this.heroId === 'kaka' && rig.has('DiveBomb') ? 'DiveBomb' : 'Jump';
+      const dashClip = this.heroId === 'kaka' && rig.has('DiveBomb') ? 'DiveBomb' : rig.has('Dash') ? 'Dash' : 'Jump';
       rig.play(dashClip, 0.1);
       return;
     }
@@ -1091,7 +1096,7 @@ export class PlayerController {
     }
     if (this.guardActive) {
       this.state = 'idle';
-      rig.play('Idle', 0.12);
+      rig.play(rig.has('Guard') ? 'Guard' : 'Idle', 0.075);
       return;
     }
     if (horizontalSpeed > 0.4) {
@@ -1102,7 +1107,8 @@ export class PlayerController {
           : this.heroId === 'makad_singh' && this.formScale < 0.7 && rig.has('Crawl')
             ? 'Crawl'
             : 'Run';
-      rig.play(heroClip, 0.18, false, sprinting ? 1.35 : 1);
+      const stride = clamp(horizontalSpeed / movement.runSpeed, 0.62, 1.6);
+      rig.play(heroClip, 0.14, false, stride);
       return;
     }
     this.state = 'idle';

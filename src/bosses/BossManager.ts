@@ -1,3 +1,4 @@
+import { effectiveHit } from '../combat/Health';
 import * as THREE from 'three/webgpu';
 import { ASSETS, type BossId, type ElementId } from '../assets/manifest';
 import type { AssetLoader, CharacterInstance } from '../engine/AssetLoader';
@@ -108,7 +109,9 @@ class BossRuntime implements Damageable {
     },
   ): { applied: number; killed: boolean } {
     if (!this.alive || this.dead || this.introActive) return { applied: 0, killed: false };
-    this.hp = Math.max(0, this.hp - amount);
+    const applied = effectiveHit(this.hp, amount);
+    if (!applied) return { applied: 0, killed: false };
+    this.hp -= applied;
     if (opts.heavy && this.state === 'idle') {
       this.staggerTimer = Math.max(this.staggerTimer, 0.18);
     }
@@ -120,7 +123,7 @@ class BossRuntime implements Damageable {
       this.defeatNotified = false;
       if (this.rig) this.rig.play('Defeat', 0.15, true, 1, 1.5);
       this.clearPending();
-      return { applied: amount, killed: true };
+      return { applied, killed: true };
     }
     const ratio = this.hp / this.maxHp;
     const nextPhase = ratio <= 0.33 ? 3 : ratio <= 0.66 ? 2 : 1;
@@ -131,7 +134,7 @@ class BossRuntime implements Damageable {
       this.patternCursor = 0;
       this.staggerTimer = 0.55;
     }
-    return { applied: amount, killed: false };
+    return { applied, killed: false };
   }
 
   clearPending(): void {

@@ -46,39 +46,36 @@ export class AnimationRig {
     const next = this.actions.get(name) ?? this.actions.get('Idle');
     if (!next) return;
     const resolvedName = this.actions.has(name) ? name : 'Idle';
-    if (this.current === next && !loopOnce) {
-      next.timeScale = timeScale;
+    if (this.current === next && !loopOnce && next.loop === THREE.LoopRepeat) {
+      next.setEffectiveTimeScale(timeScale);
       return;
     }
-    if (this.current === next && loopOnce) {
-      next.reset();
-      next.timeScale = timeScale;
-      next.play();
-      this.currentOneShot = true;
-      this.oneShotRemaining = durationOverride > 0 ? durationOverride : next.getClip().duration;
-      return;
-    }
+    // The combat window owns the playback rate, including consecutive strikes.
+    const rate = durationOverride > 0 ? next.getClip().duration / durationOverride : timeScale;
     const prev = this.current;
     next.reset();
     next.setLoop(loopOnce ? THREE.LoopOnce : THREE.LoopRepeat, loopOnce ? 1 : Infinity);
     next.clampWhenFinished = loopOnce;
-    next.timeScale = timeScale;
+    next.setEffectiveTimeScale(rate);
     next.enabled = true;
     next.setEffectiveWeight(1);
     next.play();
-    if (prev && prev !== next) prev.crossFadeTo(next, fade, false);
+    if (prev && prev !== next) {
+      if (fade > 0) prev.crossFadeTo(next, fade, false);
+      else prev.stop();
+    }
     this.current = next;
     this.currentName = resolvedName;
     this.currentOneShot = loopOnce;
-    this.oneShotRemaining = loopOnce ? (durationOverride > 0 ? durationOverride : next.getClip().duration) : 0;
+    this.oneShotRemaining = loopOnce ? next.getClip().duration / Math.max(0.001, Math.abs(rate)) : 0;
   }
 
   /** Advances the mixer and returns true on the frame a one-shot clip ends. */
   update(dt: number): boolean {
     this.mixer.update(dt);
     if (this.currentOneShot) {
-      this.oneShotRemaining -= dt;
-      if (this.oneShotRemaining <= 0) {
+      this.oneShotRemaining -= dt * this.mixer.timeScale;
+      if (this.oneShotRemaining <= 1e-6) {
         this.currentOneShot = false;
         return true;
       }

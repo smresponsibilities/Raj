@@ -102,7 +102,7 @@ const CAPTURE_PLAN: CaptureStep[] = [
   },
 ];
 
-/** Lightweight `?mode=audit` app: bundled Blender 4-view sheets + in-browser live capture. */
+/** Lightweight `?mode=audit` app: bundled model sheets + in-browser live capture. */
 export class AuditApp {
   private readonly container: HTMLElement;
   private running = false;
@@ -122,7 +122,7 @@ export class AuditApp {
             <span class="brand-mark"></span>
             <div>
               <div class="brand-title">MY NAME IS RAJ</div>
-              <div class="brand-sub">Audit Mode · Blender sheets + live gallery capture</div>
+              <div class="brand-sub">Audit Mode · Model sheets + live gallery capture</div>
             </div>
           </div>
           <nav class="audit-links">
@@ -147,7 +147,7 @@ export class AuditApp {
 
         <section class="audit-section">
           <div class="audit-section-head">
-            <h2>Blender 6-Angle Turnaround Sheets</h2>
+            <h2>Model Turnarounds</h2>
             <span class="audit-count">${SHEET_ORDER.length} assets</span>
           </div>
           <div class="audit-sheet-grid" data-ref="audit-sheet-grid">
@@ -157,7 +157,7 @@ export class AuditApp {
               return `
                 <figure class="audit-sheet-card">
                   <a href="${src}" target="_blank" rel="noopener">
-                    <img class="audit-sheet" src="${src}" alt="${entry.name} 4-view sheet" loading="lazy" decoding="async" />
+                    <img class="audit-sheet" src="${src}" alt="${entry.name} model sheet" loading="lazy" decoding="async" />
                   </a>
                   <figcaption>
                     <b>${entry.name}</b>

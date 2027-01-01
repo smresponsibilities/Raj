@@ -11,10 +11,6 @@ on:
         options:
           - 'true'
           - 'false'
-  workflow_run:
-    workflows: ["Harvest Movie References (yt-dlp)"]
-    types: [completed]
-    branches: [main]
   push:
     branches: [main]
     paths:
@@ -31,7 +27,6 @@ concurrency:
 jobs:
   generate:
     name: Generate raw GLB meshes from movie reference cutouts
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:

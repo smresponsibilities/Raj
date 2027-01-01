@@ -1,12 +1,16 @@
 # MY NAME IS RAJ — 3D Asset Pipeline + Mystic City Action Game
 
-100% free, zero-API-key, deterministic 3D asset production pipeline (Blender 5.2 LTS + `@gltf-transform/cli@4.5.1`) and a playable Three.js r188 + Rapier3D action game built from the verified 17 GLBs, now on the **V4 Visual Emergency Reset** edition: visible sunset sky dome + linear horizon fog, 13.75° third-person action camera, zero-overlap layered mobile HUD, 6-button radial touch arc, canon multi-angle character rebuilds with 6-angle turnaround sheets, and strict anti-grey-void / HUD-overlap Playwright gates with six live in-game camera angles in `/audit/`.
+The Three.js and Rapier game uses 13 rigged characters built from the supplied v8 turnaround pack. The meshes pass the LOD checks. The separate production art gate rejects their procedural origin and still requires approved sculpted or imported assets.
 
 - **Play the game:** https://shivammahajan.com/Raj/ (also https://smresponsibilities.github.io/Raj/)
 - **Live visual audit gallery (desktop 1280×720 + mobile 390×844):** https://shivammahajan.com/Raj/audit/
 - **Audit preview branch:** the deploy workflow publishes compressed WebP thumbnails (≤ 80 KB) + a telemetry README to the orphan `audit-preview` branch for instant viewing in the GitHub mobile app.
 
 ## Game
+
+Press **X** just before impact to parry and reflect incoming shots. Follow with **J** or left click while Counter appears to spend the bonus on your next light attack. Hold **X** to guard.
+
+Each form has its own maximum health. Switching from Raj at 50/100 to Mahi gives 75/150. Swapping preserves the exact fraction, including partial points. Defeating a regular enemy in Adventure restores 5% of the current maximum.
 
 - **Adventure**: 4 boss missions (Asudhama → Kaalicharan → Vizukama → Zohak) unlocking heroes, Master Control and Mahashakti Ascended. Zohak's final phase tears open the Demon Eclipse.
 - **Sandbox**: all 8 heroes, Master Control, `M` Spawn & World menu (spawns, lighting, 3 weather presets, VS Battle arena, side quests), destructible Voronoi pillars, market stalls, wooden crates and boulders.
@@ -161,3 +165,52 @@ CI (`.github/workflows/ci.yml`) runs manifest generation + drift check, `tsc --n
 - FAIL character if `skins == 0`, joints < 14, `NORMAL` or `TEXCOORD_0` missing, any `NaN`/`Inf` vertex data, or triangles > 18,000.
 - FAIL if any required named animation clip is missing (standard 10 + character extras).
 - FAIL city if expected named nodes are missing (catches accidental flatten/join) or required attributes/UVs are absent.
+
+## Hindi movie reference review
+
+Run **Harvest Movie References (yt-dlp)** in GitHub Actions. Download the
+`hindi-film-review` artifact, extract it and open `index.html`. Each numbered
+link opens the corresponding sample on YouTube. Check the movie title, spoken
+Hindi and character identity before using a sample as evidence. Only use footage
+you are authorized to access and sample.
+
+The workflow checks five movie entries in `docs/references/VIDEO_SOURCES.json`.
+It tries known IDs and then search results. Title, runtime and language metadata
+are screening signals. Unlabeled Hindi uploads and split films may be missed.
+The tool samples silent video every 10 seconds, so brief appearances may be
+skipped. It keeps timestamped sheets and a source log for seven days in Actions.
+Missing movies fail the run while preserving partial results in `status.json`.
+No character labels are inferred, and review sheets never trigger mesh generation.
+
+Local use requires Python 3.10+, Pillow, FFmpeg and yt-dlp on PATH for YouTube.
+
+```sh
+python3 tools/assets/test_hindi_refs.py
+python3 tools/assets/harvest-video-refs.py
+# Inspect one movie more closely using an authorized local copy named 4.mp4
+python3 tools/assets/harvest-video-refs.py --local ./movies --film 4 --interval 2 --out ./artifacts/ref-harvest/detail
+```
+
+For a full offline run, put 1.mp4 through 5.mp4 in the local folder and omit
+`--film`. Use a fresh output directory per run to avoid leftover sheets.
+
+## V8 playable roster
+
+Run `npm run roster:v8` from a checkout with Git history and dev dependencies.
+This rebuilds the 13 character GLBs, both Demon Brute LODs, eight HUD portraits
+and the typed manifest. The skeletons and animation tracks come from commit
+`85ce2ee45de53c02af78e74764b8d2eb8f837aab`. A shallow checkout must include
+that commit to regenerate them. Playing the game only needs the built assets.
+
+The builder generates new skinned meshes from the front, side and rear
+views in the supplied sheets. The manually traced cross sections and depth
+measurements live in scripts/turnaround-profiles.mjs. The builder projects
+front and back artwork onto the surfaces and adjusts limb pivots. The
+manifest reads display names and heights from the pack while retaining internal
+IDs. The transformation wheel uses the supplied Hindi lines as text. Quick swaps
+keep the move callout.
+
+The new meshes use procedural lofts from the supplied artwork. They can be played and
+reviewed, but do not meet the stricter source requirements of the Blender
+production pipeline. Do not mark them as imported sculpts. The static sheets
+under public/audit-sheets show the last reviewed build, not live renders.
