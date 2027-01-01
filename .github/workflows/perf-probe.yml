@@ -18,13 +18,13 @@ jobs:
       max-parallel: 8
       matrix:
         config:
-          - control
-          - hide_water
-          - hide_ground
-          - hide_buildings
-          - hide_haze
-          - hide_banners
-          - hide_skyline_spires
+          - hide_roofs
+          - hide_pillars
+          - hide_props
+          - hide_crates_banners_haze
+          - hide_spire
+          - disable_light_shadows
+          - no_caster_shadows
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
