@@ -316,6 +316,7 @@ export class Game {
 
     report('Raising the Golden Temple Plaza…', 0.26);
     this.city = await buildMysticCity(this.loader, this.physics);
+    this.ctx.scene.add(this.city.group);
     this.vfx = new VfxManager(this.ctx.scene);
     this.weather = new WeatherSystem(this.ctx.scene, this.ctx, {
       onLightning: (intensity) => {
