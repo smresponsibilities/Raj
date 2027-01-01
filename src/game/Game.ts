@@ -218,6 +218,27 @@ export class Game {
       vramSnapshot: () => this.vramSnapshot(),
       getTelemetry: () => this.getTelemetry(),
       getCameraState: () => this.getCameraState(),
+      probeScreen: (ndcX, ndcY) => {
+        try {
+          const cam = this.ctx?.camera;
+          if (!cam) return [];
+          const rc = new THREE.Raycaster();
+          rc.setFromCamera(new THREE.Vector2(ndcX, ndcY), cam);
+          rc.far = 120;
+          return rc
+            .intersectObjects(this.ctx.scene.children, true)
+            .slice(0, 3)
+            .map((h) => ({
+              name: h.object.name || h.object.parent?.name || '',
+              distance: Number(h.distance.toFixed(2)),
+              x: Number(h.point.x.toFixed(2)),
+              y: Number(h.point.y.toFixed(2)),
+              z: Number(h.point.z.toFixed(2)),
+            }));
+        } catch {
+          return [];
+        }
+      },
       setCameraOrbit: (yawDeg, pitchDeg) => this.setCameraOrbit(yawDeg, pitchDeg),
       toast: (message) => this.hud?.toast(message),
       banner: (title, sub) => this.hud?.setObjective(title, sub),

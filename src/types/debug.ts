@@ -84,6 +84,7 @@ export interface GameDebugApi {
     registryTextures: number;
   };
   setCameraOrbit(yawDeg: number, pitchDeg: number): void;
+  probeScreen(ndcX: number, ndcY: number): { name: string; distance: number; x: number; y: number; z: number }[];
   toast(message: string): void;
   banner(title: string, sub: string): void;
   getCameraState(): {

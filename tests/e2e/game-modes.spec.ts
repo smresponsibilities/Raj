@@ -98,7 +98,9 @@ test('menu → sandbox → belt wheel → quick-swap → pillars → boss intro/
   await page.waitForFunction(() => Number(window.__RAJ_DEBUG__!.game!.getState().y) > 0.2, undefined, { timeout: 6000 });
   await page.keyboard.press('v');
   await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getState().heroId === 'naga', undefined, { timeout: 6000 });
-  await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getState().grounded === true, undefined, { timeout: 8000 });
+  // Slow software-WebGL frames advance clamped simulation time, so a jump arc
+  // can take well over 8 real seconds to land in CI.
+  await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getState().grounded === true, undefined, { timeout: 25_000 });
 
   // --- Sandbox Spawn & World menu ---
   await page.keyboard.press('m');

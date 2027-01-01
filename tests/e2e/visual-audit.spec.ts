@@ -772,6 +772,15 @@ test('V4 gates: HUD zero-overlap, hero camera pitch, foot grounding, anti-grey-v
   const pixelBuffer = await page.screenshot({ animations: 'allow' });
   const stats = analyzeScreenshot(pixelBuffer);
   console.log(`[v4-pixels] ${project}: ${JSON.stringify(stats)}`);
+  const groundProbe = await page.evaluate(() => {
+    const g = window.__RAJ_DEBUG__!.game!;
+    return {
+      groundCenter: g.probeScreen(-0.58, -0.28),
+      groundLeft: g.probeScreen(-0.88, -0.16),
+      groundRight: g.probeScreen(-0.28, -0.4),
+    };
+  });
+  console.log(`[v4-probe] ${project}: ${JSON.stringify(groundProbe)}`);
   gateEvidence.pixelStats = stats;
   expect(stats.sky.pixels).toBeGreaterThan(500);
   expect(stats.sky.meanSat, `sky colour washed out: ${JSON.stringify(stats.sky)}`).toBeGreaterThanOrEqual(0.08);
@@ -838,7 +847,13 @@ test('V4 gates: HUD zero-overlap, hero camera pitch, foot grounding, anti-grey-v
 
   const lockId = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.lockOn());
   expect(lockId, 'lock-on must acquire Asudhama').not.toBeNull();
-  await page.waitForTimeout(800);
+  // Wait for the lock-on framing ease itself instead of a fixed wall-clock sleep:
+  // software-WebGL frames can advance far less simulation time than 800 ms.
+  await page.waitForFunction(
+    (base) => window.__RAJ_DEBUG__!.game!.getCameraState().distance > base * 1.05,
+    camIdle.distance,
+    { timeout: 12_000, polling: 100 },
+  );
   const camLocked = await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getCameraState());
   expect(camLocked.pitchDeg, `lock-on camera pitch out of range: ${camLocked.pitchDeg}`).toBeGreaterThanOrEqual(6);
   expect(camLocked.pitchDeg, `lock-on camera pitch out of range: ${camLocked.pitchDeg}`).toBeLessThanOrEqual(24);

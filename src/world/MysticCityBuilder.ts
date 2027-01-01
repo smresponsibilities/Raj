@@ -228,7 +228,7 @@ function createHazeTexture(assets: AssetLoader): THREE.CanvasTexture {
 function createSandstoneTexture(assets: AssetLoader): THREE.CanvasTexture {
   const rng = new Rng(9173);
   const size = 512;
-  const tile = 128;
+  const tile = 96;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -240,12 +240,12 @@ function createSandstoneTexture(assets: AssetLoader): THREE.CanvasTexture {
         const i = (y * size + x) * 4;
         const tx = Math.floor(x / tile);
         const ty = Math.floor(y / tile);
-        const tileShade = ((tx * 7 + ty * 13) % 5) * 5 - 10;
+        const tileShade = ((tx * 7 + ty * 13) % 5) * 7 - 14;
         const mortar = x % tile < 3 || y % tile < 3;
-        const bevel = x % tile === 3 || y % tile === 3 ? 14 : 0;
-        const grain = rng.range(-9, 9);
-        const band = Math.sin((x + y * 0.6) * 0.035) * 4;
-        const base = mortar ? -58 : bevel + tileShade + band;
+        const bevel = x % tile === 3 || y % tile === 3 ? 18 : 0;
+        const grain = rng.range(-12, 12);
+        const band = Math.sin((x + y * 0.6) * 0.035) * 5;
+        const base = mortar ? -72 : bevel + tileShade + band;
         img.data[i] = Math.max(0, Math.min(255, 198 + base + grain));
         img.data[i + 1] = Math.max(0, Math.min(255, 142 + base * 0.86 + grain * 0.8));
         img.data[i + 2] = Math.max(0, Math.min(255, 88 + base * 0.66 + grain * 0.6));
@@ -625,7 +625,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   group.add(plaza);
 
   const ringGeo = assets.trackGenerated(new THREE.RingGeometry(0.96, 1.0, 64));
-  const goldRings = new THREE.InstancedMesh(ringGeo, goldMat, 6);
+  const goldRings = new THREE.InstancedMesh(ringGeo, goldMat, 9);
   goldRings.name = 'plaza_gold_rings';
   // Instances 2 and 3 are the pool/kund rim inlays assigned below.
   const plazaRingRadii: [number, number][] = [
@@ -633,6 +633,9 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     [1, 8.15],
     [4, 9.6],
     [5, 11.2],
+    [6, 12.8],
+    [7, 14.4],
+    [8, 16.0],
   ];
   for (const [idx, radius] of plazaRingRadii) {
     _dummy.position.set(0, 0.045, 0);
@@ -644,10 +647,10 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   goldRings.instanceMatrix.needsUpdate = true;
 
   const spokeGeo = assets.trackGenerated(new THREE.PlaneGeometry(0.16, ARENA_RADIUS - 8.4));
-  const spokes = new THREE.InstancedMesh(spokeGeo, goldMat, 16);
+  const spokes = new THREE.InstancedMesh(spokeGeo, goldMat, 24);
   spokes.name = 'plaza_spokes';
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2 + Math.PI / 16;
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2 + Math.PI / 24;
     const rMid = (8.2 + ARENA_RADIUS - 0.4) / 2;
     _dummy.position.set(Math.cos(a) * rMid, 0.043, Math.sin(a) * rMid);
     _dummy.rotation.set(-Math.PI / 2, 0, -a + Math.PI / 2);
