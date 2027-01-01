@@ -1,5 +1,5 @@
-// Temporary probe v8: hide city parts BEFORE the first frame and compare real
-// rendered frame pacing + screenshot timing per configuration.
+// Temporary probe v9: measure real frame pacing for SwiftShader automation
+// quality options applied before the first frame (pixel ratio 0.5, shadows off).
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 
@@ -25,53 +25,12 @@ async function waitForServer() {
 }
 
 const CONFIGS = {
-  control: () => {},
-  city_hidden: (city) => {
-    city.group.visible = false;
-  },
-  background_hidden: (city) => {
-    city.group.traverse((o) => {
-      if (/^skyline_|^distant_skyline_spires|spire/i.test(o.name)) o.visible = false;
-    });
-  },
-  ground_plaza_hidden: (city) => {
-    for (const n of [
-      'ground',
-      'golden_temple_plaza',
-      'temple_steps',
-      'plaza_gold_rings',
-      'plaza_spokes',
-      'sacred_water_discs',
-      'temple_canal',
-      'canal_edges',
-      'kund_ripples',
-    ]) {
-      const o = city.group.getObjectByName(n);
-      if (o) o.visible = false;
-    }
-  },
-  buildings_hidden: (city) => {
-    const keep = new Set([
-      'ground',
-      'golden_temple_plaza',
-      'temple_steps',
-      'plaza_gold_rings',
-      'plaza_spokes',
-      'sacred_water_discs',
-      'temple_canal',
-      'canal_edges',
-      'kund_ripples',
-    ]);
-    for (const c of city.group.children) {
-      if (!keep.has(c.name)) c.visible = false;
-    }
-  },
-  water_hidden: (city) => {
-    for (const n of ['sacred_water_discs', 'temple_canal']) {
-      const o = city.group.getObjectByName(n);
-      if (o) o.visible = false;
-    }
-  },
+  control: [],
+  pixel_ratio_05: ['pixelRatio05'],
+  pixel_ratio_075: ['pixelRatio075'],
+  shadows_off: ['shadowsOff'],
+  pr05_shadows_off: ['pixelRatio05', 'shadowsOff'],
+  pr05_shadows_off_no_haze: ['pixelRatio05', 'shadowsOff', 'noHaze'],
 };
 
 const server = startServer();
@@ -82,19 +41,30 @@ try {
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
   });
 
-  for (const [name, cfgFn] of Object.entries(CONFIGS)) {
+  for (const [name, actions] of Object.entries(CONFIGS)) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     page.setDefaultTimeout(120_000);
-    page.on('pageerror', (err) => console.log(`[perf8][${name}][pageerror]`, err.message));
+    page.on('pageerror', (err) => console.log(`[perf9][${name}][pageerror]`, err.message));
     const t0 = Date.now();
     await page.goto(PAGE_URL, { waitUntil: 'domcontentloaded', timeout: 120_000 });
     await page.waitForFunction(() => Boolean(window.__RAJ_PERF__), undefined, { timeout: 120_000 });
-    await page.evaluate(({ name, src }) => {
-      // eslint-disable-next-line no-new-func
-      const fn = new Function('city', `(${src})(city);`);
-      fn(window.__RAJ_PERF__.city);
-      void name;
-    }, { name, src: cfgFn.toString() });
+    await page.evaluate((acts) => {
+      const { ctx, city } = window.__RAJ_PERF__;
+      for (const a of acts) {
+        if (a === 'pixelRatio05') {
+          ctx.renderer.setPixelRatio(0.5);
+          ctx.resize(window.innerWidth, window.innerHeight);
+        } else if (a === 'pixelRatio075') {
+          ctx.renderer.setPixelRatio(0.75);
+          ctx.resize(window.innerWidth, window.innerHeight);
+        } else if (a === 'shadowsOff') {
+          ctx.renderer.shadowMap.enabled = false;
+        } else if (a === 'noHaze') {
+          const haze = city.group.getObjectByName('horizon_haze');
+          if (haze) haze.visible = false;
+        }
+      }
+    }, actions);
     await page.waitForFunction(
       () => window.__RAJ_DEBUG__?.ready === true && window.__RAJ_DEBUG__?.game?.ready === true,
       undefined,
@@ -119,13 +89,13 @@ try {
       maxGap: Math.max(0, ...window.__frames.map((f) => f[1])),
       calls: window.__RAJ_DEBUG__.game.getTelemetry().calls,
     }));
-    console.log(`[perf8] ${name} ready_ms=${readyMs} frames=${res.n} maxGap=${res.maxGap} calls=${res.calls} tail=${JSON.stringify(res.tail)}`);
+    console.log(`[perf9] ${name} ready_ms=${readyMs} frames=${res.n} maxGap=${res.maxGap} calls=${res.calls} tail=${JSON.stringify(res.tail)}`);
     const s = Date.now();
     try {
       const buf = await page.screenshot({ timeout: 10_000, animations: 'allow' });
-      console.log(`[perf8] ${name} shot ok ms=${Date.now() - s} bytes=${buf.length}`);
+      console.log(`[perf9] ${name} shot ok ms=${Date.now() - s} bytes=${buf.length}`);
     } catch (err) {
-      console.log(`[perf8] ${name} shot FAIL ms=${Date.now() - s} ${String(err).slice(0, 100)}`);
+      console.log(`[perf9] ${name} shot FAIL ms=${Date.now() - s} ${String(err).slice(0, 100)}`);
     }
     await page.close();
   }
@@ -133,4 +103,4 @@ try {
   if (browser) await browser.close().catch(() => undefined);
   server.kill('SIGTERM');
 }
-console.log('[perf8] done');
+console.log('[perf9] done');
