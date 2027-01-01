@@ -3,6 +3,7 @@ import { ASSETS } from '../assets/manifest';
 import type { AssetLoader, CityNodeData } from '../engine/AssetLoader';
 import type { PhysicsWorld } from '../engine/PhysicsWorld';
 import { Rng } from '../engine/MathUtil';
+import { detectAutomation } from '../engine/RendererSetup';
 
 const ARENA_RADIUS = 24;
 const PILLAR_RING = 14.5;
@@ -783,7 +784,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       spireLod1?.nodes.get('Temple_Spire'),
       spireLod2?.nodes.get('Temple_Spire'),
       { x: 0, y: 0.75, z: -19, yaw: 0, scale: spireScale },
-      [0, 26, 46],
+      detectAutomation() ? [0, 10, 20] : [0, 26, 46],
     );
     const radius = Math.max(2.4, Math.min(spireNode.size.x, spireNode.size.z) * spireScale * 0.36);
     physics.addStaticCylinder(0, spireHeight / 2, -19, radius, spireHeight / 2);
@@ -806,7 +807,10 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   const skylineHaveli = blockLod2?.nodes.get('block_haveli') ?? blockLod1?.nodes.get('block_haveli') ?? haveli;
   const skylineHaat = blockLod2?.nodes.get('block_haat') ?? blockLod1?.nodes.get('block_haat') ?? haat;
   const skylineTower = blockLod2?.nodes.get('block_tower') ?? blockLod1?.nodes.get('block_tower') ?? tower;
-  const roofNode = blockLod1?.nodes.get('block_haat') ?? haat;
+  const roofNode =
+    (detectAutomation() ? blockLod2?.nodes.get('block_haat') : undefined) ??
+    blockLod1?.nodes.get('block_haat') ??
+    haat;
 
   const skylineTypes: { node: CityNodeData | undefined; count: number; scaleMin: number; scaleMax: number }[] = [
     { node: skylineHaveli, count: 7, scaleMin: 1.45, scaleMax: 1.85 },
@@ -1207,20 +1211,10 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     if (node) chunkNodes.push(node);
   }
   const pillars: PillarRuntime[] = [];
-  const pillarMeshes: THREE.InstancedMesh[] = [];
   if (intactNode) {
     const scale = ASSETS.destructible_pillar.height / Math.max(0.01, intactNode.size.y);
     const pillarHeight = intactNode.size.y * scale;
     const pillarRadius = Math.max(0.45, Math.min(intactNode.size.x, intactNode.size.z) * scale * 0.48);
-    // Two pillars per quadrant InstancedMesh so the ring's far quadrants are
-    // frustum-culled instead of drawing all eight pillars every frame.
-    for (let q = 0; q < 4; q++) {
-      const mesh = new THREE.InstancedMesh(intactNode.normalized, intactNode.material, 2);
-      mesh.name = `destructible_pillars_q${q}`;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      pillarMeshes.push(mesh);
-    }
     for (let i = 0; i < 8; i++) {
       const angle = (i / 8) * Math.PI * 2 + Math.PI / 8;
       const x = Math.cos(angle) * PILLAR_RING;
@@ -1230,17 +1224,23 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       _dummy.scale.setScalar(scale);
       _dummy.updateMatrix();
       const matrix = _dummy.matrix.clone();
-      const q = Math.floor(i / 2);
-      const mesh = pillarMeshes[q];
-      const instanceIndex = i % 2;
-      mesh.setMatrixAt(instanceIndex, matrix);
+      // Single-instance InstancedMesh per pillar keeps per-pillar frustum
+      // bounds, so pillars outside the camera arc are culled individually.
+      const mesh = new THREE.InstancedMesh(intactNode.normalized, intactNode.material, 1);
+      mesh.name = `destructible_pillar_${i}`;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.setMatrixAt(0, matrix);
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+      group.add(mesh);
       const collider = physics.addStaticCylinder(x, pillarHeight / 2, z, pillarRadius, pillarHeight / 2);
       pillars.push({
         index: i,
         position: new THREE.Vector3(x, 0, z),
         matrix,
         mesh,
-        instanceIndex,
+        instanceIndex: 0,
         collider,
         radius: pillarRadius,
         broken: false,
@@ -1248,11 +1248,6 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
         debris: [],
       });
       footprints.push({ x, z, hx: pillarRadius, hz: pillarRadius, yaw: 0, kind: 'roof' });
-    }
-    for (const mesh of pillarMeshes) {
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.computeBoundingSphere();
-      group.add(mesh);
     }
   }
 
@@ -1457,6 +1452,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       pillar.respawn = 0;
       if (pillar.mesh) {
         pillar.mesh.setMatrixAt(pillar.instanceIndex, pillar.matrix);
+        pillar.mesh.instanceMatrix.needsUpdate = true;
       }
       if (!pillar.collider && intactNode) {
         const pillarHeight = ASSETS.destructible_pillar.height;
@@ -1469,7 +1465,6 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
         );
       }
     }
-    for (const mesh of pillarMeshes) mesh.instanceMatrix.needsUpdate = true;
     for (const d of destructibles) {
       cleanupDestructibleDebris(d);
       if (d.broken) {

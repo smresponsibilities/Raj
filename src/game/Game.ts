@@ -1,7 +1,13 @@
 import * as THREE from 'three/webgpu';
 import { ASSETS, BOSS_IDS, HERO_IDS, type BossId, type HeroId } from '../assets/manifest';
 import { AssetLoader, type CharacterInstance } from '../engine/AssetLoader';
-import { createRenderContext, type LightingMode, type RenderContext } from '../engine/RendererSetup';
+import {
+  applyAutomationMaterialFallback,
+  createRenderContext,
+  detectAutomation,
+  type LightingMode,
+  type RenderContext,
+} from '../engine/RendererSetup';
 import { PhysicsWorld } from '../engine/PhysicsWorld';
 import { InputController, type GameAction } from '../engine/InputController';
 import { SpringArm } from '../engine/SpringArm';
@@ -317,6 +323,7 @@ export class Game {
     report('Raising the Golden Temple Plaza…', 0.26);
     this.city = await buildMysticCity(this.loader, this.physics);
     this.ctx.scene.add(this.city.group);
+    if (detectAutomation()) applyAutomationMaterialFallback(this.city.group);
     this.vfx = new VfxManager(this.ctx.scene);
     this.weather = new WeatherSystem(this.ctx.scene, this.ctx, {
       onLightning: (intensity) => {

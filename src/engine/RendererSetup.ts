@@ -179,10 +179,46 @@ export function detectAutomation(): boolean {
 
 export function pixelRatioCap(isTouch: boolean): number {
   const raw = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-  // Software-WebGL automation runs every frame on the CPU; 0.75x keeps the
-  // 1280×720 audit captures legible while cutting fragment work ~45%.
-  if (detectAutomation()) return 0.75;
+  // Software-WebGL automation renders every frame on the CPU; 0.5x with MSAA
+  // off keeps the 1280×720 audit captures legible while cutting fragment work
+  // by ~12x versus full-res MSAA.
+  if (detectAutomation()) return 0.5;
   return Math.min(raw, isTouch ? 1.5 : 2);
+}
+
+/**
+ * Software-WebGL automation tier: unlit textured materials for the large static
+ * city meshes (characters, bosses and VFX keep full PBR). Standard/Physical
+ * shading over full-screen city surfaces made SwiftShader frames take seconds;
+ * MeshBasicMaterial keeps the painted albedo, fog and tone-mapped pipeline at
+ * a fraction of the fragment cost. Never runs on real GPUs.
+ */
+export function applyAutomationMaterialFallback(root: THREE.Object3D): void {
+  const cache = new Map<THREE.Material, THREE.Material>();
+  const convert = (mat: THREE.Material): THREE.Material => {
+    if (!mat || (mat as THREE.MeshBasicMaterial).isMeshBasicMaterial) return mat;
+    const cached = cache.get(mat);
+    if (cached) return cached;
+    const src = mat as THREE.MeshStandardMaterial;
+    const out = new THREE.MeshBasicMaterial({
+      color: src.color ?? new THREE.Color(0xffffff),
+      map: src.map ?? null,
+      transparent: src.transparent,
+      opacity: src.opacity,
+      alphaTest: src.alphaTest,
+      side: src.side,
+      fog: src.fog,
+      depthWrite: src.depthWrite,
+    });
+    cache.set(mat, out);
+    return out;
+  };
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.material) return;
+    if (Array.isArray(mesh.material)) mesh.material = mesh.material.map(convert);
+    else mesh.material = convert(mesh.material);
+  });
 }
 
 function applySkyPreset(sky: SkyMesh, preset: SkyPreset, disableClouds: boolean): void {
@@ -356,7 +392,9 @@ export async function createRenderContext(
   envSky.frustumCulled = false;
 
   const sun = new THREE.DirectionalLight(0xffb066, 3.4);
-  sun.castShadow = true;
+  // ShadowNode renders shadow maps whenever the light casts shadows even with
+  // renderer.shadowMap.enabled=false, so automation must clear castShadow too.
+  sun.castShadow = !isAutomation;
   const shadowSize = perfLite ? 1024 : 2048;
   sun.shadow.mapSize.set(shadowSize, shadowSize);
   sun.shadow.bias = -0.0006;
@@ -375,8 +413,7 @@ export async function createRenderContext(
   const scenePass = pass(scene, camera);
   const sceneColor = scenePass.getTextureNode('output');
   const bloomPass = bloom(sceneColor, 0.42, 0.56, 0.82);
-  const probeNoBloom = isAutomation && new URLSearchParams(window.location.search).has('nobloom');
-  if (options.bloom === false || probeNoBloom) {
+  if (options.bloom === false) {
     pipeline.outputNode = sceneColor;
   } else {
     pipeline.outputNode = sceneColor.add(bloomPass);

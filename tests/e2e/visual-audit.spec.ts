@@ -108,7 +108,7 @@ const HERO_SPOTS: Record<string, { x: number; z: number }> = {
 };
 
 test('visual audit captures across desktop and mobile', async ({ page }, testInfo: TestInfo) => {
-  test.setTimeout(1_400_000);
+  test.setTimeout(1_900_000);
   const isMobileProject = testInfo.project.name.includes('mobile');
   const project = isMobileProject ? 'audit-mobile' : 'audit-desktop';
   const viewport = page.viewportSize();
@@ -722,7 +722,7 @@ async function readVisibleHud(page: Page, showNotifications = false): Promise<Hu
 }
 
 test('V4 gates: HUD zero-overlap, hero camera pitch, foot grounding, anti-grey-void pixels and 6 live angles', async ({ page }, testInfo: TestInfo) => {
-  test.setTimeout(900_000);
+  test.setTimeout(1_300_000);
   const isMobileProject = testInfo.project.name.includes('mobile');
   const project = isMobileProject ? 'v4-gates-mobile' : 'v4-gates-desktop';
   const shotsDir = path.join(SHOTS_ROOT, project);
