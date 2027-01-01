@@ -1,0 +1,60 @@
+name: Import Raj v8 pack from archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/pack-url.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    name: Unzip archive and commit files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download pack archive
+        shell: bash
+        run: |
+          url=$(sed -n 1p .github/pack-url.txt | tr -d '\r\n')
+          test -n "$url"
+          curl -fL --retry 3 --retry-delay 5 --retry-all-errors -o /tmp/pack.zip "$url"
+          size=$(stat -c %s /tmp/pack.zip)
+          echo "Downloaded $size bytes"
+          test "$size" = "109602520"
+
+      - name: Unzip into folder and commit every extracted file
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest="raj_v8_ultimate_all_in_one_pack"
+          rm -rf /tmp/unpacked "$dest"
+          mkdir -p /tmp/unpacked
+          unzip -q /tmp/pack.zip -d /tmp/unpacked
+          find /tmp/unpacked -name '__MACOSX' -type d -prune -exec rm -rf {} +
+          find /tmp/unpacked -name '.DS_Store' -delete
+          src=/tmp/unpacked
+          if [ "$(ls -A "$src" | wc -l)" = "1" ] && [ -d "$src/$(ls -A "$src")" ]; then
+            src="$src/$(ls -A "$src")"
+          fi
+          echo "=== Extracted files ==="
+          find "$src" -type f | sort | sed "s|$src/||"
+          big=$(find "$src" -type f -size +104857599c)
+          if [ -n "$big" ]; then
+            echo "Files larger than 100 MiB cannot go into regular git:"
+            echo "$big"
+            exit 1
+          fi
+          mkdir -p "$dest"
+          cp -R "$src"/. "$dest"/
+          git rm -q --ignore-unmatch .github/pack-url.txt .github/workflows/pack-import.yml
+          git add -f "$dest"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "assets: add Raj v8 all-in-one pack files"
+          git push origin HEAD:main
