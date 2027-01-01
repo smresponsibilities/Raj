@@ -179,7 +179,9 @@ export function detectAutomation(): boolean {
 
 export function pixelRatioCap(isTouch: boolean): number {
   const raw = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-  if (detectAutomation()) return 1;
+  // Software-WebGL automation runs every frame on the CPU; 0.75x keeps the
+  // 1280×720 audit captures legible while cutting fragment work ~45%.
+  if (detectAutomation()) return 0.75;
   return Math.min(raw, isTouch ? 1.5 : 2);
 }
 
@@ -259,7 +261,12 @@ export async function createRenderContext(
   applyPixelRatio();
   renderer.toneMapping = THREE.AgXToneMapping;
   renderer.toneMappingExposure = 1.0;
-  renderer.shadowMap.enabled = true;
+  // Automated E2E/audit suites render on SwiftShader (software WebGL2), where
+  // full-scene PCF shadow sampling and its huge shader programs made city
+  // frames take seconds and pushed shader prewarm over a minute. Skip shadow
+  // maps for automation only (grounded contact shadows stay on); real
+  // browsers keep full PCF shadows.
+  renderer.shadowMap.enabled = !isAutomation;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 

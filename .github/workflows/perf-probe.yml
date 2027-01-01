@@ -9,9 +9,42 @@ permissions:
   contents: read
 
 jobs:
-  probe:
+  perf:
+    name: perf pacing
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Node dependencies
+        shell: bash
+        run: npm install --no-audit --no-fund
+      - name: Regenerate typed asset manifest
+        shell: bash
+        run: npm run manifest
+      - name: Production build (includes tsc)
+        shell: bash
+        run: npm run build
+      - name: Install Playwright Chromium
+        shell: bash
+        run: npx playwright install --with-deps chromium
+      - name: Run perf probe
+        shell: bash
+        run: node scripts/perf-probe.mjs
+
+  v4:
+    name: V4 gates ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        project: [audit-desktop, audit-mobile]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -31,6 +64,6 @@ jobs:
       - name: Install Playwright Chromium
         shell: bash
         run: npx playwright install --with-deps chromium
-      - name: Run inventory probe
+      - name: V4 visual gates
         shell: bash
-        run: node scripts/perf-probe.mjs
+        run: npx playwright test -c playwright.audit.config.ts --project=${{ matrix.project }} -g "V4 gates"

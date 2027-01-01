@@ -93,6 +93,8 @@ interface PillarRuntime {
   index: number;
   position: THREE.Vector3;
   matrix: THREE.Matrix4;
+  mesh: THREE.InstancedMesh | null;
+  instanceIndex: number;
   collider: ReturnType<PhysicsWorld['addStaticCylinder']> | null;
   radius: number;
   broken: boolean;
@@ -797,11 +799,19 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   const haat = blocksCity.nodes.get('block_haat');
   const haveli = blocksCity.nodes.get('block_haveli');
   const tower = blocksCity.nodes.get('block_tower');
+  // Distant rings use the generated LOD2 nodes (25% triangles) and individual
+  // meshes instead of one whole-ring InstancedMesh: per-building bounds let the
+  // frustum cull the arc behind the camera, which matters a lot on software
+  // WebGL where the full-resolution ring was ~1M triangles per frame.
+  const skylineHaveli = blockLod2?.nodes.get('block_haveli') ?? blockLod1?.nodes.get('block_haveli') ?? haveli;
+  const skylineHaat = blockLod2?.nodes.get('block_haat') ?? blockLod1?.nodes.get('block_haat') ?? haat;
+  const skylineTower = blockLod2?.nodes.get('block_tower') ?? blockLod1?.nodes.get('block_tower') ?? tower;
+  const roofNode = blockLod1?.nodes.get('block_haat') ?? haat;
 
   const skylineTypes: { node: CityNodeData | undefined; count: number; scaleMin: number; scaleMax: number }[] = [
-    { node: haveli, count: 7, scaleMin: 1.45, scaleMax: 1.85 },
-    { node: haat, count: 6, scaleMin: 1.5, scaleMax: 1.9 },
-    { node: tower, count: 5, scaleMin: 1.35, scaleMax: 1.75 },
+    { node: skylineHaveli, count: 7, scaleMin: 1.45, scaleMax: 1.85 },
+    { node: skylineHaat, count: 6, scaleMin: 1.5, scaleMax: 1.9 },
+    { node: skylineTower, count: 5, scaleMin: 1.35, scaleMax: 1.75 },
   ];
   const buildings: { x: number; z: number; yaw: number; scale: number; node: CityNodeData }[] = [];
   const skylineSets: { node: CityNodeData; placements: Placement[] }[] = [];
@@ -822,10 +832,19 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     }
     skylineSets.push({ node: spec.node, placements });
   }
-  // Skyline blocks: one InstancedMesh per block type across the whole ring keeps the
-  // distant city at 3 draw calls (LOD detail is reserved for rooftops, stalls and spire).
+  // Skyline blocks: LOD2 geometry, one frustum-cullable mesh per building.
   for (const set of skylineSets) {
-    makeInstanced(set.node, set.placements, group, `skyline_${set.node.name}`, false);
+    for (let i = 0; i < set.placements.length; i++) {
+      const p = set.placements[i];
+      const mesh = new THREE.Mesh(set.node.normalized, set.node.material);
+      mesh.name = `skyline_${set.node.name}_${i}`;
+      mesh.position.set(p.x, p.y ?? 0, p.z);
+      mesh.rotation.set(0, p.yaw, 0);
+      mesh.scale.setScalar(p.scale);
+      mesh.castShadow = false;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+    }
   }
 
   // Jumpable rooftops (scaled to double-jump reachable heights) with Rapier boxes.
@@ -836,16 +855,16 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     { x: 8.2, z: -5.4, targetH: 3.5, yaw: -0.12 },
     { x: 0.4, z: -10.2, targetH: 2.9, yaw: 0.04 },
   ];
-  if (haat) {
+  if (roofNode) {
     const roofPlacements: Placement[] = [];
     for (const roof of roofSpecs) {
-      let scale = roof.targetH / Math.max(0.2, haat.size.y);
+      let scale = roof.targetH / Math.max(0.2, roofNode.size.y);
       const maxFoot = 6.6;
-      const foot = Math.max(haat.size.x, haat.size.z) * scale;
+      const foot = Math.max(roofNode.size.x, roofNode.size.z) * scale;
       if (foot > maxFoot) scale *= maxFoot / foot;
-      const h = haat.size.y * scale;
-      const hx = (haat.size.x * scale) / 2;
-      const hz = (haat.size.z * scale) / 2;
+      const h = roofNode.size.y * scale;
+      const hx = (roofNode.size.x * scale) / 2;
+      const hz = (roofNode.size.z * scale) / 2;
       roofPlacements.push({ x: roof.x, z: roof.z, yaw: roof.yaw, scale });
       physics.addStaticBox(roof.x, h / 2, roof.z, hx * 0.94, h / 2, hz * 0.94, roof.yaw);
       const cs = Math.abs(Math.cos(roof.yaw));
@@ -862,18 +881,21 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       climbWalls.push({ x: roof.x, z: roof.z, hx, hz, yaw: roof.yaw, height: h });
     }
     // All five jumpable rooftops share one instanced draw (and one shadow draw).
-    makeInstanced(haat, roofPlacements, group, 'jumpable_rooftops');
+    // LOD1 geometry keeps the near-arena silhouettes readable at half the triangles.
+    makeInstanced(roofNode, roofPlacements, group, 'jumpable_rooftops');
   }
 
   // ---------- City props (instanced, with static colliders) ----------
   const arch = propsCity.nodes.get('prop_arch_gate');
-  const lanternA = propsCity.nodes.get('prop_lantern_a');
-  const lanternB = propsCity.nodes.get('prop_lantern_b');
-  const stallA = propsCity.nodes.get('prop_market_stall_a');
-  const stallB = propsCity.nodes.get('prop_market_stall_b');
-  const boulderA = propsCity.nodes.get('prop_boulder_a');
-  const boulderB = propsCity.nodes.get('prop_boulder_b');
-  const boulderC = propsCity.nodes.get('prop_boulder_c');
+  // Small decorative props use the generated LOD2 meshes (25% triangles);
+  // lanterns alone were ~64k triangles per frame at full detail.
+  const lanternA = propLod2?.nodes.get('prop_lantern_a') ?? propsCity.nodes.get('prop_lantern_a');
+  const lanternB = propLod2?.nodes.get('prop_lantern_b') ?? propsCity.nodes.get('prop_lantern_b');
+  const stallA = propLod2?.nodes.get('prop_market_stall_a') ?? propsCity.nodes.get('prop_market_stall_a');
+  const stallB = propLod2?.nodes.get('prop_market_stall_b') ?? propsCity.nodes.get('prop_market_stall_b');
+  const boulderA = propLod2?.nodes.get('prop_boulder_a') ?? propsCity.nodes.get('prop_boulder_a');
+  const boulderB = propLod2?.nodes.get('prop_boulder_b') ?? propsCity.nodes.get('prop_boulder_b');
+  const boulderC = propLod2?.nodes.get('prop_boulder_c') ?? propsCity.nodes.get('prop_boulder_c');
 
   if (arch) {
     const scale = 1.35;
@@ -1106,19 +1128,20 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   // ---------- Distant skyline spires, horizon haze, crimson banners ----------
   if (spireNode) {
     const spireHeight = ASSETS.temple_spire.height;
-    const spireBaseScale = spireHeight / Math.max(0.01, spireNode.size.y);
-    const distantPlacements: Placement[] = [];
+    const distantSpireNode = spireLod2?.nodes.get('Temple_Spire') ?? spireLod1?.nodes.get('Temple_Spire') ?? spireNode;
+    const spireBaseScale = spireHeight / Math.max(0.01, distantSpireNode.size.y);
     for (let i = 0; i < 10; i++) {
       const a = (i / 10) * Math.PI * 2 + 0.31;
       const r = 50 + (i % 3) * 3.1;
-      distantPlacements.push({
-        x: Math.cos(a) * r,
-        z: Math.sin(a) * r,
-        yaw: -a + Math.PI,
-        scale: spireBaseScale * (0.82 + (i % 4) * 0.17),
-      });
+      const mesh = new THREE.Mesh(distantSpireNode.normalized, distantSpireNode.material);
+      mesh.name = `distant_skyline_spires_${i}`;
+      mesh.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+      mesh.rotation.set(0, -a + Math.PI, 0);
+      mesh.scale.setScalar(spireBaseScale * (0.82 + (i % 4) * 0.17));
+      mesh.castShadow = false;
+      mesh.receiveShadow = true;
+      group.add(mesh);
     }
-    makeInstanced(spireNode, distantPlacements, group, 'distant_skyline_spires', false);
   }
   const hazeTex = createHazeTexture(assets);
   const hazeMat = assets.trackGenerated(
@@ -1184,15 +1207,20 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     if (node) chunkNodes.push(node);
   }
   const pillars: PillarRuntime[] = [];
-  let pillarInstanced: THREE.InstancedMesh | null = null;
+  const pillarMeshes: THREE.InstancedMesh[] = [];
   if (intactNode) {
     const scale = ASSETS.destructible_pillar.height / Math.max(0.01, intactNode.size.y);
     const pillarHeight = intactNode.size.y * scale;
     const pillarRadius = Math.max(0.45, Math.min(intactNode.size.x, intactNode.size.z) * scale * 0.48);
-    pillarInstanced = new THREE.InstancedMesh(intactNode.normalized, intactNode.material, 8);
-    pillarInstanced.name = 'destructible_pillars';
-    pillarInstanced.castShadow = true;
-    pillarInstanced.receiveShadow = true;
+    // Two pillars per quadrant InstancedMesh so the ring's far quadrants are
+    // frustum-culled instead of drawing all eight pillars every frame.
+    for (let q = 0; q < 4; q++) {
+      const mesh = new THREE.InstancedMesh(intactNode.normalized, intactNode.material, 2);
+      mesh.name = `destructible_pillars_q${q}`;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      pillarMeshes.push(mesh);
+    }
     for (let i = 0; i < 8; i++) {
       const angle = (i / 8) * Math.PI * 2 + Math.PI / 8;
       const x = Math.cos(angle) * PILLAR_RING;
@@ -1202,12 +1230,17 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       _dummy.scale.setScalar(scale);
       _dummy.updateMatrix();
       const matrix = _dummy.matrix.clone();
-      pillarInstanced.setMatrixAt(i, matrix);
+      const q = Math.floor(i / 2);
+      const mesh = pillarMeshes[q];
+      const instanceIndex = i % 2;
+      mesh.setMatrixAt(instanceIndex, matrix);
       const collider = physics.addStaticCylinder(x, pillarHeight / 2, z, pillarRadius, pillarHeight / 2);
       pillars.push({
         index: i,
         position: new THREE.Vector3(x, 0, z),
         matrix,
+        mesh,
+        instanceIndex,
         collider,
         radius: pillarRadius,
         broken: false,
@@ -1216,8 +1249,11 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       });
       footprints.push({ x, z, hx: pillarRadius, hz: pillarRadius, yaw: 0, kind: 'roof' });
     }
-    pillarInstanced.instanceMatrix.needsUpdate = true;
-    group.add(pillarInstanced);
+    for (const mesh of pillarMeshes) {
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+      group.add(mesh);
+    }
   }
 
   const arenaWalls = [
@@ -1360,9 +1396,9 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     if (!pillar || pillar.broken) return false;
     pillar.broken = true;
     pillar.respawn = 14;
-    if (pillarInstanced) {
-      pillarInstanced.setMatrixAt(pillar.index, hiddenMatrix);
-      pillarInstanced.instanceMatrix.needsUpdate = true;
+    if (pillar.mesh) {
+      pillar.mesh.setMatrixAt(pillar.instanceIndex, hiddenMatrix);
+      pillar.mesh.instanceMatrix.needsUpdate = true;
     }
     physics.removeCollider(pillar.collider);
     pillar.collider = null;
@@ -1400,9 +1436,9 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     cleanupDebris(pillar);
     pillar.broken = false;
     pillar.respawn = 0;
-    if (pillarInstanced) {
-      pillarInstanced.setMatrixAt(pillar.index, pillar.matrix);
-      pillarInstanced.instanceMatrix.needsUpdate = true;
+    if (pillar.mesh) {
+      pillar.mesh.setMatrixAt(pillar.instanceIndex, pillar.matrix);
+      pillar.mesh.instanceMatrix.needsUpdate = true;
     }
     const pillarHeight = ASSETS.destructible_pillar.height;
     pillar.collider = physics.addStaticCylinder(
@@ -1419,8 +1455,8 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       cleanupDebris(pillar);
       pillar.broken = false;
       pillar.respawn = 0;
-      if (pillarInstanced) {
-        pillarInstanced.setMatrixAt(pillar.index, pillar.matrix);
+      if (pillar.mesh) {
+        pillar.mesh.setMatrixAt(pillar.instanceIndex, pillar.matrix);
       }
       if (!pillar.collider && intactNode) {
         const pillarHeight = ASSETS.destructible_pillar.height;
@@ -1433,7 +1469,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
         );
       }
     }
-    if (pillarInstanced) pillarInstanced.instanceMatrix.needsUpdate = true;
+    for (const mesh of pillarMeshes) mesh.instanceMatrix.needsUpdate = true;
     for (const d of destructibles) {
       cleanupDestructibleDebris(d);
       if (d.broken) {
