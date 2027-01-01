@@ -1,0 +1,43 @@
+Use `goal-runner` and active Three.js r188 skills (`threejs-game-director`, `threejs-gameplay-systems`, `threejs-aaa-graphics-builder`, `threejs-game-ui-designer`, `threejs-materials-lighting`).
+
+# R12: PERMANENTLY KILL AI SLOP — PHOEBUS LINELESS CEL SHADER + REAL SHOW PROPORTIONS + SIDE-BY-SIDE AUDIT GATE
+
+STOP trusting AI-generated text-to-image turnarounds! Side-by-side frame audits against the real YouTube clips (`DUQmRPb9ZTM`, `lc-j6EVUbH4`, `XbGqn1pntM4`) proved that text-to-image sheets hallucinated thick black coloring-book lines, a 6-pointed hexagram on Bhasma, Viking horns on Kaka, a spotted ladybug on Makad Singh, a Dr. Doom hood on Vizzukama, and generic stock-art faces.
+
+Execute R12-0 through R12-4 continuously without pausing or polling CI.
+
+## R12-0 — Audit Completed R8/R9/R10 CI Runs First
+- Run ONE non-blocking check: `gh run list --limit 10 --json databaseId,status,conclusion,workflowName,headSha`.
+- Fix any `FIX-CI-*` failures immediately without weakening Gate C or R4 thresholds.
+
+## R12-1 — Switch Three.js r188 Character Rendering to Authentic Phoebus / Swooper Flat Cel Style
+- Update `src/engine/` & character materials:
+  - Replace muddy PBR bump noise and heavy black comic outlines with a **2-Tone Stepped Flat Cel Shader** (`MeshToonMaterial` / TSL stepped diffuse ramp) + subtle **tinted silhouette rim** (NO thick pure-black internal ink lines, NO bodybuilder pec/ab hatching).
+  - Add Avasta's authentic Movie 5 **soft cyan-white outer Fresnel rim aura** (`#7CE8FF`) and Zohak's **animated billowing matte charcoal-black smoke-cloud head shader** (zero shoulder serpents).
+
+## R12-2 — Fix All 10 Major Character Model & Silhouette Mismatches Against Real Show Frames
+Commit `specs/SIDE_BY_SIDE_VERIFICATION_MATRIX.json` and fix Blender builders (`tools/blender/characters/` + `mpfb_humanoid.py`):
+1. **Raj (`raj`):** Skinny 5.5-head proportions, big flat angular head, flat jagged swept-back dark-brown hair + grey-brown undercut + sharp center S-curl (NO broccoli curls), blue raglan jersey with blocky white `5` on back, khaki capris, and curved **silver boomerang cobra-crest belt buckle** (with golden-amber top gem & amber/green slit eyes).
+2. **Bhasma (`bhasma`):** 100% smooth matte charcoal-grey V-taper torso (NO rock armor), **wide horizontal notched flat-black face mask** inside flame head (wider than tall, yellow slit eyes + curved tear-stripes, NO mouth), and small orange inverted chest triangle with tiny black mask silhouette (NO hexagram!).
+3. **Kaka (`kaka`):** Heavy round pear-bellied charcoal crow-man, **swept-back layered grey temple feathers** (NO upright Viking horns, NO sunglasses), huge curved segmented metallic beak, **3 giant crescent scythe wing-blades** fanning wide off each forearm, wrapped white South Indian dhoti, red tie, chunky gold bead mala + triangle medallion.
+4. **Mahi (`mahi`):** Massive flat crimson blocky V-torso (zero black muscle ink), **wide flat curved gold brow-visor plate**, blunt gold-tipped horns, gold nose ring, dark-brown chin ruff, flared gold wrist cuffs, baggy dark purple-plum pants, cloven hooves.
+5. **Naga (`naga`):** Lineless emerald cobra with forward-curling hood, **gold hoop earrings**, flat magenta shoulder vest, **two muscular emerald clawed arms** with 3-spiked lime forearm fins, pale lime segmented belly.
+6. **Makad Singh (`makad_singh`):** Compact hunched angular **notched bright-yellow spider carapace** (NO ladybug polka dots!), vertical lime-green head + 2 pincer-fangs, **4 splayed spiky yellow/black spider arms + 2 lower legs**, dark-olive triangular loincloth, neon yellow-green concentric pulse rings.
+7. **Mayur (`mayur`):** Sleek dark charcoal-emerald body, **huge bright turquoise-cyan eyebrow masks**, teardrop plumes, flat gold crescent neck collar, full dark feathered wing-arms (NO human hands), layered sharp **dark forest-green diamond tail blades** (NO bright neon polka-dot eyes), skinny black tights, tapered grey shin cuffs, dark strap sneakers.
+8. **Avasta (`avasta`):** Exact Raj head + **wide jagged slate-grey winged domino mask**, seamless white jumpsuit with pale blue-grey rounded shoulder yoke, smooth grey shin boots, soft cyan aura, and **double-ring silver Chakra Staff** with glowing cyan orb.
+9. **Asudhama (`asudhama`), Kaalicharan (`kaalicharan`), Vizzukama (`vizukama`), Zohak (`zohak`), Demon Brute (`demon_scout`):**
+   - **Asudhama:** Extreme upside-down triangle flat bronze chest + tiny head + dark-purple shoulder-tip spikes + maroon harem pants + curled-toe jutti + red blood-imps.
+   - **Kaalicharan:** Looming ultra-wide dark-purple hooded cloak with extreme curved shoulder wings + bold curved crimson Devanagari/Om forehead glyph + red ring pendant.
+   - **Vizzukama (`vizukama`):** **UNHOODED** slicked-back black hair + crisp **white-left / yellow-right split face** + high green cape draped BEHIND shoulders + spotted olive tunic + white cartoon skull chest clasp.
+   - **Zohak (`zohak`):** Bare tan chest + navy/gold sunburst broad collar + billowing black smoke head with glowing red eyes (zero shoulder serpents) + Corrupted Red-Eyed Avatar boss phase.
+
+## R12-3 — Authentic 2-Layer Yantra Transformation VFX & Complete 5-Movie Lore
+- Replace generic star circles with the real **5-Petal Golden-and-Black Tribal Lotus Yantra Gear Ring** + floating colored triangles + **5-Pointed Pentagon Avatar Icon Spinner** (`DUQmRPb9ZTM` @ `00:00:06` and `00:01:07`).
+- Add canon ally names (**Meera**, **Bala**, **Roshan**) and full 14-villain lore cards (including **Shin Shang Shun** 3-warrior fusion, **Kanika**, **Yakshi + Matka**, **Maara**, **Nidrasur**, **Aflatoon**, **Ret Danav**, **Chamgadad**, **Dr. Jung**, **Billia Gang**) in the Codex / Sandbox UI.
+
+## R12-4 — Automated Anti-Slop CI Gate & Live Side-by-Side Audit Page
+- Commit `scripts/ai_slop_detector.py` and `audit/side_by_side_viewer.html` (publish to `/Raj/audit/verify.html` in `deploy-pages.yml`).
+- Run `ai_slop_detector.py` on Blender contact sheets and live Playwright hero captures to flag heavy black outline ratio, warm parchment cast, painterly gradient mud, or hex palette drift directly on `/Raj/audit/`.
+- Commit `scripts/extract_real_show_frames.py` + `specs/REAL_SHOW_FRAME_TARGETS.json` so real show PNGs dropped into `real_refs/<asset_id>/` automatically generate side-by-side comparison boards against 3D renders.
+
+Start R12-0 immediately without pausing.

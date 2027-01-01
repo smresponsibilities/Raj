@@ -1,0 +1,425 @@
+{
+  "schema_version": "6.0.0",
+  "immutable_asset_ids": [
+    "raj",
+    "mahi",
+    "bhasma",
+    "kaka",
+    "makad_singh",
+    "naga",
+    "mayur",
+    "avasta",
+    "demon_scout",
+    "asudhama",
+    "kaalicharan",
+    "vizukama",
+    "zohak"
+  ],
+  "naming_lock_note": "NEVER rename asset_id 'vizukama' to 'vizzukama' in filenames, manifest.ts, or tests. Use 'Vizzukama' ONLY for UI display_name.",
+  "mpfb2_to_quaternius_bone_map": {
+    "hips": "Hips",
+    "spine03": "Spine",
+    "spine01": "Spine1",
+    "chest": "Chest",
+    "neck": "Neck",
+    "head": "Head",
+    "clavicle_l": "Shoulder.L",
+    "upperarm_l": "UpperArm.L",
+    "lowerarm_l": "LowerArm.L",
+    "hand_l": "Hand.L",
+    "clavicle_r": "Shoulder.R",
+    "upperarm_r": "UpperArm.R",
+    "lowerarm_r": "LowerArm.R",
+    "hand_r": "Hand.R",
+    "thigh_l": "UpperLeg.L",
+    "calf_l": "LowerLeg.L",
+    "foot_l": "Foot.L",
+    "thigh_r": "UpperLeg.R",
+    "calf_r": "LowerLeg.R",
+    "foot_r": "Foot.R"
+  },
+  "characters": [
+    {
+      "asset_id": "raj",
+      "display_name": "Raj",
+      "role": "hero",
+      "height_m": 1.65,
+      "rig_type": "humanoid_mpfb2",
+      "fallback_tier": "mpfb2-cc0",
+      "raw_override": "assets/raw/raj.glb",
+      "palette_hex": {
+        "skin": "#D69A6C",
+        "hair": "#3B2418",
+        "jersey_blue": "#1F57B8",
+        "jersey_sleeves_white": "#F2F4F8",
+        "back_number_5": "#FFFFFF",
+        "cargo_pants_khaki": "#C4A77D",
+        "sneakers_blue": "#1B4A9E",
+        "belt_silver": "#B8C2CC",
+        "belt_eye_glow": "#39FF6A",
+        "belt_gem_glow": "#FFB300"
+      },
+      "visual_must_haves": [
+        "Curly dark-brown puffed top hair + shaved undercut sides + ONE downward curl centered on forehead (NO spiky cones)",
+        "Royal-blue raglan short-sleeve jersey with white shoulders and large white '5' on back",
+        "Cuffed khaki cargo pants + blue/white sneakers",
+        "Wide silver/gold cobra-chevron Mystical Belt buckle with glowing slit eyes + center gem"
+      ],
+      "weaknesses": [
+        "solar_night_drain"
+      ],
+      "v6_og_verified_summary": "Rounded puffy dark-brown top hair, shaved grey-brown undercut sides, ONE distinct center forehead C-hook curl, royal-blue raglan tee with white shoulders & big white '5' on back, cuffed khaki cargo pants, left black wristband, silver V-shield guardian-mask belt buckle with glowing green eyes & vertical oval center gem."
+    },
+    {
+      "asset_id": "mahi",
+      "display_name": "Mahi",
+      "role": "avatar",
+      "height_m": 2.45,
+      "rig_type": "humanoid_heavy_mpfb2",
+      "fallback_tier": "mpfb2-cc0",
+      "raw_override": "assets/raw/mahi.glb",
+      "palette_hex": {
+        "skin_crimson": "#B82924",
+        "mane_brown": "#3E2115",
+        "horns_dark_grey": "#3A3D42",
+        "horn_tips_gold": "#E6B43A",
+        "brow_plate_gold": "#E0AC32",
+        "nose_ring_gold": "#F0BE42",
+        "eyes_glow": "#FF2E2E",
+        "dhoti_purple": "#4B2354",
+        "hooves_dark": "#26282C"
+      },
+      "visual_must_haves": [
+        "Massive crimson muscular bull brute with dark-brown shaggy neck mane/beard",
+        "Gold brow plate bridging curved dark-grey bull horns with golden tips + big gold nose ring",
+        "Baggy dark-purple dhoti trousers, gold waist medallion, gold bracers & ankle cuffs, cloven hooves"
+      ],
+      "catchphrase": "Kya galat kya sahi, pata lagayega Mahi!",
+      "weaknesses": [
+        "red_color_provoke",
+        "charge_unstoppable_momentum",
+        "side_flank_blindspot"
+      ]
+    },
+    {
+      "asset_id": "bhasma",
+      "display_name": "Bhasma",
+      "role": "avatar",
+      "height_m": 1.9,
+      "rig_type": "humanoid_mpfb2",
+      "fallback_tier": "mpfb2-cc0",
+      "raw_override": "assets/raw/bhasma.glb",
+      "palette_hex": {
+        "body_smooth_charcoal": "#353940",
+        "trousers_khaki": "#C8B18A",
+        "gold_bands": "#E5B43B",
+        "chest_triangle_orange": "#FF5B1F",
+        "flame_head_outer": "#FF6A00",
+        "flame_head_core": "#FFE14D",
+        "floating_mask_black": "#121316",
+        "mask_eyes_yellow": "#FFF04D"
+      },
+      "visual_must_haves": [
+        "Smooth dark charcoal-grey muscular torso and arms (ZERO cracked lava rock plates)",
+        "Entire roaring orange-yellow flame head enclosing floating solid-black notched mask with glowing yellow angled eyes and vertical tear-stripes",
+        "Small orange-red inverted-triangle chest emblem + loose khaki trousers + gold wrist/ankle bands"
+      ],
+      "catchphrase": "Karna hai shaitan ka khaatma, ban ja Bhasma!",
+      "weaknesses": [
+        "water_extinguish"
+      ],
+      "v6_og_verified_summary": "Smooth matte dark charcoal-grey muscular body (zero rock plates), small flat orange-red inverted chest triangle, loose khaki trousers, thin pale-yellow wrist/ankle bands, bare charcoal feet, blazing yellow-orange graphic flame head enclosing flat solid-black floating mask with sharp glowing yellow eyes."
+    },
+    {
+      "asset_id": "kaka",
+      "display_name": "Kaka",
+      "role": "avatar",
+      "height_m": 2.35,
+      "rig_type": "avian_heavy_rerig",
+      "fallback_tier": "mcp-cc0-rerigged",
+      "raw_override": "assets/raw/kaka.glb",
+      "palette_hex": {
+        "feathers_charcoal": "#282C33",
+        "beak_metallic_grey": "#7B8591",
+        "wing_blades_light_grey": "#AEB6C2",
+        "eyes_glow_red": "#FF3B30",
+        "dhoti_white": "#F1F3F5",
+        "tie_red": "#C8232C",
+        "mala_gold": "#EBB734",
+        "talons_black": "#1A1C20"
+      },
+      "visual_must_haves": [
+        "ZERO SUNGLASSES",
+        "Round-bellied heavyweight dark-grey crow humanoid with curved segmented metallic-grey beak and glowing red/white eyes",
+        "3 curved light-grey blade-feathers along each forearm, white South Indian dhoti/lungi, gold collar + red tie + chunky gold beaded mala necklace with triangular gold medallion"
+      ],
+      "catchphrase": "Band mutthi se banta hai mukka, chal jaldi se ban ja Kaka!",
+      "weaknesses": [
+        "stamina_drain",
+        "water_wet_wings",
+        "fire"
+      ],
+      "v6_og_verified_summary": "Chubby round-bellied heavyweight dark-grey crow-man with South Indian swagger, huge curved segmented metallic-grey beak, glowing white-red eyes, ZERO sunglasses, 3 flat light-grey blade-feathers per forearm, crisp white pleated lungi/dhoti, gold collar + red necktie, oversized chunky gold bead mala with triangular gold medallion."
+    },
+    {
+      "asset_id": "makad_singh",
+      "display_name": "Makad Singh",
+      "role": "avatar",
+      "height_m": 1.4,
+      "scale_tiers_m": [
+        0.65,
+        1.4,
+        4.2
+      ],
+      "rig_type": "arachnid_rerig",
+      "fallback_tier": "mcp-cc0-rerigged",
+      "raw_override": "assets/raw/makad_singh.glb",
+      "palette_hex": {
+        "carapace_yellow": "#F2D61D",
+        "face_lime_green": "#6AD435",
+        "limb_stripes_black": "#1D2024",
+        "loincloth_charcoal": "#353A36",
+        "radiation_ring_glow": "#C8FF2E"
+      },
+      "visual_must_haves": [
+        "Hunched bright-yellow armored spider carapace over upper body",
+        "Lime-green spider face/mandibles with multiple glowing green eyes",
+        "Yellow-and-black segmented spider limbs ending in 3-clawed pincers + dark charcoal loincloth"
+      ],
+      "catchphrase": "Akkad Bakkad ban ja Makad!",
+      "weaknesses": [
+        "water_drench"
+      ],
+      "v6_og_verified_summary": "Compact hunched radioactive bright canary-yellow smooth bulbous carapace, lime-green spider face/mandibles tucked forward, 4 thin yellow spider arms with black elbow joints + 2 bowed legs with dark knee pads, dark charcoal loincloth with silver buckle."
+    },
+    {
+      "asset_id": "naga",
+      "display_name": "Naga",
+      "role": "avatar",
+      "height_m": 2.6,
+      "rig_type": "naga_armed_cobra_rerig",
+      "fallback_tier": "mcp-cc0-rerigged",
+      "raw_override": "assets/raw/naga.glb",
+      "palette_hex": {
+        "scales_emerald": "#1E8F4E",
+        "belly_yellow_green": "#C7DF6A",
+        "hood_stripe_dark": "#2B3630",
+        "vest_magenta": "#B81D52",
+        "gold_trim_hoops": "#E8B738",
+        "eyes_red": "#FF2A2A",
+        "electric_vfx_cyan": "#47E5FF"
+      },
+      "visual_must_haves": [
+        "Giant emerald-green hooded cobra WITH TWO MUSCULAR GREEN ARMS (webbed claws + serrated forearm fins)",
+        "Light yellow-green segmented belly + gold hoop earrings on hood edges",
+        "Magenta/crimson V-neck shoulder vest with gold trim, magenta wrist cuffs, gold waist belt"
+      ],
+      "weaknesses": [
+        "fire_heat"
+      ],
+      "v6_og_verified_summary": "Emerald hooded cobra WITH two muscular emerald arms (serrated dorsal forearm fins + 4-fingered webbed claws), gold hoop earrings on hood, glowing red eyes, light yellow-green belly, magenta-crimson V-neck shoulder vest with gold trim, magenta wrist cuffs, gold waist belt, coiled banded tail."
+    },
+    {
+      "asset_id": "mayur",
+      "display_name": "Mayur",
+      "role": "avatar",
+      "height_m": 1.95,
+      "rig_type": "peacock_humanoid_hybrid",
+      "fallback_tier": "mcp-cc0-rerigged",
+      "raw_override": "assets/raw/mayur.glb",
+      "palette_hex": {
+        "head_emerald": "#126E55",
+        "brow_turquoise": "#29D3C2",
+        "neck_collar_gold": "#EBB838",
+        "wings_dark_emerald": "#0F3F34",
+        "tail_teal": "#199B8A",
+        "tail_eye_blue": "#1B3F8B",
+        "tights_black": "#1E2126",
+        "shin_cuffs_grey": "#7C848F",
+        "sneakers_white": "#ECEFF4",
+        "feather_blade_glow": "#2BF28A"
+      },
+      "visual_must_haves": [
+        "Dark emerald peacock head with bright turquoise-cyan brow markings + two curled plume crests + gold crescent neck collar",
+        "Large dark emerald feathered wings + massive fanned emerald/teal eye-spot tail",
+        "HUMAN lower legs wearing black fitted athletic pants/tights, grey shin cuffs, and black-and-white strap sneakers"
+      ],
+      "weaknesses": [
+        "fire_plumes"
+      ],
+      "v6_og_verified_summary": "Dark emerald peacock head with bright turquoise-cyan brow markings, two curled plume crests, flat golden crescent neck collar, emerald-black feathered wing-arms, massive fanned geometric emerald-teal eye-spot tail, human lower legs in fitted black athletic tights, grey shin cuffs, and black-and-white strap sneakers."
+    },
+    {
+      "asset_id": "avasta",
+      "display_name": "Avasta",
+      "role": "avatar",
+      "height_m": 1.85,
+      "rig_type": "humanoid_mpfb2",
+      "fallback_tier": "mpfb2-cc0",
+      "raw_override": "assets/raw/avasta.glb",
+      "palette_hex": {
+        "skin": "#D69A6C",
+        "hair_brown": "#3B2418",
+        "domino_mask_charcoal": "#3C424D",
+        "suit_white": "#F0F4F8",
+        "yoke_boots_silver": "#AEB7C4",
+        "aura_cyan": "#42E8FF",
+        "staff_metallic": "#C9D3DF",
+        "staff_orb_cyan": "#3CEFFF"
+      },
+      "visual_must_haves": [
+        "Raj's head and forehead curl wearing a dark charcoal-grey angular domino eye mask",
+        "Full-body WHITE superhero jumpsuit with light-grey/silver chest yoke & emblem and grey mid-calf boots (NO gold-indigo armor)",
+        "Long metallic silver staff topped with concentric double-ring circular chakra head + glowing cyan core orb"
+      ],
+      "weaknesses": [],
+      "v6_og_verified_summary": "Raj's head/hair + single forehead curl, dark charcoal angular domino eye mask, crisp flat white full-body superhero jumpsuit with light-grey silver chest yoke, simple grey mid-calf boots, glowing cyan outline aura, long sleek silver double-ring chakra staff with glowing cyan core orb."
+    },
+    {
+      "asset_id": "demon_scout",
+      "display_name": "Demon Brute",
+      "role": "minion",
+      "height_m": 1.85,
+      "rig_type": "humanoid_mpfb2",
+      "fallback_tier": "mpfb2-cc0",
+      "raw_override": "assets/raw/demon_scout.glb",
+      "palette_hex": {
+        "skin_bright_red": "#D93228",
+        "fangs_white": "#F5F5F0",
+        "armbands_yellow": "#E8BE34",
+        "loincloth_dark_grey": "#3A3E45",
+        "rope_tan": "#9E7E52"
+      },
+      "visual_must_haves": [
+        "Bright-red hunchbacked bipedal demon brute with jagged white underbite fangs",
+        "Yellow triangle-patterned armbands, rope waist belt, dark-grey loincloth"
+      ],
+      "weaknesses": []
+    },
+    {
+      "asset_id": "asudhama",
+      "display_name": "Asudhama",
+      "role": "boss",
+      "height_m": 2.4,
+      "rig_type": "humanoid_heavy_mpfb2",
+      "fallback_tier": "mpfb2-cc0",
+      "raw_override": "assets/raw/asudhama.glb",
+      "palette_hex": {
+        "skin_bronze_red": "#9E4D36",
+        "hair_tufts_purple": "#2E1C36",
+        "headband_silver": "#B8C0CC",
+        "eyes_petrify_red": "#FF1E1E",
+        "bracers_sash_gold": "#DFA832",
+        "harem_pants_maroon": "#5E1E38",
+        "jutti_maroon": "#4A152A"
+      },
+      "visual_must_haves": [
+        "Bare-chested muscular bronze/reddish-brown rakshasa (ZERO iron armor!)",
+        "Jagged dark-purple shoulder hair tufts, black beaded mala, topknot + silver forehead/jaw band, pointed goatee, glowing red eyes",
+        "Baggy purple/maroon harem pants, gold bracers/sash, maroon curled-toe jutti shoes"
+      ],
+      "weaknesses": [
+        "mirror_gaze_reflect"
+      ]
+    },
+    {
+      "asset_id": "kaalicharan",
+      "display_name": "Kaalicharan",
+      "role": "boss",
+      "height_m": 2.5,
+      "rig_type": "humanoid_mpfb2",
+      "fallback_tier": "mpfb2-cc0",
+      "raw_override": "assets/raw/kaalicharan.glb",
+      "palette_hex": {
+        "cloak_dark_purple": "#3B1B54",
+        "cloak_trim_violet": "#64338A",
+        "face_veil_purple": "#2A123D",
+        "upper_face_pale": "#C8B3A0",
+        "forehead_glyph_crimson": "#D91B2C",
+        "pendant_glow_crimson": "#FF2438",
+        "eyes_red": "#FF1E2D"
+      },
+      "visual_must_haves": [
+        "Tall hooded dark-purple sorcerer cloak with high upturned winged shoulders (NO bare skull face!)",
+        "Dark-purple cloth veil covering nose & mouth, pale tan upper face, glowing red eyes, bold crimson forehead glyph",
+        "Large glowing crimson circular pendant on chest"
+      ],
+      "weaknesses": [
+        "shadow_totem_break"
+      ]
+    },
+    {
+      "asset_id": "vizukama",
+      "display_name": "Vizzukama",
+      "role": "boss",
+      "height_m": 2.6,
+      "rig_type": "humanoid_heavy_mpfb2",
+      "fallback_tier": "mpfb2-cc0",
+      "raw_override": "assets/raw/vizukama.glb",
+      "palette_hex": {
+        "face_left_pale": "#D8DDD6",
+        "face_right_yellow": "#E8D32A",
+        "skin_olive": "#6A8247",
+        "hair_black": "#15171A",
+        "cape_dark_green": "#1E4028",
+        "tunic_spotted_olive": "#4E6135",
+        "skull_clasp_white": "#E8EAE6",
+        "belt_cuffs_gold": "#DFAA30"
+      },
+      "visual_must_haves": [
+        "Tall hunched olive-green ancient sorcerer with SPLIT TWO-TONE FACE (left pale white-grey, right bright yellow with glowing red eye) — NO cyber-beast!",
+        "Slicked-back black hair, long dark-green hooded cape, spotted dark-olive tattered tunic with white skull chest clasp, gold belt/cuffs"
+      ],
+      "weaknesses": [
+        "mayur_hypnodance_feathers"
+      ]
+    },
+    {
+      "asset_id": "zohak",
+      "display_name": "Zohak",
+      "role": "boss",
+      "height_m": 2.75,
+      "rig_type": "humanoid_heavy_mpfb2",
+      "fallback_tier": "mpfb2-cc0",
+      "raw_override": "assets/raw/zohak.glb",
+      "palette_hex": {
+        "skin_tanned_bronze": "#A8744C",
+        "collar_navy": "#1C3566",
+        "collar_gold": "#E6B438",
+        "kilt_white_dark": "#D8D6CE",
+        "smoke_head_black": "#16181F",
+        "eyes_red": "#FF2222",
+        "spear_crystal_cyan": "#3CEFFF"
+      },
+      "visual_must_haves": [
+        "Muscular tanned ancient Egyptian/Nimti general with navy-blue & gold beaded royal broad collar + gold sunburst medallion (ZERO shoulder serpents!)",
+        "Phase 1: General with gold headband, navy/gold bracers, pleated kilt, golden cyan-crystal spear; Phase 3: billowing black smoke head with glowing red eyes"
+      ],
+      "weaknesses": [
+        "avasta_chakra_purify"
+      ]
+    }
+  ],
+  "og_style_rules": {
+    "art_direction": "Flat 2-tone cel-shaded Indian superhero cartoon style matching Cartoon Network India's My Name Is Raj + Ben 10: Galvan readability.",
+    "strict_bans": [
+      "NO Pixar/Disney glossy soft-lit baby faces",
+      "NO Warcraft painterly armor filigree or realistic metallic grime",
+      "NO Heatblast cracked lava-rock plates on Bhasma",
+      "NO sunglasses on Kaka",
+      "NO spiky anime sea-urchin hair on Raj",
+      "NO shoulder serpents on Zohak",
+      "NO armless snake mesh for Naga (Naga HAS two muscular green arms!)",
+      "NO generic sci-fi robot panels on Makad Singh"
+    ],
+    "exact_og_fixes_verified": {
+      "raj": "Rounded puffy dark-brown top hair, shaved grey-brown undercut sides, ONE distinct center forehead C-hook curl, royal-blue raglan tee with white shoulders & big white '5' on back, cuffed khaki cargo pants, left black wristband, silver V-shield guardian-mask belt buckle with glowing green eyes & vertical oval center gem.",
+      "bhasma": "Smooth matte dark charcoal-grey muscular body (zero rock plates), small flat orange-red inverted chest triangle, loose khaki trousers, thin pale-yellow wrist/ankle bands, bare charcoal feet, blazing yellow-orange graphic flame head enclosing flat solid-black floating mask with sharp glowing yellow eyes.",
+      "kaka": "Chubby round-bellied heavyweight dark-grey crow-man with South Indian swagger, huge curved segmented metallic-grey beak, glowing white-red eyes, ZERO sunglasses, 3 flat light-grey blade-feathers per forearm, crisp white pleated lungi/dhoti, gold collar + red necktie, oversized chunky gold bead mala with triangular gold medallion.",
+      "makad_singh": "Compact hunched radioactive bright canary-yellow smooth bulbous carapace, lime-green spider face/mandibles tucked forward, 4 thin yellow spider arms with black elbow joints + 2 bowed legs with dark knee pads, dark charcoal loincloth with silver buckle.",
+      "naga": "Emerald hooded cobra WITH two muscular emerald arms (serrated dorsal forearm fins + 4-fingered webbed claws), gold hoop earrings on hood, glowing red eyes, light yellow-green belly, magenta-crimson V-neck shoulder vest with gold trim, magenta wrist cuffs, gold waist belt, coiled banded tail.",
+      "mayur": "Dark emerald peacock head with bright turquoise-cyan brow markings, two curled plume crests, flat golden crescent neck collar, emerald-black feathered wing-arms, massive fanned geometric emerald-teal eye-spot tail, human lower legs in fitted black athletic tights, grey shin cuffs, and black-and-white strap sneakers.",
+      "avasta": "Raj's head/hair + single forehead curl, dark charcoal angular domino eye mask, crisp flat white full-body superhero jumpsuit with light-grey silver chest yoke, simple grey mid-calf boots, glowing cyan outline aura, long sleek silver double-ring chakra staff with glowing cyan core orb."
+    }
+  }
+}

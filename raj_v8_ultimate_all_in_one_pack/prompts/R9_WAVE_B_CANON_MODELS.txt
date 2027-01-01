@@ -1,0 +1,24 @@
+Use `goal-runner` and active loaded skills ONLY (`threejs-game-director`, `threejs-aaa-graphics-builder`, `threejs-materials-lighting`).
+
+# R9-WAVE-B (FIX ALL 10 WRONG CHARACTER DESIGNS TO EXACT 5-MOVIE SHOW CANON)
+
+Run this AFTER Wave A CI is green. Commit `CANON_ROSTER_SPEC.json` into `docs/references/CANON_ROSTER_SPEC.json`, update `docs/references/CHARACTER_BIBLE.md`, and rebuild all character builders (`tools/blender/characters/`) to match exact frame-verified hex palettes and anatomy (keeping `vizukama` as immutable `asset_id`):
+
+- `R9B-T1` (**Heroes Batch 1 — Raj, Mahi, Bhasma, Kaka**):
+  - **raj:** Curly dark-brown top + shaved undercut sides + single center forehead curl; royal-blue raglan tee (`#1F57B8`) with white shoulders (`#F2F4F8`) & white `"5"` on back; cuffed khaki cargo pants (`#C4A77D`); blue/white sneakers; silver cobra-chevron Mystical Belt buckle with glowing green/amber slit eyes.
+  - **mahi:** Massive crimson bull brute (`#B82924`), dark-brown neck mane/beard, gold brow plate + curved dark-grey horns with gold tips, gold nose ring, baggy dark-purple dhoti (`#4B2354`), gold waist medallion/bracers/cuffs, cloven hooves.
+  - **bhasma:** Smooth dark charcoal-grey muscular body (`#353940`, NO lava rock plates!), khaki trousers (`#C8B18A`), gold wrist/ankle bands, orange-red inverted-triangle chest emblem, roaring orange-yellow flame head enclosing a floating solid-black notched mask (`#121316`) with glowing yellow angled eyes & tear-stripes.
+  - **kaka:** REMOVE SUNGLASSES! Heavyweight round-bellied dark-grey crow humanoid (`#282C33`), segmented metallic-grey curved beak, glowing red/white eyes, 3 curved light-grey blade-feathers per forearm, white South Indian dhoti (`#F1F3F5`), gold collar + red tie + chunky golden beaded mala necklace with gold triangular medallion.
+- `R9B-T2` (**Heroes Batch 2 — Makad Singh, Naga, Mayur, Avasta**):
+  - **makad_singh:** Bright-yellow armored carapace (`#F2D61D`), lime-green spider face/mandibles (`#6AD435`), yellow/black segmented pincer limbs, charcoal loincloth.
+  - **naga:** Emerald-green hooded cobra (`#1E8F4E`) WITH TWO MUSCULAR GREEN ARMS (webbed claws + forearm fins), light yellow-green belly (`#C7DF6A`), gold hoop earrings on hood, magenta/crimson V-neck shoulder vest (`#B81D52`) with gold trim.
+  - **mayur:** Dark emerald peacock head (`#126E55`) with bright turquoise-cyan brow markings (`#29D3C2`) & 2 curled plumes, gold crescent neck collar, dark emerald feathered wings, fanned teal/emerald eye-spot tail, HUMAN lower legs in black tights (`#1E2126`) + grey shin cuffs + black-and-white strap sneakers!
+  - **avasta:** Raj's head & forehead curl wearing dark-grey angular domino eye mask (`#3C424D`), full-body WHITE superhero jumpsuit (`#F0F4F8`) with silver chest yoke/emblem & grey mid-calf boots (`#AEB7C4`), cyan aura, long metallic silver Chakra Staff with concentric double-ring head + cyan orb.
+- `R9B-T3` (**Bosses & Scouts — Asudhama, Kaalicharan, Vizukama, Zohak, Demon Scout**):
+  - **asudhama:** Bare-chested bronze/reddish-brown rakshasa (`#9E4D36`, NO iron knight armor!), jagged dark-purple shoulder hair tufts, black mala, pointed goatee, topknot + silver forehead/jaw band, glowing red eyes, baggy maroon harem pants (`#5E1E38`), maroon curled-toe jutti shoes.
+  - **kaalicharan:** Tall hooded dark-purple sorcerer cloak (`#3B1B54`) with winged shoulders, dark-purple cloth face veil over nose/mouth, pale tan upper face, glowing red eyes, bold crimson forehead glyph (`#D91B2C`), glowing crimson circular chest pendant (NO skull face!).
+  - **vizukama** (UI: `Vizzukama`): Tall hunched olive-green sorcerer with SPLIT TWO-TONE FACE (left `#D8DDD6`, right `#E8D32A`), black hair, dark-green hooded cape, spotted olive tattered tunic with white skull chest clasp, gold belt/cuffs (NO cyber-beast!).
+  - **zohak:** Tanned Egyptian/Nimti general (`#A8744C`) with navy-blue (`#1C3566`) & gold (`#E6B438`) beaded royal broad collar + sunburst medallion, pleated kilt, golden cyan-crystal spear + Shadow/Ghost Phase 3 smoke head with glowing red eyes (NO shoulder serpents!).
+  - **demon_scout:** Bright-red hunchbacked bipedal demon brute (`#D93228`) with jagged white underbite fangs, yellow triangle armbands, rope belt, dark-grey loincloth.
+
+Commit atomically per ticket and push.

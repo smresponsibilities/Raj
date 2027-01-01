@@ -1,0 +1,360 @@
+{
+  "schema_version": "6.0.0",
+  "verified_date": "2027-01-01",
+  "movies_covered": [
+    {
+      "movie": 1,
+      "title": "My Name Is Raj: Raj Aur Asudhama Ki Ladai",
+      "year": 2011,
+      "primary_villains": [
+        "Asudhama",
+        "Kaalicharan",
+        "Demon Scouts",
+        "Blood-Imps",
+        "Dr. Jung Monster"
+      ],
+      "key_arenas": [
+        "Pali Nagar",
+        "Mountain Cave Shrine"
+      ]
+    },
+    {
+      "movie": 2,
+      "title": "My Name Is Raj 2: Raj Ki Nayi Chunautiyaan",
+      "year": 2012,
+      "primary_villains": [
+        "Kaalicharan",
+        "Mara",
+        "Yakshi",
+        "Chamgadar",
+        "Teen Shaitan"
+      ],
+      "key_arenas": [
+        "Desert Oasis",
+        "Kerala Backwaters",
+        "Karna's Kavach Temple"
+      ]
+    },
+    {
+      "movie": 3,
+      "title": "My Name Is Raj 3: Attack of the Demons",
+      "year": 2013,
+      "primary_villains": [
+        "Kaalicharan",
+        "Aflatoon",
+        "Nidrasur",
+        "Andu/Pandu/Mandu",
+        "Netran",
+        "Gypsy Sorceress"
+      ],
+      "key_arenas": [
+        "Divine Belt Video-Game Arena",
+        "Nightmare Realm",
+        "Demon Fortress"
+      ]
+    },
+    {
+      "movie": 4,
+      "title": "My Name Is Raj 4: Raj Aur Vizzukama Ki Takkar",
+      "year": 2017,
+      "primary_villains": [
+        "Vizzukama"
+      ],
+      "key_arenas": [
+        "Mystic Forest & Mossy Canyon",
+        "Vizzukama Fortress"
+      ]
+    },
+    {
+      "movie": 5,
+      "title": "My Name Is Raj 5: Return of Zohak",
+      "year": 2018,
+      "primary_villains": [
+        "Zohak",
+        "Corrupted Red-Eyed Shadow Avatars",
+        "Egyptian Jackal Guards"
+      ],
+      "key_arenas": [
+        "Ancient Nimti Pyramid Temple",
+        "Crystal Astral Sanctum"
+      ]
+    }
+  ],
+  "mystical_belt_system": {
+    "variants": [
+      {
+        "id": "belt_silver_og",
+        "name": "Original Mystical Belt (Movies 1-4)",
+        "visual": "Wide matte silver-grey curved V-shield buckle engraved with angular guardian face mask, narrow glowing emerald-green slanted eyes, and a glowing green vertical oval center gem on a grey tactical strap.",
+        "hex_palette": {
+          "metal": "#A9B2BC",
+          "shadow": "#616B76",
+          "eyes_and_gem": "#28E868"
+        }
+      },
+      {
+        "id": "belt_gold_winged",
+        "name": "Upgraded / Stolen Golden Winged Belt (Movie 5)",
+        "visual": "Gold-plated winged V-shield buckle with glowing red triangular eyes and crimson forehead gem.",
+        "hex_palette": {
+          "gold": "#F0B93A",
+          "shadow": "#A46F14",
+          "eyes_and_gem": "#FF2E2E"
+        }
+      }
+    ],
+    "canon_mechanics": {
+      "activation": "Physical hand tap on belt buckle; triggers 5-stage Yantra transformation sequence.",
+      "solar_sunlight_rule": "Movie 5 canon rule: Belt charges from sunlight. In Night/Eclipse modes without Master Control, energy regen drops 70% and timer drains 1.5x faster until Master Control is unlocked.",
+      "timeout_and_cooldown": "Standard form lasts 60s; last 8s pulses warning chime + green/red buckle flash before reverting Raj with 6s cooldown.",
+      "mistransformation_glitch": "Toggleable Canon Glitch mode (15% chance when Master Control is locked) transforms Raj into an unexpected avatar with comic callout.",
+      "belt_theft_event": "Movie 5 boss mechanic: Zohak steals the belt and fights using Corrupted Red-Eyed Shadow Avatars until Raj awakens Avasta to exorcise them."
+    },
+    "yantra_transformation_circle": {
+      "visual_geometry": "Spinning concentric octagonal/pentagonal golden-yellow & obsidian Yantra mandala hovering behind Raj's outstretched palm; 8 geometric wedge slots carrying dark flat silhouette emblems (bull, flame-mask, crow, spider, cobra, peacock, white warrior/chakra, mystic lock) + glowing red-orange triangular selector pointer on outer rim.",
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Buckle Tap",
+          "duration_ms": 180,
+          "vfx": "Camera push-in toward buckle + emerald/gold radial ring pulse + metallic latch chime."
+        },
+        {
+          "stage": 2,
+          "name": "Yantra Mandala Spin",
+          "duration_ms": 340,
+          "vfx": "Spinning golden-black octagonal Yantra wheel opens behind palm; red-orange triangle snaps onto chosen avatar emblem."
+        },
+        {
+          "stage": 3,
+          "name": "Crimson Silhouette Lightning",
+          "duration_ms": 220,
+          "vfx": "High-contrast crimson full-body silhouette flash framed by jagged red-and-black anime lightning bolts."
+        },
+        {
+          "stage": 4,
+          "name": "Red-Gold Liquid Energy Wipe",
+          "duration_ms": 260,
+          "vfx": "Upward liquid red-gold energy wipe peeling over the new avatar's mesh while shedding fluttering golden diamond shards."
+        },
+        {
+          "stage": 5,
+          "name": "Heroic Landing & Catchphrase",
+          "duration_ms": 160,
+          "vfx": "Ground dust shockwave ring + subtle 120ms FOV punch + canon Hindi callout banner/audio."
+        }
+      ],
+      "quick_swap_mode": "Instant DMC-style mid-combo/mid-air cancel compresses stages 1-5 into a 140ms Yantra flash + diamond shard burst while preserving player velocity."
+    }
+  },
+  "playable_heroes": {
+    "raj": {
+      "asset_id": "raj",
+      "display_name": "Raj",
+      "catchphrase": "Ab dikhata hoon Mystical Belt ka kamaal!",
+      "role": "Agile Base Hero",
+      "traversal": [
+        "Double Jump",
+        "Wall Vault",
+        "Parkour Roll",
+        "Mirror Reflect Stance (Movie 1 counter to Asudhama)"
+      ],
+      "moves": {
+        "light_combo": "3-hit quick karate palm-strike -> shin kick -> spinning heel kick (fast startup, dodge-cancelable)",
+        "heavy_launcher": "Acrobatic uppercut kick launching demon scouts into air-juggle state",
+        "special": "Mirror Shield / Quick Slide (reflects petrifying gaze & energy bolts on timed parry)",
+        "ultimate": "Belt Overdrive Burst (radial Yantra shockwave staggering all nearby enemies + instant free swap)"
+      },
+      "weaknesses": [
+        "Low raw HP/armor compared to avatars",
+        "Vulnerable when belt is in solar-drain cooldown"
+      ]
+    },
+    "mahi": {
+      "asset_id": "mahi",
+      "display_name": "Mahi",
+      "catchphrase": "Kya galat kya sahi, pata lagayega Mahi!",
+      "role": "Heavy Bruiser / Wall-Breaker",
+      "traversal": [
+        "Horned Bull Charge (shatters destructible pillars & stalls)",
+        "Nostril Steam Taunt"
+      ],
+      "moves": {
+        "light_combo": "Heavy haymaker -> shoulder ram -> twin-fist overhead smash",
+        "heavy_launcher": "Horn Gore Toss (hurls enemies high with ground crater decal)",
+        "special": "Unstoppable Bull Rush (armored charge smashing Voronoi pillars & breaking boss guards)",
+        "ultimate": "Tectonic Hoof Quake (leaps & slams ground creating radial shockwave spikes + 45ms hitstop)",
+        "ascended_overdrive": "Mahashakti Rampage — triple seismic shockwave rings & super-armor"
+      },
+      "canon_weaknesses": [
+        "Red-Rage Bait (Movie 4 Vizzukama): crimson banners/red flashes trigger berserk (+40% dmg, -15% def, reduced turn control)",
+        "Unstoppable Momentum: over-commits on missed charge",
+        "Side-Vision Blindspot (Movie 3 Netran): flank attacks deal +20% crit damage"
+      ]
+    },
+    "bhasma": {
+      "asset_id": "bhasma",
+      "display_name": "Bhasma",
+      "catchphrase": "Karna hai shaitan ka khaatma, ban ja Bhasma!",
+      "role": "Pyrokinetic Striker & Aerial Blaster",
+      "traversal": [
+        "Golden Sunburst Fire-Aura Flight / Super-Leap (Movie 4 canyon flight)",
+        "Flame-Jet Dash"
+      ],
+      "moves": {
+        "light_combo": "Blazing jab -> fire-arc roundhouse -> exploding flame palm",
+        "heavy_launcher": "Rising Fire Pillar (vertical flame column lifting targets + scorch decal)",
+        "special": "Sculpted Fire-Bow Volley / Fireball Barrage (fires glowing flaming arrows or 3 rapid fireballs leaving burn DoT)",
+        "ultimate": "Volcanic Sunburst Nova (soars in golden sunburst aura then rains meteoric fireballs across arena)",
+        "ascended_overdrive": "Surya Inferno — continuous dual flame beams + meteor shower"
+      },
+      "canon_weaknesses": [
+        "Water Weakness (Movies 1-5): entering Temple Kund or water blasts triggers steam sizzle + environmental HP drain bypassing i-frames"
+      ]
+    },
+    "kaka": {
+      "asset_id": "kaka",
+      "display_name": "Kaka",
+      "catchphrase": "Band mutthi se banta hai mukka, chal jaldi se ban ja Kaka!",
+      "role": "Heavyweight Aerial Martial Artist",
+      "traversal": [
+        "Full 3D Wing Flight with Sonic-Boom Ring at max boost",
+        "Belly-Bounce Aerial Recovery"
+      ],
+      "moves": {
+        "light_combo": "South-Indian swagger chop -> blade-feather forearm slash -> heavyweight belly-bump knockback",
+        "heavy_launcher": "Rising Talon Uppercut (launches enemy + transitions directly into aerial juggle)",
+        "special": "Sonic Wing Gust & Feather-Blade Throw (knocks back crowd + clears poison gas)",
+        "ultimate": "Mach Dive-Bomb Launcher (high-altitude sonic dive with shockwave crater)",
+        "ascended_overdrive": "Garuda Cyclone — twin sonic-beam dive + hurricane lift"
+      },
+      "canon_weaknesses": [
+        "Stamina Drain on prolonged flight (Movie 4)",
+        "Water-soaked wings reduce flight speed by 45%",
+        "Vulnerable to intense fire"
+      ]
+    },
+    "makad_singh": {
+      "asset_id": "makad_singh",
+      "display_name": "Makad Singh",
+      "catchphrase": "Akkad Bakkad ban ja Makad!",
+      "role": "Size-Shifting Spider / Crowd Control & Titan",
+      "traversal": [
+        "3-Tier Size Shift (Mini 0.65m stealth/shield-bypass <-> Normal 1.4m <-> Giant 4.2m titan stomp)",
+        "Vertical Wall Crawl",
+        "Web Zip"
+      ],
+      "moves": {
+        "light_combo": "4-arm rapid pincer flurry -> mandibles snap -> low sweep",
+        "heavy_launcher": "Giant Carapace Slam (scales to 4.2m briefly for massive area bounce)",
+        "special": "Sticky Web Snare & Grapple (immobilizes targets for 3.5s or pulls Raj to rooftop; Mini mode sneaks through boss shields like Movie 2 Mara)",
+        "ultimate": "Radioactive Pulse Ring (emits neon yellow-green concentric radiation heat waves melting armor + DoT)",
+        "ascended_overdrive": "Kaiju Radiance — sustained 4.5m giant form with continuous radiation rings"
+      },
+      "canon_weaknesses": [
+        "Water Weakness (Movie 4): heavy water douses radiation pulse & slows webs"
+      ]
+    },
+    "naga": {
+      "asset_id": "naga",
+      "display_name": "Naga",
+      "catchphrase": "Dushman ka hoga bhaaga, jab aayega Naga!",
+      "role": "High-Speed Amphibian Striker & Poison/Electric Specialist",
+      "traversal": [
+        "High-Speed S-Curve Slither",
+        "2x Amphibian Swim Boost in Temple Kund",
+        "Poison Immunity"
+      ],
+      "moves": {
+        "light_combo": "Double webbed-claw slash -> dorsal forearm-fin rip -> whip-tail sweep",
+        "heavy_launcher": "Coiled Spring Uppercut (high-speed lunge launcher)",
+        "special": "Venom Gas Cloud & Bio-Electric Shock Fang (lingering emerald poison DoT + stun jolt)",
+        "ultimate": "Hypnotic Coil Crush (red-eye gaze stun into constricting lightning-charged slam)",
+        "ascended_overdrive": "Sheshnag Tempest — giant electrified venom vortex"
+      },
+      "canon_weaknesses": [
+        "Cold/freezing shocks reduce slither speed"
+      ]
+    },
+    "mayur": {
+      "asset_id": "mayur",
+      "display_name": "Mayur",
+      "catchphrase": "Ab dekho Mayur ka jaadoo!",
+      "role": "Aerial Sharpshooter & Crowd Hypnotist (Movie 4 Gift from Rishi Satya Vachan)",
+      "traversal": [
+        "Wing-Glide & Hover Burst",
+        "Acrobatic Sneaker Dash"
+      ],
+      "moves": {
+        "light_combo": "Spinning martial kick -> wing-tip feather slash -> mid-air backflip kick",
+        "heavy_launcher": "Plume Fan Gust (sweeps enemies upward with emerald sparks)",
+        "special": "Diamond Razor-Feather Volley (launches homing emerald diamond blades directly from wingtips)",
+        "ultimate": "Hypnotic Tail Dance (massive fanned teal eye-spot glow that mind-controls Demon Scouts for 6s to attack other enemies & breaks Vizzukama's adaptive stance)",
+        "ascended_overdrive": "Indradhanush Prism — 360-degree feather storm + arena-wide trance"
+      },
+      "canon_weaknesses": [
+        "Lighter armor; vulnerable if tail-fan dance is interrupted by heavy boss slam"
+      ]
+    },
+    "avasta": {
+      "asset_id": "avasta",
+      "display_name": "Avasta",
+      "catchphrase": "Satyam Shivam — Avasta!",
+      "role": "Ultimate Cosmic/Chakra Form (Movies 4 & 5 Peak Power)",
+      "traversal": [
+        "Light-Speed Teleport Dash",
+        "Dimensional Portal Blink",
+        "Hover Levitation"
+      ],
+      "moves": {
+        "light_combo": "Silver Chakra Staff 4-hit whirl -> teleport strike behind target -> cyan energy palm",
+        "heavy_launcher": "Staff Spin Deflect & Sky-Vault (spins double-ring chakra staff to deflect projectiles like Mayur's feathers + launches foes)",
+        "special": "Force-Field Dome & Portal Ambush (blocks all damage for 2s then warps behind locked target)",
+        "ultimate": "Purifying Chakra Lightning Beam (fires continuous cyan-white beam from staff core orb that exorcises Zohak's black shadow smoke out of corrupted avatars)",
+        "ascended_overdrive": "Cosmic Overdrive — multi-portal staff barrage + hyper-beam"
+      },
+      "canon_weaknesses": [
+        "High energy consumption; unlocked via Story Mastery or Sandbox Master Control"
+      ]
+    }
+  },
+  "main_bosses": {
+    "asudhama": {
+      "asset_id": "asudhama",
+      "movie": 1,
+      "phases": [
+        "Phase 1: Bare-chested rakshasa brawling + jagged shoulder-charge + crimson smash.",
+        "Phase 2: Red-Eye Petrifying Gaze beam (canon counter: timed Raj Mirror Reflect / Avasta Staff Deflect petrifies/staggers Asudhama!) + crimson rage banners.",
+        "Phase 3: Spilled blood drops spawn swarms of tiny red horned Blood-Imps while Asudhama chains leaping ground slams."
+      ]
+    },
+    "kaalicharan": {
+      "asset_id": "kaalicharan",
+      "movie": "1-3",
+      "phases": [
+        "Phase 1: Hooded dark-purple sorcerer teleporting + crimson chest-pendant shadow bolts.",
+        "Phase 2: Summons 3 destructible violet shadow totems granting damage shield until smashed + Demon Scout reinforcements.",
+        "Phase 3: Wide arena crimson-glyph dark vortex + rapid illusion clones."
+      ]
+    },
+    "vizukama": {
+      "asset_id": "vizukama",
+      "display_name": "Vizzukama",
+      "movie": 4,
+      "phases": [
+        "Phase 1: Split-face dark-olive sorcerer using skull-clasp dark magic & claw lunges.",
+        "Phase 2 (Adaptive Counter): Actively exploits Raj's active avatar's canon weakness (throws red cape to enrage Mahi, water jets against Bhasma/Makad Singh, stamina drain against Kaka).",
+        "Phase 3: Overloaded fortress magic storm — canon counter is Mayur's Hypnotic Dance + Razor-Feather volley or Avasta's Staff."
+      ]
+    },
+    "zohak": {
+      "asset_id": "zohak",
+      "movie": 5,
+      "phases": [
+        "Phase 1 (Nimti General): Muscular Egyptian general wielding golden crystal-tip spear + Egyptian Jackal Guards.",
+        "Phase 2 (Belt Theft & Corrupted Avatars): Shifts to Shadow-Smoke Head with glowing red eyes, steals the Golden Winged Belt, and unleashes Corrupted Red-Eyed Shadow Avatars (Corrupted Kaka, Mahi, Bhasma, Mayur) inside the Crystal Astral Sanctum.",
+        "Phase 3 (Demon Eclipse Finale): Sky turns crimson eclipse with vertical lightning pillars; canon finisher is Avasta's Purifying Chakra Beam ripping the black smoke out of Zohak."
+      ]
+    }
+  }
+}

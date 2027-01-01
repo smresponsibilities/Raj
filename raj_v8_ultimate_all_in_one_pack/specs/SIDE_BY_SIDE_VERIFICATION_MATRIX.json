@@ -1,0 +1,789 @@
+{
+  "schema_version": "7.0-anti-slop-verified",
+  "audit_date": "2027-01-01",
+  "verified_sources": {
+    "youtube_watched_frame_by_frame": [
+      {
+        "id": "DUQmRPb9ZTM",
+        "url": "https://www.youtube.com/watch?v=DUQmRPb9ZTM",
+        "title": "My Name is Raj - All transformations [Tamil]"
+      },
+      {
+        "id": "lc-j6EVUbH4",
+        "url": "https://www.youtube.com/watch?v=lc-j6EVUbH4",
+        "title": "my name is Raj ! avista fight!"
+      },
+      {
+        "id": "XbGqn1pntM4",
+        "url": "https://www.youtube.com/watch?v=XbGqn1pntM4",
+        "title": "My name is Raj | All villains of My name is Raj | Explained in hindi"
+      }
+    ],
+    "google_verified_studio_facts": {
+      "movies_1_to_3_studio": "Phoebus Media Creations / Phoebus Animation Studios (Pune)",
+      "art_and_animation_director": "Pravin P. Katepallewar",
+      "director": "Bhavik Thakore",
+      "movie_5_studio": "Swooper Animation (Nov 9, 2018)",
+      "voice_cast": {
+        "Raj": "Sonal Kaushal",
+        "Meera_and_Bala": "Pooja Punjabi",
+        "Roshan": "Vinod Kulkarni",
+        "Zohak": "Supriya Thakore"
+      }
+    }
+  },
+  "ai_slop_characteristics_diagnosed": [
+    {
+      "id": "SLOP-01",
+      "name": "Uniform Coloring-Book Black Ink Outlines",
+      "what_ai_did": "Wrapped every muscle, shirt seam, cargo pocket, cloak pleat, and eyebrow in thick uniform pure-black cartoon outlines.",
+      "what_original_show_does": "Phoebus Animation (Movies 1-3) and Swooper Animation (Movie 5) use lineless or ultra-thin tinted/colored vector shapes separated by flat color contrast \u2014 almost zero thick black internal ink lines."
+    },
+    {
+      "id": "SLOP-02",
+      "name": "Out-of-Distribution Hallucinated Symbols & Parts",
+      "what_ai_did": "Invented a 6-pointed hexagram on Bhasma's chest, Viking helmet horns on Kaka, polka-dot ladybug shell + 4 green mouth tentacles on Makad Singh, a Dr. Doom hood on Vizzukama, a Transformer shield on Raj's belt, and an occult pentagram instead of the 5-petal lotus Yantra.",
+      "what_original_show_does": "Specific iconic show shapes verified frame-by-frame: Bhasma has a tiny angry black mask inside an orange chest triangle; Kaka has swept-back layered grey temple feathers; Makad Singh is a jagged angular yellow carapace with 4 splayed spider arms; Vizzukama is unhooded with slicked-back black hair and a high green cape behind his shoulders."
+    },
+    {
+      "id": "SLOP-03",
+      "name": "Normalized Human Proportions & Stock 'AI Clipart' Same-Face",
+      "what_ai_did": "Flattened every character toward generic Western comic/Disney proportions (broad normal torso on Asudhama, rounded smiling stock-art kid face on Raj, skinny generic Robin silhouette on Avasta).",
+      "what_original_show_does": "Extreme angular Flash-vector shape language: Raj has skinny noodle arms, an oversized angular flat-plane head, straight jagged hairline + sharp S-curl; Asudhama has a massive upside-down triangle chest with a tiny pointed head; Kaka has a huge round pear belly and giant semicircular forearm wing-blades."
+    },
+    {
+      "id": "SLOP-04",
+      "name": "Shredded Comic-Book Muscle Hatching",
+      "what_ai_did": "Drew detailed black pec/ab/bicep anatomy lines across Mahi, Bhasma, Asudhama, Maara, and Demon Scouts.",
+      "what_original_show_does": "100% flat matte silhouette blocks with at most 1 clean sharp cel-shadow step \u2014 zero cross-hatching or bodybuilder muscle ink."
+    },
+    {
+      "id": "SLOP-05",
+      "name": "Warm Beige/Parchment Sheet Cast & Over-Detailed Wrinkle Noise",
+      "what_ai_did": "Added off-white warm cream backgrounds, soft pillowy shading gradients, and dozens of unnecessary cargo-pant creases and cloak wrinkles.",
+      "what_original_show_does": "Crisp high-contrast flat digital Flash fills with bold clean geometric folds (2-3 simple angular lines max)."
+    }
+  ],
+  "characters": [
+    {
+      "asset_id": "raj",
+      "display_name": "Raj",
+      "category": "hero",
+      "youtube_proof": [
+        {
+          "video_id": "DUQmRPb9ZTM",
+          "timestamp": "00:00:00",
+          "seconds": 0,
+          "note": "Full-body blue/white raglan jersey, khaki capris, sneakers"
+        },
+        {
+          "video_id": "DUQmRPb9ZTM",
+          "timestamp": "00:00:06",
+          "seconds": 6,
+          "note": "Close-up face, angular jagged hair + forehead curl, red Hawaiian shirt"
+        },
+        {
+          "video_id": "XbGqn1pntM4",
+          "timestamp": "00:02:50",
+          "seconds": 170,
+          "note": "Back view showing blocky white '5' on blue jersey + undercut nape"
+        },
+        {
+          "video_id": "XbGqn1pntM4",
+          "timestamp": "00:04:01",
+          "seconds": 241,
+          "note": "Close-up back '5' jersey"
+        }
+      ],
+      "real_show_visual_spec": {
+        "line_style": "Lineless / thin tinted vector edges",
+        "proportions": "Skinny 11yo boy, oversized angular head, thin arms, 5.5 heads tall",
+        "hair": "Flat angular swept-back dark brown hair (#2E1E16) with straight geometric edges, grey-brown undercut sides (#6B5C52), single sharp S/C curl hanging on center forehead",
+        "outfit": "Royal blue short-sleeve jersey (#2244BB) with white raglan sleeves (#F2F4F8), thin blue shoulder stripes, blocky square white '5' on back; baggy knee/calf khaki shorts-capris (#C8A96E); blue-and-white sneakers (#2244BB / #FFFFFF). Alt: red Hawaiian yellow-flower shirt (#D92B2B / #F2C94C)",
+        "palette_hex": [
+          "#2E1E16",
+          "#D69E76",
+          "#2244BB",
+          "#F2F4F8",
+          "#C8A96E"
+        ]
+      },
+      "ai_slop_defects_caught": [
+        "Puffy curly broccoli hair instead of flat angular jagged Phoebus hair",
+        "Generic smiling Western AI-clipart face with thick black outlines",
+        "Medieval transformer shield belt with neon green eyes instead of curved silver boomerang cobra-crest buckle",
+        "Over-detailed cargo pant wrinkles and generic black wristband"
+      ],
+      "required_3d_fix": "Use lineless 2-tone cel shader, big angular head + skinny limbs, flat angular hair chunks, exact curved silver boomerang buckle."
+    },
+    {
+      "asset_id": "mystical_belt_and_yantra",
+      "display_name": "Mystical Belt & Yantra Circle",
+      "category": "prop_vfx",
+      "youtube_proof": [
+        {
+          "video_id": "DUQmRPb9ZTM",
+          "timestamp": "00:00:04",
+          "seconds": 4,
+          "note": "Exact Movie 1-3 curved silver-grey cobra/boomerang buckle with orange-amber gem & slit eyes"
+        },
+        {
+          "video_id": "DUQmRPb9ZTM",
+          "timestamp": "00:00:06",
+          "seconds": 6,
+          "note": "5-petal black-and-gold lotus Yantra gear wheel + floating colored triangles + glowing palm icon"
+        },
+        {
+          "video_id": "DUQmRPb9ZTM",
+          "timestamp": "00:01:07",
+          "seconds": 67,
+          "note": "5-pointed golden pentagon spinner with all 5 avatar icons around center"
+        },
+        {
+          "video_id": "lc-j6EVUbH4",
+          "timestamp": "00:00:31",
+          "seconds": 31,
+          "note": "Movie 5 gold winged-shield belt buckle"
+        }
+      ],
+      "real_show_visual_spec": {
+        "og_belt": "Wide curved silver-grey boomerang/chevron frame (#9AA2A8) with two dark curved wing cutouts, white inner crest (#E6ECEF), golden-amber vertical diamond/oval gem at top (#F5B324), two glowing amber/green slit eyes",
+        "movie_5_belt": "Black belt strap with curved golden winged-shield buckle (#E0A81E) and vertical glowing white-gold center core slit",
+        "yantra_wheel": "Two distinct VFX layers: (1) Golden-yellow lotus gear ring (#F4B936) with 5 curved petal plates containing black tribal avatar icons + thin white/gold radar rings + 5 floating colored triangles; (2) 5-pointed golden pentagon spinner displaying each avatar emblem",
+        "palette_hex": [
+          "#9AA2A8",
+          "#E6ECEF",
+          "#F5B324",
+          "#E0A81E",
+          "#1A1A1A"
+        ]
+      },
+      "ai_slop_defects_caught": [
+        "Drew a tall pointy medieval shield buckle with neon green robot eyes",
+        "Drew a generic thin occult pentagram star instead of the bold 5-petal tribal lotus Yantra gear ring"
+      ],
+      "required_3d_fix": "Model exact flat boomerang buckle texture + build custom shader/SVG texture for the 5-petal lotus Yantra wheel & pentagon icon spinner."
+    },
+    {
+      "asset_id": "bhasma",
+      "display_name": "Bhasma",
+      "category": "hero",
+      "youtube_proof": [
+        {
+          "video_id": "DUQmRPb9ZTM",
+          "timestamp": "00:00:17",
+          "seconds": 17,
+          "note": "Broad charcoal torso + orange inverted triangle with tiny black mask emblem"
+        },
+        {
+          "video_id": "DUQmRPb9ZTM",
+          "timestamp": "00:00:22",
+          "seconds": 22,
+          "note": "Exact wide horizontal notched black mask with glowing yellow slit eyes & curved yellow tear-stripes"
+        },
+        {
+          "video_id": "XbGqn1pntM4",
+          "timestamp": "00:00:31",
+          "seconds": 31,
+          "note": "Full-body airborne pose: smooth charcoal top, khaki pants, dark boots, blazing flame head"
+        }
+      ],
+      "real_show_visual_spec": {
+        "line_style": "Flat lineless cel-shaded blocks",
+        "proportions": "Broad V-tapered athletic muscular upper body, slim legs",
+        "head_mask": "Blazing flat orange-yellow flame head (#FF7B1A / #FFE24A) enclosing a WIDE HORIZONTAL flat solid-black shield mask (#1A1A1A) \u2014 wider than tall, rounded upper corners with side notches, two tiny vertical yellow ticks at top center, curved inward cheeks, sharp glowing yellow horizontal eyes and curved yellow tear-lines running to bottom edge, NO mouth",
+        "body_outfit": "100% smooth dark charcoal-grey torso & arms (#3A3B3E) \u2014 NO rock plates, NO black muscle ink; small orange-red inverted triangle (#E84A1A) on chest containing a tiny black angry mask silhouette; slim khaki trousers (#C2B18C); bright orange-yellow wrist cuffs; dark charcoal footwear",
+        "palette_hex": [
+          "#3A3B3E",
+          "#FF7B1A",
+          "#FFE24A",
+          "#1A1A1A",
+          "#C2B18C"
+        ]
+      },
+      "ai_slop_defects_caught": [
+        "Put a literal 6-pointed hexagram/Star-of-David inside his chest triangle!",
+        "Made his face mask tall and narrow like Iron-Man/Spider-Man instead of wide horizontal notched shield",
+        "Added thick black comic lines and fancy gold-ringed pirate boots"
+      ],
+      "required_3d_fix": "Sculpt wide horizontal notched mask mesh + flat smooth charcoal material + exact inverted chest triangle with tiny black mask decal."
+    },
+    {
+      "asset_id": "kaka",
+      "display_name": "Kaka",
+      "category": "hero",
+      "youtube_proof": [
+        {
+          "video_id": "DUQmRPb9ZTM",
+          "timestamp": "00:00:43",
+          "seconds": 43,
+          "note": "Front face close-up: glowing red eyes in black visor, segmented metallic beak"
+        },
+        {
+          "video_id": "DUQmRPb9ZTM",
+          "timestamp": "00:00:45",
+          "seconds": 45,
+          "note": "3/4 head showing sleek black helmet-crest & swept-back layered light-grey side feathers (NO horns)"
+        },
+        {
+          "video_id": "DUQmRPb9ZTM",
+          "timestamp": "00:00:47",
+          "seconds": 47,
+          "note": "Full body standing: huge round pear belly, massive crescent forearm wing-blades, wrapped white dhoti, gold bead mala + red tie"
+        },
+        {
+          "video_id": "lc-j6EVUbH4",
+          "timestamp": "00:00:13",
+          "seconds": 13,
+          "note": "Flight pose & combat close-ups"
+        }
+      ],
+      "real_show_visual_spec": {
+        "line_style": "Clean dark-grey flat vector shapes, zero feather fluff",
+        "proportions": "Comical heavyweight round pear-bellied crow brute (~7-8 ft tall), huge broad arms, short bird legs",
+        "head": "Sleek pointed jet-black cap/crest sweeping straight back, TWO short layered light-grey curved temple feathers swept BACKWARD along head sides (NOT upright horns!), huge long curved downward-hooking metallic-grey segmented beak (#7D8085), dark shadow eye visor with glowing white/red eyes, ZERO sunglasses",
+        "body_outfit": "Smooth featureless round charcoal-grey belly (#45474A); 3 HUGE curved scythe-like light-grey blade-feathers (#9DA2A8) fanning wide along each outer forearm; red tie/gem at throat (#C82027); gold collar + thick hanging gold bead mala (4-5 round gold beads + large round gold medallion with triangle emblem, #D9B834); wrapped white South Indian dhoti/veshti (#E8E8E6); dark 3-toed bird claws",
+        "palette_hex": [
+          "#45474A",
+          "#9DA2A8",
+          "#E8E8E6",
+          "#D9B834",
+          "#C82027"
+        ]
+      },
+      "ai_slop_defects_caught": [
+        "Turned swept-back grey head feathers into goofy upright Viking helmet horns!",
+        "Shrank his massive crescent forearm wing-blades into tiny elbow spikes",
+        "Replaced wrapped South Indian dhoti with a tiny front diaper apron"
+      ],
+      "required_3d_fix": "Rebuild head with swept-back grey temple plumes + huge downward curved beak + giant crescent forearm blades + full wrapped white dhoti."
+    },
+    {
+      "asset_id": "mahi",
+      "display_name": "Mahi",
+      "category": "hero",
+      "youtube_proof": [
+        {
+          "video_id": "DUQmRPb9ZTM",
+          "timestamp": "00:00:56",
+          "seconds": 56,
+          "note": "Close-up crimson bull face, steam from nostrils, wide curved gold brow plate, gold-tipped horns, gold nose ring, dark-brown chin ruff"
+        },
+        {
+          "video_id": "DUQmRPb9ZTM",
+          "timestamp": "00:00:59",
+          "seconds": 59,
+          "note": "Full body lifting metal cage: blocky flat crimson torso, flared gold wrist cuffs, gold belt, baggy dark purple-plum pants, hooves"
+        }
+      ],
+      "real_show_visual_spec": {
+        "line_style": "Bold flat crimson cel blocks \u2014 zero black comic muscle ink",
+        "proportions": "Enormous blocky V-shaped brute, tiny head tucked forward between massive shoulders",
+        "head": "Wide flat curved gold brow/visor plate (#D9B834) over angry eyes, thick dark-grey curved horns with blunt gold tips, big gold nose ring, dark-brown jagged neck/chin beard (#4A2B1D), white steam puffs from nostrils",
+        "body_outfit": "Bright crimson-red skin (#B81D24), wide flared gold wrist cuffs (#D9B834), flat gold belt with round glowing medallion, baggy dark purple-plum pants (#4C234B) tucked into gold ankle cuffs, dark cloven hooves",
+        "palette_hex": [
+          "#B81D24",
+          "#D9B834",
+          "#4C234B",
+          "#4A2B1D",
+          "#333333"
+        ]
+      },
+      "ai_slop_defects_caught": [
+        "Heavy black comic-book muscle cross-lines across pecs, abs, and arms",
+        "Generic Warcraft minotaur head with skinny pointy horns instead of Mahi's massive flat gold brow-plate"
+      ],
+      "required_3d_fix": "Strip all black muscle line textures; widen gold brow visor plate and flared wrist cuffs; lock bright flat crimson toon ramp."
+    },
+    {
+      "asset_id": "naga",
+      "display_name": "Naga",
+      "category": "hero",
+      "youtube_proof": [
+        {
+          "video_id": "DUQmRPb9ZTM",
+          "timestamp": "00:01:09",
+          "seconds": 69,
+          "note": "Full body cobra warrior: emerald hood, gold hoop earrings, magenta sleeveless shoulder vest, two green arms with lime serrated elbow fins, banded belly"
+        },
+        {
+          "video_id": "DUQmRPb9ZTM",
+          "timestamp": "00:01:10",
+          "seconds": 70,
+          "note": "Diving into river water (swimming canon)"
+        }
+      ],
+      "real_show_visual_spec": {
+        "line_style": "Lineless flat emerald/lime vector shapes",
+        "proportions": "Tall towering hooded cobra torso with TWO slender muscular clawed arms and long tapering coiled snake tail",
+        "head": "Broad curved forward-flaring emerald cobra hood (#2D8A3E), glowing red/amber fierce eyes, sharp white fangs, two large gold hoop earrings (#E2BA32) hanging from lower hood rim",
+        "body_outfit": "Flat magenta/crimson sleeveless shoulder vest (#B9225C) with simple gold collar trim, slender emerald arms with bright lime-green 3-spiked webbed elbow fins (#8CD63B) and magenta wrist bands, pale yellow-green segmented belly (#9ED95A)",
+        "palette_hex": [
+          "#2D8A3E",
+          "#9ED95A",
+          "#B9225C",
+          "#E2BA32",
+          "#8CD63B"
+        ]
+      },
+      "ai_slop_defects_caught": [
+        "Heavy black D&D Yuan-Ti comic outlines and fancy gold-trimmed tailored vest",
+        "Stiff generic symmetrical snake head instead of Naga's forward-curling angular Phoebus hood"
+      ],
+      "required_3d_fix": "Use lineless emerald toon shading, bold forward-curling hood mesh, simple magenta shoulder piece, 3-spiked lime forearm fins."
+    },
+    {
+      "asset_id": "makad_singh",
+      "display_name": "Makad Singh",
+      "category": "hero",
+      "youtube_proof": [
+        {
+          "video_id": "XbGqn1pntM4",
+          "timestamp": "00:00:19",
+          "seconds": 19,
+          "note": "Crystal-clear title card: compact angular bright yellow shell with black notches, lime-green face & pincer fangs, 4 splayed spiky yellow/black spider arms + 2 lower legs, dark olive triangular loincloth"
+        },
+        {
+          "video_id": "DUQmRPb9ZTM",
+          "timestamp": "00:01:17",
+          "seconds": 77,
+          "note": "Leaping & emitting concentric neon yellow-green radioactive pulse rings (00:01:20)"
+        }
+      ],
+      "real_show_visual_spec": {
+        "line_style": "Clean sharp angular yellow/black cartoon geometry",
+        "proportions": "Compact hunched spider-mutant (dynamically shifts Mini <-> Giant), NOT a flat floor-crawling ladybug",
+        "head_body": "Angular bright yellow-gold upper shell (#EBD22F) with bold angular black geometric notches (NOT polka dots!), vertical lime-green spider face (#8CC63F) with dark eyes and two pointed green pincer-fangs, FOUR long skinny splayed angular yellow-and-black jointed arms ending in 3-prong claws + TWO lower bent spider legs, dark olive draped triangular loincloth (#3A4728)",
+        "vfx": "Concentric thick neon yellow-green glowing radioactive pulse rings (#D4E81E)",
+        "palette_hex": [
+          "#EBD22F",
+          "#1F221C",
+          "#8CC63F",
+          "#3A4728",
+          "#D4E81E"
+        ]
+      },
+      "ai_slop_defects_caught": [
+        "Completely wrong creature: drew a round spotted yellow ladybug-beetle crawling flat on 6 legs!",
+        "Added 4 weird green Cthulhu tentacles hanging from its mouth"
+      ],
+      "required_3d_fix": "Sculpt angular notched yellow shell (zero polka dots), vertical lime head + 2 pincers, 4 splayed upper spider arms + 2 lower legs + dark loincloth."
+    },
+    {
+      "asset_id": "mayur",
+      "display_name": "Mayur",
+      "category": "hero",
+      "youtube_proof": [
+        {
+          "video_id": "lc-j6EVUbH4",
+          "timestamp": "00:00:42",
+          "seconds": 42,
+          "note": "Close-up peacock head with bright turquoise-cyan brow patches, gold crescent collar, teardrop plumes"
+        },
+        {
+          "video_id": "lc-j6EVUbH4",
+          "timestamp": "00:00:45",
+          "seconds": 45,
+          "note": "Full flared dark forest-green layered diamond-blade peacock tail & black feathered wing-arms"
+        },
+        {
+          "video_id": "lc-j6EVUbH4",
+          "timestamp": "00:00:50",
+          "seconds": 50,
+          "note": "Exact lower legs: skinny black tights, tapered dark-grey shin cuffs, grey-black strap sneakers"
+        },
+        {
+          "video_id": "lc-j6EVUbH4",
+          "timestamp": "00:00:52",
+          "seconds": 52,
+          "note": "Launching sharp dark-green diamond razor feathers from wingtips"
+        }
+      ],
+      "real_show_visual_spec": {
+        "line_style": "Sleek lineless Swooper Animation flat dark shapes",
+        "proportions": "Slender nimble bird-warrior, tiny sleek peacock head, wide smooth dark wing-arms, skinny human lower legs",
+        "head": "Dark emerald-black head (#162A22) with HUGE striking bright turquoise-cyan curved eyebrow mask patches (#19B5B5), expressive eyes, tiny tan triangular beak, two thin black curved head plumes with teardrop tips",
+        "body_outfit": "Smooth almost-black torso (#181C1B) with flat golden crescent neck collar (#E0C24A); full dark feathered wing-arms (NO human hands); massive fan of sharp overlapping dark forest-green geometric diamond-tipped tail blades (#1E4D3B / #2D7A5E); skinny black tights, tapered dark-grey shin cuffs (#595F63), rounded dark-grey/black strap sneakers with pale soles",
+        "palette_hex": [
+          "#181C1B",
+          "#1E4D3B",
+          "#19B5B5",
+          "#E0C24A",
+          "#595F63"
+        ]
+      },
+      "ai_slop_defects_caught": [
+        "Heavy black coloring-book outlines on every single feather",
+        "Put bright neon cartoon polka-dot eyes on the tail instead of sleek dark forest-green layered diamond blades",
+        "Turned tapered shin-guards into goofy floppy clown cuffs"
+      ],
+      "required_3d_fix": "Use sleek dark matte-emerald diamond tail blades, lineless toon shading, huge cyan brow masks, smooth dark wing-arms."
+    },
+    {
+      "asset_id": "avasta",
+      "display_name": "Avasta",
+      "category": "hero",
+      "youtube_proof": [
+        {
+          "video_id": "lc-j6EVUbH4",
+          "timestamp": "00:00:03",
+          "seconds": 3,
+          "note": "Close-up: exact Raj head + jagged dark-slate winged domino eye mask"
+        },
+        {
+          "video_id": "lc-j6EVUbH4",
+          "timestamp": "00:00:17",
+          "seconds": 17,
+          "note": "White jumpsuit, simple smooth grey shin boots, soft glowing white-cyan outer aura"
+        },
+        {
+          "video_id": "lc-j6EVUbH4",
+          "timestamp": "00:00:22",
+          "seconds": 22,
+          "note": "Close-up Chakra Staff: flared conical silver neck + double concentric open rings + glowing cyan core orb shooting golden purifying lightning"
+        },
+        {
+          "video_id": "lc-j6EVUbH4",
+          "timestamp": "00:00:47",
+          "seconds": 47,
+          "note": "Front & back shoulder/yoke view"
+        }
+      ],
+      "real_show_visual_spec": {
+        "line_style": "Lineless crisp Swooper vector with luminous cyan-white rim aura",
+        "proportions": "Same skinny 11yo Raj proportions, agile heroic posture",
+        "head": "Exact Raj angular swept-back dark-brown hair with undercut & forehead curl + wide jagged multi-pointed dark slate-grey winged domino mask (#464E56)",
+        "body_outfit": "Seamless flat bright white jumpsuit (#F4F7FA) with simple pale blue-grey rounded shoulder yoke (#BAC4CE) and subtle chest crest, smooth pale-grey shin boots (#9FA9B3), glowing soft cyan-white outline aura (#7CE8FF)",
+        "weapon": "Slim pale silver-blue Chakra Staff with flared conical collar, two open concentric metallic rings, and a floating glowing cyan core orb (#28C8F5)",
+        "palette_hex": [
+          "#F4F7FA",
+          "#BAC4CE",
+          "#464E56",
+          "#7CE8FF",
+          "#28C8F5"
+        ]
+      },
+      "ai_slop_defects_caught": [
+        "Heavy black comic outlines and Nightwing-style jagged V-chevron on chest",
+        "Shrunk the iconic jagged winged domino mask into a tiny Robin mask"
+      ],
+      "required_3d_fix": "Reuse exact Raj head mesh + wide jagged slate domino mask + seamless white suit with Fresnel cyan aura shader + double-ring Chakra Staff."
+    },
+    {
+      "asset_id": "asudhama",
+      "display_name": "Asudhama",
+      "category": "boss",
+      "youtube_proof": [
+        {
+          "video_id": "XbGqn1pntM4",
+          "timestamp": "00:03:40",
+          "seconds": 220,
+          "note": "Full body: massive upside-down triangle flat bronze chest, tiny pointed head, purple spiky shoulder-tip hair tufts, gold zig-zag belt, maroon harem pants, curled-toe jutti"
+        },
+        {
+          "video_id": "XbGqn1pntM4",
+          "timestamp": "00:03:43",
+          "seconds": 223,
+          "note": "Side profile: silver jaw/ear band, topknot ponytail, pointed black goatee, black bead necklace"
+        },
+        {
+          "video_id": "XbGqn1pntM4",
+          "timestamp": "00:03:54",
+          "seconds": 234,
+          "note": "Blood drops turning into tiny flat bright-red horned blood-imps"
+        }
+      ],
+      "real_show_visual_spec": {
+        "line_style": "Flat lineless dramatic cartoon blocks",
+        "proportions": "EXTREME upside-down triangle chest (shoulders 3x waist width) with a TINY angular head",
+        "head_body": "Reddish-bronze flat-shaded bare chest (#A85842 \u2014 ZERO black ab lines!), dark-purple jagged spiky hair tufts ONLY on outer shoulder corners (#332145), small angular demon head with pointed ears, silver-grey forehead/ear/jaw band, topknot ponytail, sharp black goatee, glowing red petrifying eyes (#FF1E1E), chunky black bead necklace, baggy maroon-purple harem pants (#6E1E44) with gold/brown triangle-pattern waist belt (#D9B032), thin gold wrist cuffs, maroon curled-toe jutti shoes",
+        "palette_hex": [
+          "#A85842",
+          "#6E1E44",
+          "#332145",
+          "#D9B032",
+          "#FF1E1E"
+        ]
+      },
+      "ai_slop_defects_caught": [
+        "Normal human head-to-shoulder proportions instead of his iconic giant V-triangle chest + tiny head",
+        "Shredded bodybuilder six-pack comic lines and weird giant hoop earrings"
+      ],
+      "required_3d_fix": "Exaggerate torso V-taper massively, shrink head proportion, remove ab hatching, place sharp purple spikes strictly on outer deltoid tips."
+    },
+    {
+      "asset_id": "kaalicharan",
+      "display_name": "Kaalicharan",
+      "category": "boss",
+      "youtube_proof": [
+        {
+          "video_id": "XbGqn1pntM4",
+          "timestamp": "00:04:36",
+          "seconds": 276,
+          "note": "Full front: huge wide plain dark-purple hooded cloak with extreme curved spiky shoulder wings, purple cloth veil, crimson Devanagari-like forehead glyph, glowing red eyes, red ring pendant"
+        },
+        {
+          "video_id": "XbGqn1pntM4",
+          "timestamp": "00:04:40",
+          "seconds": 280,
+          "note": "Crystal-clear close-up of his exact crimson forehead symbol"
+        }
+      ],
+      "real_show_visual_spec": {
+        "line_style": "Looming flat dark-purple silhouette, zero heavy medieval fold outlines",
+        "proportions": "Towering ultra-wide looming cloak silhouette \u2014 shoulders stretch wide into curved scythe-like cloth horns",
+        "details": "Plain dark muted-purple hooded robe (#4D3559) with wide sweeping pointed shoulder wings, matching dark-purple cloth lower face veil, pale tan forehead (#E8C9A0) marked with a bold curved crimson Devanagari/Om-like rune glyph (#C41E22), glowing crimson slit eyes, simple flat dark-red circular ring pendant on thin red cord hanging on chest",
+        "palette_hex": [
+          "#4D3559",
+          "#2A1B33",
+          "#E8C9A0",
+          "#C41E22",
+          "#FF1A1A"
+        ]
+      },
+      "ai_slop_defects_caught": [
+        "Drew a narrow D&D cultist cloak full of heavy black medieval pleats",
+        "Hallucinated random straight slashes on his forehead instead of his exact curved crimson rune glyph"
+      ],
+      "required_3d_fix": "Widen cape shoulder horns dramatically, smooth cloak into clean flat purple cel plane, paint exact curved crimson forehead glyph."
+    },
+    {
+      "asset_id": "vizukama",
+      "display_name": "Vizzukama",
+      "category": "boss",
+      "youtube_proof": [
+        {
+          "video_id": "XbGqn1pntM4",
+          "timestamp": "00:03:58",
+          "seconds": 238,
+          "note": "Close-up: UNHOODED split two-tone face (white left, bright yellow right), slicked-back black vampire hair, grinning fanged mouth, green cape behind shoulders (NOT on head!)"
+        },
+        {
+          "video_id": "XbGqn1pntM4",
+          "timestamp": "00:04:09",
+          "seconds": 249,
+          "note": "Full body standing: massive hunched V-shoulders, dark-olive spotted tunic, white cartoon skull chest clasp, gold belt & cuffs, olive loin-skirt, boots"
+        }
+      ],
+      "real_show_visual_spec": {
+        "line_style": "Angular flat cartoon cel blocks",
+        "proportions": "Massive hunched top-heavy V-tapered shoulders, tiny chin-forward head sunk between shoulders, skinny lower legs",
+        "head": "NO HOOD ON HEAD! Slicked-back black/charcoal hair sweep (#1F2224), pointed ears, split vertical jagged two-tone face: stark WHITE on viewer's left (#F2F4F7), bright YELLOW on viewer's right (#F5D327), grinning fanged cartoon mouth",
+        "body_outfit": "Huge high-collared dark forest-green cape (#145222) draped BEHIND shoulders, spotted olive-green ragged tunic (#6D7336) covered in dark-olive oval spots (#3D4520) with a cute flat white cartoon skull clasp at chest center, gold belt & wrist cuffs (#D4AF2B), olive loin-skirt & legs",
+        "palette_hex": [
+          "#6D7336",
+          "#145222",
+          "#F2F4F7",
+          "#F5D327",
+          "#D4AF2B"
+        ]
+      },
+      "ai_slop_defects_caught": [
+        "MAJOR ERROR: Put a giant Dr. Doom green monk hood over his head \u2014 in the real show his head is UNHOODED with slicked-back black hair!",
+        "Made him look like a generic fat green goblin with angry red laser eyes instead of his real grinning white/yellow split face"
+      ],
+      "required_3d_fix": "REMOVE head hood completely; sculpt slicked-back black hair + crisp white/yellow split-face albedo + high green cape behind shoulders + spotted olive tunic."
+    },
+    {
+      "asset_id": "zohak",
+      "display_name": "Zohak",
+      "category": "boss",
+      "youtube_proof": [
+        {
+          "video_id": "lc-j6EVUbH4",
+          "timestamp": "00:00:00",
+          "seconds": 0,
+          "note": "Shadow form: tan bare chest, navy/gold royal broad collar with gold sunburst disc, billowing dark charcoal smoke-cloud head with red eyes"
+        },
+        {
+          "video_id": "lc-j6EVUbH4",
+          "timestamp": "00:00:35",
+          "seconds": 35,
+          "note": "Shadow form floating dark tattered robe lower body"
+        },
+        {
+          "video_id": "XbGqn1pntM4",
+          "timestamp": "00:04:18",
+          "seconds": 258,
+          "note": "Physical Egyptian general form: square jaw, yellow headband with center gem, low ponytail, navy/gold tunic, white kilt, cyan crystal spear"
+        }
+      ],
+      "real_show_visual_spec": {
+        "line_style": "Clean Swooper flat vector + soft glowing red eyes & dark wispy smoke",
+        "shadow_form": "Muscular tan bare upper torso (#B5835A), navy-blue & gold royal broad collar (#23386B / #E0B228) with central gold sunburst disc, navy/gold wrist cuffs, gold waist belt over floating misty dark-grey/black lower robe, billowing matte charcoal-black smoke-cloud head (#16181A) with fierce glowing red eyes (#FF1E1E) \u2014 ZERO shoulder serpents!",
+        "physical_form": "Square-jawed tanned ancient Nimti general, gold headband with white center gem, black sideburns & brown ponytail, green eyes, sleeveless navy-blue & gold tunic, white pleated kilt, wooden-gold spear with glowing cyan crystal tip",
+        "palette_hex": [
+          "#16181A",
+          "#B5835A",
+          "#23386B",
+          "#E0B228",
+          "#FF1E1E"
+        ]
+      },
+      "ai_slop_defects_caught": [
+        "Airbrushed shiny Marvel Venom/Dormammu smoke tendrils with heavy comic lines",
+        "Earlier v1-v4 builds invented fake twin shoulder serpents that never existed in Movie 5"
+      ],
+      "required_3d_fix": "Use clean tan muscular torso + navy/gold sunburst collar + animated billowing matte-black smoke head shader + zero shoulder serpents; include Corrupted Red-Eyed Avatar boss phase."
+    },
+    {
+      "asset_id": "demon_scout",
+      "display_name": "Demon Brute & Blood-Imp",
+      "category": "minion",
+      "youtube_proof": [
+        {
+          "video_id": "XbGqn1pntM4",
+          "timestamp": "00:00:44",
+          "seconds": 44,
+          "note": "Giant wide bright-red hunchbacked bipedal demon brutes flanking Asudhama with yellow zig-zag armbands and dark loincloths"
+        },
+        {
+          "video_id": "XbGqn1pntM4",
+          "timestamp": "00:03:54",
+          "seconds": 234,
+          "note": "Tiny bright-red horned blood-imps rising from Asudhama's blood drops"
+        },
+        {
+          "video_id": "XbGqn1pntM4",
+          "timestamp": "00:04:24",
+          "seconds": 264,
+          "note": "Zohak's green-brown Egyptian jackal/Anubis guards in Movie 5"
+        }
+      ],
+      "real_show_visual_spec": {
+        "line_style": "Flat red cartoon silhouette, zero muscle ink",
+        "proportions": "Enormous gorilla-wide bright-red demon brutes (#C91E24) with thick forearms, tiny horned head, jagged white underbite fangs, yellow zig-zag armbands (#E8C228), dark charcoal loincloth (#242428)",
+        "variants": "Movie 1 Blood-Imps (tiny bright-red horned imps) & Movie 5 Egyptian Jackal Guards (greenish jackal heads, gold collars, white kilts, spears)",
+        "palette_hex": [
+          "#C91E24",
+          "#E8C228",
+          "#242428",
+          "#FFFFFF"
+        ]
+      },
+      "ai_slop_defects_caught": [
+        "Heavy black comic anatomy lines across chest and biceps"
+      ],
+      "required_3d_fix": "Flat bright-red cel body, gorilla-wide hunch silhouette, bold yellow zig-zag armband strip."
+    }
+  ],
+  "named_allies_and_14_villains_verified": {
+    "allies": [
+      {
+        "name": "Meera",
+        "proof": "XbGqn1pntM4@04:47 & 02:40",
+        "visual": "Pink kurta with yellow V-neck/sleeve trim AND yellow bottom hem band with maroon geometric dots, dark leggings, low brown ponytail (voiced by Pooja Punjabi)."
+      },
+      {
+        "name": "Bala",
+        "proof": "XbGqn1pntM4@04:47 & 01:55",
+        "visual": "Chubby tech best friend in lime-green polo shirt, big black square glasses, boxy parted dark-brown hair, laptop (voiced by Pooja Punjabi)."
+      },
+      {
+        "name": "Roshan",
+        "proof": "XbGqn1pntM4@04:47 & 03:46",
+        "visual": "Raj's dad: light-yellow collared shirt, grey-black swept hair, neatly trimmed goatee/mustache (voiced by Vinod Kulkarni)."
+      }
+    ],
+    "ranked_villains_from_XbGqn1pntM4": [
+      {
+        "rank": 14,
+        "name": "Billia Gang",
+        "movie": "Movie 2 Part 3",
+        "proof": "XbGqn1pntM4@00:49",
+        "visual": "Cat/dog-headed bare-chested humanoid thugs with mohawks, red neckerchiefs, yellow pants."
+      },
+      {
+        "rank": 13,
+        "name": "Chamgadad",
+        "movie": "Movie 2 Part 2",
+        "proof": "XbGqn1pntM4@01:16",
+        "visual": "Small bald green goblin imp with thin tail, white loincloth, gold ankle ring; shapeshifts & teleports in green smoke (Yakshi's servant)."
+      },
+      {
+        "rank": 12,
+        "name": "Aflatoon",
+        "movie": "Movie 3 Part 1",
+        "proof": "XbGqn1pntM4@01:27",
+        "visual": "Tall lanky jester in orange-red tunic, dark-brown pointed collar + yellow bells, floppy 3-tail brown jester hat with yellow balls, white clown face, bright green eyes, red goatee, skeletal hands."
+      },
+      {
+        "rank": 11,
+        "name": "Ret Danav (3 Brothers)",
+        "movie": "Movie 3 Part 2",
+        "proof": "XbGqn1pntM4@02:02",
+        "visual": "3 goofy brown sand/clay giants (yellow shirt + colorful overalls + red cap; pink tank with target + red cap; red/white striped tee); weak to water."
+      },
+      {
+        "rank": 10,
+        "name": "Maara",
+        "movie": "Movie 2 Part 1",
+        "proof": "XbGqn1pntM4@02:14",
+        "visual": "Shirtless youth-stealing demon sorcerer with orange-red forehead flame glyph + green gem, gold chest medallion, beige dhoti, dark staff with gold clasp."
+      },
+      {
+        "rank": 9,
+        "name": "Kanika",
+        "movie": "Movie 1 Part 1",
+        "proof": "XbGqn1pntM4@02:29",
+        "visual": "Soul-trapping fair sorceress with huge wavy high ponytail + light-blue loop ribbon, purple halter dress, red diamond earrings, red/silver demon-skull belt, crystal ball."
+      },
+      {
+        "rank": 8,
+        "name": "Yakshi",
+        "movie": "Movie 2 Part 2",
+        "proof": "XbGqn1pntM4@02:45",
+        "visual": "Kerala zombie sorceress in white-and-gold Kasavu saree + green blouse, bright green eyes, orange-yellow forehead crown mark; soul hidden in glowing brown clay matka pot."
+      },
+      {
+        "rank": 7,
+        "name": "Nidrasur",
+        "movie": "Movie 3 Part 3",
+        "proof": "XbGqn1pntM4@03:01",
+        "visual": "Gaunt pale-grey nightmare sorcerer in pointed purple hood/tunic, black goatee, stacked gold forearm bangles, blue/gold chest medallion, red-tipped wooden flute."
+      },
+      {
+        "rank": 6,
+        "name": "Shin Shang Shun (3 -> 4-Armed Fusion)",
+        "movie": "Movie 2 Part 3",
+        "proof": "XbGqn1pntM4@03:17",
+        "visual": "3 bamboo-hatted martial-arts warriors (black/orange blades, green/orange club, red/orange agile) who fuse into a giant 4-armed grey-green warrior wielding twin blades & club."
+      },
+      {
+        "rank": 5,
+        "name": "Dr. Jung",
+        "movie": "Movie 1 Part 2",
+        "proof": "XbGqn1pntM4@03:32",
+        "visual": "Grey-haired mad scientist in white lab coat with glowing green slit eyes who transforms into any animal."
+      },
+      {
+        "rank": 4,
+        "name": "Asudhama",
+        "movie": "Movie 1 Part 3",
+        "proof": "XbGqn1pntM4@03:40",
+        "visual": "Main boss \u2014 petrifying red gaze + blood-imps."
+      },
+      {
+        "rank": 3,
+        "name": "Vizzukama",
+        "movie": "Movie 4",
+        "proof": "XbGqn1pntM4@03:58",
+        "visual": "Main boss \u2014 unhooded white/yellow split face, counters all 5 OG avatars."
+      },
+      {
+        "rank": 2,
+        "name": "Zohak",
+        "movie": "Movie 5",
+        "proof": "XbGqn1pntM4@04:11",
+        "visual": "Main boss \u2014 Nimti general / smoke-head demon stealing the belt."
+      },
+      {
+        "rank": 1,
+        "name": "Kaalicharan",
+        "movie": "Movies 1-4",
+        "proof": "XbGqn1pntM4@04:35",
+        "visual": "Overarching dark-purple hooded demon king."
+      }
+    ]
+  }
+}

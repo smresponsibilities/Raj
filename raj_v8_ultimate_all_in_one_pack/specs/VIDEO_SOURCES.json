@@ -1,0 +1,618 @@
+{
+  "schema_version": "4.0-canonical-ids",
+  "verified_date": "2027-01-01",
+  "canonical_character_ids": [
+    "raj",
+    "mahi",
+    "bhasma",
+    "kaka",
+    "makad_singh",
+    "naga",
+    "mayur",
+    "avasta",
+    "demon_scout",
+    "asudhama",
+    "kaalicharan",
+    "vizukama",
+    "zohak"
+  ],
+  "fast_reference_clips": [
+    {
+      "id": "clip_title_song",
+      "title": "My name is Raj // Title song //",
+      "url": "https://www.youtube.com/watch?v=rUd4Ipis7Rg",
+      "duration_s": 72,
+      "character_targets": {
+        "raj": [
+          2,
+          4,
+          15,
+          61,
+          63
+        ],
+        "mahi": [
+          48
+        ],
+        "kaka": [
+          50
+        ],
+        "makad_singh": [
+          52
+        ],
+        "bhasma": [
+          53
+        ],
+        "naga": [
+          54
+        ],
+        "kaalicharan": [
+          30
+        ]
+      },
+      "env_vfx_targets": {
+        "vfx_belt_buckle": [
+          38,
+          39
+        ]
+      }
+    },
+    {
+      "id": "clip_transformations_hindi",
+      "title": "My Name is Raj 1 - All Transformations (Raj)",
+      "url": "https://www.youtube.com/watch?v=q_mtTuzgQ64",
+      "duration_s": 160,
+      "character_targets": {
+        "raj": [
+          6,
+          9,
+          14,
+          57,
+          134
+        ],
+        "bhasma": [
+          24,
+          26,
+          29,
+          30
+        ],
+        "kaka": [
+          52,
+          54,
+          124
+        ],
+        "mahi": [
+          58,
+          59,
+          76,
+          154,
+          156
+        ],
+        "naga": [
+          64,
+          65,
+          66
+        ],
+        "demon_scout": [
+          127,
+          130
+        ]
+      },
+      "env_vfx_targets": {}
+    },
+    {
+      "id": "clip_transformations_hd_vfx",
+      "title": "My Name is Raj - All transformations [Tamil]",
+      "url": "https://www.youtube.com/watch?v=DUQmRPb9ZTM",
+      "duration_s": 83,
+      "character_targets": {
+        "raj": [
+          0,
+          1
+        ],
+        "bhasma": [
+          18,
+          19,
+          22,
+          23
+        ],
+        "kaka": [
+          42,
+          45,
+          47,
+          50
+        ],
+        "mahi": [
+          55,
+          56,
+          58,
+          61
+        ],
+        "naga": [
+          69,
+          70
+        ],
+        "makad_singh": [
+          77,
+          80,
+          81
+        ]
+      },
+      "env_vfx_targets": {
+        "vfx_belt_yantra_wheel": [
+          4,
+          5,
+          6,
+          7,
+          26,
+          28,
+          67,
+          68
+        ],
+        "vfx_transform_lightning_wipe": [
+          10,
+          11,
+          14,
+          32,
+          39
+        ]
+      }
+    },
+    {
+      "id": "clip_bhasma_flight_canyon",
+      "title": "MY NAME IS RAJ BHASMA BEST TRANSFORMATION",
+      "url": "https://www.youtube.com/watch?v=ZGA-ZMj5YQY",
+      "duration_s": 35,
+      "character_targets": {
+        "raj": [
+          4,
+          9,
+          10,
+          13
+        ],
+        "bhasma": [
+          21,
+          22,
+          24,
+          26,
+          30,
+          31
+        ]
+      },
+      "env_vfx_targets": {
+        "env_canyon_spire": [
+          2,
+          3,
+          27,
+          29
+        ]
+      }
+    },
+    {
+      "id": "clip_avasta_vs_zohak_mayur",
+      "title": "my name is Raj ! avista fight!",
+      "url": "https://www.youtube.com/watch?v=lc-j6EVUbH4",
+      "duration_s": 61,
+      "character_targets": {
+        "zohak": [
+          0,
+          1,
+          30,
+          37,
+          40
+        ],
+        "kaka": [
+          2,
+          5,
+          7,
+          13,
+          19,
+          24
+        ],
+        "avasta": [
+          3,
+          8,
+          17,
+          21,
+          22,
+          23,
+          47,
+          56
+        ],
+        "mayur": [
+          42,
+          43,
+          44,
+          45,
+          50,
+          51,
+          52,
+          55,
+          58
+        ]
+      },
+      "env_vfx_targets": {
+        "vfx_belt_gold_return": [
+          31,
+          32
+        ],
+        "env_crystal_astral_sanctum": [
+          12,
+          44,
+          57
+        ]
+      }
+    },
+    {
+      "id": "clip_all_avatars_explained",
+      "title": "All Avatars Of My Name Is Raj | Explained in Hindi",
+      "url": "https://www.youtube.com/watch?v=_hJMDu8eq9g",
+      "duration_s": 261,
+      "character_targets": {
+        "mahi": [
+          44,
+          60
+        ],
+        "bhasma": [
+          35,
+          86,
+          93
+        ],
+        "kaka": [
+          104,
+          125
+        ],
+        "naga": [
+          146,
+          155,
+          176
+        ],
+        "makad_singh": [
+          194,
+          211
+        ],
+        "mayur": [
+          219,
+          227,
+          238
+        ],
+        "avasta": [
+          248,
+          255
+        ]
+      },
+      "env_vfx_targets": {}
+    },
+    {
+      "id": "clip_all_villains_explained",
+      "title": "My name is Raj | All villains of My name is Raj | Explained in hindi",
+      "url": "https://www.youtube.com/watch?v=XbGqn1pntM4",
+      "duration_s": 320,
+      "character_targets": {
+        "asudhama": [
+          219,
+          220,
+          222,
+          224,
+          230
+        ],
+        "vizukama": [
+          237,
+          239,
+          245,
+          249
+        ],
+        "zohak": [
+          251,
+          258,
+          261,
+          262
+        ],
+        "kaalicharan": [
+          274,
+          276,
+          280,
+          283
+        ]
+      },
+      "env_vfx_targets": {
+        "minion_blood_imps": [
+          234,
+          235
+        ],
+        "minion_jackal_guards": [
+          264
+        ]
+      }
+    }
+  ],
+  "full_movies": [
+    {
+      "movie_number": 1,
+      "id": "movie1_asudhama",
+      "title": "My Name is Raj 1: Raj Aur Asudhama Ki Ladai (2011)",
+      "url": "https://www.youtube.com/watch?v=PBt4TTP0GT0",
+      "duration_s": 3677,
+      "timestamp_verified_on": "primary",
+      "character_targets": {
+        "raj": [
+          15,
+          200,
+          345,
+          725,
+          1340
+        ],
+        "makad_singh": [
+          137,
+          150,
+          2267,
+          2289,
+          2321
+        ],
+        "kaalicharan": [
+          173,
+          185,
+          1248
+        ],
+        "bhasma": [
+          595,
+          615,
+          650
+        ],
+        "kaka": [
+          857,
+          901,
+          985,
+          2969,
+          2983
+        ],
+        "mahi": [
+          1555,
+          1585,
+          1610,
+          1672
+        ],
+        "asudhama": [
+          2885,
+          2925,
+          3205,
+          3235,
+          3387,
+          3592,
+          3610
+        ],
+        "demon_scout": [
+          2790,
+          2855,
+          2910,
+          3330,
+          3440
+        ]
+      },
+      "env_vfx_targets": {
+        "env_pali_nagar_cave": [
+          2714,
+          3075,
+          3315,
+          3495
+        ]
+      }
+    },
+    {
+      "movie_number": 2,
+      "id": "movie2_chunatiyaan",
+      "title": "My Name is Raj 2: Raj Ki Nayi Chunatiyaan (2012)",
+      "url": "https://www.youtube.com/watch?v=GhTci8ntY1A",
+      "backup_url": "https://www.youtube.com/watch?v=qo_RSzmie20",
+      "duration_s": 4079,
+      "timestamp_verified_on": "primary",
+      "character_targets": {
+        "makad_singh": [
+          1155,
+          1205,
+          2205,
+          2285
+        ],
+        "mahi": [
+          1965,
+          2005,
+          3035
+        ],
+        "naga": [
+          2526,
+          2555,
+          2585,
+          3840
+        ],
+        "kaalicharan": [
+          1495,
+          2685,
+          2922
+        ]
+      },
+      "env_vfx_targets": {
+        "env_desert_oasis_mara": [
+          447,
+          685,
+          765,
+          1145,
+          1344
+        ],
+        "env_kerala_yakshi": [
+          1500,
+          1890,
+          2105,
+          2265
+        ],
+        "env_karna_temple": [
+          2805,
+          3130,
+          3290,
+          3410,
+          3665
+        ]
+      }
+    },
+    {
+      "movie_number": 3,
+      "id": "movie3_demons",
+      "title": "My Name is Raj 3: Attack of the Demons (2013)",
+      "url": "https://www.youtube.com/watch?v=VhyftpRL1bU",
+      "backup_url": "https://www.youtube.com/watch?v=rQZVwv5OL_4",
+      "duration_s": 4207,
+      "timestamp_verified_on": "primary",
+      "character_targets": {
+        "kaalicharan": [
+          85,
+          115,
+          515,
+          1344
+        ],
+        "mahi": [
+          707,
+          745,
+          785,
+          865
+        ],
+        "kaka": [
+          1348,
+          1696,
+          1770,
+          4046,
+          4090
+        ],
+        "makad_singh": [
+          3865,
+          3895,
+          3905
+        ]
+      },
+      "env_vfx_targets": {
+        "env_clay_trio_council": [
+          1560,
+          1766,
+          2158,
+          2221,
+          2670
+        ],
+        "env_nidrasur_nightmare": [
+          2835,
+          3130,
+          3265,
+          3860,
+          4088,
+          4110
+        ]
+      }
+    },
+    {
+      "movie_number": 4,
+      "id": "movie4_vizukama",
+      "title": "My Name is Raj 4: Raj Aur Vizzukama Ki Takkar (2017)",
+      "url": "https://www.youtube.com/watch?v=rQY-EVQw3sA",
+      "backup_url": "https://www.youtube.com/watch?v=Nmdwd3twdzI",
+      "duration_s": 3712,
+      "timestamp_verified_on": "primary (Tamil rQY-EVQw3sA, 3712s; Hindi backup Nmdwd3twdzI is ~14s shorter)",
+      "backup_offset_s": -14,
+      "character_targets": {
+        "vizukama": [
+          835,
+          910,
+          1235,
+          2660,
+          2905,
+          3035
+        ],
+        "mayur": [
+          3240,
+          3310,
+          3365,
+          3425,
+          3485,
+          3530
+        ]
+      },
+      "env_vfx_targets": {
+        "env_rishi_satya_vachan": [
+          2000,
+          2115,
+          2505
+        ],
+        "vfx_vizukama_counters": [
+          2830,
+          2950,
+          3050,
+          3120
+        ]
+      }
+    },
+    {
+      "movie_number": 5,
+      "id": "movie5_zohak",
+      "title": "My Name is Raj 5: Return of Zohak (2018)",
+      "url": "https://www.youtube.com/watch?v=aKSn5Zmbp9s",
+      "backup_url": "https://www.youtube.com/watch?v=v9WmO2jyOkc",
+      "duration_s": 3820,
+      "timestamp_verified_on": "primary",
+      "character_targets": {
+        "zohak": [
+          104,
+          150,
+          620,
+          1320,
+          1370,
+          1450,
+          2095,
+          2145
+        ],
+        "kaka": [
+          318,
+          365,
+          2645
+        ],
+        "naga": [
+          390,
+          1537,
+          2831
+        ],
+        "mahi": [
+          1095,
+          1110,
+          2423,
+          2430
+        ],
+        "mayur": [
+          2210
+        ],
+        "bhasma": [
+          2758
+        ],
+        "avasta": [
+          3219,
+          3230,
+          3336,
+          3360,
+          3403,
+          3440,
+          3473,
+          3530,
+          3609,
+          3645
+        ]
+      },
+      "env_vfx_targets": {
+        "npc_bakra_prince": [
+          265,
+          785,
+          815,
+          1900,
+          2955
+        ],
+        "env_crystal_sanctum": [
+          2920,
+          3403,
+          3609
+        ]
+      }
+    }
+  ]
+}

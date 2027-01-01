@@ -1,0 +1,19 @@
+Use `goal-runner` and active loaded skills ONLY (`threejs-game-director`, `threejs-gameplay-systems`, `threejs-aaa-graphics-builder`, `threejs-game-ui-designer`).
+
+# R9-WAVE-C (5-MOVIE CANON MECHANICS, YANTRA TRANSFORMATION VFX & CRYSTAL SANCTUM)
+
+Run this AFTER Wave B renders cleanly in `/Raj/audit/`.
+
+- `R9C-T1` (**5-Stage Show-Accurate Transformation VFX + Catchphrases + Solar Rule**):
+  - Spinning black-and-gold octagonal Yantra mandala ring behind Raj, 180ms crimson silhouette + jagged lightning flash, red-gold vertical energy wipe with golden diamond shards, real Hindi catchphrase HUD banners, and toggleable Solar Rule (Night drains belt 2x faster).
+- `R9C-T2` (**Movie-Accurate Avatar Upgrades & Weaknesses**):
+  - **Mahi:** Nostril steam VFX + side-flank blindspot damage multiplier + unstoppable charge momentum + red-rage provocation.
+  - **Bhasma:** Sunburst golden fire-flight aura + sculpted fire-bow special + Temple Kund water extinguish drain.
+  - **Naga:** Electric shock special + poison immunity + Kund swim speed surge.
+  - **Avasta:** Spinning Chakra Staff projectile deflection shield + purifying beam + dimensional portal dash.
+- `R9C-T3` (**Authentic Movie Boss Encounters & Crystal Astral Sanctum Arena**):
+  - **Asudhama:** Red-eye Petrify Gaze cone (timed Parry reflects gaze back like Meera's mirror and petrifies him!) + heavy hits spill crimson drops spawning red horned blood-imps.
+  - **Vizzukama (`vizukama`):** Adaptive Counter Phases (Crimson Curtain vs Mahi, Water Deluge vs Bhasma/Makad Singh, Stamina Vortex vs Kaka) broken by quick-swapping or **Mayur's** HypnoDance + diamond feathers.
+  - **Zohak + Crystal Astral Sanctum:** Build the towering glowing cyan-blue Crystal Monolith arena preset (Sandbox selectable + auto-triggered in Zohak Phase 2–3); Phase 2 morphs Zohak into Corrupted Red-Eyed Shadow Kaka/Mahi/Mayur exorcised by Avasta's Chakra Beam; Phase 3 shifts to Ghost Smoke-Head Zohak.
+- `R9C-T4` (**Deterministic Vitest + Playwright E2E Proof**):
+  - Add Vitest coverage for Asudhama mirror-reflect, blood-imp spawn, Vizzukama adaptive counters, Zohak corrupted-avatar exorcism, Mahi side-flank multiplier, and Solar Rule drain. Capture Crystal Sanctum & Yantra VFX shots into `/Raj/audit/`. Push atomically.

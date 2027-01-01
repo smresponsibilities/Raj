@@ -1,0 +1,28 @@
+Use `goal-runner` and active loaded skills ONLY (`threejs-game-director`, `threejs-gameplay-systems`, `threejs-aaa-graphics-builder`, `threejs-game-ui-designer`, `threejs-materials-lighting`).
+
+# R9-WAVE-A (BLOCKING PIPELINE & VISUAL RESCUE — ATOMIC COMMITS ONLY)
+
+STOP dumping 5 phases into one unverified megacommit. Execute ONLY Wave A (`R9A-T1` through `R9A-T4`), one atomic commit per ticket, and DO NOT wait/poll CI.
+
+## STRICT INVARIANTS (BLIND-AUDIT FIXES — VIOLATING ANY = FAIL)
+1. **Immutable `asset_id` Lock:** Keep `vizukama` as the immutable file/manifest/test ID (`public/assets/models/characters/vizukama.glb`). Use `"Vizzukama"` ONLY as UI display text.
+2. **Blender Skinning Export Lock:** Apply modeling modifiers BEFORE parenting meshes to the Armature, and export rigged characters with `export_apply=False` (never let `export_apply=True` bake/strip skinning or shape keys).
+3. **QuadriFlow + Cycles Bake Lock:** Before calling `bpy.ops.object.quadriflow_remesh` on any `assets/raw/<id>.glb`, sanitize mesh (apply scale, remove loose geometry, merge-by-distance, fill holes), then Smart-UV-Project the remeshed low-poly, and run `bpy.ops.object.bake()` strictly under `scene.render.engine = 'CYCLES'` (`device = 'CPU'`) — EEVEE cannot bake textures.
+4. **Auto-Rig Weight Coverage Gate (`rig_lib.py`):** After automatic-weight binding of any `assets/raw/<id>.glb` sculpt, assert that EVERY major limb bone owns `>= 1.5%` of mesh vertices and `< 1.0%` of vertices remain unweighted. If a crooked/asymmetric raw sculpt fails this check, reject it cleanly and fall back to the MPFB2/Polyfork rig rather than shipping a twisted monster.
+
+## WAVE A TICKETS
+- `R9A-T1` (**Audit R8 CI Logs `3c31def` First**):
+  - Run `gh run list --limit 12 --json databaseId,status,conclusion,workflowName,headSha`. Pull `gh run view <id> --log-failed` for ANY failed workflow (`harvest-refs`, `refs-to-3d`, `assets-blender`, `ci`, `deploy-pages`). Fix root causes without weakening Gate C or R4 thresholds.
+- `R9A-T2` (**Unblock ALL 13 Characters With 0 Procedural Fallbacks**):
+  - In `.github/workflows/assets-blender.yml`, ensure BOTH MPFB2 AND the separate **MakeHuman CC0 System Assets pack** (skins, eyes, hair, clothes) are downloaded/cached so all 9 humanoids build cleanly with real faces/hands/rigs.
+  - Search **Polyfork** (`polyfork.dev/mcp` / `npx polyfork search` — 274 animal GLBs) + **Quaternius CC0 Animals** for real spider, cobra/snake, crow/bird, and peacock/bird meshes to unblock `makad_singh`, `naga`, `kaka`, and `mayur` immediately as `mcp-cc0-rerigged` (using `SUBSURF` if under min tris + `rig_lib.py` auto-weights), while keeping `assets/raw/<id>.glb` (TRELLIS.2) as automatic top-priority override.
+  - Verify Quaternius UAL 1+2 download works in CI (no itch.io 403) and map bones explicitly using `CANON_ROSTER_SPEC.json`'s `mpfb2_to_quaternius_bone_map` (fixing `UpperChest` over-bend).
+- `R9A-T3` (**Upgrade `VIDEO_SOURCES.json` + Cutout QA Gate + 3-Per-Run TRELLIS Cap**):
+  - Replace `docs/references/VIDEO_SOURCES.json` with the v4 canonical-ID schema (verified direct URLs for all 5 movies + 7 fast clips, including Movie 4's verified `rQY-EVQw3sA` timestamps with `-14s` backup offset).
+  - Wire `cutout_qa.py` into `harvest-video-refs.py` and `refs-to-3d.py` BEFORE spending ZeroGPU quota (rejecting cropped limbs, poster blobs `>82%` coverage, blurry frames, or asymmetric poses `< 0.42` IoU). Cap `refs-to-3d.py` to max **3 characters per run** (`raj`, `asudhama`, `bhasma`, `mahi` first).
+- `R9A-T4` (**Kill Plastic Look & Floating Mystery Props in Three.js r188**):
+  - Tighten player-following `DirectionalLight.shadow.camera` frustum to `28m x 28m` (crisp grounded shadows instead of blurry 200m city-wide shadow texels).
+  - Enforce stylized roughness ranges (`0.72–0.86` skin/cloth, `0.25–0.38` gold/metal) + subtle rim-light Fresnel on character materials so characters pop off the Poly Haven sandstone plaza.
+  - Add a Playwright/Vitest **Anti-Orphan-Prop Gate** asserting zero unnamed/ungrounded floating meshes exist inside the `40m` combat plaza (prevents floating blue cylinders like the v1 screenshot!).
+
+Start `R9A-T1` immediately. Stop cleanly after pushing `R9A-T4` so we verify green CI + `/Raj/audit/` before Wave B.

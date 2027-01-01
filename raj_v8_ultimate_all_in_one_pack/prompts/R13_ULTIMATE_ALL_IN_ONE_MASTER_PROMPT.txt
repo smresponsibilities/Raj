@@ -1,0 +1,47 @@
+Use `goal-runner` and all active Three.js r188 skills (`threejs-game-director`, `threejs-gameplay-systems`, `threejs-aaa-graphics-builder`, `threejs-game-ui-designer`, `threejs-materials-lighting`).
+
+# R13 MASTER PROMPT: MY NAME IS RAJ 3D — COMPLETE 5-MOVIE CANON, AAA STYLIZED TOON-PBR & ZERO AI SLOP
+
+Execute continuously without pausing or polling CI. Pin `"three": "0.188.0"` (exact) and `@dimforge/rapier3d-compat`. Keep Vite `base: './'` (absolute HTTPS URLs for `og:image`/`twitter:image`/`og:url`). Preserve all 13 immutable `asset_id`s (`vizukama` in filenames/code; `"Vizzukama"` strictly in UI display text).
+
+## 1. ART STYLE LOCK (2000s CN AMERIME / MURAKANIME -> HI-FI RUSH TOON-PBR)
+- Original show style: 2000s Cartoon Network India **Amerime / Murakanime** (Glen Murakami / Phoebus Animation Studios, Movies 1–3; Swooper Animation, Movie 5).
+- 3D translation: **Hi-Fi Rush / Guilty Gear Strive stylized toon-PBR**:
+  - Clean planar silhouettes, crisp 2-tone stepped diffuse ramp, matte cloth/skin (`roughness 0.72-0.86`), brushed gold/silver metal (`roughness 0.25-0.38`), controlled emissive cores clamped under `AgX`.
+  - Thin tinted ink silhouette outline (`0.007m` LOD0, OFF on LOD2). ZERO muddy PBR noise, ZERO Warcraft filigree, ZERO Pixar baby-face softness, ZERO black comic muscle cross-hatching.
+  - Tight `28m x 28m` player-following `DirectionalLight` shadow frustum + cool Fresnel rim light so dark characters (`kaka`, `kaalicharan`, `zohak`) pop off the Poly Haven sandstone plaza.
+
+## 2. VERIFIED CC0 ASSET & ANIMATION PIPELINE (ZERO PROCEDURAL FALLBACKS)
+Run `scripts/fetch_verified_cc0_assets.py` (cached via `actions/cache` in `assets-blender.yml`):
+- **Quaternius UAL1 & UAL2 (250+ authored clips, CC0):** sparse-clone `https://github.com/tilakpatell/tilakverse-assets` (`UAL1.glb`, `UAL2.glb` — zero itch.io 403s).
+- **ToxSam CC0 Registry (991+ GLBs):** `pm-tomb-chaser-1.json` (Zohak Egyptian temple), `pm-crystal-crossroads.json` (Crystal Astral Sanctum), `pm-lunar-year.json` (lanterns/arches), `pm-medieval-fair.json` (Pali Nagar stalls), `pm-xyz.json` (60 rigged creatures).
+- **KayKit CC0 GitHub Repos:** `KayKit-Dungeon-Remastered-1.0`, `KayKit-City-Builder-Bits-1.0`, `KayKit-Character-Pack-Adventures-1.0`.
+- **Polyfork (`polyfork.dev/api/assets`) + OpenGame GCD (`characters.opengame.io/mcp`) + Poly Haven CC0 HDRI/PBR.**
+- **Blender 5.2 Export Rules:** Install MPFB2 + MakeHuman CC0 System Assets; apply modeling modifiers BEFORE armature parenting; export rigged characters with `export_apply=False`; sanitize non-manifold meshes before `quadriflow_remesh`; bake high-to-low normals strictly under `CYCLES` CPU; assert vertex-weight coverage (`>= 1.5%` per major limb bone, `< 1.0%` unweighted). Priority override: `assets/raw/<id>.glb` (from TRELLIS.2).
+
+## 3. EXACT 13 CORE CHARACTERS (USE `specs/SIDE_BY_SIDE_VERIFICATION_MATRIX.json` & `specs/CANON_ROSTER_SPEC_V6.json`)
+- `raj`: 11yo skinny Indian boy, swept flat dark-brown hair + grey-brown undercut + single forehead curl, royal-blue raglan tee with white shoulders & blocky white `"5"` on back, cuffed 3/4 khaki cargo capris, curved silver boomerang Mystical Belt buckle (amber/green slit eyes & gem), blue/white sneakers.
+- `mahi`: Massive flat crimson bull brute, pale-gold curved brow-to-pointed-chin visor frame, curved dark horns with gold tips, big gold nose ring, dark-brown mane & forearm fur tufts, flared gold wrist cuffs, gold waist belt with round emblem, fitted dark plum-purple trousers, dark hooves. Weaknesses: Red-rage bait, unstoppable charge momentum, side-vision blindspot.
+- `bhasma`: Smooth dark charcoal-grey athletic torso (ZERO lava rocks), small orange-red inverted chest triangle with tiny black mask icon, fitted **pale peach-tan pants**, gold wrist/shin bands, blazing orange-yellow flame head enclosing wide horizontal notched solid-black mask (yellow slit eyes + tear lines, no mouth). Weakness: Water drain (bypasses i-frames).
+- `kaka`: Heavyweight round pear-bellied charcoal crow-man, sleek black head cap + **swept-back grey temple feathers** (NO upright horns, NO sunglasses in base; taunt pulls out triangular gold-rimmed shades!), long curved segmented metallic beak, red tie, gold collar + chunky gold bead mala with round triangular-emblem medallion, 3 giant crescent light-grey wing-blades per forearm, wrapped white South Indian dhoti. Weaknesses: Stamina drain, wet wings, fire.
+- `makad_singh`: Upright 4-armed, 2-legged yellow segmented spider-mutant, spherical dark-grey joints, 2 dorsal shoulder spikes, rear yellow abdomen, vertical olive-green head with 6 neon-green circular eyes & curved mandibles, dark olive loincloth with guardian emblem. 3-tier scale (`0.65m` / `1.4m` / `4.2m`), web snare, radioactive pulse rings. Weakness: Water.
+- `naga`: Giant emerald hooded cobra **with TWO muscular clawed green arms**, dark-grey hood crown stripe, glowing red eyes, white fangs, large gold hoop earrings, magenta V-neck sleeveless vest, gold armbands, 3-spiked lime webbed forearm fins, gold V-belt with guardian emblem, coiled green/yellow-green tail. Powers: 2x Kund swim, poison immunity, venom gas, electric shock fang.
+- `mayur`: Slender emerald peacock-humanoid, turquoise eyelids, 2 curved teal teardrop plumes, gold collar over **layered golden-ochre scalloped feather breastplate**, full emerald wing-arms (no human hands), fanned turquoise-emerald eye-spot tail, **dark teal knee-length cargo shorts, bare tan human lower legs, white socks, royal-blue/grey-toe sneakers**. Powers: Flight, diamond razor-feather volley, true HypnoDance mind-control.
+- `avasta`: Raj's exact head/forehead curl + wide jagged dark slate-grey winged domino mask, bright white bodysuit + **pale blue-grey sleeveless chest vest** with white shield emblem, dark-grey forearm gauntlets (bare hands), medium-grey mid-calf boots, cyan rim aura, **silver double-ring Chakra Staff** with glowing cyan orb. Powers: Light-speed dash, portal blink, staff-spin deflect, purifying lightning beam.
+- `asudhama`: Huge upside-down triangle bare-chested bronze rakshasa (NO iron armor), jagged dark-purple outer shoulder hair spikes, topknot + silver forehead/jaw band, pointed goatee, red petrifying eyes, black bead mala, gold cuffs & zig-zag sash, maroon harem pants, curled-toe jutti. Counter: Timed Mirror Reflect / Parry. Phase 3: Blood-Imps swarm.
+- `kaalicharan`: Towering wide hooded dark-purple sorcerer cloak with upturned winged shoulders, purple cloth veil, pale tan upper face, glowing red eyes, exact curved crimson Devanagari/Om forehead glyph, crimson chest pendant. Phase 2: 3 destructible violet shadow totems.
+- `vizukama` (UI: `Vizzukama`): Tall hunched olive sorcerer, **UNHOODED** slicked-back black hair, **split face (chalk-white left / lemon-yellow right)**, high-arched dark-green cape behind shoulders, spotted olive tattered tunic with white skull chest clasp, gold belt/cuffs, broadsword. Adaptive counter AI exploits each avatar's canon weakness until Mayur/Avasta breaks him.
+- `zohak`: Phase 1 physical Nimti Egyptian general (yellow headband, ponytail, navy/gold sunburst tunic, white kilt, golden crystal spear + Jackal Guards). Phase 2 steals Golden Winged Belt -> **Corrupted Red-Eyed Shadow Avatars** in Crystal Astral Sanctum. Phase 3 Ghostly Shadow Form (pale-grey skull-smoke face, red eyes, dark billowing smoke body, golden winged belt — ZERO shoulder serpents) exorcised by Avasta's Purifying Beam.
+- `demon_scout`: Gorilla-wide bright-red hunchbacked bipedal demon brute, white underbite fangs, yellow zig-zag armbands, dark loincloth.
+
+## 4. ALLIES, 14 SIDE VILLAINS & 2-LAYER YANTRA TRANSFORMATION VFX
+- Allies: `Meera` (pink kurta + yellow dotted hem + bright red leggings), `Bala` (lime polo, square glasses, laptop), `Roshan` (yellow shirt, goatee), `Rishi Satya Vachan`, `Bakra` (cursed half-goat prince).
+- Side Villains/Minions: `Aflatoon`, `Yakshi` (+ clay matka), `Maara` (scorpion medallion/staff), `Kanika` (ponytail, purple dress, crystal ball), `Nidrasur` (flute), `Shin Shang Shun` (3 fighters -> 4-armed fusion), `Ret Danav Trio` (Andu/Pandu/Mandu, dissolve in Kund water), `Dr. Jung` (mutant panther scientist), `Chamgadad` (green goblin imp), `Billia Gang`, `Blood-Imps`, `Egyptian Jackal Guards`.
+- Belt & Yantra VFX: OG Silver boomerang/guardian-face buckle (Movies 1–4) + Golden Winged Belt (Movie 5/Ascended); 5-stage sequence with **5-petal golden/black lotus Yantra gear wheel** + **5-pointed pentagon avatar icon spinner** + crimson lightning silhouette + red-gold liquid wipe + Hindi catchphrases + toggleable Solar Sunlight Rule & Canon Glitch mode.
+
+## 5. HARD QA GATES (NEVER WEAKEN)
+- `tsc --noEmit`, Vite build, Vitest (126+), Playwright E2E (25+ desktop + `390x844` + `844x390`).
+- Zero pairwise HUD overlap `> 2px`, camera pitch `6-24°`, foot grounding `<= 0.08m`, anti-grey-void sky/ground luminance check, anti-orphan-prop plaza check, 20-swap VRAM flatline, `< 120` per-frame `drawCalls`.
+- Run `scripts/ai_slop_detector.py` and publish live visual proof to `/Raj/audit/` and `audit-preview` branch.
+
+Start immediately.

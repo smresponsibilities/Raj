@@ -1,0 +1,42 @@
+Use `goal-runner` and active loaded skills ONLY (`threejs-game-director`, `threejs-gameplay-systems`, `threejs-aaa-graphics-builder`, `threejs-game-ui-designer`, `threejs-materials-lighting`).
+
+# R10: KILL AI SLOP & PROCEDURAL TOYS — VERIFIED CC0 SOURCES + CRISP BEN 10 GALVAN CEL-SHADED 3D LOOK
+
+Execute R10-1 through R10-4 atomically (one commit per ticket, NEVER poll or wait on CI).
+
+## ART DIRECTION LOCK (NO MORE PLASTIC / CLAY / GENERIC FANTASY AI SLOP)
+Match the crisp, sharp, 2-tone cel-shaded 3D cartoon style of *Ben 10: Galvan* / *Ben 10: Omniverse*:
+- Solid flat/2-tone cel-shaded color bands + subtle Fresnel rim highlight + thin dark inverted-hull ink outline (`0.007m` on close LOD0, disabled on LOD2).
+- Zero muddy PBR clay gradients, zero shiny plastic skin, zero random ornate fantasy armor filigree.
+- Tight `28m x 28m` player-following directional shadow frustum so characters sit grounded with razor-sharp shadows.
+- Exact canon designs (NEVER revert to wrong earlier guesses):
+  - **Raj**: Curly dark-brown hair with single forehead curl, blue/white raglan shirt with white `#5` on back, khaki cargo pants, silver cobra-chevron Mystical Belt buckle.
+  - **Mahi**: Blocky crimson bull-man, dark-brown neck mane, gold brow plate, gold nose ring, baggy dark-purple dhoti, gold cuffs, cloven hooves.
+  - **Bhasma**: Smooth dark charcoal-grey muscular body (NO lava rock plates), orange inverted-triangle chest emblem, khaki trousers, gold wrist/ankle bands, graphic orange-yellow flame head enclosing a floating notched black eye mask.
+  - **Kaka**: Huge round-bellied dark-grey crow warrior with ZERO sunglasses, curved metallic-grey beak, 3 sharp light-grey blade-feathers per forearm, white South Indian dhoti, red necktie + chunky gold bead mala + triangle medallion.
+  - **Makad Singh**: Smooth bright-yellow domed spider carapace, lime-green spider head & mandibles, yellow/black striped segmented limbs, dark charcoal loincloth.
+  - **Naga**: Giant emerald hooded cobra WITH TWO MUSCULAR CLAWED ARMS + forearm fins, yellow-green belly, gold hoop earrings on hood, magenta V-neck shoulder vest.
+  - **Mayur**: Emerald peacock head with 2 turquoise crest plumes, gold crescent collar, dark-emerald feather wings, fanned teal/emerald eye-spot tail, HUMAN lower legs in black tights + grey shin cuffs + black-and-white sneakers.
+  - **Avasta**: Raj's head/forehead curl + dark charcoal-grey angular domino eye mask, full white superhero jumpsuit with light-grey chest yoke & grey boots, silver concentric double-ring Chakra Staff with glowing cyan orb.
+  - **Asudhama**: Bare-chested muscular bronze rakshasa (NO iron armor), jagged purple shoulder hair tufts, black bead mala, topknot + silver forehead/jaw band, pointed goatee, baggy maroon harem pants, maroon curled-toe jutti shoes.
+  - **Kaalicharan**: Tall hooded dark-purple sorcerer, high triangular upturned winged cloak shoulders, dark-purple cloth lower-face veil, glowing red eyes, bold crimson forehead glyph, glowing crimson disc chest pendant.
+  - **Vizzukama (immutable asset_id: `vizukama`)**: Hunched olive-green sorcerer with SPLIT TWO-TONE FACE (left pale white-grey, right bright yellow), dark-green hooded tattered cape, spotted dark-olive tattered tunic, white skull chest clasp, gold belt/cuffs.
+  - **Zohak**: Tanned bare-chested Egyptian/Nimti general with billowing black smoke head & glowing red eyes (Phase 3), navy-and-gold royal broad collar + gold sunburst disc, dark tattered kilt, cyan-crystal golden spear (ZERO shoulder serpents).
+  - **Demon Scout**: Bulky bright-red hunchbacked bipedal brute, white underbite fangs, yellow triangle biceps armbands, tan rope belt, charcoal loincloth.
+
+## R10 EXECUTION QUEUE
+- `R10-T1` (**Wire Verified Direct GitHub & Keyless API CC0 Fetcher — ZERO itch.io 403s!**):
+  - Commit `tools/assets/fetch-verified-cc0-assets.py` (from `raj_v5_verified_cc0_and_r10_pack.zip`) into CI (`assets-blender.yml`, cached via `actions/cache`):
+    1. **Quaternius UAL1 & UAL2 CC0 Animations via GitHub sparse-checkout:** `https://github.com/tilakpatell/tilakverse-assets` -> `quaternius/universal-animation-library/Unreal-Godot/UAL1.glb` (120+ clips) and `quaternius/universal-animation-library-2/Unreal-Godot/UAL2.glb` (130+ melee/parkour/death clips).
+    2. **ToxSam CC0 Registry (991+ permanent GLBs):** pull `pm-tomb-chaser-1.json` (Egyptian temple ruins for Zohak), `pm-crystal-crossroads.json` (Movie 5 Crystal Astral Sanctum), `pm-lunar-year.json` (Asian temple lanterns/arches), `pm-medieval-fair.json` (Pali Nagar stalls), and `pm-xyz.json` (60 textured/rigged CC0 creatures).
+    3. **Polyfork Keyless REST API / MCP (`https://polyfork.dev/api/assets?q=...` / `https://polyfork.dev/mcp`, CC BY 4.0) + OpenGame GCD MCP (`https://characters.opengame.io/mcp` Anime & Cel-Shaded 3D + Boss/Monster rigged GLBs) + KayKit CC0 GitHub repos (`KayKit-Dungeon-Remastered-1.0`, `KayKit-City-Builder-Bits-1.0`, `KayKit-Character-Pack-Adventures-1.0`).**
+  - Log every downloaded GLB's URL, license, and SHA-256 into `docs/references/PROVENANCE.json` & `CREDITS.md`.
+- `R10-T2` (**Kill All 13 Procedural Fallbacks + Fix Blender Rig/Bake Pipeline**):
+  - Ensure `assets-blender.yml` installs & caches BOTH MPFB2 and MakeHuman CC0 System Assets packs for humanoids, and pulls real Polyfork / OpenGame / ToxSam-xyz / Mint CC0 meshes for `kaka`, `makad_singh`, `naga`, and `mayur` (keeping `assets/raw/<id>.glb` from TRELLIS.2 as Priority #1 override).
+  - Apply modeling modifiers BEFORE rigging, export skinned characters with `export_apply=False`, sanitize non-manifold meshes before `quadriflow_remesh`, bake high-to-low normals/albedo strictly on `CYCLES` CPU, and enforce vertex-weight coverage (`>= 1.5%` per major limb bone, `< 1.0%` unweighted).
+- `R10-T3` (**Upgrade Three.js r188 Shaders to Crisp 2-Tone Cel-Shading + Ink Silhouette + Sharp 28m Shadows**):
+  - Implement a clean stylized 2-tone cel-lighting + Fresnel rim + distance-scaled inverted-hull outline shader on character & boss materials (toggled off on distant LOD2), tighten the player-following directional shadow frustum to `28m x 28m`, and verify `fog: false` on sky dome & `SkyMesh`.
+- `R10-T4` (**Inspect Completed R8/R9 CI Runs + Publish Clean Visual Proof**):
+  - Run ONE non-blocking `gh run list --limit 10`, inspect any failed runs via `gh run view <id> --log-failed`, fix root causes without weakening Gate C or R4 thresholds, and push so `/Raj/audit/` and `audit-preview` show all 13 non-procedural cel-shaded characters cleanly.
+
+Start `R10-T1` immediately.

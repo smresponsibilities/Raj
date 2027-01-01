@@ -1,0 +1,48 @@
+Use `goal-runner` and active Three.js r188 skills (`threejs-game-director`, `threejs-gameplay-systems`, `threejs-aaa-graphics-builder`, `threejs-game-ui-designer`, `threejs-materials-lighting`).
+
+# R11 MASTER UPGRADE: COMPLETE 5-MOVIE CANON (MOVES, BELT, YANTRA CIRCLE, ALL 13 CHARACTERS, SIDE CAST & ZERO AI SLOP)
+
+Import and enforce the files from `raj_v6_complete_master_pack.zip` (`specs/CANON_ROSTER_SPEC_V6.json`, `specs/MOVES_AND_TRANSFORMATIONS_ALL_5_MOVIES.json`, `specs/SIDE_CHARACTERS_AND_ALLIES_ALL_5_MOVIES.json`, `specs/VIDEO_SOURCES.json`, `specs/VERIFIED_CC0_ASSET_CATALOG.json`, `scripts/fetch_verified_cc0_assets.py`, `scripts/cutout_qa.py`).
+
+Do NOT pause between tickets or poll/wait on CI. Keep `"three": "0.188.0"` pinned and preserve all 13 immutable `asset_id`s (`vizukama` in filenames/code; `"Vizzukama"` in UI text only).
+
+## WAVE 1 — KILL AI SLOP SHADING & WIRE VERIFIED CC0 ASSETS (NO PRIMITIVE FALLBACKS)
+- `R11-1-T1`: Run ONE non-blocking check (`gh run list --limit 10`) on prior R8/R9/R10 runs and fix any failing CI jobs without weakening R4/Gate C checks.
+- `R11-1-T2`: Integrate `scripts/fetch_verified_cc0_assets.py` in `.github/workflows/assets-blender.yml`:
+  - Pull Quaternius CC0 `UAL1.glb` + `UAL2.glb` (250+ authored combat/locomotion animations) directly from GitHub `tilakpatell/tilakverse-assets` (zero itch.io 403s).
+  - Pull `ToxSam/open-source-3D-assets` CC0 Egyptian temple (`tomb-chaser-1`), crystal ruins (`crystal-crossroads`), market fair booths (`medieval-fair`), and `KayKit-Game-Assets` CC0 dungeon/city bits.
+  - Pull Polyfork (`https://polyfork.dev/api/assets`) + OpenGame (`https://characters.opengame.io/mcp`) non-humanoid bases (spider, cobra, crow, peacock) so ZERO characters remain on `procedural-fallback`.
+  - Ensure Blender 5.2 installs MPFB2 + MakeHuman CC0 System Assets, exports with `export_apply=False`, bakes high-to-low normals via `CYCLES` CPU, and checks vertex-weight coverage (`>= 1.5%` per limb bone).
+- `R11-1-T3`: Upgrade Three.js `r188` character & world materials to **clean 2-tone cel-shaded *Ben 10: Galvan* style** (flat matte color blocks, subtle crisp inverted-hull ink outline `0.008m`, Fresnel rim accent, `28m x 28m` player-following directional shadow frustum, zero muddy noise/plastic specular).
+
+## WAVE 2 — EXACT OG CHARACTER REBUILDS, BELT, YANTRA CIRCLE & SIGNATURE WEAPONS
+- `R11-2-T1`: Apply every exact OG fix in `specs/CANON_ROSTER_SPEC_V6.json`:
+  - **Raj:** rounded curly dark-brown top + shaved undercut sides + single forehead curl, royal-blue raglan tee with white shoulders & `"5"` on back, cuffed khaki cargo pants, black left wristband, silver V-shield guardian-mask Mystical Belt buckle with glowing emerald eyes & oval center gem.
+  - **Bhasma:** smooth matte charcoal body (zero lava rocks!), orange-red chest triangle, khaki pants, pale-yellow wrist/ankle bands, blazing flame head framing floating black notched mask with glowing yellow eyes.
+  - **Kaka:** round-bellied heavyweight dark-grey crow-man, ZERO sunglasses, curved metallic beak, 3 blade-feathers per arm, white pleated lungi/dhoti, red tie, chunky gold bead mala with triangular medallion.
+  - **Makad Singh:** smooth yellow carapace, tucked lime-green spider face/mandibles, 4 yellow arms + 2 bowed legs, dark loincloth.
+  - **Naga:** emerald hooded cobra WITH two muscular emerald arms (forearm fins + webbed claws), gold hoop earrings, magenta/gold shoulder vest.
+  - **Mayur:** emerald peacock head + turquoise brow + curled crests + gold crescent collar + wing-arms + fanned teal eye-spot tail + human legs in black tights & sneakers.
+  - **Avasta:** Raj's head/curl + charcoal domino mask + flat white jumpsuit + silver chest yoke + grey boots + **silver double-ring Chakra Staff with glowing cyan orb**.
+  - **Asudhama, Kaalicharan, Vizzukama, Zohak, Demon Scout:** exact OG silhouettes from `CANON_ROSTER_SPEC_V6.json` (Zohak gets Golden Crystal Spear + Black Smoke Red-Eyed Shadow Head, zero shoulder serpents).
+- `R11-2-T2`: Build the **5-Stage Spinning Octagonal Yantra Transformation Circle** (`src/vfx/YantraTransformVfx.ts`) matching `specs/MOVES_AND_TRANSFORMATIONS_ALL_5_MOVIES.json`:
+  1. Buckle Tap push-in + emerald/gold ring pulse (Silver OG Belt in Movies 1-4; Golden Winged Belt in Movie 5 / Ascended)
+  2. Spinning black-and-gold octagonal Yantra mandala with 8 avatar emblem wedges & red-orange selector pointer
+  3. High-contrast crimson silhouette + jagged red/black anime lightning
+  4. Upward red-gold liquid energy wipe shedding fluttering golden diamond shards
+  5. Heroic landing shockwave + canon Hindi catchphrase banner/callout
+  Plus toggleable Solar Sunlight Rule (drains faster at Night/Eclipse) & Canon Mistransformation Glitch.
+
+## WAVE 3 — COMPLETE 5-MOVIE MOVESETS, BOSS COUNTERS & SIDE CHARACTERS
+- `R11-3-T1`: Wire every move, traversal, ultimate, and canon weakness from `specs/MOVES_AND_TRANSFORMATIONS_ALL_5_MOVIES.json` across all 8 playable heroes (including Raj Mirror Reflect, Mahi Red-Rage + Side Blindspot, Bhasma Sunburst Flight + Fire-Bow + Water Drain, Kaka Sonic Flight + Wet-Wing Slow, Makad Singh 3-Tier Size Shift + Mini Shield-Bypass, Naga 2x Kund Swim + Poison/Electric Fang, Mayur Wingtip Diamond Feathers + True HypnoDance Mind-Control, Avasta Chakra Staff Deflect + Portal Blink + Purifying Lightning Beam).
+- `R11-3-T2`: Wire all 4 Boss Canon Counters & Arenas:
+  - **Asudhama (Movie 1):** Mirror-reflectable red-eye petrifying gaze + Phase 3 red **Blood-Imps** swarm.
+  - **Kaalicharan (Movies 1-3):** 3 destructible violet shadow totems + Demon Scout squads.
+  - **Vizzukama (Movie 4):** Adaptive weakness counter AI (throws red cape vs Mahi, water jet vs Bhasma/Makad Singh, stamina drain vs Kaka; countered by Mayur/Avasta).
+  - **Zohak (Movie 5 — Crystal Astral Sanctum):** Phase 1 Egyptian **Jackal Guards** + Crystal Spear -> Phase 2 steals Golden Belt & fights as **Corrupted Red-Eyed Shadow Avatars** -> Phase 3 Demon Eclipse lightning pillars exorcised by Avasta's Purifying Beam.
+- `R11-3-T3`: Populate Mystic City & Side Quests using `specs/SIDE_CHARACTERS_AND_ALLIES_ALL_5_MOVIES.json`:
+  - Hub/Quest Allies: **Meera** (Villager Rescue VIP), **Tech Friend** (Codex/Training terminal), **Rishi Satya Vachan** (Belt/Mayur/Avasta shrine mentor), **Pali Nagar Villagers & Guards**.
+  - Side-Quest Mini-Bosses & Minions: **Mara** (shield countered by Mini Makad Singh), **Andu/Pandu/Mandu** Clay Brutes (dissolved in Temple Kund water), **Nidrasur** (flute sleep AoE), **Aflatoon** (arcade modifier challenge), **Blood-Imps**, and **Egyptian Jackal Guards**.
+
+## WAVE 4 — EVIDENCE & ZERO-CHEAT AUDIT
+- `R11-4-T1`: Expand Vitest + Playwright E2E to test Yantra 5-stage sequence, Solar Rule drain, Asudhama Mirror Reflect, Vizzukama Adaptive Counter, Zohak Corrupted Avatar Exorcism, Clay Brute water-dissolve, and strict R4 zero-overlap/anti-grey-void checks. Publish all renders to `/Raj/audit/` and `audit-preview`. Push atomically.

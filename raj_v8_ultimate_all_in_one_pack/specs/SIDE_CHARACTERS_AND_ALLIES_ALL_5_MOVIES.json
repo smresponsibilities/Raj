@@ -1,0 +1,186 @@
+{
+  "schema_version": "6.0.0",
+  "verified_date": "2027-01-01",
+  "reference_sheets_in_chat": [
+    "Allies Lineup Sheet (5 characters left-to-right: Meera, Tech Best Friend, Raj's Father, Rishi Satya Vachan, Cursed Goat Prince)",
+    "Side Villains & Minions Sheet (7 groups left-to-right: Gypsy Sorceress, Mara, Aflatoon, Nidrasur, Clay Demon Brute, Floating Ghosts, Blood-Imp + Egyptian Jackal Guard)"
+  ],
+  "allies": [
+    {
+      "id": "ally_meera",
+      "name": "Meera (Raj's Close Friend)",
+      "movies": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "visual": "12-year-old Indian girl, brown hair in low ponytail with purple band, hot-pink short-sleeve kurta with yellow trim, lavender leggings, sandals.",
+      "game_role": "Quest giver & Villager Rescue VIP NPC in Pali Nagar."
+    },
+    {
+      "id": "ally_tech_friend",
+      "name": "Raj's Tech / School Friend",
+      "movies": [
+        1,
+        2,
+        3
+      ],
+      "visual": "Short chubby 12-year-old Indian boy, middle-parted brown hair, thick black square glasses, lime-green polo shirt, brown shorts, carries silver-blue laptop.",
+      "game_role": "Radar/Codex mission briefing NPC & Training/Sandbox terminal operator."
+    },
+    {
+      "id": "ally_father",
+      "name": "Raj's Father",
+      "movies": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "visual": "Athletic middle-aged Indian dad, short wavy salt-and-pepper hair, trimmed beard & mustache, light-yellow collared shirt, khaki trousers.",
+      "game_role": "Pali Nagar hub mentor & Adventure story cutscene anchor."
+    },
+    {
+      "id": "ally_rishi_satya_vachan",
+      "name": "Rishi Satya Vachan / Mystic Monk",
+      "movies": [
+        1,
+        4,
+        5
+      ],
+      "visual": "Tall lean ancient Indian sage, long grey-white beard, topknot bun, white horizontal forehead tilak, draped saffron-orange dhoti sash, rudraksha bead necklace, wooden ascetic staff.",
+      "game_role": "Guardian of the Mystical Belt; unlocks Mayur (after kindness trial) and Avasta / Master Control."
+    },
+    {
+      "id": "ally_cursed_goat_prince",
+      "name": "Cursed Half-Goat Warrior Prince",
+      "movies": [
+        2,
+        3
+      ],
+      "visual": "Lean half-human half-goat warrior with curved horns, goatee, rustic brown warrior tunic, leather quiver, wooden bow.",
+      "game_role": "Optional AI ally escort in Side Quests / Sandbox VS Arena."
+    },
+    {
+      "id": "ally_pali_nagar_civilians_and_guards",
+      "name": "Pali Nagar Villagers & Temple Guards",
+      "movies": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "visual": "Instanced lightweight stylized Indian townfolk & spear guards patrolling the plaza.",
+      "game_role": "Living city ambience & Villager Rescue side quest targets."
+    }
+  ],
+  "side_villains_and_minions": [
+    {
+      "id": "villain_gypsy_sorceress",
+      "name": "Gypsy Sorceress",
+      "movies": [
+        2,
+        3
+      ],
+      "visual": "Sinister purple-robed sorceress with headscarf, gold coin waist trim, holding a glowing blue crystal ball.",
+      "mechanic": "Summons illusions and reveals cursed traps."
+    },
+    {
+      "id": "villain_mara",
+      "name": "Mara (Desert Oasis Sorcerer)",
+      "movies": [
+        2
+      ],
+      "visual": "Ragged dark-robed horned desert demon wielding a curved youth-stealing magic staff and energy barrier.",
+      "mechanic": "Projects a dome shield that blocks big avatars; canon counter is Mini Makad Singh sneaking inside."
+    },
+    {
+      "id": "villain_aflatoon",
+      "name": "Aflatoon (Video-Game Imp)",
+      "movies": [
+        3
+      ],
+      "visual": "Goofy purple-and-green jester-patterned horned imp carrying dice and a tiny wand.",
+      "mechanic": "Traps Raj inside the 'Divine Belt' arcade challenge mode / Sandbox modifier trigger."
+    },
+    {
+      "id": "villain_nidrasur",
+      "name": "Nidrasur (Nightmare Demon)",
+      "movies": [
+        3
+      ],
+      "visual": "Eerie violet demon in dark turban with glowing yellow eyes playing a glowing magic flute.",
+      "mechanic": "Sleep-wave AoE slows player; break his flute or hit with Kaka sonic gust to interrupt."
+    },
+    {
+      "id": "villain_clay_trio",
+      "name": "Andu, Pandu & Mandu (Clay Demon Trio)",
+      "movies": [
+        3
+      ],
+      "visual": "Chunky goofy terracotta-brown clay monster brutes with spiral clay markings.",
+      "mechanic": "Reform after physical hits; canon counter is luring/knocking them into the Temple Kund water to dissolve them."
+    },
+    {
+      "id": "villain_yakshi_and_chamgadar",
+      "name": "Yakshi & Chamgadar (Kerala Backwaters)",
+      "movies": [
+        2
+      ],
+      "visual": "Backwater shadow-witch & giant bat-demon duo.",
+      "mechanic": "Aerial ambush mini-boss pair countered by Kaka / Bhasma light."
+    },
+    {
+      "id": "villain_teen_shaitan_and_netran",
+      "name": "Teen Shaitan (Karna Kavach Fusion) & Netran",
+      "movies": [
+        2,
+        3
+      ],
+      "visual": "3-demon fused juggernaut & agile flank-striker.",
+      "mechanic": "Netran specifically circles into Mahi's side-vision blindspot."
+    },
+    {
+      "id": "minion_comical_ghosts",
+      "name": "Comical Floating Ghost Minions",
+      "movies": [
+        2,
+        3
+      ],
+      "visual": "Tiny translucent blue-grey cartoon ghosts floating in pairs.",
+      "mechanic": "Distraction swarm cleared by sonic/energy AoEs."
+    },
+    {
+      "id": "minion_blood_imps",
+      "name": "Asudhama's Red Blood-Imps",
+      "movies": [
+        1
+      ],
+      "visual": "Tiny bright-red horned imps spawned from Asudhama's spilled blood drops.",
+      "mechanic": "Fast ankle-biter swarm in Asudhama Phase 3."
+    },
+    {
+      "id": "minion_jackal_guards",
+      "name": "Zohak's Egyptian Jackal Guards",
+      "movies": [
+        5
+      ],
+      "visual": "Tall black-furred Anubis/jackal-headed Egyptian warriors in black-and-gold kilts with long spears.",
+      "mechanic": "Guard Zohak in Phase 1 & Crystal Astral Sanctum; spawned via SkeletonUtils.clone()."
+    },
+    {
+      "id": "minion_demon_scout",
+      "name": "Pali Nagar Red Demon Scouts",
+      "movies": [
+        1,
+        3
+      ],
+      "visual": "Bright-red hunchbacked bipedal demon brutes with underbite fangs, yellow triangle armbands, and dark loincloths.",
+      "mechanic": "Primary melee squad across Adventure, Side Quests, and Sandbox."
+    }
+  ]
+}

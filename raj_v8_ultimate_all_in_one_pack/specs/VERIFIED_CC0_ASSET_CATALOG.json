@@ -1,0 +1,130 @@
+{
+  "schema_version": "5.1-live-web-verified",
+  "verified_date": "2027-01-01",
+  "principle": "Every single URL and endpoint in this manifest was verified via live web search. Zero guessed download slugs, zero itch.io CI 403 walls, zero procedural fallback toys.",
+  "free_keyless_mcps_for_freemilk": [
+    {
+      "name": "opengame-game-character-database",
+      "url": "https://characters.opengame.io/mcp",
+      "catalog_url": "https://opengame.io/gcd",
+      "assets": "2,375 original rigged & animated GLB/FBX characters + 168 animations (includes Anime & Cel-Shaded 3D, Boss & Villain 589, Hero 338, Dungeon Monsters & Bosses like Borak Stonehoof).",
+      "key_required": false
+    },
+    {
+      "name": "polyfork",
+      "url": "https://polyfork.dev/mcp",
+      "rest_api": "https://polyfork.dev/api/assets?q=",
+      "kits_api": "https://polyfork.dev/api/kits",
+      "cli": "npx polyfork search <term> && npx polyfork add <id>",
+      "shared_anim_helper": "https://polyfork.dev/cdn/clips.mjs",
+      "assets": "5,439 low-poly GLB models & 63 themed kits (characters sharing Mixamo-named skeleton, animals, buildings, props), CC BY 4.0.",
+      "key_required": false
+    },
+    {
+      "name": "threejs-resources",
+      "url": "https://threejsresources.com/api/mcp",
+      "assets": "Three.js r188 / WebGPU / TSL documentation.",
+      "key_required": false
+    }
+  ],
+  "verified_direct_github_cc0_repos": {
+    "quaternius_ual_and_kits": {
+      "repo": "https://github.com/tilakpatell/tilakverse-assets",
+      "license": "CC0-1.0",
+      "sparse_paths": {
+        "ual1_120_clips": "quaternius/universal-animation-library/Unreal-Godot/UAL1.glb",
+        "ual1_root_motion": "quaternius/universal-animation-library/Unreal-Godot/UAL1_RM.glb",
+        "ual2_130_combat_clips": "quaternius/universal-animation-library-2/Unreal-Godot/UAL2.glb",
+        "downtown_city": "quaternius/downtown-city-megakit",
+        "stylized_nature": "quaternius/stylized-nature-megakit",
+        "farm_animals": "quaternius/farm-animals"
+      }
+    },
+    "kaykit_cc0_packs": {
+      "org": "https://github.com/KayKit-Game-Assets",
+      "license": "CC0-1.0",
+      "repos": [
+        "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0",
+        "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0",
+        "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+        "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0",
+        "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0"
+      ]
+    },
+    "toxsam_open_source_3d_assets_registry": {
+      "repo": "https://github.com/ToxSam/open-source-3D-assets",
+      "projects_json": "https://raw.githubusercontent.com/ToxSam/open-source-3d-assets/main/data/projects.json",
+      "license": "CC0-1.0 (Polygonal Mind collections — 991+ permanent GLBs)",
+      "relevant_collections": [
+        {
+          "id": "tomb-chaser-1",
+          "use_for": "Zohak Egyptian temple & sandstone ruins"
+        },
+        {
+          "id": "crystal-crossroads",
+          "use_for": "Movie 5 Crystal Astral Sanctum & desert ruins"
+        },
+        {
+          "id": "lunar-year",
+          "use_for": "Asian temple lanterns, arches & ceremonial props"
+        },
+        {
+          "id": "medieval-fair",
+          "use_for": "Pali Nagar market stalls & festival booths"
+        },
+        {
+          "id": "xyz",
+          "use_for": "60 textured & rigged CC0 creatures for non-humanoid bases"
+        }
+      ]
+    }
+  },
+  "verified_open_web_cc0_libraries": {
+    "mint_cc0": {
+      "catalog": "https://mint.gg/free-3d-models",
+      "total_models": "9,659 CC0 1.0 GLBs (no sign-up)",
+      "verified_pages": [
+        "https://mint.gg/free-3d-models/ancient-egyptian-temple",
+        "https://mint.gg/free-3d-models/pharaoh-headdress"
+      ]
+    },
+    "polyhaven_cc0": {
+      "api": "https://api.polyhaven.com/assets",
+      "license": "CC0-1.0",
+      "use_for": "Golden-hour sunset HDRI + scanned sandstone/stone/gold PBR textures"
+    },
+    "freegameui_3d_cc0": {
+      "url": "https://3d.freegameui.net/en/models/scene/temple",
+      "license": "CC0-1.0",
+      "use_for": "Temple gate halls, kagaribi fire braziers, nature & fences (FBX/GLB)"
+    }
+  },
+  "character_sourcing_routing": {
+    "humanoids_9": {
+      "ids": [
+        "raj",
+        "bhasma",
+        "avasta",
+        "asudhama",
+        "kaalicharan",
+        "vizukama",
+        "zohak",
+        "mahi",
+        "demon_scout"
+      ],
+      "note": "Keep immutable asset_id 'vizukama' (display 'Vizzukama').",
+      "tier_1_override": "assets/raw/<id>.glb (real show cutout -> TRELLIS.2 -> QuadriFlow + Cycles normal bake)",
+      "tier_2_immediate_non_primitive": "MPFB2 + MakeHuman CC0 System Assets (hair, eyes, clothes, 53-bone game rig) OR OpenGame GCD Anime Cel-Shaded 3D / Boss rigged GLBs (characters.opengame.io/mcp) OR Polyfork Mixamo-rigged character GLBs (polyfork.dev/api/assets?q=...) + Quaternius UAL1/UAL2 CC0 clips"
+    },
+    "non_humanoids_4": {
+      "ids": [
+        "kaka",
+        "makad_singh",
+        "naga",
+        "mayur"
+      ],
+      "tier_1_override": "assets/raw/<id>.glb (real show cutout -> TRELLIS.2 -> QuadriFlow + Cycles normal bake)",
+      "tier_2_immediate_non_primitive": "Query Polyfork keyless REST API (https://polyfork.dev/api/assets?q=spider|cobra|snake|crow|raven|peacock) and ToxSam 'xyz' 60 CC0 creatures registry + Mint.gg CC0 catalog; clean, SUBSURF if under min tris, graft canon features (Naga's 2 emerald arms, Mayur's human sneaker legs, Kaka's round dhoti torso + zero sunglasses), and bind to rig_lib.py armatures with vertex-weight coverage gate."
+    }
+  }
+}
