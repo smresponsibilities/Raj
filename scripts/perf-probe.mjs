@@ -1,5 +1,5 @@
-// Temporary probe: isolate the post-ready SwiftShader stall by hiding city
-// parts or disabling light shadows before the first frame (one config/job).
+// Temporary probe: render ground/plaza plus exactly one building category at a
+// time (one config per CI job) to find which category stalls SwiftShader.
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 
@@ -39,34 +39,32 @@ try {
   await page.goto(PAGE_URL, { waitUntil: 'domcontentloaded', timeout: 120_000 });
   await page.waitForFunction(() => Boolean(window.__RAJ_PERF__), undefined, { timeout: 120_000 });
   await page.evaluate((cfg) => {
-    const { ctx, city } = window.__RAJ_PERF__;
-    const hide = (predicate) => {
-      city.group.traverse((o) => {
-        if (predicate(o)) o.visible = false;
-      });
+    const { city } = window.__RAJ_PERF__;
+    const baseNames = new Set([
+      'ground',
+      'golden_temple_plaza',
+      'temple_steps',
+      'plaza_gold_rings',
+      'plaza_spokes',
+      'sacred_water_discs',
+      'temple_canal',
+      'canal_edges',
+      'kund_ripples',
+    ]);
+    const patterns = {
+      only_skyline: /^skyline_/,
+      only_spire: /Temple_Spire_LOD/i,
+      only_roofs: /^jumpable_rooftops$/,
+      only_pillars: /^destructible_pillars_/,
+      only_props: /^(lanterns_|stalls_|boulder_|arch_gate|wooden_crates|crimson_banner|horizon_haze)/,
+      only_distant_spires: /^distant_skyline_spires_/,
     };
-    if (cfg === 'hide_roofs') hide((o) => o.name === 'jumpable_rooftops');
-    if (cfg === 'hide_pillars') hide((o) => /^destructible_pillars/.test(o.name));
-    if (cfg === 'hide_props') hide((o) => /^(lanterns_|stalls_|boulder_|arch_gate)/.test(o.name) || o.name === 'arch_gate_LOD');
-    if (cfg === 'hide_crates_banners_haze') {
-      hide((o) => /^(wooden_crates|crimson_banner|horizon_haze)/.test(o.name));
+    const pattern = patterns[cfg];
+    if (!pattern) return;
+    for (const c of city.group.children) {
+      if (!baseNames.has(c.name) && !pattern.test(c.name)) c.visible = false;
     }
-    if (cfg === 'hide_spire') hide((o) => /Temple_Spire_LOD/i.test(o.name));
-    if (cfg === 'disable_light_shadows') {
-      ctx.renderer.shadowMap.enabled = false;
-      ctx.scene.traverse((o) => {
-        if (o.isLight && 'castShadow' in o) o.castShadow = false;
-        if (o.material) {
-          const mats = Array.isArray(o.material) ? o.material : [o.material];
-          for (const m of mats) if (m) m.needsUpdate = true;
-        }
-      });
-    }
-    if (cfg === 'no_caster_shadows') {
-      city.group.traverse((o) => {
-        if (o.isMesh || o.isLOD) o.castShadow = false;
-      });
-    }
+    // Temple_Spire is a LOD whose own name is Temple_Spire_LOD; keep its children.
   }, CONFIG);
   await page.waitForFunction(
     () => window.__RAJ_DEBUG__?.ready === true && window.__RAJ_DEBUG__?.game?.ready === true,
@@ -85,7 +83,7 @@ try {
     };
     requestAnimationFrame(tick);
   });
-  await sleep(8000);
+  await sleep(12000);
   const res = await page.evaluate(() => {
     const f = window.__frames;
     const gaps = f.map((x) => x[1]);
@@ -93,7 +91,7 @@ try {
     return {
       n: f.length,
       maxGap: Math.max(0, ...gaps),
-      tail: f.slice(-4),
+      tail: f.slice(-5),
       calls: tel.calls,
       tris: tel.triangles,
     };
@@ -101,7 +99,7 @@ try {
   console.log(`[probe] ${CONFIG} ready_ms=${readyMs} frames=${res.n} maxGap=${res.maxGap} calls=${res.calls} tris=${res.tris} tail=${JSON.stringify(res.tail)}`);
   const s = Date.now();
   try {
-    const buf = await page.screenshot({ timeout: 10_000, animations: 'allow' });
+    const buf = await page.screenshot({ timeout: 12_000, animations: 'allow' });
     console.log(`[probe] ${CONFIG} shot ok ms=${Date.now() - s} bytes=${buf.length}`);
   } catch (err) {
     console.log(`[probe] ${CONFIG} shot FAIL ms=${Date.now() - s} ${String(err).slice(0, 100)}`);
