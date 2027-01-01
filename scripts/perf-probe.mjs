@@ -1,6 +1,4 @@
-// Temporary performance probe v3: measure the live animation loop.
-// Records rAF gaps, JS time inside ctx.render(), optional gl.finish() time and
-// a readPixels check so we can separate WebGL work from other frame costs.
+// Temporary probe v4: find why Playwright page.screenshot hangs with Mystic City.
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 
@@ -32,8 +30,8 @@ try {
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
   });
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  page.setDefaultTimeout(600_000);
-  page.on('pageerror', (err) => console.log('[perf3][pageerror]', err.message));
+  page.setDefaultTimeout(120_000);
+  page.on('pageerror', (err) => console.log('[perf4][pageerror]', err.message));
 
   const t0 = Date.now();
   await page.goto(PAGE_URL, { waitUntil: 'domcontentloaded', timeout: 120_000 });
@@ -42,129 +40,105 @@ try {
     undefined,
     { timeout: 480_000 },
   );
-  console.log(`[perf3] boot_ms=${Date.now() - t0}`);
+  console.log(`[perf4] boot_ms=${Date.now() - t0}`);
+  await page.waitForTimeout(500);
 
-  const direct = await page.evaluate(() => {
-    const { ctx } = window.__RAJ_PERF__;
-    const gl = ctx.renderer.backend.gl;
-    const out = {};
-    // Render one frame through the normal pipeline and read back the centre pixel.
-    let s = performance.now();
-    ctx.render();
-    gl.finish();
-    out.render_plus_finish_ms = Math.round(performance.now() - s);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    const px = new Uint8Array(4);
-    gl.readPixels(Math.floor(gl.drawingBufferWidth / 2), Math.floor(gl.drawingBufferHeight / 2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    out.center_pixel = Array.from(px);
-    out.drawing_buffer = [gl.drawingBufferWidth, gl.drawingBufferHeight];
-    const info = ctx.renderer.info;
-    out.calls = info.render.drawCalls ?? info.render.calls;
-    out.triangles = info.render.triangles;
-    // Now check gl.finish alone with a second render.
-    s = performance.now();
-    ctx.render();
-    const tRender = Math.round(performance.now() - s);
-    s = performance.now();
-    gl.finish();
-    out.render_js_ms = tRender;
-    out.finish_after_ms = Math.round(performance.now() - s);
-    return out;
-  });
-  console.log('[perf3] direct ' + JSON.stringify(direct));
+  const shot = async (label, options = {}) => {
+    const s = Date.now();
+    try {
+      const buf = await page.screenshot({ timeout: 20_000, animations: 'allow', ...options });
+      console.log(`[perf4] shot ${label} ok ms=${Date.now() - s} bytes=${buf.length}`);
+    } catch (err) {
+      console.log(`[perf4] shot ${label} FAIL ms=${Date.now() - s} ${String(err).slice(0, 200)}`);
+    }
+  };
 
-  const loop = await page.evaluate(async () => {
-    const { ctx } = window.__RAJ_PERF__;
-    const gl = ctx.renderer.backend.gl;
-    const frames = [];
-    let renderJs = 0;
-    let renderSync = 0;
-    let sync = false;
-    const orig = ctx.render.bind(ctx);
-    ctx.render = () => {
-      const s = performance.now();
-      orig();
-      renderJs = performance.now() - s;
-      if (sync) {
-        const s2 = performance.now();
-        gl.finish();
-        renderSync = performance.now() - s2;
-      }
-    };
-    await new Promise((resolve) => {
-      let last = performance.now();
-      let count = 0;
-      const tick = () => {
-        const now = performance.now();
-        const t = window.__RAJ_DEBUG__.game.getTelemetry();
-        frames.push({
-          gap: Math.round(now - last),
-          renderJs: Math.round(renderJs),
-          renderSync: Math.round(renderSync),
-          calls: t.calls,
-          tris: t.triangles,
-          fps: Math.round(t.fps),
-        });
-        last = now;
-        count += 1;
-        if (count < 4) {
-          if (count === 3) sync = true;
-          requestAnimationFrame(tick);
-        } else {
-          resolve();
-        }
-      };
-      requestAnimationFrame(tick);
-    });
-    return frames;
-  });
-  console.log('[perf3] loop ' + JSON.stringify(loop));
+  const tel = async (label) => {
+    const t = await page.evaluate(() => window.__RAJ_DEBUG__.game.getTelemetry());
+    console.log(`[perf4] telemetry ${label} calls=${t.calls} tris=${t.triangles} fps=${Math.round(t.fps)}`);
+  };
 
-  // Lower pixel ratio and watch the loop again (no shader changes).
+  await tel('initial');
+  await shot('baseline');
+
   await page.evaluate(() => {
-    const { ctx } = window.__RAJ_PERF__;
-    ctx.renderer.setPixelRatio(0.5);
-    ctx.resize(window.innerWidth, window.innerHeight);
+    window.__RAJ_PERF__.city.group.visible = false;
   });
-  const loopLow = await page.evaluate(async () => {
-    const { ctx } = window.__RAJ_PERF__;
-    const gl = ctx.renderer.backend.gl;
-    const frames = [];
-    let renderJs = 0;
-    let renderSync = 0;
-    const win = window;
-    // Re-wrap render to capture sync finish timing.
-    const orig = ctx.render.bind(ctx);
-    ctx.render = () => {
-      const s = performance.now();
-      orig();
-      renderJs = performance.now() - s;
-      const s2 = performance.now();
-      gl.finish();
-      renderSync = performance.now() - s2;
-    };
-    await new Promise((resolve) => {
-      let last = performance.now();
-      let count = 0;
-      const tick = () => {
-        const now = performance.now();
-        const t = window.__RAJ_DEBUG__.game.getTelemetry();
-        frames.push({ gap: Math.round(now - last), renderJs: Math.round(renderJs), renderSync: Math.round(renderSync), calls: t.calls, tris: t.triangles });
-        last = now;
-        count += 1;
-        if (count < 3) requestAnimationFrame(tick);
-        else resolve();
-      };
-      requestAnimationFrame(tick);
+  await page.waitForTimeout(300);
+  await shot('city_hidden');
+
+  await page.evaluate(() => {
+    window.__RAJ_PERF__.city.group.visible = true;
+    const hud = document.getElementById('hud-root');
+    const ui = document.getElementById('ui-root');
+    if (hud) hud.style.display = 'none';
+    if (ui) ui.style.display = 'none';
+  });
+  await page.waitForTimeout(300);
+  await shot('hud_hidden');
+
+  await page.evaluate(() => {
+    const hud = document.getElementById('hud-root');
+    const ui = document.getElementById('ui-root');
+    if (hud) hud.style.display = '';
+    if (ui) ui.style.display = '';
+    const canvas = document.getElementById('game-canvas');
+    if (canvas) canvas.style.visibility = 'hidden';
+  });
+  await page.waitForTimeout(300);
+  await shot('canvas_hidden');
+
+  await page.evaluate(() => {
+    const canvas = document.getElementById('game-canvas');
+    if (canvas) canvas.style.visibility = '';
+    const city = window.__RAJ_PERF__.city.group;
+    city.getObjectByName('skyline_block_haveli').visible = false;
+    city.getObjectByName('skyline_block_haat').visible = false;
+    city.getObjectByName('skyline_block_tower').visible = false;
+    const spires = city.getObjectByName('distant_skyline_spires');
+    if (spires) spires.visible = false;
+  });
+  await page.waitForTimeout(300);
+  await shot('background_hidden');
+
+  await page.evaluate(() => {
+    const city = window.__RAJ_PERF__.city.group;
+    city.traverse((o) => {
+      o.visible = true;
     });
-    void win;
-    return frames;
+    for (const n of ['ground', 'golden_temple_plaza', 'temple_steps', 'plaza_gold_rings', 'plaza_spokes']) {
+      const o = city.getObjectByName(n);
+      if (o) o.visible = false;
+    }
   });
-  console.log('[perf3] loop_0.5 ' + JSON.stringify(loopLow));
+  await page.waitForTimeout(300);
+  await shot('ground_hidden');
+
+  await page.evaluate(() => {
+    const city = window.__RAJ_PERF__.city.group;
+    city.traverse((o) => {
+      o.visible = true;
+    });
+    for (const n of ['sacred_water_discs', 'temple_canal']) {
+      const o = city.getObjectByName(n);
+      if (o) o.visible = false;
+    }
+  });
+  await page.waitForTimeout(300);
+  await shot('water_hidden');
+
+  await page.evaluate(() => {
+    const city = window.__RAJ_PERF__.city.group;
+    city.traverse((o) => {
+      o.visible = true;
+    });
+  });
+  await page.waitForTimeout(300);
+  await shot('baseline_again');
 
   await page.close();
 } finally {
   if (browser) await browser.close().catch(() => undefined);
   server.kill('SIGTERM');
 }
-console.log('[perf3] done');
+console.log('[perf4] done');
