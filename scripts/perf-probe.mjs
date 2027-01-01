@@ -1,4 +1,5 @@
-// Temporary probe v7: does the HUD / backdrop-filter CSS stall compositor frames?
+// Temporary probe v8: hide city parts BEFORE the first frame and compare real
+// rendered frame pacing + screenshot timing per configuration.
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 
@@ -23,6 +24,56 @@ async function waitForServer() {
   throw new Error('preview server did not come up');
 }
 
+const CONFIGS = {
+  control: () => {},
+  city_hidden: (city) => {
+    city.group.visible = false;
+  },
+  background_hidden: (city) => {
+    city.group.traverse((o) => {
+      if (/^skyline_|^distant_skyline_spires|spire/i.test(o.name)) o.visible = false;
+    });
+  },
+  ground_plaza_hidden: (city) => {
+    for (const n of [
+      'ground',
+      'golden_temple_plaza',
+      'temple_steps',
+      'plaza_gold_rings',
+      'plaza_spokes',
+      'sacred_water_discs',
+      'temple_canal',
+      'canal_edges',
+      'kund_ripples',
+    ]) {
+      const o = city.group.getObjectByName(n);
+      if (o) o.visible = false;
+    }
+  },
+  buildings_hidden: (city) => {
+    const keep = new Set([
+      'ground',
+      'golden_temple_plaza',
+      'temple_steps',
+      'plaza_gold_rings',
+      'plaza_spokes',
+      'sacred_water_discs',
+      'temple_canal',
+      'canal_edges',
+      'kund_ripples',
+    ]);
+    for (const c of city.group.children) {
+      if (!keep.has(c.name)) c.visible = false;
+    }
+  },
+  water_hidden: (city) => {
+    for (const n of ['sacred_water_discs', 'temple_canal']) {
+      const o = city.group.getObjectByName(n);
+      if (o) o.visible = false;
+    }
+  },
+};
+
 const server = startServer();
 let browser;
 try {
@@ -31,23 +82,19 @@ try {
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
   });
 
-  const runMode = async (label, css) => {
+  for (const [name, cfgFn] of Object.entries(CONFIGS)) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     page.setDefaultTimeout(120_000);
-    page.on('pageerror', (err) => console.log(`[perf7][${label}][pageerror]`, err.message));
-    if (css) {
-      await page.addInitScript((styleText) => {
-        const style = document.createElement('style');
-        style.textContent = styleText;
-        const attach = () => {
-          (document.head || document.documentElement).appendChild(style);
-        };
-        if (document.documentElement) attach();
-        else document.addEventListener('DOMContentLoaded', attach);
-      }, css);
-    }
+    page.on('pageerror', (err) => console.log(`[perf8][${name}][pageerror]`, err.message));
     const t0 = Date.now();
     await page.goto(PAGE_URL, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+    await page.waitForFunction(() => Boolean(window.__RAJ_PERF__), undefined, { timeout: 120_000 });
+    await page.evaluate(({ name, src }) => {
+      // eslint-disable-next-line no-new-func
+      const fn = new Function('city', `(${src})(city);`);
+      fn(window.__RAJ_PERF__.city);
+      void name;
+    }, { name, src: cfgFn.toString() });
     await page.waitForFunction(
       () => window.__RAJ_DEBUG__?.ready === true && window.__RAJ_DEBUG__?.game?.ready === true,
       undefined,
@@ -65,29 +112,25 @@ try {
       };
       requestAnimationFrame(tick);
     });
-    await sleep(8000);
+    await sleep(6000);
     const res = await page.evaluate(() => ({
       n: window.__frames.length,
-      first: window.__frames.slice(0, 4),
-      last: window.__frames.slice(-4),
+      tail: window.__frames.slice(-4),
       maxGap: Math.max(0, ...window.__frames.map((f) => f[1])),
+      calls: window.__RAJ_DEBUG__.game.getTelemetry().calls,
     }));
-    console.log(`[perf7] ${label} ready_ms=${readyMs} frames=${res.n} maxGap=${res.maxGap} first=${JSON.stringify(res.first)} last=${JSON.stringify(res.last)}`);
+    console.log(`[perf8] ${name} ready_ms=${readyMs} frames=${res.n} maxGap=${res.maxGap} calls=${res.calls} tail=${JSON.stringify(res.tail)}`);
     const s = Date.now();
     try {
-      const buf = await page.screenshot({ timeout: 15_000, animations: 'allow' });
-      console.log(`[perf7] ${label} shot ok ms=${Date.now() - s} bytes=${buf.length}`);
+      const buf = await page.screenshot({ timeout: 10_000, animations: 'allow' });
+      console.log(`[perf8] ${name} shot ok ms=${Date.now() - s} bytes=${buf.length}`);
     } catch (err) {
-      console.log(`[perf7] ${label} shot FAIL ms=${Date.now() - s} ${String(err).slice(0, 120)}`);
+      console.log(`[perf8] ${name} shot FAIL ms=${Date.now() - s} ${String(err).slice(0, 100)}`);
     }
     await page.close();
-  };
-
-  await runMode('control', '');
-  await runMode('no_backdrop_filter', '*{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}');
-  await runMode('hud_hidden', '#hud-root,#ui-root{display:none !important;}');
+  }
 } finally {
   if (browser) await browser.close().catch(() => undefined);
   server.kill('SIGTERM');
 }
-console.log('[perf7] done');
+console.log('[perf8] done');
