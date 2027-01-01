@@ -1,11 +1,11 @@
-// Temporary probe: Lambert/Basic + 0.5 DPR + no shadow pass, and hide distant
-// spires / roofs / pillars to estimate the frame time of the final CI mode.
+// Temporary probe: hybrid Basic city + Standard characters, bloom on/off cost,
+// all Basic/Lambert and Standard at 0.5 DPR with shadows truly off.
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 
 const BASE = 'http://127.0.0.1:4173';
-const PAGE_URL = `${BASE}/?mode=sandbox&hero=raj&lighting=sunset&perfprobe=1`;
 const CONFIG = process.env.PERF_CONFIG || 'control';
+const PAGE_URL = `${BASE}/?mode=sandbox&hero=raj&lighting=sunset&perfprobe=1${CONFIG.includes('nobloom') ? '&nobloom=1' : ''}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function startServer() {
@@ -51,17 +51,24 @@ try {
         if (o.isLight && 'castShadow' in o) o.castShadow = false;
       });
     }
-    if (cfg.includes('no_distant')) {
-      city.group.traverse((o) => {
-        if (/^distant_skyline_spires_/.test(o.name)) o.visible = false;
-      });
+    let kind = null;
+    let root = null;
+    if (cfg.startsWith('basicall')) {
+      kind = 'basic';
+      root = ctx.scene;
+    } else if (cfg.startsWith('lambertall')) {
+      kind = 'lambert';
+      root = ctx.scene;
+    } else if (cfg.startsWith('lambertcity')) {
+      kind = 'lambert';
+      root = city.group;
+    } else if (cfg.startsWith('basiccity')) {
+      kind = 'basic';
+      root = city.group;
+    } else if (cfg.startsWith('hybrid')) {
+      kind = 'basic';
+      root = city.group;
     }
-    if (cfg.includes('no_roofs_pillars')) {
-      city.group.traverse((o) => {
-        if (/^jumpable_rooftops$|^destructible_pillars_/.test(o.name)) o.visible = false;
-      });
-    }
-    const kind = cfg.startsWith('lambert') ? 'lambert' : cfg.startsWith('basic') ? 'basic' : null;
     if (!kind) return;
     const cache = new Map();
     const convert = (mat) => {
@@ -89,15 +96,14 @@ try {
           map: mat.map ?? null,
           transparent: mat.transparent,
           opacity: mat.opacity,
+          alphaTest: mat.alphaTest,
           side: mat.side,
           fog: mat.fog,
-          toneMapped: false,
         });
       }
       cache.set(mat, out);
       return out;
     };
-    const root = cfg.startsWith('lambert_all') || cfg.startsWith('basic_all') ? ctx.scene : city.group;
     root.traverse((o) => {
       if (!o.isMesh || !o.material) return;
       if (Array.isArray(o.material)) o.material = o.material.map(convert);

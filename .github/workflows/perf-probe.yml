@@ -18,12 +18,12 @@ jobs:
       max-parallel: 8
       matrix:
         config:
-          - lambertall_pr05_noshadow
-          - lambertall_pr05_noshadow_no_distant
-          - lambertall_pr05_noshadow_no_distant_no_roofs_pillars
-          - lambertcity_pr05_noshadow
-          - basicall_pr05_noshadow
-          - lambertall_pr05_noshadow_noenv
+          - hybrid_pr05_noshadow
+          - hybrid_pr05_noshadow_nobloom
+          - basicall_pr05_noshadow_nobloom
+          - lambertall_pr05_noshadow_nobloom
+          - lambertcity_pr05_noshadow_nobloom
+          - control_pr05_noshadow_nobloom
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

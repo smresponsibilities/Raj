@@ -375,7 +375,8 @@ export async function createRenderContext(
   const scenePass = pass(scene, camera);
   const sceneColor = scenePass.getTextureNode('output');
   const bloomPass = bloom(sceneColor, 0.42, 0.56, 0.82);
-  if (options.bloom === false) {
+  const probeNoBloom = isAutomation && new URLSearchParams(window.location.search).has('nobloom');
+  if (options.bloom === false || probeNoBloom) {
     pipeline.outputNode = sceneColor;
   } else {
     pipeline.outputNode = sceneColor.add(bloomPass);
