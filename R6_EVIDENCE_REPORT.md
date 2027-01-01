@@ -1,0 +1,9 @@
+# R6 · audit record
+
+[Blender job 164165732935](https://github.com/smresponsibilities/Raj/commit/a2c0193/checks) passed. [Bot output dd1a430](https://github.com/smresponsibilities/Raj/commit/dd1a430) had gallery job 164172397290 running at inspection. No corresponding verify result observed. No R6 deployment result claimed.
+
+[Research 378c0e1](https://github.com/smresponsibilities/Raj/commit/378c0e1) · [Fetcher b5509f7](https://github.com/smresponsibilities/Raj/commit/b5509f7) · [Validator 8bb6579](https://github.com/smresponsibilities/Raj/commit/8bb6579) · [Integration 6621441](https://github.com/smresponsibilities/Raj/commit/6621441)
+
+[Source ledger](https://github.com/smresponsibilities/Raj/blob/main/docs/references/PROVENANCE.json) · [Community references](https://github.com/smresponsibilities/Raj/blob/main/docs/references/EVIDENCE_MATRIX.md) · [Credits](https://github.com/smresponsibilities/Raj/blob/main/CREDITS.md). Fan snippets and owner descriptions are not independent confirmation of show details. Only the film pages linked in the matrix were directly inspected for plot. No new character bases or authored clips shipped. All 13 remain fallbacks. MPFB release metadata lacked a downloadable extension with a pinned digest. No raw sculpt fixture supplied.
+
+Publication targets, not verified live: [Gate C table and captures](https://shivammahajan.com/Raj/audit/) · [measurements](https://shivammahajan.com/Raj/audit/models.json) · [environment hashes](https://shivammahajan.com/Raj/audit/polyhaven.json) · [compact gallery](https://github.com/smresponsibilities/Raj/tree/audit-preview). UV fraction counts primitives with UV0, not atlas occupancy. Y is the lowest scene-bound point, not animated ground contact. A mid-attack frame cannot certify all deformations. Metal detail comes from worn steel, not a scan of hammered gold. Scans are native 1K, HDR is 2K. Build success without generated assets does not verify these renders.

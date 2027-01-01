@@ -1,0 +1,484 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-31",
+  "policy": "Strict asset sourcing ladder. Only CC0-1.0 / CC BY 4.0 / OpenGame Free Game License assets may enter the repo. No ripped, NC, ND or unlicensed material. Every entry records the verified source URL and license; checksums are recorded once a file is actually fetched.",
+  "characters": [
+    {
+      "id": "raj",
+      "sourceType": "mpfb2-cc0",
+      "targetSourceType": "mpfb2-cc0",
+      "evidence": "Dedicated MPFB2 body + canon kit; assets/raw/raj.glb (TRELLIS.2) overrides when present"
+    },
+    {
+      "id": "mahi",
+      "sourceType": "mpfb2-cc0",
+      "targetSourceType": "mpfb2-cc0",
+      "evidence": "Dedicated MPFB2 body + canon kit; raw override retained"
+    },
+    {
+      "id": "bhasma",
+      "sourceType": "mpfb2-cc0",
+      "targetSourceType": "mpfb2-cc0",
+      "evidence": "Dedicated MPFB2 body + canon kit; raw override retained"
+    },
+    {
+      "id": "kaka",
+      "sourceType": "mcp-cc0-rerigged",
+      "targetSourceType": "mcp-cc0-rerigged",
+      "evidence": "Polyfork crow-base CC BY 4.0 in assets/cc0_kits/animals/kaka.glb, re-rigged by rig_lib.import_cc0_animal; raw override retained"
+    },
+    {
+      "id": "makad_singh",
+      "sourceType": "mcp-cc0-rerigged",
+      "targetSourceType": "mcp-cc0-rerigged",
+      "evidence": "Polyfork tarantula-base CC BY 4.0 in assets/cc0_kits/animals/makad_singh.glb, re-rigged; raw override retained"
+    },
+    {
+      "id": "naga",
+      "sourceType": "mcp-cc0-rerigged",
+      "targetSourceType": "mcp-cc0-rerigged",
+      "evidence": "Polyfork king-cobra-base CC BY 4.0 in assets/cc0_kits/animals/naga.glb, re-rigged; raw override retained"
+    },
+    {
+      "id": "mayur",
+      "sourceType": "mcp-cc0-rerigged",
+      "targetSourceType": "mcp-cc0-rerigged",
+      "evidence": "Mint CC0 Peacock in assets/cc0_kits/animals/mayur.glb, re-rigged; raw override retained"
+    },
+    {
+      "id": "avasta",
+      "sourceType": "mpfb2-cc0",
+      "targetSourceType": "mpfb2-cc0",
+      "evidence": "Dedicated MPFB2 body + canon kit; raw override retained"
+    },
+    {
+      "id": "demon_scout",
+      "sourceType": "mpfb2-cc0",
+      "targetSourceType": "mpfb2-cc0",
+      "evidence": "Dedicated MPFB2 body + canon kit; raw override retained"
+    },
+    {
+      "id": "asudhama",
+      "sourceType": "mpfb2-cc0",
+      "targetSourceType": "mpfb2-cc0",
+      "evidence": "Dedicated MPFB2 body + canon kit; raw override retained"
+    },
+    {
+      "id": "kaalicharan",
+      "sourceType": "mpfb2-cc0",
+      "targetSourceType": "mpfb2-cc0",
+      "evidence": "Dedicated MPFB2 body + canon kit; raw override retained"
+    },
+    {
+      "id": "vizukama",
+      "sourceType": "mpfb2-cc0",
+      "targetSourceType": "mpfb2-cc0",
+      "evidence": "Dedicated MPFB2 body + canon kit; raw override retained"
+    },
+    {
+      "id": "zohak",
+      "sourceType": "mpfb2-cc0",
+      "targetSourceType": "mpfb2-cc0",
+      "evidence": "Dedicated MPFB2 body + canon kit; raw override retained"
+    }
+  ],
+  "creatureAnimals": [
+    {
+      "id": "makad_singh",
+      "file": "assets/cc0_kits/animals/makad_singh.glb",
+      "source": "Polyfork tarantula-base",
+      "url": "https://polyfork.dev/asset/tarantula-base",
+      "downloadUrl": "https://polyfork.dev/cdn/tarantula-base.glb",
+      "license": "CC BY 4.0",
+      "credit": "Tarantula by Polyfork (https://polyfork.dev/asset/tarantula-base), CC BY 4.0"
+    },
+    {
+      "id": "naga",
+      "file": "assets/cc0_kits/animals/naga.glb",
+      "source": "Polyfork king-cobra-base",
+      "url": "https://polyfork.dev/asset/king-cobra-base",
+      "downloadUrl": "https://polyfork.dev/cdn/king-cobra-base.glb",
+      "license": "CC BY 4.0",
+      "credit": "King cobra by Polyfork (https://polyfork.dev/asset/king-cobra-base), CC BY 4.0"
+    },
+    {
+      "id": "kaka",
+      "file": "assets/cc0_kits/animals/kaka.glb",
+      "source": "Polyfork crow-base",
+      "url": "https://polyfork.dev/asset/crow-base",
+      "downloadUrl": "https://polyfork.dev/cdn/crow-base.glb",
+      "license": "CC BY 4.0",
+      "credit": "Crow by Polyfork (https://polyfork.dev/asset/crow-base), CC BY 4.0"
+    },
+    {
+      "id": "mayur",
+      "file": "assets/cc0_kits/animals/mayur.glb",
+      "source": "Mint CC0 Peacock",
+      "url": "https://mint.gg/free-3d-models/peacock",
+      "downloadUrl": "https://mint.gg/free-3d-models/download/peacock.glb",
+      "license": "CC0-1.0",
+      "credit": "Peacock by Mint (https://mint.gg/free-3d-models/peacock), CC0 1.0"
+    }
+  ],
+  "searches": [
+    {
+      "date": "2027-01-01",
+      "tool": "browse (Google/YouTube) + web_fetch (fandom action=raw)",
+      "query": "R8-0 exhaustive video & movie catalog",
+      "url": "docs/references/VIDEO_SOURCES.json",
+      "finding": "All 5 My Name Is Raj films verified on Hindi Dubbing Wiki + full-movie YouTube uploads with title/channel/duration; movie-5 URL wiki-verified (LhSjZtN-XdI). See MOVIE_RESEARCH_LOG.md."
+    },
+    {
+      "date": "2027-01-01",
+      "tool": "web_fetch (GitHub API)",
+      "query": "MPFB2 headless API + release",
+      "url": "https://github.com/makehumancommunity/mpfb2/releases/tag/v2.0.18",
+      "finding": "v2.0.18 (2026-10-11) confirmed latest; headless verified API HumanService.create_human / add_builtin_rig('game_engine') / TargetService.bulk_load_targets; system data bundled at src/mpfb/data with blender_manifest.toml (Blender 4.2-5.2)."
+    },
+    {
+      "date": "2027-01-01",
+      "tool": "web_fetch + browse",
+      "query": "Quaternius Universal Animation Library",
+      "url": "https://quaternius.itch.io/universal-animation-library",
+      "finding": "UAL1 (120+ anims) and UAL2 (130+ anims) on itch.io, CC0-1.0, universal humanoid rig, GLB/FBX. CI fetcher: tools/assets/fetch-quaternius.mjs (checksum-verified)."
+    },
+    {
+      "date": "2027-01-01",
+      "tool": "opengame mcp search_characters",
+      "query": "spider / snake cobra / crow bird / animal creature",
+      "url": "https://opengame.io/gcd",
+      "finding": "No spider, cobra, crow or peacock characters exist in the OpenGame cast (humanoid + dark quadruped monsters only); those 4 avatars source via the TRELLIS.2 image-to-3D path from harvested movie frames (raw-sculpt-trellis2) instead."
+    },
+    {
+      "date": "2027-01-02",
+      "tool": "polyfork mcp search_assets/get_asset + mint.gg",
+      "query": "spider / cobra snake / crow bird / peacock CC0 species meshes for non-humanoids",
+      "url": "https://polyfork.dev/asset/tarantula-base",
+      "finding": "Polyfork: tarantula-base (3,536 tris, CC BY 4.0), king-cobra-base (3,326 tris, CC BY 4.0), crow-base (2,996 tris, CC BY 4.0), all free with /cdn GLB downloads; no peacock in Polyfork, so mayur uses Mint CC0 Peacock (19,224 tris, CC0 1.0, https://mint.gg/free-3d-models/peacock). All four downloaded to assets/cc0_kits/animals/ and re-rigged as mcp-cc0-rerigged; TRELLIS.2 raw override kept higher priority."
+    },
+    {
+      "date": "2027-01-02",
+      "tool": "web_fetch (GitHub API / jsdelivr source)",
+      "query": "MPFB2 zipball layout + MakeHuman system assets pack + Quaternius itch.io flow",
+      "url": "https://github.com/makehumancommunity/mpfb2/tree/v2.0.18/src/mpfb",
+      "finding": "MPFB2 v2.0.18 tag stores blender_manifest.toml at src/mpfb (depth 3; previous find -maxdepth 2 missed it). MakeHuman system assets pack (267 MB, CC0) at files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip with packs/hair/eyes/clothes/skins. Quaternius itch.io free flow verified live: GET /purchase csrf -> POST /download_url -> GET /download/<token> -> POST /file/<upload_id>?source=game_download -> signed zip (PK magic)."
+    },
+    {
+      "date": "2027-01-02",
+      "tool": "web_fetch (YouTube URLs recorded by request)",
+      "query": "verified direct movie URLs for VIDEO_SOURCES.json",
+      "url": "docs/references/VIDEO_SOURCES.json",
+      "finding": "direct-verified URLs written: Movie 1 hTIR5zI9WNk, Movie 2 zg7tJ4dT0vA, Movie 5 LhSjZtN-XdI, Full Story Recap Yz3JRMWGdzU; remaining entries stay ytsearch with title+channel+duration verification in the harvester."
+    }
+  ],
+  "mpfb2": {
+    "repo": "https://github.com/makehumancommunity/mpfb2",
+    "version": "v2.0.18",
+    "zipball": "https://github.com/makehumancommunity/mpfb2/archive/refs/tags/v2.0.18.zip",
+    "zipballLayout": "mpfb2-2.0.18/src/mpfb/blender_manifest.toml (extension zipped from src/mpfb, installed with `--command extension install-file -r user_default -e`)",
+    "dataLicense": "CC0-1.0 (MakeHuman base mesh + targets + rigs)",
+    "codeLicense": "AGPL-3.0 (tool only; no MPFB code ships in the game or GLBs)",
+    "usage": "R8-3-T1 / R8.5-T3: anatomical bodies/faces/hands for raj, avasta, bhasma, mahi, asudhama, kaalicharan, vizukama, zohak, demon_scout via mpfb_humanoid.py",
+    "systemAssetsPack": {
+      "name": "MakeHuman CC0 System Assets (hair, eyes, clothes, skins)",
+      "url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+      "mirror": "https://files1.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+      "page": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+      "license": "CC0-1.0",
+      "usage": "Downloaded + cached by assets-blender.yml, extracted with MPFB AssetService.fix_and_extract_asset_pack_zip and verified (counts + asset lookups) by mpfb_humanoid.ensure_system_assets; evidence in docs/evidence/mpfb2-system-assets.json"
+    },
+    "sha256": null,
+    "sha256Note": "recorded by assets-blender.yml into the MPFB2_SHA256 env var each run"
+  },
+  "quaternius": [
+    {
+      "pack": "Universal Animation Library 1",
+      "file": "Universal Animation Library[Standard].zip",
+      "url": "https://quaternius.itch.io/universal-animation-library",
+      "downloadUrl": "https://itchio-mirror.cb031a832f44726753d6267436f3b414.r2.cloudflarestorage.com/upload2/game/3408034/17958403",
+      "page": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
+      "author": "Quaternius",
+      "sha256": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724",
+      "bytes": 15904933
+    },
+    {
+      "pack": "Universal Animation Library 2",
+      "file": "Universal Animation Library 2[Standard].zip",
+      "url": "https://quaternius.itch.io/universal-animation-library-2",
+      "downloadUrl": "https://itchio-mirror.cb031a832f44726753d6267436f3b414.r2.cloudflarestorage.com/upload2/game/4221776/17958478",
+      "page": "https://quaternius.itch.io/universal-animation-library-2",
+      "license": "CC0-1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
+      "author": "Quaternius",
+      "sha256": "4008ea208a604773a2b2177d965f0f5d3195498b5bf838c3f5785d68e95f2a68",
+      "bytes": 18735003
+    }
+  ],
+  "cityKit": [
+    {
+      "id": "market_stall",
+      "file": "assets/cc0_kits/city_modular/market_stall.glb",
+      "author": "Polyfork",
+      "license": "CC BY 4.0",
+      "url": "https://polyfork.dev/asset/souvenir-stand-4ab3f6",
+      "downloadUrl": "https://polyfork.dev/cdn/souvenir-stand-4ab3f6.glb"
+    },
+    {
+      "id": "stone_arch_gate",
+      "file": "assets/cc0_kits/city_modular/stone_arch_gate.glb",
+      "author": "Polyfork",
+      "license": "CC BY 4.0",
+      "url": "https://polyfork.dev/asset/arched-cemetery-gate-bdca7c",
+      "downloadUrl": "https://polyfork.dev/cdn/arched-cemetery-gate-bdca7c.glb"
+    },
+    {
+      "id": "limestone_boulder",
+      "file": "assets/cc0_kits/city_modular/limestone_boulder.glb",
+      "author": "Polyfork",
+      "license": "CC BY 4.0",
+      "url": "https://polyfork.dev/asset/limestone-boulder-60c5ca",
+      "downloadUrl": "https://polyfork.dev/cdn/limestone-boulder-60c5ca.glb"
+    },
+    {
+      "id": "claw_scored_boulder",
+      "file": "assets/cc0_kits/city_modular/claw_scored_boulder.glb",
+      "author": "Polyfork",
+      "license": "CC BY 4.0",
+      "url": "https://polyfork.dev/asset/claw-scored-boulder-c756f3",
+      "downloadUrl": "https://polyfork.dev/cdn/claw-scored-boulder-c756f3.glb"
+    },
+    {
+      "id": "red_scoria_rock",
+      "file": "assets/cc0_kits/city_modular/red_scoria_rock.glb",
+      "author": "Polyfork",
+      "license": "CC BY 4.0",
+      "url": "https://polyfork.dev/asset/red-scoria-rock-35bb9c",
+      "downloadUrl": "https://polyfork.dev/cdn/red-scoria-rock-35bb9c.glb"
+    },
+    {
+      "id": "temple_column_run",
+      "file": "assets/cc0_kits/city_modular/temple_column_run.glb",
+      "author": "Polyfork",
+      "license": "CC BY 4.0",
+      "url": "https://polyfork.dev/asset/column-run-018da3",
+      "downloadUrl": "https://polyfork.dev/cdn/column-run-018da3.glb"
+    }
+  ],
+  "searches2026": [
+    {
+      "date": "2026-12-31",
+      "tool": "browse (Google)",
+      "query": "\"My Name Is Raj\" Bhasma gold mask eyes character",
+      "url": "https://www.google.com/search?q=%22My+Name+Is+Raj%22+Bhasma+gold+mask+eyes+character",
+      "finding": "IMDb 'My Name Is Raj (2011)' — 'Armed with a sacred belt from an ancient saint, teenager Raj gains extraordinary...'; Reddit r/Ben10 snippet 'mask with gold/yellow steel from the eyes'; YouTube explainer titles for Bhasma powers."
+    },
+    {
+      "date": "2026-12-31",
+      "tool": "browse (Google)",
+      "query": "\"My Name Is Raj\" Mahi bull horns hooves red",
+      "url": "https://www.google.com/search?q=%22My+Name+Is+Raj%22+Mahi+bull+horns+hooves+red",
+      "finding": "Reddit r/Ben10 thread snippets: 'Mahi: A red, bull-like creature known ...' and 'the four arms knock off from My Name is Raj with the horns and hooves actually goes so hard'."
+    },
+    {
+      "date": "2026-12-31",
+      "tool": "browse (Google)",
+      "query": "site:fandom.com \"My Name is Raj\" Avatars",
+      "url": "https://www.google.com/search?q=site%3Afandom.com+%22My+Name+is+Raj%22+Avatars",
+      "finding": "5yl Fandom posts: '7)Avasta. Literally Raj in power ranger suit without helmet ...'; 'Avesta ... Powers : Reality Warping, Necromancy ...'; Hindi Dubbing Wiki film pages for the 5-film series."
+    },
+    {
+      "date": "2026-12-31",
+      "tool": "web_fetch",
+      "query": "Hindi Dubbing Wiki film pages (raw wikitext)",
+      "url": "https://hindi-dubbing.fandom.com/wiki/My_Name_is_Raj:_Return_of_Zohak?action=raw",
+      "finding": "Verified film series facts: 2011-2018, Cartoon Network India, five films, cast, and premises for Asudhama, Vizzukama, Zohak."
+    },
+    {
+      "date": "2026-12-31",
+      "tool": "web_fetch",
+      "query": "MPFB2 latest release + release notes",
+      "url": "https://static.makehumancommunity.org/mpfb/releases/release_2018.html",
+      "finding": "MPFB 2.0.18 released 2026-10-10, works on Blender 4.2 through 5.2; distributed via https://extensions.blender.org/add-ons/mpfb/ ; source repo github.com/makehumancommunity/mpfb2."
+    },
+    {
+      "date": "2026-12-31",
+      "tool": "web_fetch",
+      "query": "Poly Haven API asset validation",
+      "url": "https://api.polyhaven.com/info/venice_sunset",
+      "finding": "Verified venice_sunset (Greg Zaal), medieval_blocks_02 (Rob Tuytel, sandstone blocks), cobblestone_floor_08 (Rob Tuytel), stone_wall_04 (Amal Kumar), metal_plate_02 (Rob Tuytel); files API exposes hdr+exr+texture maps at 1k/2k/4k/8k with md5 and size."
+    }
+  ],
+  "polyhaven": {
+    "license": "CC0-1.0",
+    "apiBase": "https://api.polyhaven.com",
+    "userAgent": "MyNameIsRaj3D/1.0 (https://github.com/smresponsibilities/Raj; CC0 game asset pipeline)",
+    "hdri": {
+      "id": "venice_sunset",
+      "name": "Venice Sunset",
+      "author": "Greg Zaal",
+      "category": "sunrise-sunset / clear / outdoor",
+      "license": "CC0-1.0",
+      "infoUrl": "https://api.polyhaven.com/info/venice_sunset",
+      "filesUrl": "https://api.polyhaven.com/files/venice_sunset",
+      "chosenResolution": "2k",
+      "verifiedFiles": {
+        "2k.hdr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/venice_sunset_2k.hdr",
+          "size": 5723224,
+          "md5": "0108ed73b9b1096ff64b47d257c1849c"
+        },
+        "1k.hdr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/venice_sunset_1k.hdr",
+          "size": 1440400,
+          "md5": "a5ec4d30fc3421c214a17b208fb66d5f"
+        }
+      },
+      "sha256": null,
+      "notes": "Fetched at CI time into public/assets/polyhaven/hdri/; not committed to git."
+    },
+    "textures": [
+      {
+        "id": "medieval_blocks_02",
+        "name": "Medieval Blocks 02",
+        "author": "Rob Tuytel",
+        "tags": [
+          "stones",
+          "sandstone",
+          "weathered"
+        ],
+        "license": "CC0-1.0",
+        "infoUrl": "https://api.polyhaven.com/info/medieval_blocks_02",
+        "filesUrl": "https://api.polyhaven.com/files/medieval_blocks_02",
+        "chosenResolution": "1k",
+        "role": "carved sandstone temple blocks",
+        "verifiedFiles": {
+          "1k.diff": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_diff_1k.jpg",
+            "size": 698880,
+            "md5": "b758641035e82800e3139c41a21831c0"
+          },
+          "1k.nor_gl": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_nor_gl_1k.jpg",
+            "size": 1223483,
+            "md5": "3a4b7f7b812347c27eb58e0637003b97"
+          },
+          "1k.rough": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_rough_1k.jpg",
+            "size": 210879,
+            "md5": "b1ea593060e4e59c69725f0b00897f96"
+          },
+          "1k.arm": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_arm_1k.jpg",
+            "size": 211635,
+            "md5": "9566fee95f1fc9e4cb275e387353e598"
+          }
+        },
+        "sha256": null
+      },
+      {
+        "id": "cobblestone_floor_08",
+        "name": "Cobblestone Floor 08",
+        "author": "Rob Tuytel",
+        "tags": [
+          "cobblestone",
+          "pavement",
+          "old"
+        ],
+        "license": "CC0-1.0",
+        "infoUrl": "https://api.polyhaven.com/info/cobblestone_floor_08",
+        "filesUrl": "https://api.polyhaven.com/files/cobblestone_floor_08",
+        "chosenResolution": "1k",
+        "role": "temple plaza floor tiles",
+        "sha256": null
+      },
+      {
+        "id": "stone_wall_04",
+        "name": "Stone Wall 04",
+        "author": "Amal Kumar",
+        "tags": [
+          "weathered",
+          "rough",
+          "wall",
+          "ancient walls"
+        ],
+        "license": "CC0-1.0",
+        "infoUrl": "https://api.polyhaven.com/info/stone_wall_04",
+        "filesUrl": "https://api.polyhaven.com/files/stone_wall_04",
+        "chosenResolution": "1k",
+        "role": "weathered temple stone pillar",
+        "sha256": null
+      },
+      {
+        "id": "metal_plate_02",
+        "name": "Metal Plate 02",
+        "author": "Rob Tuytel",
+        "tags": [
+          "metal",
+          "worn",
+          "corroded",
+          "steel"
+        ],
+        "license": "CC0-1.0",
+        "infoUrl": "https://api.polyhaven.com/info/metal_plate_02",
+        "filesUrl": "https://api.polyhaven.com/files/metal_plate_02",
+        "chosenResolution": "1k",
+        "role": "hammered temple gold/bronze (gold-tinted in-engine)",
+        "sha256": null
+      }
+    ]
+  },
+  "fileDigestLedger": "docs/evidence/polyhaven.json (CI output; authoritative over null fields)",
+  "candidateReview": [
+    {
+      "queries": [
+        "crow raven bird",
+        "snake serpent naga"
+      ],
+      "provider": "OpenGame creature",
+      "url": "https://github.com/opengamehq/game-character-database/blob/main/LICENSE.md",
+      "result": "0 matches; redistribution prohibited"
+    },
+    {
+      "queries": [
+        "spider",
+        "peacock",
+        "cobra snake"
+      ],
+      "provider": "Polyfork",
+      "urls": [
+        "https://polyfork.dev/asset/tarantula-base",
+        "https://polyfork.dev/asset/king-cobra-base",
+        "https://polyfork.dev/asset/crow-base"
+      ],
+      "result": "Superseded by R8.5-T2: tarantula-base, king-cobra-base and crow-base downloaded (CC BY 4.0) and re-rigged as mcp-cc0-rerigged; peacock sourced CC0 from mint.gg because Polyfork only had peacock bass."
+    },
+    {
+      "url": "https://quaternius.com/packs/universalanimationlibrary.html",
+      "license": "CC0-1.0",
+      "result": "Partial free kit; no clip downloaded"
+    },
+    {
+      "url": "https://api.github.com/repos/makehumancommunity/mpfb2/releases/latest",
+      "result": "v2.0.18 has no attached ZIP; not installed"
+    },
+    {
+      "url": "https://polyhaven.com/license",
+      "license": "CC0-1.0",
+      "result": "Asset files only, not previews. Evaluated sunset_in_the_chalk_quarry and rusty_metal_02 as alternatives; sandstone_blocks_02 returned 404."
+    }
+  ],
+  "rejected": [
+    {
+      "candidate": "Any frame/model ripped from the My Name is Raj films or Ben 10",
+      "reason": "Copyright / unlicensed; strictly banned by policy."
+    },
+    {
+      "candidate": "Mixamo / Adobe assets",
+      "reason": "Account-bound license not compatible with this repo's CC0-only distribution."
+    },
+    {
+      "candidate": "Sketchfab NC/ND models",
+      "reason": "Non-commercial or no-derivatives restrictions."
+    }
+  ]
+}
