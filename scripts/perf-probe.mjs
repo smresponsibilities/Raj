@@ -1,5 +1,5 @@
-// Temporary probe: render ground/plaza plus exactly one building category at a
-// time (one config per CI job) to find which category stalls SwiftShader.
+// Temporary probe: measure full/reduced categories with AA off and with pixel
+// ratio 0.25 to see whether the remaining per-frame cost is fragment-bound.
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 
@@ -38,33 +38,40 @@ try {
   const t0 = Date.now();
   await page.goto(PAGE_URL, { waitUntil: 'domcontentloaded', timeout: 120_000 });
   await page.waitForFunction(() => Boolean(window.__RAJ_PERF__), undefined, { timeout: 120_000 });
-  await page.evaluate((cfg) => {
-    const { city } = window.__RAJ_PERF__;
-    const baseNames = new Set([
-      'ground',
-      'golden_temple_plaza',
-      'temple_steps',
-      'plaza_gold_rings',
-      'plaza_spokes',
-      'sacred_water_discs',
-      'temple_canal',
-      'canal_edges',
-      'kund_ripples',
-    ]);
-    const patterns = {
-      only_skyline: /^skyline_/,
-      only_spire: /Temple_Spire_LOD/i,
-      only_roofs: /^jumpable_rooftops$/,
-      only_pillars: /^destructible_pillars_/,
-      only_props: /^(lanterns_|stalls_|boulder_|arch_gate|wooden_crates|crimson_banner|horizon_haze)/,
-      only_distant_spires: /^distant_skyline_spires_/,
-    };
-    const pattern = patterns[cfg];
-    if (!pattern) return;
-    for (const c of city.group.children) {
-      if (!baseNames.has(c.name) && !pattern.test(c.name)) c.visible = false;
+  await page.evaluate((rawCfg) => {
+    const { ctx, city } = window.__RAJ_PERF__;
+    let cfg = rawCfg;
+    if (cfg.endsWith('_pr025')) {
+      ctx.renderer.setPixelRatio(0.25);
+      ctx.resize(window.innerWidth, window.innerHeight);
+      cfg = cfg.slice(0, -'_pr025'.length);
     }
-    // Temple_Spire is a LOD whose own name is Temple_Spire_LOD; keep its children.
+    if (cfg === 'control' || cfg === 'only_skyline' || cfg === 'only_spire' || cfg === 'only_roofs' || cfg === 'only_pillars' || cfg === 'only_props' || cfg === 'only_distant_spires') {
+      const baseNames = new Set([
+        'ground',
+        'golden_temple_plaza',
+        'temple_steps',
+        'plaza_gold_rings',
+        'plaza_spokes',
+        'sacred_water_discs',
+        'temple_canal',
+        'canal_edges',
+        'kund_ripples',
+      ]);
+      const patterns = {
+        control: /.*/,
+        only_skyline: /^skyline_/,
+        only_spire: /Temple_Spire_LOD/i,
+        only_roofs: /^jumpable_rooftops$/,
+        only_pillars: /^destructible_pillars_/,
+        only_props: /^(lanterns_|stalls_|boulder_|arch_gate|wooden_crates|crimson_banner|horizon_haze)/,
+        only_distant_spires: /^distant_skyline_spires_/,
+      };
+      const pattern = patterns[cfg];
+      for (const c of city.group.children) {
+        if (!baseNames.has(c.name) && !pattern.test(c.name)) c.visible = false;
+      }
+    }
   }, CONFIG);
   await page.waitForFunction(
     () => window.__RAJ_DEBUG__?.ready === true && window.__RAJ_DEBUG__?.game?.ready === true,
@@ -83,7 +90,7 @@ try {
     };
     requestAnimationFrame(tick);
   });
-  await sleep(12000);
+  await sleep(10000);
   const res = await page.evaluate(() => {
     const f = window.__frames;
     const gaps = f.map((x) => x[1]);
@@ -94,9 +101,10 @@ try {
       tail: f.slice(-5),
       calls: tel.calls,
       tris: tel.triangles,
+      pr: tel.pixelRatio,
     };
   });
-  console.log(`[probe] ${CONFIG} ready_ms=${readyMs} frames=${res.n} maxGap=${res.maxGap} calls=${res.calls} tris=${res.tris} tail=${JSON.stringify(res.tail)}`);
+  console.log(`[probe] ${CONFIG} ready_ms=${readyMs} frames=${res.n} maxGap=${res.maxGap} calls=${res.calls} tris=${res.tris} pr=${res.pr} tail=${JSON.stringify(res.tail)}`);
   const s = Date.now();
   try {
     const buf = await page.screenshot({ timeout: 12_000, animations: 'allow' });

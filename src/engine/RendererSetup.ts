@@ -242,7 +242,9 @@ export async function createRenderContext(
   const perfLite = isTouch || isAutomation;
   const renderer = new THREE.WebGPURenderer({
     canvas,
-    antialias: true,
+    // Software-WebGL automation pays 4× MSAA on every PBR pixel; disable MSAA
+    // there (the scene still renders at 0.75 DPR) and keep it on real browsers.
+    antialias: !isAutomation,
     powerPreference: 'high-performance',
     // r188 WebGPURenderer option: force the WebGL2 backend for Compatibility mode.
     forceWebGL: options.rendererMode === 'webgl2',

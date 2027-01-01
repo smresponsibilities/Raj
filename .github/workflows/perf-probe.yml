@@ -18,12 +18,14 @@ jobs:
       max-parallel: 8
       matrix:
         config:
-          - only_skyline
+          - control
           - only_spire
-          - only_roofs
+          - only_spire_pr025
           - only_pillars
-          - only_props
+          - only_pillars_pr025
           - only_distant_spires
+          - only_distant_spires_pr025
+          - only_skyline_pr025
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
