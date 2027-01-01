@@ -1,6 +1,6 @@
-// Temporary performance probe for the CI SwiftShader renderer.
-// Measures real rAF frame times with the Mystic City visible and with parts
-// toggled off, so we can see where software-WebGL time is actually spent.
+// Temporary performance probe for the CI SwiftShader renderer (v2).
+// Stops the game animation loop and times ctx.render() + gl.finish() directly,
+// so compositor/rAF pacing cannot hide the real software-GL frame cost.
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 
@@ -33,7 +33,7 @@ try {
   });
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.setDefaultTimeout(600_000);
-  page.on('pageerror', (err) => console.log('[perf][pageerror]', err.message));
+  page.on('pageerror', (err) => console.log('[perf2][pageerror]', err.message));
 
   const t0 = Date.now();
   await page.goto(PAGE_URL, { waitUntil: 'domcontentloaded', timeout: 120_000 });
@@ -42,182 +42,145 @@ try {
     undefined,
     { timeout: 480_000 },
   );
-  console.log(`[perf] boot_ms=${Date.now() - t0}`);
+  console.log(`[perf2] boot_ms=${Date.now() - t0}`);
 
-  const measure = async (label, frames = 3) => {
-    const res = await page.evaluate(async (n) => {
-      const gaps = [];
-      let last = performance.now();
-      for (let i = 0; i < n; i++) {
-        await new Promise((r) => requestAnimationFrame(r));
-        const now = performance.now();
-        gaps.push(Math.round(now - last));
-        last = now;
-      }
-      const g = window.__RAJ_DEBUG__.game;
-      const t = g.getTelemetry();
-      return { gaps, calls: t.calls, triangles: t.triangles, fps: Math.round(t.fps) };
-    }, frames);
-    console.log(`[perf] ${label} ${JSON.stringify(res)}`);
-  };
-
-  const run = async (label, fn) => {
-    await page.evaluate(fn);
-    await measure(label);
-  };
-
-  const inventory = await page.evaluate(() => {
-    const { ctx, city } = window.__RAJ_PERF__;
-    const rows = [];
-    city.group.traverse((o) => {
-      if (!o.isMesh && !o.isLOD) return;
-      let tris = 0;
-      const geo = o.geometry;
-      if (geo) {
-        const per = Math.round((geo.index ? geo.index.count : geo.attributes.position?.count ?? 0) / 3);
-        tris = per * (o.isInstancedMesh ? o.count : 1);
-      }
-      rows.push({
-        name: o.name || '(anon)',
-        type: o.type,
-        tris,
-        cast: !!o.castShadow,
-        recv: !!o.receiveShadow,
-        mat: o.material?.type,
-      });
-    });
-    const info = ctx.renderer.info;
-    return {
-      rows,
-      calls: info.render.drawCalls ?? info.render.calls,
-      triangles: info.render.triangles,
-      memory: info.memory,
-      backend: ctx.backendLabel,
-    };
-  });
-  console.log('[perf] inventory ' + JSON.stringify(inventory));
-
-  await measure('warmup', 2);
-  await measure('baseline', 3);
-
-  await run('city_hidden', () => {
-    window.__RAJ_PERF__.city.group.visible = false;
-  });
-  await run('city_shown', () => {
-    window.__RAJ_PERF__.city.group.visible = true;
-  });
-
-  await run('sky_hidden', () => {
-    const s = window.__RAJ_PERF__.ctx.scene;
-    for (const n of ['sky_gradient_dome', 'sun_glow']) {
-      const o = s.getObjectByName(n);
-      if (o) o.visible = false;
-    }
-  });
-  await run('sky_shown', () => {
-    const s = window.__RAJ_PERF__.ctx.scene;
-    for (const n of ['sky_gradient_dome', 'sun_glow']) {
-      const o = s.getObjectByName(n);
-      if (o) o.visible = true;
-    }
-  });
-
-  await run('ground_plaza_hidden', () => {
-    const g = window.__RAJ_PERF__.city.group;
-    for (const n of ['ground', 'golden_temple_plaza']) {
-      const o = g.getObjectByName(n);
-      if (o) o.visible = false;
-    }
-  });
-  await run('ground_plaza_shown', () => {
-    const g = window.__RAJ_PERF__.city.group;
-    for (const n of ['ground', 'golden_temple_plaza']) {
-      const o = g.getObjectByName(n);
-      if (o) o.visible = true;
-    }
-  });
-
-  await run('city_children_hidden_except_ground', () => {
-    const g = window.__RAJ_PERF__.city.group;
-    for (const c of g.children) {
-      if (c.name !== 'ground' && c.name !== 'golden_temple_plaza') c.visible = false;
-    }
-  });
-  await run('city_children_restored', () => {
-    const g = window.__RAJ_PERF__.city.group;
-    for (const c of g.children) c.visible = true;
-  });
-
-  await run('background_instances_hidden', () => {
-    const g = window.__RAJ_PERF__.city.group;
-    g.traverse((o) => {
-      if (/^skyline_|^distant_skyline_spires|spire/i.test(o.name)) o.visible = false;
-    });
-  });
-  await run('background_instances_restored', () => {
-    const g = window.__RAJ_PERF__.city.group;
-    g.traverse((o) => {
-      o.visible = true;
-    });
-  });
-
-  await run('pixelratio_0.75', () => {
+  await page.evaluate(() => {
     const { ctx } = window.__RAJ_PERF__;
-    ctx.renderer.setPixelRatio(0.75);
-    ctx.resize(window.innerWidth, window.innerHeight);
-  });
-  await measure('pixelratio_0.75_again', 3);
-  await run('pixelratio_0.5', () => {
-    const { ctx } = window.__RAJ_PERF__;
-    ctx.renderer.setPixelRatio(0.5);
-    ctx.resize(window.innerWidth, window.innerHeight);
-  });
-  await measure('pixelratio_0.5_again', 3);
-  await run('pixelratio_0.5_city_hidden', () => {
-    window.__RAJ_PERF__.city.group.visible = false;
-  });
-  await run('pixelratio_0.5_city_shown', () => {
-    const { ctx } = window.__RAJ_PERF__;
-    window.__RAJ_PERF__.city.group.visible = true;
-    ctx.renderer.setPixelRatio(1);
-    ctx.resize(window.innerWidth, window.innerHeight);
+    ctx.renderer.setAnimationLoop(null);
   });
 
-  await run('shadows_disabled', () => {
-    const { ctx } = window.__RAJ_PERF__;
-    ctx.renderer.shadowMap.enabled = false;
-    ctx.scene.traverse((o) => {
-      if (o.material) {
-        const mats = Array.isArray(o.material) ? o.material : [o.material];
-        for (const m of mats) {
-          if (m && 'needsUpdate' in m) m.needsUpdate = true;
-        }
-      }
-    });
-  });
-  await measure('shadows_disabled_again', 3);
-
-  await run('material_aniso_1', () => {
-    const { ctx } = window.__RAJ_PERF__;
-    ctx.scene.traverse((o) => {
-      if (!o.material) return;
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      for (const m of mats) {
-        for (const key of ['map', 'normalMap', 'bumpMap', 'roughnessMap']) {
-          const tex = m && m[key];
-          if (tex && typeof tex.anisotropy === 'number') {
-            tex.anisotropy = 1;
-            tex.needsUpdate = true;
+  const probe = async (label, action, arg, frames = 1) => {
+    const res = await page.evaluate(
+      async ([actionName, actionArg, n]) => {
+        const { ctx, city } = window.__RAJ_PERF__;
+        const gl = ctx.renderer.backend.gl;
+        const scene = ctx.scene;
+        const apply = () => {
+          if (!actionName) return;
+          if (actionName === 'hideCity') city.group.visible = false;
+          else if (actionName === 'showCity') city.group.visible = true;
+          else if (actionName === 'hideSky') {
+            for (const name of ['sky_gradient_dome', 'sun_glow']) {
+              const o = scene.getObjectByName(name);
+              if (o) o.visible = false;
+            }
+          } else if (actionName === 'showSky') {
+            for (const name of ['sky_gradient_dome', 'sun_glow']) {
+              const o = scene.getObjectByName(name);
+              if (o) o.visible = true;
+            }
+          } else if (actionName === 'hideGround') {
+            for (const name of ['ground', 'golden_temple_plaza']) {
+              const o = city.group.getObjectByName(name);
+              if (o) o.visible = false;
+            }
+          } else if (actionName === 'showGround') {
+            for (const name of ['ground', 'golden_temple_plaza']) {
+              const o = city.group.getObjectByName(name);
+              if (o) o.visible = true;
+            }
+          } else if (actionName === 'hideBackground') {
+            city.group.traverse((o) => {
+              if (/^skyline_|^distant_skyline_spires|spire/i.test(o.name)) o.visible = false;
+            });
+          } else if (actionName === 'showAllCity') {
+            city.group.traverse((o) => {
+              o.visible = true;
+            });
+          } else if (actionName === 'hideWater') {
+            for (const name of ['sacred_water_discs', 'temple_canal']) {
+              const o = city.group.getObjectByName(name);
+              if (o) o.visible = false;
+            }
+          } else if (actionName === 'pixelRatio') {
+            ctx.renderer.setPixelRatio(actionArg);
+            ctx.resize(window.innerWidth, window.innerHeight);
+          } else if (actionName === 'shadowsOff') {
+            ctx.renderer.shadowMap.enabled = false;
+            scene.traverse((o) => {
+              if (!o.material) return;
+              const mats = Array.isArray(o.material) ? o.material : [o.material];
+              for (const m of mats) if (m) m.needsUpdate = true;
+            });
+          } else if (actionName === 'shadowsOn') {
+            ctx.renderer.shadowMap.enabled = true;
+            scene.traverse((o) => {
+              if (!o.material) return;
+              const mats = Array.isArray(o.material) ? o.material : [o.material];
+              for (const m of mats) if (m) m.needsUpdate = true;
+            });
+          } else if (actionName === 'aniso1') {
+            scene.traverse((o) => {
+              if (!o.material) return;
+              const mats = Array.isArray(o.material) ? o.material : [o.material];
+              for (const m of mats) {
+                for (const key of ['map', 'normalMap', 'bumpMap', 'roughnessMap']) {
+                  const tex = m && m[key];
+                  if (tex && typeof tex.anisotropy === 'number') {
+                    tex.anisotropy = 1;
+                    tex.needsUpdate = true;
+                  }
+                }
+              }
+            });
           }
+        };
+        apply();
+        const times = [];
+        for (let i = 0; i < n; i++) {
+          const start = performance.now();
+          if (actionName === 'directRender') {
+            ctx.renderer.render(scene, ctx.camera);
+          } else {
+            ctx.render();
+          }
+          gl.finish();
+          times.push(Math.round(performance.now() - start));
         }
-      }
-    });
-  });
-  await measure('material_aniso_1_again', 3);
+        const info = ctx.renderer.info;
+        return {
+          times,
+          calls: info.render.drawCalls ?? info.render.calls,
+          triangles: info.render.triangles,
+          pixelRatio: ctx.renderer.getPixelRatio(),
+        };
+      },
+      [action, arg ?? null, frames],
+    );
+    console.log(`[perf2] ${label} ${JSON.stringify(res)}`);
+  };
+
+  await probe('baseline', null, null, 2);
+  await probe('baseline_2', null, null, 1);
+  await probe('city_hidden', 'hideCity', null, 2);
+  await probe('city_shown', 'showCity', null, 2);
+  await probe('sky_hidden', 'hideSky', null, 2);
+  await probe('sky_shown', 'showSky', null, 1);
+  await probe('ground_hidden', 'hideGround', null, 2);
+  await probe('ground_shown', 'showGround', null, 1);
+  await probe('background_hidden', 'hideBackground', null, 2);
+  await probe('all_city_shown', 'showAllCity', null, 1);
+  await probe('water_hidden', 'hideWater', null, 2);
+  await probe('all_city_shown_2', 'showAllCity', null, 1);
+  await probe('pixelratio_0.75', 'pixelRatio', 0.75, 2);
+  await probe('pixelratio_0.5', 'pixelRatio', 0.5, 2);
+  await probe('pixelratio_0.25', 'pixelRatio', 0.25, 2);
+  await probe('pixelratio_1', 'pixelRatio', 1, 1);
+  await probe('direct_renderer_render', 'directRender', null, 2);
+  await probe('pipeline_again', null, null, 1);
+  await probe('shadows_off', 'shadowsOff', null, 2);
+  await probe('shadows_on', 'shadowsOn', null, 2);
+  await probe('aniso_1', 'aniso1', null, 2);
+  await probe('baseline_final', null, null, 1);
+
+  // Also time a real Playwright screenshot after the loop has been stopped.
+  const shotStart = Date.now();
+  await page.screenshot({ animations: 'allow', timeout: 120_000 });
+  console.log(`[perf2] screenshot_ms=${Date.now() - shotStart}`);
 
   await page.close();
 } finally {
   if (browser) await browser.close().catch(() => undefined);
   server.kill('SIGTERM');
 }
-console.log('[perf] done');
+console.log('[perf2] done');
