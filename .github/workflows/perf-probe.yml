@@ -1,0 +1,36 @@
+name: Perf probe (temporary)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Node dependencies
+        shell: bash
+        run: npm install --no-audit --no-fund
+      - name: Regenerate typed asset manifest
+        shell: bash
+        run: npm run manifest
+      - name: Production build
+        shell: bash
+        run: npm run build
+      - name: Install Playwright Chromium
+        shell: bash
+        run: npx playwright install --with-deps chromium
+      - name: Run perf probe
+        shell: bash
+        run: node scripts/perf-probe.mjs

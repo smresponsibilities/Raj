@@ -536,6 +536,9 @@ export class Game {
     const missionParam = params.get('mission');
     const introParam = params.get('intro');
     const lightingParam = params.get('lighting') as LightingMode | null;
+    if (params.has('perfprobe')) {
+      (window as unknown as Record<string, unknown>).__RAJ_PERF__ = { ctx: this.ctx, city: this.city };
+    }
     const autoMode: GameMode | null =
       modeParam === 'adventure' || modeParam === 'sandbox' || modeParam === 'training' ? modeParam : null;
 
