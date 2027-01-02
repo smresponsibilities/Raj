@@ -105,7 +105,7 @@ def extract_scan(video, scan, scan_dir):
         tmp = Path(tmp)
         run(["ffmpeg", "-nostdin", "-v", "error", "-ss", f"{start:.3f}", "-t", f"{end - start + step:.3f}",
              "-i", str(video), "-an", "-vf", f"fps=1/{step},scale={cell_w}:{cell_h}:flags=lanczos",
-             "-q:v", "3", str(tmp / "%05d.jpg")])
+             "-strict", "unofficial", "-q:v", "3", str(tmp / "%05d.jpg")])
         files = sorted(tmp.glob("*.jpg"))
         if not files:
             raise RuntimeError(f"scan {scan_id}: no frames in {start}-{end}")
@@ -172,11 +172,19 @@ def main():
     if plan.get("scans"):
         scan_dir.mkdir(parents=True, exist_ok=True)
         index = []
+        failed = []
         for scan in plan["scans"]:
-            entry = extract_scan(args.video, scan, scan_dir)
+            try:
+                entry = extract_scan(args.video, scan, scan_dir)
+            except RuntimeError as exc:
+                failed.append({"id": scan["id"], "error": str(exc)[-400:]})
+                print(f"scan {scan['id']} FAILED: {exc}")
+                continue
             index.append(entry)
             summary["scans"].append({"id": entry["id"], "sheets": [s["sheet"] for s in entry["sheets"]]})
             print(f"scan {entry['id']}: {len(entry['sheets'])} sheets")
+        if failed:
+            (scan_dir / "failed-scans.json").write_text(json.dumps(failed, indent=1))
         (scan_dir / "scan-index.json").write_text(json.dumps(index, indent=1))
     cuts_plan = plan.get("sceneCuts")
     if cuts_plan:

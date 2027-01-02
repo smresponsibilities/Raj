@@ -98,6 +98,7 @@ jobs:
             docs/films/film-1/_scan/
 
       - name: Commit harvested frames and sheets
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
