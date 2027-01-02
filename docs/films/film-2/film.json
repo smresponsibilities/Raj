@@ -55,28 +55,57 @@
       "id": "desert_oasis",
       "name": "Desert Oasis",
       "canonName": "Desert Oasis",
-      "seenAt": ["00:00:20", "00:07:30", "00:10:10", "00:11:55", "00:15:20", "00:20:05", "00:20:50"],
+      "seenAt": [
+        "00:00:20",
+        "00:07:30",
+        "00:10:10",
+        "00:11:55",
+        "00:15:20",
+        "00:20:05",
+        "00:20:50"
+      ],
       "notes": "Night desert village, canyon cliffs with giant cactus, Maara's lava lair/cave and his green-ring scrying portal. Sources: MOVES_AND_TRANSFORMATIONS_ALL_5_MOVIES.json (movie 2 key_arenas), frames 00-20-05_maara-fullbody.jpg, 00-14-30_maara-lava-lair.jpg, 00-07-30_maara-ring-portal.jpg."
     },
     {
       "id": "kerala_backwaters",
       "name": "Kerala Backwaters",
       "canonName": "Kerala Backwaters",
-      "seenAt": ["00:23:40", "00:26:00", "00:28:30", "00:30:00", "00:31:00", "00:39:00", "00:41:10", "00:42:10"],
+      "seenAt": [
+        "00:23:40",
+        "00:26:00",
+        "00:28:30",
+        "00:30:00",
+        "00:31:00",
+        "00:39:00",
+        "00:41:10",
+        "00:42:10"
+      ],
       "notes": "Night houseboat (kettuvallam), palm-lined river, Yakshi's cave shrine with stone steps, banyan jungle, underwater river bed with the soul matka. Frames 00-23-40_backwaters-houseboat-night.jpg, 00-31-00_yakshi-shrine-entrance.jpg, 00-39-00_jungle-banyan-walk.jpg, 00-42-10_underwater-swim.jpg."
     },
     {
       "id": "karnas_kavach_temple",
       "name": "Karna's Kavach Temple",
       "canonName": "Karna's Kavach Temple",
-      "seenAt": ["00:52:30", "00:54:50", "00:56:30", "00:57:40", "01:02:20", "01:05:10"],
+      "seenAt": [
+        "00:52:30",
+        "00:54:50",
+        "00:56:30",
+        "00:57:40",
+        "01:02:20",
+        "01:05:10"
+      ],
       "notes": "Hilltop domed temple with red pavilion and mythical-beast pillars, carved corridors, inscription wall, inner sanctum with giant face relief, roof-top pillar fight arena. Frames 00-52-30_karna-temple-establishing.jpg, 00-54-50_raj-bala-meera-temple.jpg, 00-57-40_temple-sanctum-relief.jpg."
     },
     {
       "id": "raj_town",
       "name": "Raj's town and school",
       "canonName": "Pali Nagar (series home town)",
-      "seenAt": ["00:17:10", "00:45:50", "00:46:30", "00:47:40"],
+      "seenAt": [
+        "00:17:10",
+        "00:45:50",
+        "00:46:30",
+        "00:47:40"
+      ],
       "notes": "Keshav Vidya Mandir-style school building, valley sunrise, Bala's bedroom. Frames 00-45-50_school-building.jpg, 00-46-30_valley-sunrise.jpg, 00-47-40_bala-room.jpg."
     }
   ],
@@ -84,301 +113,2842 @@
     {
       "id": "yantra_pentagon_spinner",
       "name": "Yantra pentagon spinner wheel",
-      "seenAt": ["00:00:50", "00:00:55", "00:32:38", "00:42:00"],
+      "seenAt": [
+        "00:00:50",
+        "00:00:55",
+        "00:32:38",
+        "00:42:00"
+      ],
       "notes": "Golden five-petal pentagon spinner with avatar silhouettes rotates on a red-orange burst background; 00:50 shows the crow (Kaka) emblem, 00:55 the cobra (Naga) emblem, 42:00 a close-up of the full five-emblem wheel (crow, spider, flame/bull, serpent, and center serpent)."
     },
     {
       "id": "lightning_silhouette_flash",
       "name": "Crimson/cyan silhouette transformation flash",
-      "seenAt": ["00:00:40", "00:01:00"],
+      "seenAt": [
+        "00:00:40",
+        "00:01:00"
+      ],
       "notes": "0:40 crimson radial-burst silhouette (matching Yantra stage 3 in MOVES_AND_TRANSFORMATIONS_ALL_5_MOVIES.json); 1:00 cyan-white lightning bolt on black."
     },
     {
       "id": "bhasma_transformation",
       "name": "Bhasma fire-avatar transformation",
-      "seenAt": ["00:09:35", "00:10:40", "00:11:10"],
+      "seenAt": [
+        "00:09:35",
+        "00:10:40",
+        "00:11:10"
+      ],
       "notes": "Mid-flash at 9:35 (flame head forming over Raj's body), full Bhasma reveal at 10:40, fire-palm action at 11:10. Charcoal body, blazing orange-yellow flame head with solid black angry mask, khaki trousers."
     },
     {
       "id": "mahi_appearance",
       "name": "Mahi bull-avatar appearance",
-      "seenAt": ["00:16:30", "00:16:50"],
+      "seenAt": [
+        "00:16:30",
+        "00:16:50"
+      ],
       "notes": "Crimson bull with banded horns, gold brow/cuff rings, gold nose ring and purple dhoti at the night village. Transformation trigger not captured; design matches Mahi (CANON_ROSTER_SPEC_V6.json, CHARACTER_BIBLE.md)."
     },
     {
       "id": "kaka_transformation",
       "name": "Kaka crow-avatar transformation",
-      "seenAt": ["00:32:38", "00:32:42", "00:34:10"],
+      "seenAt": [
+        "00:32:38",
+        "00:32:42",
+        "00:34:10"
+      ],
       "notes": "Golden emblem flash at 32:38, immediate Kaka reveal next to Bala at 32:42, close-up at 34:10. Kaka wears yellow-framed dark glasses, gold bead mala with gold medallion, red tie and white dhoti in this film."
     },
     {
       "id": "naga_transformation",
       "name": "Naga cobra-avatar transformation and swim",
-      "seenAt": ["00:41:50", "00:42:00", "00:42:20", "00:42:35"],
+      "seenAt": [
+        "00:41:50",
+        "00:42:00",
+        "00:42:20",
+        "00:42:35"
+      ],
       "notes": "Snake tail already present at 41:50, Yantra wheel at 42:00, underwater swim at 42:20, full reveal with flared hood and speed lines at 42:35. Magenta-crimson vest, yellow-green banded belly, dorsal forearm fins."
     },
     {
       "id": "golden_bull_energy",
       "name": "Golden bull energy burst",
-      "seenAt": ["00:22:10"],
+      "seenAt": [
+        "00:22:10"
+      ],
       "notes": "A golden glowing bull-shaped energy silhouette bursting through the frame in the desert canyon; exact move name not spoken in captured frames."
     },
     {
       "id": "mara_dome_shield",
       "name": "Maara's green dome shield",
-      "seenAt": ["00:11:55", "00:13:10", "00:18:50"],
+      "seenAt": [
+        "00:11:55",
+        "00:13:10",
+        "00:18:50"
+      ],
       "notes": "Green hemispherical energy dome projected by Maara's trident staff, blocking Bhasma/Meera; matches SIDE_CHARACTERS_AND_ALLIES_ALL_5_MOVIES.json ('dome shield that blocks big avatars; counter is Mini Makad Singh'). Related canonical staff: ALL_5_MOVIES_COMPLETE_BIBLE_V6.md 'Mara's Youth-Stealing Staff (Movie 2)'."
     },
     {
       "id": "yakshi_soul_matka",
       "name": "Yakshi's soul matka pot",
-      "seenAt": ["00:30:30", "00:38:05", "00:41:10", "00:41:30"],
+      "seenAt": [
+        "00:30:30",
+        "00:38:05",
+        "00:41:10",
+        "00:41:30"
+      ],
       "notes": "Brown clay pot with white conch markings holding Yakshi's soul; shown on Bala's laptop at 30:30, in Raj's hands at 38:05, and underwater at 41:10/41:30."
     },
     {
       "id": "shin_shang_shun_trio_and_fusion",
       "name": "Shin Shang Shun trio and fusion demon",
-      "seenAt": ["00:49:05", "00:53:10", "00:58:40", "01:02:20", "01:03:30", "01:03:40", "01:04:30"],
+      "seenAt": [
+        "00:49:05",
+        "00:53:10",
+        "00:58:40",
+        "01:02:20",
+        "01:03:30",
+        "01:03:40",
+        "01:04:30"
+      ],
       "notes": "Three bamboo-hatted martial artists (swordsman, club warrior, agile swordsman) fight as Teen Shaitan and fuse into a giant grey-green four-armed ogre (roof shot 63:40, fire breath 64:30). Matches SIDE_BY_SIDE_VERIFICATION_MATRIX.json entry #6."
     },
     {
       "id": "kaalicharan_presence",
       "name": "Kaalicharan shadow sorcery",
-      "seenAt": ["00:23:20", "00:23:30", "00:44:20", "00:44:45", "00:48:20", "00:48:45", "01:06:50"],
+      "seenAt": [
+        "00:23:20",
+        "00:23:30",
+        "00:44:20",
+        "00:44:45",
+        "00:48:20",
+        "00:48:45",
+        "01:06:50"
+      ],
       "notes": "Purple hooded cloak with winged shoulders, crimson forehead glyph, red eyes, glowing red ring pendant, bare furry feet; seen in his lava cave (44:45, 45:10, 48:20, 48:45) and credits artwork (66:50, 67:30). Canon visual spec in CANON_ROSTER_SPEC_V6.json."
     }
   ],
   "frames": [
-    { "time": 10, "slug": "avatar-silhouette-lineup", "characters": ["mahi", "makad_singh", "bhasma", "kaka", "naga"], "topic": "Title sequence: avatar silhouettes on colour bands" },
-    { "time": 20, "slug": "raj-roshan-home", "characters": ["raj", "roshan"], "topic": "Raj and father waving at home" },
-    { "time": 30, "slug": "hat-warrior-leap-title", "characters": ["shin_shang_shun"], "topic": "Title montage: hat warrior leaps down cliff" },
-    { "time": 40, "slug": "transformation-lightning-silhouette", "characters": [], "topic": "Transformation VFX: crimson silhouette flash" },
-    { "time": 50, "slug": "yantra-wheel-kaka-emblem", "characters": ["kaka"], "topic": "Yantra pentagon spinner with crow emblem and Kaka flight" },
-    { "time": 55, "slug": "naga-yantra-wheel", "characters": ["naga"], "topic": "Yantra pentagon spinner with cobra emblem and Naga" },
-    { "time": 60, "slug": "transformation-lightning-flash", "characters": [], "topic": "Transformation VFX: cyan lightning bolt" },
-    { "time": 65, "slug": "title-card-raj", "characters": ["raj"], "topic": "My Name is Raj 2 title card with Raj" },
-    { "time": 230, "slug": "maara-staff-door", "characters": ["maara"], "topic": "Maara's trident staff head at glowing door" },
-    { "time": 415, "slug": "sage-closeup", "characters": ["sage"], "topic": "Sage close-up night jungle" },
-    { "time": 445, "slug": "raj-meera-closeup", "characters": ["raj", "meera"], "topic": "Raj and Meera close-up" },
-    { "time": 450, "slug": "maara-ring-portal", "characters": ["maara"], "topic": "Maara and green ring scrying portal" },
-    { "time": 470, "slug": "maara-ritual-portal", "characters": ["maara"], "topic": "Maara ritual at green portal" },
-    { "time": 520, "slug": "raj-meera-jungle-trail", "characters": ["raj", "meera"], "topic": "Raj and Meera jungle trail" },
-    { "time": 575, "slug": "bhasma-transform-midflash", "characters": ["raj", "bhasma"], "topic": "Bhasma transformation mid-flash" },
-    { "time": 610, "slug": "skeleton-soldiers-march", "characters": ["skeleton_soldier"], "topic": "Skeleton soldiers march desert" },
-    { "time": 630, "slug": "meera-vs-skeleton", "characters": ["meera", "skeleton_soldier"], "topic": "Meera fights skeleton with stick" },
-    { "time": 640, "slug": "bhasma-reveal", "characters": ["bhasma"], "topic": "Bhasma full reveal" },
-    { "time": 670, "slug": "bhasma-fire-palm", "characters": ["bhasma"], "topic": "Bhasma fire-palm strike pose" },
-    { "time": 690, "slug": "bhasma-vs-tornado", "characters": ["bhasma", "meera"], "topic": "Bhasma and Meera face desert tornado" },
-    { "time": 715, "slug": "maara-dome-shield", "characters": ["maara", "bhasma"], "topic": "Maara inside green dome shield" },
-    { "time": 735, "slug": "raj-closeup-net", "characters": ["raj"], "topic": "Raj close-up in blue net" },
-    { "time": 790, "slug": "meera-raj-maara-dome", "characters": ["meera", "raj", "maara"], "topic": "Meera and Raj face Maara in dome" },
-    { "time": 870, "slug": "maara-lava-lair", "characters": ["maara"], "topic": "Maara in lava cave with crystals" },
-    { "time": 900, "slug": "village-night-skeletons", "characters": ["skeleton_soldier", "villagers"], "topic": "Night village bonfire with skeletons" },
-    { "time": 920, "slug": "maara-closeup", "characters": ["maara"], "topic": "Maara close-up windblown" },
-    { "time": 960, "slug": "maara-closeup-anger", "characters": ["maara"], "topic": "Maara angry close-up" },
-    { "time": 980, "slug": "mahi-night-village", "characters": ["mahi"], "topic": "Mahi bull over fallen figure in night village" },
-    { "time": 985, "slug": "roshan-closeup", "characters": ["roshan"], "topic": "Roshan worried close-up night" },
-    { "time": 990, "slug": "mahi-closeup", "characters": ["mahi"], "topic": "Mahi bull face close-up" },
-    { "time": 1010, "slug": "mahi-fullbody", "characters": ["mahi"], "topic": "Mahi full body night village" },
-    { "time": 1020, "slug": "roshan-carries-raj", "characters": ["roshan", "raj"], "topic": "Roshan carries unconscious Raj" },
-    { "time": 1030, "slug": "bala-closeup", "characters": ["bala", "raj"], "topic": "Bala first close-up with laptop" },
-    { "time": 1100, "slug": "night-car-drive", "characters": ["roshan", "raj"], "topic": "Night car drive" },
-    { "time": 1130, "slug": "meera-cactus-dome", "characters": ["meera", "maara"], "topic": "Meera behind giant cactus facing Maara dome" },
-    { "time": 1160, "slug": "makad-singh-leap", "characters": ["makad_singh"], "topic": "Makad Singh leaping attack" },
-    { "time": 1195, "slug": "maara-staff-closeup", "characters": ["maara"], "topic": "Maara with trident staff walking" },
-    { "time": 1200, "slug": "makad-impact-slam", "characters": ["makad_singh"], "topic": "Makad Singh ground slam impact" },
-    { "time": 1205, "slug": "maara-fullbody", "characters": ["maara"], "topic": "Maara full body on cliff" },
-    { "time": 1250, "slug": "desert-canyon-trails", "characters": [], "topic": "Desert canyon chase dust trails" },
-    { "time": 1290, "slug": "makad-down-canyon", "characters": ["maara", "makad_singh"], "topic": "Maara stands over fallen Makad Singh" },
-    { "time": 1330, "slug": "golden-bull-energy", "characters": ["mahi"], "topic": "Golden bull energy silhouette burst" },
-    { "time": 1350, "slug": "raj-roshan-meera-desert", "characters": ["raj", "roshan", "meera"], "topic": "Raj, Roshan and Meera in desert" },
-    { "time": 1390, "slug": "village-elders-gathering", "characters": ["raj", "meera", "roshan", "villagers"], "topic": "Village elders gathering" },
-    { "time": 1400, "slug": "kaalicharan-cave-orb", "characters": ["kaalicharan"], "topic": "Kaalicharan with glowing orb in cave" },
-    { "time": 1410, "slug": "kaalicharan-closeup", "characters": ["kaalicharan"], "topic": "Kaalicharan hooded close-up" },
-    { "time": 1420, "slug": "backwaters-houseboat-night", "characters": [], "topic": "Kerala backwaters houseboat at night" },
-    { "time": 1440, "slug": "bala-laptop-deck-night", "characters": ["bala"], "topic": "Bala with laptop on houseboat deck" },
-    { "time": 1500, "slug": "kaalicharan-arms-spread", "characters": ["kaalicharan"], "topic": "Kaalicharan arms spread night forest" },
-    { "time": 1530, "slug": "yakshi-kaalicharan-claw", "characters": ["yakshi", "kaalicharan"], "topic": "Yakshi and Kaalicharan claw silhouette" },
-    { "time": 1560, "slug": "houseboat-hull-night", "characters": [], "topic": "Houseboat hull on night water" },
-    { "time": 1590, "slug": "zombie-boatman", "characters": ["zombie_boatman"], "topic": "Giant zombie boatman thrall" },
-    { "time": 1650, "slug": "bhasma-boat-fireball", "characters": ["bhasma"], "topic": "Bhasma with fireball on houseboat roof" },
-    { "time": 1665, "slug": "bhasma-stands-boat", "characters": ["bhasma", "zombie_boatman"], "topic": "Bhasma faces zombie boatman" },
-    { "time": 1690, "slug": "zombie-boatman-closeup", "characters": ["zombie_boatman"], "topic": "Zombie boatman face close-up" },
-    { "time": 1710, "slug": "night-river-whirlpool", "characters": [], "topic": "Night river whirlpool by houseboat" },
-    { "time": 1730, "slug": "raj-water-oar", "characters": ["raj"], "topic": "Raj in water with paddle" },
-    { "time": 1745, "slug": "yakshi-roshan-boat", "characters": ["yakshi", "roshan", "raj"], "topic": "Yakshi and Roshan on boat looking at Raj" },
-    { "time": 1770, "slug": "raj-sunset-closeup", "characters": ["raj"], "topic": "Raj sunset backwater close-up" },
-    { "time": 1800, "slug": "yakshi-shrine-fire", "characters": ["yakshi"], "topic": "Yakshi seated in cave shrine with fire" },
-    { "time": 1830, "slug": "bala-laptop-soul-pot", "characters": ["raj", "bala"], "topic": "Bala laptop shows glowing soul pot icon" },
-    { "time": 1860, "slug": "yakshi-shrine-entrance", "characters": ["yakshi", "chamgadar"], "topic": "Yakshi shrine entrance with goblin servant" },
-    { "time": 1870, "slug": "yakshi-closeup", "characters": ["yakshi"], "topic": "Yakshi green-eyed close-up" },
-    { "time": 1955, "slug": "raj-bala-backwater-bank", "characters": ["raj", "bala"], "topic": "Raj and Bala at backwater bank daylight" },
-    { "time": 1958, "slug": "yantra-emblem-flash", "characters": ["kaka"], "topic": "Golden emblem transformation flash" },
-    { "time": 1962, "slug": "kaka-bala-jungle", "characters": ["kaka", "bala"], "topic": "Kaka full body beside Bala in jungle" },
-    { "time": 1990, "slug": "bala-closeup-scared", "characters": ["bala"], "topic": "Bala scared close-up" },
-    { "time": 2000, "slug": "kaka-dive-attack", "characters": ["kaka", "zombie_boatman"], "topic": "Kaka dive attack between zombies" },
-    { "time": 2020, "slug": "zombie-grabs-bala", "characters": ["bala", "zombie_boatman"], "topic": "Zombie grabs Bala from behind" },
-    { "time": 2050, "slug": "kaka-closeup", "characters": ["kaka"], "topic": "Kaka face close-up with yellow glasses" },
-    { "time": 2070, "slug": "kaka-carries-bala", "characters": ["kaka", "bala"], "topic": "Kaka carries Bala in flight" },
-    { "time": 2130, "slug": "chamgadar-closeup", "characters": ["chamgadar"], "topic": "Chamgadar green goblin close-up" },
-    { "time": 2160, "slug": "bala-porch-laptop", "characters": ["bala"], "topic": "Bala with laptop on houseboat porch" },
-    { "time": 2190, "slug": "bala-houseboat-fly", "characters": ["bala"], "topic": "Bala houseboat porch with spark" },
-    { "time": 2210, "slug": "houseboat-cabin", "characters": ["bala", "zombie_boatman"], "topic": "Houseboat cabin interior" },
-    { "time": 2285, "slug": "raj-holds-soul-pot", "characters": ["raj", "bala"], "topic": "Raj holds glowing golden soul pot" },
-    { "time": 2340, "slug": "jungle-banyan-walk", "characters": ["raj", "bala", "chamgadar"], "topic": "Raj, Bala and Chamgadar walk giant banyan jungle" },
-    { "time": 2370, "slug": "raj-stick-goblin", "characters": ["raj", "chamgadar"], "topic": "Raj with stick and goblin in clearing" },
-    { "time": 2410, "slug": "red-demon-grabs-goblin", "characters": ["demon_scout", "chamgadar"], "topic": "Red demon brute grabs Chamgadar" },
-    { "time": 2430, "slug": "demon-bala-green-aura", "characters": ["demon_scout", "bala"], "topic": "Demon holds Bala with green aura" },
-    { "time": 2445, "slug": "raj-captures-chamgadar", "characters": ["raj", "chamgadar"], "topic": "Raj stands with rope-tied Chamgadar in canyon" },
-    { "time": 2450, "slug": "chamgadar-hands", "characters": ["chamgadar"], "topic": "Chamgadar looks at his green hands" },
-    { "time": 2470, "slug": "soul-pot-underwater", "characters": [], "topic": "Soul matka pot underwater" },
-    { "time": 2490, "slug": "chamgadar-pot-underwater", "characters": ["chamgadar"], "topic": "Chamgadar holds soul pot underwater" },
-    { "time": 2510, "slug": "raj-snake-tail-bank", "characters": ["raj", "roshan", "bala", "chamgadar", "naga"], "topic": "Riverbank with giant snake tail behind Raj" },
-    { "time": 2520, "slug": "yantra-wheel-closeup", "characters": ["kaka", "makad_singh", "bhasma", "naga"], "topic": "Yantra five-emblem pentagon wheel close-up" },
-    { "time": 2530, "slug": "underwater-swim", "characters": ["raj", "bala", "chamgadar"], "topic": "Underwater swim with group" },
-    { "time": 2540, "slug": "naga-underwater-swim", "characters": ["naga"], "topic": "Naga swimming underwater" },
-    { "time": 2555, "slug": "naga-reveal", "characters": ["naga"], "topic": "Naga reveal with speed lines" },
-    { "time": 2585, "slug": "yakshi-closeup-daylight", "characters": ["yakshi"], "topic": "Yakshi daylight close-up fanged" },
-    { "time": 2600, "slug": "bala-roshan-closeup", "characters": ["bala", "roshan"], "topic": "Bala and Roshan worried close-up" },
-    { "time": 2640, "slug": "bala-pointing", "characters": ["bala"], "topic": "Bala pointing up close-up" },
-    { "time": 2660, "slug": "kaalicharan-holds-goblin", "characters": ["kaalicharan", "chamgadar"], "topic": "Kaalicharan grips Chamgadar by the neck" },
-    { "time": 2685, "slug": "kaalicharan-fire-arms", "characters": ["kaalicharan"], "topic": "Kaalicharan arms spread on fire burst" },
-    { "time": 2710, "slug": "kaalicharan-cave-fists", "characters": ["kaalicharan"], "topic": "Kaalicharan in red lava cave fists raised" },
-    { "time": 2750, "slug": "school-building", "characters": [], "topic": "School building exterior" },
-    { "time": 2790, "slug": "valley-sunrise", "characters": [], "topic": "Mountain valley sunrise" },
-    { "time": 2830, "slug": "raj-eyes-closed", "characters": ["raj"], "topic": "Raj eyes closed close-up" },
-    { "time": 2860, "slug": "bala-room", "characters": ["bala"], "topic": "Bala bedroom interior" },
-    { "time": 2880, "slug": "flashback-fanged-youth", "characters": ["kaalicharan"], "topic": "Fanged youth in lava flashback with bat creature" },
-    { "time": 2900, "slug": "kaalicharan-fullbody", "characters": ["kaalicharan"], "topic": "Kaalicharan full body in lava cave" },
-    { "time": 2925, "slug": "kaalicharan-cast-pose", "characters": ["kaalicharan"], "topic": "Kaalicharan casting pose in lava cave" },
-    { "time": 2945, "slug": "shin-warrior-closeup", "characters": ["shin_shang_shun"], "topic": "Shin warrior face close-up under hat" },
-    { "time": 2950, "slug": "shin-warrior-leap", "characters": ["shin_shang_shun"], "topic": "Shin warrior cliff leap" },
-    { "time": 2970, "slug": "kaka-speedlines", "characters": ["kaka"], "topic": "Kaka flipped in speed lines" },
-    { "time": 3000, "slug": "kaka-fullbody", "characters": ["kaka"], "topic": "Kaka full body pose" },
-    { "time": 3020, "slug": "sacred-drum", "characters": ["kaka"], "topic": "Kaka hand holds sacred drum prop" },
-    { "time": 3035, "slug": "kaka-falls-desert-cliff", "characters": ["kaka", "raj"], "topic": "Kaka falls over cracked desert cliff" },
-    { "time": 3070, "slug": "kaka-red-vortex", "characters": ["kaka"], "topic": "Kaka inside red vortex swirl" },
-    { "time": 3150, "slug": "karna-temple-establishing", "characters": ["raj", "bala", "meera"], "topic": "Karna's Kavach temple establishing shot" },
-    { "time": 3180, "slug": "bhasma-vs-warrior-temple", "characters": ["bhasma", "shin_shang_shun"], "topic": "Bhasma faces Shin warrior on garuda statue" },
-    { "time": 3190, "slug": "shin-swordsman-pose", "characters": ["shin_shang_shun"], "topic": "Shin swordsman action pose on rock" },
-    { "time": 3290, "slug": "raj-bala-meera-temple", "characters": ["raj", "bala", "meera"], "topic": "Raj, Bala and Meera in temple corridor" },
-    { "time": 3330, "slug": "raj-closeup-determined", "characters": ["raj"], "topic": "Raj determined close-up" },
-    { "time": 3360, "slug": "raj-closeup-smirk", "characters": ["raj"], "topic": "Raj smirking close-up" },
-    { "time": 3390, "slug": "meera-inscription-wall", "characters": ["meera"], "topic": "Meera before carved inscription wall" },
-    { "time": 3420, "slug": "meera-closeup", "characters": ["meera"], "topic": "Meera smiling close-up" },
-    { "time": 3460, "slug": "temple-sanctum-relief", "characters": [], "topic": "Temple sanctum with giant face relief" },
-    { "time": 3520, "slug": "shin-warrior-stance", "characters": ["shin_shang_shun"], "topic": "Shin club warrior combat stance" },
-    { "time": 3530, "slug": "shin-club-strike", "characters": ["shin_shang_shun"], "topic": "Shin club warrior strike with speed lines" },
-    { "time": 3550, "slug": "shin-aura-powerup", "characters": ["shin_shang_shun"], "topic": "Shin warrior yellow aura power-up" },
-    { "time": 3570, "slug": "shin-face-closeup", "characters": ["shin_shang_shun"], "topic": "Shin warrior face close-up under hat" },
-    { "time": 3590, "slug": "temple-fight-staging", "characters": ["shin_shang_shun", "demon_scout"], "topic": "Temple fight staging: warrior vs red demon" },
-    { "time": 3610, "slug": "red-horned-demon", "characters": ["demon_scout"], "topic": "Horned red demon brute close-up" },
-    { "time": 3630, "slug": "lion-demon-minions", "characters": ["lion_demon"], "topic": "Lion-faced demon on temple ledge with minions" },
-    { "time": 3690, "slug": "lion-demon-closeup", "characters": ["lion_demon"], "topic": "Lion-faced demon close-up" },
-    { "time": 3740, "slug": "shin-trio-pillars", "characters": ["shin_shang_shun"], "topic": "Shin Shang Shun trio on temple pillars" },
-    { "time": 3750, "slug": "shin-face-hat", "characters": ["shin_shang_shun"], "topic": "Shin swordsman face close-up under hat" },
-    { "time": 3760, "slug": "bala-closeup", "characters": ["bala"], "topic": "Bala annoyed close-up" },
-    { "time": 3780, "slug": "lion-demon-stairs", "characters": ["lion_demon"], "topic": "Lion-faced demon on temple stairs" },
-    { "time": 3800, "slug": "glowing-hand-closeup", "characters": ["shin_shang_shun"], "topic": "Glowing orange hand close-up" },
-    { "time": 3810, "slug": "shin-trio-aura-stance", "characters": ["shin_shang_shun"], "topic": "Shin trio green aura combat stance" },
-    { "time": 3820, "slug": "fusion-demon-roof", "characters": ["fusion_demon"], "topic": "Grey-green fusion demon on temple roof" },
-    { "time": 3840, "slug": "shin-chases-meera", "characters": ["shin_shang_shun", "meera"], "topic": "Shin swordsman chases Meera in temple courtyard" },
-    { "time": 3850, "slug": "bala-closeup-smile", "characters": ["bala"], "topic": "Bala smiling close-up" },
-    { "time": 3870, "slug": "fusion-demon-firebreath", "characters": ["fusion_demon"], "topic": "Fusion demon breathes fire" },
-    { "time": 3880, "slug": "giant-hand-golden-glow", "characters": ["fusion_demon"], "topic": "Giant hand grabs glowing golden object" },
-    { "time": 3910, "slug": "raj-meera-bala-ruins", "characters": ["raj", "meera", "bala"], "topic": "Raj, Meera and Bala at temple ruins daylight" },
-    { "time": 3930, "slug": "energy-silhouette-blast", "characters": ["fusion_demon"], "topic": "Golden energy silhouette blast with green wisps" },
-    { "time": 3950, "slug": "lion-demon-action", "characters": ["lion_demon"], "topic": "Lion-faced demon action pose" },
-    { "time": 3980, "slug": "golden-restored-figure", "characters": ["raj", "meera"], "topic": "Golden restored figure between Raj and Meera" },
-    { "time": 4010, "slug": "kaalicharan-orb-credits", "characters": ["kaalicharan"], "topic": "Kaalicharan with glowing orb, closing art" },
-    { "time": 4050, "slug": "credits-kaalicharan", "characters": ["kaalicharan"], "topic": "End credits over Kaalicharan artwork" }
+    {
+      "time": 10,
+      "slug": "avatar-silhouette-lineup",
+      "characters": [
+        "mahi",
+        "makad_singh",
+        "bhasma",
+        "kaka",
+        "naga"
+      ],
+      "topic": "Title sequence: avatar silhouettes on colour bands",
+      "timeLabel": "0:10",
+      "file": "frames/00-00-10_avatar-silhouette-lineup.jpg"
+    },
+    {
+      "time": 20,
+      "slug": "raj-roshan-home",
+      "characters": [
+        "raj",
+        "roshan"
+      ],
+      "topic": "Raj and father waving at home",
+      "timeLabel": "0:20",
+      "file": "frames/00-00-20_raj-roshan-home.jpg"
+    },
+    {
+      "time": 30,
+      "slug": "hat-warrior-leap-title",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "topic": "Title montage: hat warrior leaps down cliff",
+      "timeLabel": "0:30",
+      "file": "frames/00-00-30_hat-warrior-leap-title.jpg"
+    },
+    {
+      "time": 40,
+      "slug": "transformation-lightning-silhouette",
+      "characters": [],
+      "topic": "Transformation VFX: crimson silhouette flash",
+      "timeLabel": "0:40",
+      "file": "frames/00-00-40_transformation-lightning-silhouette.jpg"
+    },
+    {
+      "time": 50,
+      "slug": "yantra-wheel-kaka-emblem",
+      "characters": [
+        "kaka"
+      ],
+      "topic": "Yantra pentagon spinner with crow emblem and Kaka flight",
+      "timeLabel": "0:50",
+      "file": "frames/00-00-50_yantra-wheel-kaka-emblem.jpg"
+    },
+    {
+      "time": 55,
+      "slug": "naga-yantra-wheel",
+      "characters": [
+        "naga"
+      ],
+      "topic": "Yantra pentagon spinner with cobra emblem and Naga",
+      "timeLabel": "0:55",
+      "file": "frames/00-00-55_naga-yantra-wheel.jpg"
+    },
+    {
+      "time": 60,
+      "slug": "transformation-lightning-flash",
+      "characters": [],
+      "topic": "Transformation VFX: cyan lightning bolt",
+      "timeLabel": "1:00",
+      "file": "frames/00-01-00_transformation-lightning-flash.jpg"
+    },
+    {
+      "time": 65,
+      "slug": "title-card-raj",
+      "characters": [
+        "raj"
+      ],
+      "topic": "My Name is Raj 2 title card with Raj",
+      "timeLabel": "1:05",
+      "file": "frames/00-01-05_title-card-raj.jpg"
+    },
+    {
+      "time": 230,
+      "slug": "maara-staff-door",
+      "characters": [
+        "maara"
+      ],
+      "topic": "Maara's trident staff head at glowing door",
+      "timeLabel": "3:50",
+      "file": "frames/00-03-50_maara-staff-door.jpg"
+    },
+    {
+      "time": 415,
+      "slug": "sage-closeup",
+      "characters": [
+        "sage"
+      ],
+      "topic": "Sage close-up night jungle",
+      "timeLabel": "6:55",
+      "file": "frames/00-06-55_sage-closeup.jpg"
+    },
+    {
+      "time": 445,
+      "slug": "raj-meera-closeup",
+      "characters": [
+        "raj",
+        "meera"
+      ],
+      "topic": "Raj and Meera close-up",
+      "timeLabel": "7:25",
+      "file": "frames/00-07-25_raj-meera-closeup.jpg"
+    },
+    {
+      "time": 450,
+      "slug": "maara-ring-portal",
+      "characters": [
+        "maara"
+      ],
+      "topic": "Maara and green ring scrying portal",
+      "timeLabel": "7:30",
+      "file": "frames/00-07-30_maara-ring-portal.jpg"
+    },
+    {
+      "time": 470,
+      "slug": "maara-ritual-portal",
+      "characters": [
+        "maara"
+      ],
+      "topic": "Maara ritual at green portal",
+      "timeLabel": "7:50",
+      "file": "frames/00-07-50_maara-ritual-portal.jpg"
+    },
+    {
+      "time": 520,
+      "slug": "raj-meera-jungle-trail",
+      "characters": [
+        "raj",
+        "meera"
+      ],
+      "topic": "Raj and Meera jungle trail",
+      "timeLabel": "8:40",
+      "file": "frames/00-08-40_raj-meera-jungle-trail.jpg"
+    },
+    {
+      "time": 575,
+      "slug": "bhasma-transform-midflash",
+      "characters": [
+        "raj",
+        "bhasma"
+      ],
+      "topic": "Bhasma transformation mid-flash",
+      "timeLabel": "9:35",
+      "file": "frames/00-09-35_bhasma-transform-midflash.jpg"
+    },
+    {
+      "time": 610,
+      "slug": "skeleton-soldiers-march",
+      "characters": [
+        "skeleton_soldier"
+      ],
+      "topic": "Skeleton soldiers march desert",
+      "timeLabel": "10:10",
+      "file": "frames/00-10-10_skeleton-soldiers-march.jpg"
+    },
+    {
+      "time": 630,
+      "slug": "meera-vs-skeleton",
+      "characters": [
+        "meera",
+        "skeleton_soldier"
+      ],
+      "topic": "Meera fights skeleton with stick",
+      "timeLabel": "10:30",
+      "file": "frames/00-10-30_meera-vs-skeleton.jpg"
+    },
+    {
+      "time": 640,
+      "slug": "bhasma-reveal",
+      "characters": [
+        "bhasma"
+      ],
+      "topic": "Bhasma full reveal",
+      "timeLabel": "10:40",
+      "file": "frames/00-10-40_bhasma-reveal.jpg"
+    },
+    {
+      "time": 670,
+      "slug": "bhasma-fire-palm",
+      "characters": [
+        "bhasma"
+      ],
+      "topic": "Bhasma fire-palm strike pose",
+      "timeLabel": "11:10",
+      "file": "frames/00-11-10_bhasma-fire-palm.jpg"
+    },
+    {
+      "time": 690,
+      "slug": "bhasma-vs-tornado",
+      "characters": [
+        "bhasma",
+        "meera"
+      ],
+      "topic": "Bhasma and Meera face desert tornado",
+      "timeLabel": "11:30",
+      "file": "frames/00-11-30_bhasma-vs-tornado.jpg"
+    },
+    {
+      "time": 715,
+      "slug": "maara-dome-shield",
+      "characters": [
+        "maara",
+        "bhasma"
+      ],
+      "topic": "Maara inside green dome shield",
+      "timeLabel": "11:55",
+      "file": "frames/00-11-55_maara-dome-shield.jpg"
+    },
+    {
+      "time": 735,
+      "slug": "raj-closeup-net",
+      "characters": [
+        "raj"
+      ],
+      "topic": "Raj close-up in blue net",
+      "timeLabel": "12:15",
+      "file": "frames/00-12-15_raj-closeup-net.jpg"
+    },
+    {
+      "time": 790,
+      "slug": "meera-raj-maara-dome",
+      "characters": [
+        "meera",
+        "raj",
+        "maara"
+      ],
+      "topic": "Meera and Raj face Maara in dome",
+      "timeLabel": "13:10",
+      "file": "frames/00-13-10_meera-raj-maara-dome.jpg"
+    },
+    {
+      "time": 870,
+      "slug": "maara-lava-lair",
+      "characters": [
+        "maara"
+      ],
+      "topic": "Maara in lava cave with crystals",
+      "timeLabel": "14:30",
+      "file": "frames/00-14-30_maara-lava-lair.jpg"
+    },
+    {
+      "time": 900,
+      "slug": "village-night-skeletons",
+      "characters": [
+        "skeleton_soldier",
+        "villagers"
+      ],
+      "topic": "Night village bonfire with skeletons",
+      "timeLabel": "15:00",
+      "file": "frames/00-15-00_village-night-skeletons.jpg"
+    },
+    {
+      "time": 920,
+      "slug": "maara-closeup",
+      "characters": [
+        "maara"
+      ],
+      "topic": "Maara close-up windblown",
+      "timeLabel": "15:20",
+      "file": "frames/00-15-20_maara-closeup.jpg"
+    },
+    {
+      "time": 960,
+      "slug": "maara-closeup-anger",
+      "characters": [
+        "maara"
+      ],
+      "topic": "Maara angry close-up",
+      "timeLabel": "16:00",
+      "file": "frames/00-16-00_maara-closeup-anger.jpg"
+    },
+    {
+      "time": 980,
+      "slug": "mahi-night-village",
+      "characters": [
+        "mahi"
+      ],
+      "topic": "Mahi bull over fallen figure in night village",
+      "timeLabel": "16:20",
+      "file": "frames/00-16-20_mahi-night-village.jpg"
+    },
+    {
+      "time": 985,
+      "slug": "roshan-closeup",
+      "characters": [
+        "roshan"
+      ],
+      "topic": "Roshan worried close-up night",
+      "timeLabel": "16:25",
+      "file": "frames/00-16-25_roshan-closeup.jpg"
+    },
+    {
+      "time": 990,
+      "slug": "mahi-closeup",
+      "characters": [
+        "mahi"
+      ],
+      "topic": "Mahi bull face close-up",
+      "timeLabel": "16:30",
+      "file": "frames/00-16-30_mahi-closeup.jpg"
+    },
+    {
+      "time": 1010,
+      "slug": "mahi-fullbody",
+      "characters": [
+        "mahi"
+      ],
+      "topic": "Mahi full body night village",
+      "timeLabel": "16:50",
+      "file": "frames/00-16-50_mahi-fullbody.jpg"
+    },
+    {
+      "time": 1020,
+      "slug": "roshan-carries-raj",
+      "characters": [
+        "roshan",
+        "raj"
+      ],
+      "topic": "Roshan carries unconscious Raj",
+      "timeLabel": "17:00",
+      "file": "frames/00-17-00_roshan-carries-raj.jpg"
+    },
+    {
+      "time": 1030,
+      "slug": "bala-closeup",
+      "characters": [
+        "bala",
+        "raj"
+      ],
+      "topic": "Bala first close-up with laptop",
+      "timeLabel": "17:10",
+      "file": "frames/00-17-10_bala-closeup.jpg"
+    },
+    {
+      "time": 1100,
+      "slug": "night-car-drive",
+      "characters": [
+        "roshan",
+        "raj"
+      ],
+      "topic": "Night car drive",
+      "timeLabel": "18:20",
+      "file": "frames/00-18-20_night-car-drive.jpg"
+    },
+    {
+      "time": 1130,
+      "slug": "meera-cactus-dome",
+      "characters": [
+        "meera",
+        "maara"
+      ],
+      "topic": "Meera behind giant cactus facing Maara dome",
+      "timeLabel": "18:50",
+      "file": "frames/00-18-50_meera-cactus-dome.jpg"
+    },
+    {
+      "time": 1160,
+      "slug": "makad-singh-leap",
+      "characters": [
+        "makad_singh"
+      ],
+      "topic": "Makad Singh leaping attack",
+      "timeLabel": "19:20",
+      "file": "frames/00-19-20_makad-singh-leap.jpg"
+    },
+    {
+      "time": 1195,
+      "slug": "maara-staff-closeup",
+      "characters": [
+        "maara"
+      ],
+      "topic": "Maara with trident staff walking",
+      "timeLabel": "19:55",
+      "file": "frames/00-19-55_maara-staff-closeup.jpg"
+    },
+    {
+      "time": 1200,
+      "slug": "makad-impact-slam",
+      "characters": [
+        "makad_singh"
+      ],
+      "topic": "Makad Singh ground slam impact",
+      "timeLabel": "20:00",
+      "file": "frames/00-20-00_makad-impact-slam.jpg"
+    },
+    {
+      "time": 1205,
+      "slug": "maara-fullbody",
+      "characters": [
+        "maara"
+      ],
+      "topic": "Maara full body on cliff",
+      "timeLabel": "20:05",
+      "file": "frames/00-20-05_maara-fullbody.jpg"
+    },
+    {
+      "time": 1250,
+      "slug": "desert-canyon-trails",
+      "characters": [],
+      "topic": "Desert canyon chase dust trails",
+      "timeLabel": "20:50",
+      "file": "frames/00-20-50_desert-canyon-trails.jpg"
+    },
+    {
+      "time": 1290,
+      "slug": "makad-down-canyon",
+      "characters": [
+        "maara",
+        "makad_singh"
+      ],
+      "topic": "Maara stands over fallen Makad Singh",
+      "timeLabel": "21:30",
+      "file": "frames/00-21-30_makad-down-canyon.jpg"
+    },
+    {
+      "time": 1330,
+      "slug": "golden-bull-energy",
+      "characters": [
+        "mahi"
+      ],
+      "topic": "Golden bull energy silhouette burst",
+      "timeLabel": "22:10",
+      "file": "frames/00-22-10_golden-bull-energy.jpg"
+    },
+    {
+      "time": 1350,
+      "slug": "raj-roshan-meera-desert",
+      "characters": [
+        "raj",
+        "roshan",
+        "meera"
+      ],
+      "topic": "Raj, Roshan and Meera in desert",
+      "timeLabel": "22:30",
+      "file": "frames/00-22-30_raj-roshan-meera-desert.jpg"
+    },
+    {
+      "time": 1390,
+      "slug": "village-elders-gathering",
+      "characters": [
+        "raj",
+        "meera",
+        "roshan",
+        "villagers"
+      ],
+      "topic": "Village elders gathering",
+      "timeLabel": "23:10",
+      "file": "frames/00-23-10_village-elders-gathering.jpg"
+    },
+    {
+      "time": 1400,
+      "slug": "kaalicharan-cave-orb",
+      "characters": [
+        "kaalicharan"
+      ],
+      "topic": "Kaalicharan with glowing orb in cave",
+      "timeLabel": "23:20",
+      "file": "frames/00-23-20_kaalicharan-cave-orb.jpg"
+    },
+    {
+      "time": 1410,
+      "slug": "kaalicharan-closeup",
+      "characters": [
+        "kaalicharan"
+      ],
+      "topic": "Kaalicharan hooded close-up",
+      "timeLabel": "23:30",
+      "file": "frames/00-23-30_kaalicharan-closeup.jpg"
+    },
+    {
+      "time": 1420,
+      "slug": "backwaters-houseboat-night",
+      "characters": [],
+      "topic": "Kerala backwaters houseboat at night",
+      "timeLabel": "23:40",
+      "file": "frames/00-23-40_backwaters-houseboat-night.jpg"
+    },
+    {
+      "time": 1440,
+      "slug": "bala-laptop-deck-night",
+      "characters": [
+        "bala"
+      ],
+      "topic": "Bala with laptop on houseboat deck",
+      "timeLabel": "24:00",
+      "file": "frames/00-24-00_bala-laptop-deck-night.jpg"
+    },
+    {
+      "time": 1500,
+      "slug": "kaalicharan-arms-spread",
+      "characters": [
+        "kaalicharan"
+      ],
+      "topic": "Kaalicharan arms spread night forest",
+      "timeLabel": "25:00",
+      "file": "frames/00-25-00_kaalicharan-arms-spread.jpg"
+    },
+    {
+      "time": 1530,
+      "slug": "yakshi-kaalicharan-claw",
+      "characters": [
+        "yakshi",
+        "kaalicharan"
+      ],
+      "topic": "Yakshi and Kaalicharan claw silhouette",
+      "timeLabel": "25:30",
+      "file": "frames/00-25-30_yakshi-kaalicharan-claw.jpg"
+    },
+    {
+      "time": 1560,
+      "slug": "houseboat-hull-night",
+      "characters": [],
+      "topic": "Houseboat hull on night water",
+      "timeLabel": "26:00",
+      "file": "frames/00-26-00_houseboat-hull-night.jpg"
+    },
+    {
+      "time": 1590,
+      "slug": "zombie-boatman",
+      "characters": [
+        "zombie_boatman"
+      ],
+      "topic": "Giant zombie boatman thrall",
+      "timeLabel": "26:30",
+      "file": "frames/00-26-30_zombie-boatman.jpg"
+    },
+    {
+      "time": 1650,
+      "slug": "bhasma-boat-fireball",
+      "characters": [
+        "bhasma"
+      ],
+      "topic": "Bhasma with fireball on houseboat roof",
+      "timeLabel": "27:30",
+      "file": "frames/00-27-30_bhasma-boat-fireball.jpg"
+    },
+    {
+      "time": 1665,
+      "slug": "bhasma-stands-boat",
+      "characters": [
+        "bhasma",
+        "zombie_boatman"
+      ],
+      "topic": "Bhasma faces zombie boatman",
+      "timeLabel": "27:45",
+      "file": "frames/00-27-45_bhasma-stands-boat.jpg"
+    },
+    {
+      "time": 1690,
+      "slug": "zombie-boatman-closeup",
+      "characters": [
+        "zombie_boatman"
+      ],
+      "topic": "Zombie boatman face close-up",
+      "timeLabel": "28:10",
+      "file": "frames/00-28-10_zombie-boatman-closeup.jpg"
+    },
+    {
+      "time": 1710,
+      "slug": "night-river-whirlpool",
+      "characters": [],
+      "topic": "Night river whirlpool by houseboat",
+      "timeLabel": "28:30",
+      "file": "frames/00-28-30_night-river-whirlpool.jpg"
+    },
+    {
+      "time": 1730,
+      "slug": "raj-water-oar",
+      "characters": [
+        "raj"
+      ],
+      "topic": "Raj in water with paddle",
+      "timeLabel": "28:50",
+      "file": "frames/00-28-50_raj-water-oar.jpg"
+    },
+    {
+      "time": 1745,
+      "slug": "yakshi-roshan-boat",
+      "characters": [
+        "yakshi",
+        "roshan",
+        "raj"
+      ],
+      "topic": "Yakshi and Roshan on boat looking at Raj",
+      "timeLabel": "29:05",
+      "file": "frames/00-29-05_yakshi-roshan-boat.jpg"
+    },
+    {
+      "time": 1770,
+      "slug": "raj-sunset-closeup",
+      "characters": [
+        "raj"
+      ],
+      "topic": "Raj sunset backwater close-up",
+      "timeLabel": "29:30",
+      "file": "frames/00-29-30_raj-sunset-closeup.jpg"
+    },
+    {
+      "time": 1800,
+      "slug": "yakshi-shrine-fire",
+      "characters": [
+        "yakshi"
+      ],
+      "topic": "Yakshi seated in cave shrine with fire",
+      "timeLabel": "30:00",
+      "file": "frames/00-30-00_yakshi-shrine-fire.jpg"
+    },
+    {
+      "time": 1830,
+      "slug": "bala-laptop-soul-pot",
+      "characters": [
+        "raj",
+        "bala"
+      ],
+      "topic": "Bala laptop shows glowing soul pot icon",
+      "timeLabel": "30:30",
+      "file": "frames/00-30-30_bala-laptop-soul-pot.jpg"
+    },
+    {
+      "time": 1860,
+      "slug": "yakshi-shrine-entrance",
+      "characters": [
+        "yakshi",
+        "chamgadar"
+      ],
+      "topic": "Yakshi shrine entrance with goblin servant",
+      "timeLabel": "31:00",
+      "file": "frames/00-31-00_yakshi-shrine-entrance.jpg"
+    },
+    {
+      "time": 1870,
+      "slug": "yakshi-closeup",
+      "characters": [
+        "yakshi"
+      ],
+      "topic": "Yakshi green-eyed close-up",
+      "timeLabel": "31:10",
+      "file": "frames/00-31-10_yakshi-closeup.jpg"
+    },
+    {
+      "time": 1955,
+      "slug": "raj-bala-backwater-bank",
+      "characters": [
+        "raj",
+        "bala"
+      ],
+      "topic": "Raj and Bala at backwater bank daylight",
+      "timeLabel": "32:35",
+      "file": "frames/00-32-35_raj-bala-backwater-bank.jpg"
+    },
+    {
+      "time": 1958,
+      "slug": "yantra-emblem-flash",
+      "characters": [
+        "kaka"
+      ],
+      "topic": "Golden emblem transformation flash",
+      "timeLabel": "32:38",
+      "file": "frames/00-32-38_yantra-emblem-flash.jpg"
+    },
+    {
+      "time": 1962,
+      "slug": "kaka-bala-jungle",
+      "characters": [
+        "kaka",
+        "bala"
+      ],
+      "topic": "Kaka full body beside Bala in jungle",
+      "timeLabel": "32:42",
+      "file": "frames/00-32-42_kaka-bala-jungle.jpg"
+    },
+    {
+      "time": 1990,
+      "slug": "bala-closeup-scared",
+      "characters": [
+        "bala"
+      ],
+      "topic": "Bala scared close-up",
+      "timeLabel": "33:10",
+      "file": "frames/00-33-10_bala-closeup-scared.jpg"
+    },
+    {
+      "time": 2000,
+      "slug": "kaka-dive-attack",
+      "characters": [
+        "kaka",
+        "zombie_boatman"
+      ],
+      "topic": "Kaka dive attack between zombies",
+      "timeLabel": "33:20",
+      "file": "frames/00-33-20_kaka-dive-attack.jpg"
+    },
+    {
+      "time": 2020,
+      "slug": "zombie-grabs-bala",
+      "characters": [
+        "bala",
+        "zombie_boatman"
+      ],
+      "topic": "Zombie grabs Bala from behind",
+      "timeLabel": "33:40",
+      "file": "frames/00-33-40_zombie-grabs-bala.jpg"
+    },
+    {
+      "time": 2050,
+      "slug": "kaka-closeup",
+      "characters": [
+        "kaka"
+      ],
+      "topic": "Kaka face close-up with yellow glasses",
+      "timeLabel": "34:10",
+      "file": "frames/00-34-10_kaka-closeup.jpg"
+    },
+    {
+      "time": 2070,
+      "slug": "kaka-carries-bala",
+      "characters": [
+        "kaka",
+        "bala"
+      ],
+      "topic": "Kaka carries Bala in flight",
+      "timeLabel": "34:30",
+      "file": "frames/00-34-30_kaka-carries-bala.jpg"
+    },
+    {
+      "time": 2130,
+      "slug": "chamgadar-closeup",
+      "characters": [
+        "chamgadar"
+      ],
+      "topic": "Chamgadar green goblin close-up",
+      "timeLabel": "35:30",
+      "file": "frames/00-35-30_chamgadar-closeup.jpg"
+    },
+    {
+      "time": 2160,
+      "slug": "bala-porch-laptop",
+      "characters": [
+        "bala"
+      ],
+      "topic": "Bala with laptop on houseboat porch",
+      "timeLabel": "36:00",
+      "file": "frames/00-36-00_bala-porch-laptop.jpg"
+    },
+    {
+      "time": 2190,
+      "slug": "bala-houseboat-fly",
+      "characters": [
+        "bala"
+      ],
+      "topic": "Bala houseboat porch with spark",
+      "timeLabel": "36:30",
+      "file": "frames/00-36-30_bala-houseboat-fly.jpg"
+    },
+    {
+      "time": 2210,
+      "slug": "houseboat-cabin",
+      "characters": [
+        "bala",
+        "zombie_boatman"
+      ],
+      "topic": "Houseboat cabin interior",
+      "timeLabel": "36:50",
+      "file": "frames/00-36-50_houseboat-cabin.jpg"
+    },
+    {
+      "time": 2285,
+      "slug": "raj-holds-soul-pot",
+      "characters": [
+        "raj",
+        "bala"
+      ],
+      "topic": "Raj holds glowing golden soul pot",
+      "timeLabel": "38:05",
+      "file": "frames/00-38-05_raj-holds-soul-pot.jpg"
+    },
+    {
+      "time": 2340,
+      "slug": "jungle-banyan-walk",
+      "characters": [
+        "raj",
+        "bala",
+        "chamgadar"
+      ],
+      "topic": "Raj, Bala and Chamgadar walk giant banyan jungle",
+      "timeLabel": "39:00",
+      "file": "frames/00-39-00_jungle-banyan-walk.jpg"
+    },
+    {
+      "time": 2370,
+      "slug": "raj-stick-goblin",
+      "characters": [
+        "raj",
+        "chamgadar"
+      ],
+      "topic": "Raj with stick and goblin in clearing",
+      "timeLabel": "39:30",
+      "file": "frames/00-39-30_raj-stick-goblin.jpg"
+    },
+    {
+      "time": 2410,
+      "slug": "red-demon-grabs-goblin",
+      "characters": [
+        "demon_scout",
+        "chamgadar"
+      ],
+      "topic": "Red demon brute grabs Chamgadar",
+      "timeLabel": "40:10",
+      "file": "frames/00-40-10_red-demon-grabs-goblin.jpg"
+    },
+    {
+      "time": 2430,
+      "slug": "demon-bala-green-aura",
+      "characters": [
+        "demon_scout",
+        "bala"
+      ],
+      "topic": "Demon holds Bala with green aura",
+      "timeLabel": "40:30",
+      "file": "frames/00-40-30_demon-bala-green-aura.jpg"
+    },
+    {
+      "time": 2445,
+      "slug": "raj-captures-chamgadar",
+      "characters": [
+        "raj",
+        "chamgadar"
+      ],
+      "topic": "Raj stands with rope-tied Chamgadar in canyon",
+      "timeLabel": "40:45",
+      "file": "frames/00-40-45_raj-captures-chamgadar.jpg"
+    },
+    {
+      "time": 2450,
+      "slug": "chamgadar-hands",
+      "characters": [
+        "chamgadar"
+      ],
+      "topic": "Chamgadar looks at his green hands",
+      "timeLabel": "40:50",
+      "file": "frames/00-40-50_chamgadar-hands.jpg"
+    },
+    {
+      "time": 2470,
+      "slug": "soul-pot-underwater",
+      "characters": [],
+      "topic": "Soul matka pot underwater",
+      "timeLabel": "41:10",
+      "file": "frames/00-41-10_soul-pot-underwater.jpg"
+    },
+    {
+      "time": 2490,
+      "slug": "chamgadar-pot-underwater",
+      "characters": [
+        "chamgadar"
+      ],
+      "topic": "Chamgadar holds soul pot underwater",
+      "timeLabel": "41:30",
+      "file": "frames/00-41-30_chamgadar-pot-underwater.jpg"
+    },
+    {
+      "time": 2510,
+      "slug": "raj-snake-tail-bank",
+      "characters": [
+        "raj",
+        "roshan",
+        "bala",
+        "chamgadar",
+        "naga"
+      ],
+      "topic": "Riverbank with giant snake tail behind Raj",
+      "timeLabel": "41:50",
+      "file": "frames/00-41-50_raj-snake-tail-bank.jpg"
+    },
+    {
+      "time": 2520,
+      "slug": "yantra-wheel-closeup",
+      "characters": [
+        "kaka",
+        "makad_singh",
+        "bhasma",
+        "naga"
+      ],
+      "topic": "Yantra five-emblem pentagon wheel close-up",
+      "timeLabel": "42:00",
+      "file": "frames/00-42-00_yantra-wheel-closeup.jpg"
+    },
+    {
+      "time": 2530,
+      "slug": "underwater-swim",
+      "characters": [
+        "raj",
+        "bala",
+        "chamgadar"
+      ],
+      "topic": "Underwater swim with group",
+      "timeLabel": "42:10",
+      "file": "frames/00-42-10_underwater-swim.jpg"
+    },
+    {
+      "time": 2540,
+      "slug": "naga-underwater-swim",
+      "characters": [
+        "naga"
+      ],
+      "topic": "Naga swimming underwater",
+      "timeLabel": "42:20",
+      "file": "frames/00-42-20_naga-underwater-swim.jpg"
+    },
+    {
+      "time": 2555,
+      "slug": "naga-reveal",
+      "characters": [
+        "naga"
+      ],
+      "topic": "Naga reveal with speed lines",
+      "timeLabel": "42:35",
+      "file": "frames/00-42-35_naga-reveal.jpg"
+    },
+    {
+      "time": 2585,
+      "slug": "yakshi-closeup-daylight",
+      "characters": [
+        "yakshi"
+      ],
+      "topic": "Yakshi daylight close-up fanged",
+      "timeLabel": "43:05",
+      "file": "frames/00-43-05_yakshi-closeup-daylight.jpg"
+    },
+    {
+      "time": 2600,
+      "slug": "bala-roshan-closeup",
+      "characters": [
+        "bala",
+        "roshan"
+      ],
+      "topic": "Bala and Roshan worried close-up",
+      "timeLabel": "43:20",
+      "file": "frames/00-43-20_bala-roshan-closeup.jpg"
+    },
+    {
+      "time": 2640,
+      "slug": "bala-pointing",
+      "characters": [
+        "bala"
+      ],
+      "topic": "Bala pointing up close-up",
+      "timeLabel": "44:00",
+      "file": "frames/00-44-00_bala-pointing.jpg"
+    },
+    {
+      "time": 2660,
+      "slug": "kaalicharan-holds-goblin",
+      "characters": [
+        "kaalicharan",
+        "chamgadar"
+      ],
+      "topic": "Kaalicharan grips Chamgadar by the neck",
+      "timeLabel": "44:20",
+      "file": "frames/00-44-20_kaalicharan-holds-goblin.jpg"
+    },
+    {
+      "time": 2685,
+      "slug": "kaalicharan-fire-arms",
+      "characters": [
+        "kaalicharan"
+      ],
+      "topic": "Kaalicharan arms spread on fire burst",
+      "timeLabel": "44:45",
+      "file": "frames/00-44-45_kaalicharan-fire-arms.jpg"
+    },
+    {
+      "time": 2710,
+      "slug": "kaalicharan-cave-fists",
+      "characters": [
+        "kaalicharan"
+      ],
+      "topic": "Kaalicharan in red lava cave fists raised",
+      "timeLabel": "45:10",
+      "file": "frames/00-45-10_kaalicharan-cave-fists.jpg"
+    },
+    {
+      "time": 2750,
+      "slug": "school-building",
+      "characters": [],
+      "topic": "School building exterior",
+      "timeLabel": "45:50",
+      "file": "frames/00-45-50_school-building.jpg"
+    },
+    {
+      "time": 2790,
+      "slug": "valley-sunrise",
+      "characters": [],
+      "topic": "Mountain valley sunrise",
+      "timeLabel": "46:30",
+      "file": "frames/00-46-30_valley-sunrise.jpg"
+    },
+    {
+      "time": 2830,
+      "slug": "raj-eyes-closed",
+      "characters": [
+        "raj"
+      ],
+      "topic": "Raj eyes closed close-up",
+      "timeLabel": "47:10",
+      "file": "frames/00-47-10_raj-eyes-closed.jpg"
+    },
+    {
+      "time": 2860,
+      "slug": "bala-room",
+      "characters": [
+        "bala"
+      ],
+      "topic": "Bala bedroom interior",
+      "timeLabel": "47:40",
+      "file": "frames/00-47-40_bala-room.jpg"
+    },
+    {
+      "time": 2880,
+      "slug": "flashback-fanged-youth",
+      "characters": [
+        "kaalicharan"
+      ],
+      "topic": "Fanged youth in lava flashback with bat creature",
+      "timeLabel": "48:00",
+      "file": "frames/00-48-00_flashback-fanged-youth.jpg"
+    },
+    {
+      "time": 2900,
+      "slug": "kaalicharan-fullbody",
+      "characters": [
+        "kaalicharan"
+      ],
+      "topic": "Kaalicharan full body in lava cave",
+      "timeLabel": "48:20",
+      "file": "frames/00-48-20_kaalicharan-fullbody.jpg"
+    },
+    {
+      "time": 2925,
+      "slug": "kaalicharan-cast-pose",
+      "characters": [
+        "kaalicharan"
+      ],
+      "topic": "Kaalicharan casting pose in lava cave",
+      "timeLabel": "48:45",
+      "file": "frames/00-48-45_kaalicharan-cast-pose.jpg"
+    },
+    {
+      "time": 2945,
+      "slug": "shin-warrior-closeup",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "topic": "Shin warrior face close-up under hat",
+      "timeLabel": "49:05",
+      "file": "frames/00-49-05_shin-warrior-closeup.jpg"
+    },
+    {
+      "time": 2950,
+      "slug": "shin-warrior-leap",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "topic": "Shin warrior cliff leap",
+      "timeLabel": "49:10",
+      "file": "frames/00-49-10_shin-warrior-leap.jpg"
+    },
+    {
+      "time": 2970,
+      "slug": "kaka-speedlines",
+      "characters": [
+        "kaka"
+      ],
+      "topic": "Kaka flipped in speed lines",
+      "timeLabel": "49:30",
+      "file": "frames/00-49-30_kaka-speedlines.jpg"
+    },
+    {
+      "time": 3000,
+      "slug": "kaka-fullbody",
+      "characters": [
+        "kaka"
+      ],
+      "topic": "Kaka full body pose",
+      "timeLabel": "50:00",
+      "file": "frames/00-50-00_kaka-fullbody.jpg"
+    },
+    {
+      "time": 3020,
+      "slug": "sacred-drum",
+      "characters": [
+        "kaka"
+      ],
+      "topic": "Kaka hand holds sacred drum prop",
+      "timeLabel": "50:20",
+      "file": "frames/00-50-20_sacred-drum.jpg"
+    },
+    {
+      "time": 3035,
+      "slug": "kaka-falls-desert-cliff",
+      "characters": [
+        "kaka",
+        "raj"
+      ],
+      "topic": "Kaka falls over cracked desert cliff",
+      "timeLabel": "50:35",
+      "file": "frames/00-50-35_kaka-falls-desert-cliff.jpg"
+    },
+    {
+      "time": 3070,
+      "slug": "kaka-red-vortex",
+      "characters": [
+        "kaka"
+      ],
+      "topic": "Kaka inside red vortex swirl",
+      "timeLabel": "51:10",
+      "file": "frames/00-51-10_kaka-red-vortex.jpg"
+    },
+    {
+      "time": 3150,
+      "slug": "karna-temple-establishing",
+      "characters": [
+        "raj",
+        "bala",
+        "meera"
+      ],
+      "topic": "Karna's Kavach temple establishing shot",
+      "timeLabel": "52:30",
+      "file": "frames/00-52-30_karna-temple-establishing.jpg"
+    },
+    {
+      "time": 3180,
+      "slug": "bhasma-vs-warrior-temple",
+      "characters": [
+        "bhasma",
+        "shin_shang_shun"
+      ],
+      "topic": "Bhasma faces Shin warrior on garuda statue",
+      "timeLabel": "53:00",
+      "file": "frames/00-53-00_bhasma-vs-warrior-temple.jpg"
+    },
+    {
+      "time": 3190,
+      "slug": "shin-swordsman-pose",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "topic": "Shin swordsman action pose on rock",
+      "timeLabel": "53:10",
+      "file": "frames/00-53-10_shin-swordsman-pose.jpg"
+    },
+    {
+      "time": 3290,
+      "slug": "raj-bala-meera-temple",
+      "characters": [
+        "raj",
+        "bala",
+        "meera"
+      ],
+      "topic": "Raj, Bala and Meera in temple corridor",
+      "timeLabel": "54:50",
+      "file": "frames/00-54-50_raj-bala-meera-temple.jpg"
+    },
+    {
+      "time": 3330,
+      "slug": "raj-closeup-determined",
+      "characters": [
+        "raj"
+      ],
+      "topic": "Raj determined close-up",
+      "timeLabel": "55:30",
+      "file": "frames/00-55-30_raj-closeup-determined.jpg"
+    },
+    {
+      "time": 3360,
+      "slug": "raj-closeup-smirk",
+      "characters": [
+        "raj"
+      ],
+      "topic": "Raj smirking close-up",
+      "timeLabel": "56:00",
+      "file": "frames/00-56-00_raj-closeup-smirk.jpg"
+    },
+    {
+      "time": 3390,
+      "slug": "meera-inscription-wall",
+      "characters": [
+        "meera"
+      ],
+      "topic": "Meera before carved inscription wall",
+      "timeLabel": "56:30",
+      "file": "frames/00-56-30_meera-inscription-wall.jpg"
+    },
+    {
+      "time": 3420,
+      "slug": "meera-closeup",
+      "characters": [
+        "meera"
+      ],
+      "topic": "Meera smiling close-up",
+      "timeLabel": "57:00",
+      "file": "frames/00-57-00_meera-closeup.jpg"
+    },
+    {
+      "time": 3460,
+      "slug": "temple-sanctum-relief",
+      "characters": [],
+      "topic": "Temple sanctum with giant face relief",
+      "timeLabel": "57:40",
+      "file": "frames/00-57-40_temple-sanctum-relief.jpg"
+    },
+    {
+      "time": 3520,
+      "slug": "shin-warrior-stance",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "topic": "Shin club warrior combat stance",
+      "timeLabel": "58:40",
+      "file": "frames/00-58-40_shin-warrior-stance.jpg"
+    },
+    {
+      "time": 3530,
+      "slug": "shin-club-strike",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "topic": "Shin club warrior strike with speed lines",
+      "timeLabel": "58:50",
+      "file": "frames/00-58-50_shin-club-strike.jpg"
+    },
+    {
+      "time": 3550,
+      "slug": "shin-aura-powerup",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "topic": "Shin warrior yellow aura power-up",
+      "timeLabel": "59:10",
+      "file": "frames/00-59-10_shin-aura-powerup.jpg"
+    },
+    {
+      "time": 3570,
+      "slug": "shin-face-closeup",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "topic": "Shin warrior face close-up under hat",
+      "timeLabel": "59:30",
+      "file": "frames/00-59-30_shin-face-closeup.jpg"
+    },
+    {
+      "time": 3590,
+      "slug": "temple-fight-staging",
+      "characters": [
+        "shin_shang_shun",
+        "demon_scout"
+      ],
+      "topic": "Temple fight staging: warrior vs red demon",
+      "timeLabel": "59:50",
+      "file": "frames/00-59-50_temple-fight-staging.jpg"
+    },
+    {
+      "time": 3610,
+      "slug": "red-horned-demon",
+      "characters": [
+        "demon_scout"
+      ],
+      "topic": "Horned red demon brute close-up",
+      "timeLabel": "60:10",
+      "file": "frames/01-00-10_red-horned-demon.jpg"
+    },
+    {
+      "time": 3630,
+      "slug": "lion-demon-minions",
+      "characters": [
+        "lion_demon"
+      ],
+      "topic": "Lion-faced demon on temple ledge with minions",
+      "timeLabel": "60:30",
+      "file": "frames/01-00-30_lion-demon-minions.jpg"
+    },
+    {
+      "time": 3690,
+      "slug": "lion-demon-closeup",
+      "characters": [
+        "lion_demon"
+      ],
+      "topic": "Lion-faced demon close-up",
+      "timeLabel": "61:30",
+      "file": "frames/01-01-30_lion-demon-closeup.jpg"
+    },
+    {
+      "time": 3740,
+      "slug": "shin-trio-pillars",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "topic": "Shin Shang Shun trio on temple pillars",
+      "timeLabel": "62:20",
+      "file": "frames/01-02-20_shin-trio-pillars.jpg"
+    },
+    {
+      "time": 3750,
+      "slug": "shin-face-hat",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "topic": "Shin swordsman face close-up under hat",
+      "timeLabel": "62:30",
+      "file": "frames/01-02-30_shin-face-hat.jpg"
+    },
+    {
+      "time": 3760,
+      "slug": "bala-closeup",
+      "characters": [
+        "bala"
+      ],
+      "topic": "Bala annoyed close-up",
+      "timeLabel": "62:40",
+      "file": "frames/01-02-40_bala-closeup.jpg"
+    },
+    {
+      "time": 3780,
+      "slug": "lion-demon-stairs",
+      "characters": [
+        "lion_demon"
+      ],
+      "topic": "Lion-faced demon on temple stairs",
+      "timeLabel": "63:00",
+      "file": "frames/01-03-00_lion-demon-stairs.jpg"
+    },
+    {
+      "time": 3800,
+      "slug": "glowing-hand-closeup",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "topic": "Glowing orange hand close-up",
+      "timeLabel": "63:20",
+      "file": "frames/01-03-20_glowing-hand-closeup.jpg"
+    },
+    {
+      "time": 3810,
+      "slug": "shin-trio-aura-stance",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "topic": "Shin trio green aura combat stance",
+      "timeLabel": "63:30",
+      "file": "frames/01-03-30_shin-trio-aura-stance.jpg"
+    },
+    {
+      "time": 3820,
+      "slug": "fusion-demon-roof",
+      "characters": [
+        "fusion_demon"
+      ],
+      "topic": "Grey-green fusion demon on temple roof",
+      "timeLabel": "63:40",
+      "file": "frames/01-03-40_fusion-demon-roof.jpg"
+    },
+    {
+      "time": 3840,
+      "slug": "shin-chases-meera",
+      "characters": [
+        "shin_shang_shun",
+        "meera"
+      ],
+      "topic": "Shin swordsman chases Meera in temple courtyard",
+      "timeLabel": "64:00",
+      "file": "frames/01-04-00_shin-chases-meera.jpg"
+    },
+    {
+      "time": 3850,
+      "slug": "bala-closeup-smile",
+      "characters": [
+        "bala"
+      ],
+      "topic": "Bala smiling close-up",
+      "timeLabel": "64:10",
+      "file": "frames/01-04-10_bala-closeup-smile.jpg"
+    },
+    {
+      "time": 3870,
+      "slug": "fusion-demon-firebreath",
+      "characters": [
+        "fusion_demon"
+      ],
+      "topic": "Fusion demon breathes fire",
+      "timeLabel": "64:30",
+      "file": "frames/01-04-30_fusion-demon-firebreath.jpg"
+    },
+    {
+      "time": 3880,
+      "slug": "giant-hand-golden-glow",
+      "characters": [
+        "fusion_demon"
+      ],
+      "topic": "Giant hand grabs glowing golden object",
+      "timeLabel": "64:40",
+      "file": "frames/01-04-40_giant-hand-golden-glow.jpg"
+    },
+    {
+      "time": 3910,
+      "slug": "raj-meera-bala-ruins",
+      "characters": [
+        "raj",
+        "meera",
+        "bala"
+      ],
+      "topic": "Raj, Meera and Bala at temple ruins daylight",
+      "timeLabel": "65:10",
+      "file": "frames/01-05-10_raj-meera-bala-ruins.jpg"
+    },
+    {
+      "time": 3930,
+      "slug": "energy-silhouette-blast",
+      "characters": [
+        "fusion_demon"
+      ],
+      "topic": "Golden energy silhouette blast with green wisps",
+      "timeLabel": "65:30",
+      "file": "frames/01-05-30_energy-silhouette-blast.jpg"
+    },
+    {
+      "time": 3950,
+      "slug": "lion-demon-action",
+      "characters": [
+        "lion_demon"
+      ],
+      "topic": "Lion-faced demon action pose",
+      "timeLabel": "65:50",
+      "file": "frames/01-05-50_lion-demon-action.jpg"
+    },
+    {
+      "time": 3980,
+      "slug": "golden-restored-figure",
+      "characters": [
+        "raj",
+        "meera"
+      ],
+      "topic": "Golden restored figure between Raj and Meera",
+      "timeLabel": "66:20",
+      "file": "frames/01-06-20_golden-restored-figure.jpg"
+    },
+    {
+      "time": 4010,
+      "slug": "kaalicharan-orb-credits",
+      "characters": [
+        "kaalicharan"
+      ],
+      "topic": "Kaalicharan with glowing orb, closing art",
+      "timeLabel": "66:50",
+      "file": "frames/01-06-50_kaalicharan-orb-credits.jpg"
+    },
+    {
+      "time": 4050,
+      "slug": "credits-kaalicharan",
+      "characters": [
+        "kaalicharan"
+      ],
+      "topic": "End credits over Kaalicharan artwork",
+      "timeLabel": "67:30",
+      "file": "frames/01-07-30_credits-kaalicharan.jpg"
+    }
   ],
   "moments": [
-    { "time": 10, "frameFile": "frames/00-00-10_avatar-silhouette-lineup.jpg", "characters": ["mahi", "makad_singh", "bhasma", "kaka", "naga"], "action": "Opening title sequence: five avatar silhouettes on red-to-yellow colour bands.", "animationNote": "Flat black silhouette holds on diagonal colour bands; good reference for hero-silhouette lineup cards.", "confidence": "seen" },
-    { "time": 40, "frameFile": "frames/00-00-40_transformation-lightning-silhouette.jpg", "characters": [], "action": "Crimson radial-burst transformation silhouette flash.", "animationNote": "Stage-3 style full-body silhouette flash; strong anticipation beat before reveal.", "confidence": "seen" },
-    { "time": 50, "frameFile": "frames/00-00-50_yantra-wheel-kaka-emblem.jpg", "characters": ["kaka"], "action": "Golden Yantra pentagon spinner with crow emblem beside flying Kaka.", "animationNote": "Spinning emblem wheel layer; matches the 5-emblem Yantra wheel in MOVES_AND_TRANSFORMATIONS_ALL_5_MOVIES.json.", "confidence": "seen" },
-    { "time": 55, "frameFile": "frames/00-00-55_naga-yantra-wheel.jpg", "characters": ["naga"], "action": "Yantra pentagon spinner with cobra emblem beside Naga cobra avatar.", "animationNote": "Second emblem-select frame; useful for transform-select VFX timing.", "confidence": "seen" },
-    { "time": 65, "frameFile": "frames/00-01-05_title-card-raj.jpg", "characters": ["raj"], "action": "My Name is Raj 2 title card with Raj standing against white flash.", "animationNote": "Hero title-card pose; clean logo/typography reference.", "confidence": "seen" },
-    { "time": 230, "frameFile": "frames/00-03-50_maara-staff-door.jpg", "characters": ["maara"], "action": "Maara's golden trident-staff head touches a heavy door with green lock glow.", "animationNote": "Prop close-up: scorpion/claw staff head with green gem and gold ring.", "confidence": "seen" },
-    { "time": 450, "frameFile": "frames/00-07-30_maara-ring-portal.jpg", "characters": ["maara"], "action": "Maara holds his trident before a huge golden ring filled with green swirling magic.", "animationNote": "Magic-circle portal VFX; green vortex with silhouette inside and gold rim.", "confidence": "seen" },
-    { "time": 520, "frameFile": "frames/00-08-40_raj-meera-jungle-trail.jpg", "characters": ["raj", "meera"], "action": "Raj and Meera walk a sunlit jungle trail.", "animationNote": "Walking cycle staging in foreground foliage; good colour script for jungle trail.", "confidence": "seen" },
-    { "time": 575, "frameFile": "frames/00-09-35_bhasma-transform-midflash.jpg", "characters": ["raj", "bhasma"], "action": "Bhasma transformation mid-flash: flame head forming over Raj's body.", "animationNote": "Mid-transform blend pose; fire head replaces Raj's head while body silhouette holds.", "confidence": "seen" },
-    { "time": 610, "frameFile": "frames/00-10-10_skeleton-soldiers-march.jpg", "characters": ["skeleton_soldier"], "action": "Skeleton soldiers with spears and red headbands march across the desert.", "animationNote": "March loop reference: synchronized spear-holding walk, tattered red sashes trailing.", "confidence": "seen" },
-    { "time": 630, "frameFile": "frames/00-10-30_meera-vs-skeleton.jpg", "characters": ["meera", "skeleton_soldier"], "action": "Meera swings a wooden stick, knocking down a skeleton.", "animationNote": "Contact frame: two-handed downward strike at full extension, skirt hem swinging.", "confidence": "seen" },
-    { "time": 640, "frameFile": "frames/00-10-40_bhasma-reveal.jpg", "characters": ["bhasma"], "action": "Bhasma full reveal: blazing flame head with black angry mask, charcoal body, flaming hands.", "animationNote": "Heroic landing pose; flames loop and radiate around fists; excellent character front reference.", "confidence": "seen" },
-    { "time": 670, "frameFile": "frames/00-11-10_bhasma-fire-palm.jpg", "characters": ["bhasma"], "action": "Bhasma thrusts a fire-wreathed palm forward.", "animationNote": "Attack contact pose: torso twist, leading arm fully extended, trailing flame hand low.", "confidence": "seen" },
-    { "time": 690, "frameFile": "frames/00-11-30_bhasma-vs-tornado.jpg", "characters": ["bhasma", "meera"], "action": "Bhasma and Meera stand against a desert tornado.", "animationNote": "Wide wind-telegraph shot; dust funnel and blown hair/clothes for secondary motion.", "confidence": "seen" },
-    { "time": 715, "frameFile": "frames/00-11-55_maara-dome-shield.jpg", "characters": ["maara", "bhasma"], "action": "Maara inside a green energy dome while a fireball splashes on the shield.", "animationNote": "Shield-hit VFX: green hemispherical dome with ripple impact; trident held upright.", "confidence": "seen" },
-    { "time": 790, "frameFile": "frames/00-13-10_meera-raj-maara-dome.jpg", "characters": ["meera", "raj", "maara"], "action": "Meera and Raj confront Maara inside the green dome.", "animationNote": "Three-point staging inside translucent dome; rim light from shield.", "confidence": "seen" },
-    { "time": 870, "frameFile": "frames/00-14-30_maara-lava-lair.jpg", "characters": ["maara"], "action": "Maara stands in a lava-lit cave lined with crystals and a small winged creature.", "animationNote": "Villain lair background art; orange-red bounce light against dark purple rock.", "confidence": "seen" },
-    { "time": 900, "frameFile": "frames/00-15-00_village-night-skeletons.jpg", "characters": ["skeleton_soldier", "villagers"], "action": "Night village square: villagers circle a bonfire while skeletons guard them.", "animationNote": "Crowd staging from high angle; firelight pool center screen.", "confidence": "seen" },
-    { "time": 920, "frameFile": "frames/00-15-20_maara-closeup.jpg", "characters": ["maara"], "action": "Maara close-up, wind streaking dust past his face.", "animationNote": "Wind-blown hair and dust streaks frame the face; orange flame glyph with green gem.", "confidence": "seen" },
-    { "time": 990, "frameFile": "frames/00-16-30_mahi-closeup.jpg", "characters": ["mahi"], "action": "Mahi bull-avatar face close-up with gold brow plate and nose ring.", "animationNote": "Neutral-to-growl bull close-up; reference for gold horn bands and white chest mane.", "confidence": "seen" },
-    { "time": 1010, "frameFile": "frames/00-16-50_mahi-fullbody.jpg", "characters": ["mahi"], "action": "Mahi full body standing in the night village.", "animationNote": "Grounded heavy stance; gold wrist/ankle cuffs and purple dhoti.", "confidence": "seen" },
-    { "time": 1020, "frameFile": "frames/00-17-00_roshan-carries-raj.jpg", "characters": ["roshan", "raj"], "action": "Roshan carries an unconscious Raj at night.", "animationNote": "Carry pose; father's worried face readable in profile.", "confidence": "seen" },
-    { "time": 1030, "frameFile": "frames/00-17-10_bala-closeup.jpg", "characters": ["bala", "raj"], "action": "Bala close-up with laptop, first clear look at the glasses friend.", "animationNote": "Character reference: lime polo, square glasses, boxy brown hair.", "confidence": "seen" },
-    { "time": 1130, "frameFile": "frames/00-18-50_meera-cactus-dome.jpg", "characters": ["meera", "maara"], "action": "Meera hides behind a giant cactus while Maara's green dome glows in the desert.", "animationNote": "Environment prop scale: giant cactus foreground framing.", "confidence": "seen" },
-    { "time": 1160, "frameFile": "frames/00-19-20_makad-singh-leap.jpg", "characters": ["makad_singh"], "action": "Makad Singh leaps through the air above Maara.", "animationNote": "Splayed 4-arm + 2-leg spider leap silhouette; great action pose reference.", "confidence": "seen" },
-    { "time": 1200, "frameFile": "frames/00-20-00_makad-impact-slam.jpg", "characters": ["makad_singh"], "action": "Makad Singh slams into the desert floor with a dust burst.", "animationNote": "Impact frame: limbs curled outward from ground point, radial dust ring.", "confidence": "seen" },
-    { "time": 1205, "frameFile": "frames/00-20-05_maara-fullbody.jpg", "characters": ["maara"], "action": "Maara full body on a cliff edge with trident over shoulder.", "animationNote": "Primary villain reference: long black hair, flame-glyph forehead, scarab pendant, beige dhoti.", "confidence": "seen" },
-    { "time": 1330, "frameFile": "frames/00-22-10_golden-bull-energy.jpg", "characters": ["mahi"], "action": "A golden bull-shaped energy silhouette bursts across the desert frame.", "animationNote": "Full-frame energy silhouette with horn/tail read; useful for summon VFX.", "confidence": "seen" },
-    { "time": 1350, "frameFile": "frames/00-22-30_raj-roshan-meera-desert.jpg", "characters": ["raj", "roshan", "meera"], "action": "Raj, Roshan and Meera stand together in the desert.", "animationNote": "Wide trio tableau with back-number 5 clearly readable on Raj's jersey.", "confidence": "seen" },
-    { "time": 1400, "frameFile": "frames/00-23-20_kaalicharan-cave-orb.jpg", "characters": ["kaalicharan"], "action": "Kaalicharan holds a glowing white orb in his cavern.", "animationNote": "Villain reveal composition: orb light on hood and red eyes, orange cave glow behind.", "confidence": "seen" },
-    { "time": 1410, "frameFile": "frames/00-23-30_kaalicharan-closeup.jpg", "characters": ["kaalicharan"], "action": "Hooded Kaalicharan close-up.", "animationNote": "Strong canon close-up: crimson forehead glyph, red eyes, purple veil, red ring pendant.", "confidence": "seen" },
-    { "time": 1420, "frameFile": "frames/00-23-40_backwaters-houseboat-night.jpg", "characters": [], "action": "Kerala backwaters houseboat on dark water with palm silhouettes.", "animationNote": "Establishing matte painting; reflection lines and night palette.", "confidence": "seen" },
-    { "time": 1500, "frameFile": "frames/00-25-00_kaalicharan-arms-spread.jpg", "characters": ["kaalicharan"], "action": "Kaalicharan spreads his arms in the night forest.", "animationNote": "Wide cloak silhouette with spiked shoulder wings; arms-spread summon pose.", "confidence": "seen" },
-    { "time": 1530, "frameFile": "frames/00-25-30_yakshi-kaalicharan-claw.jpg", "characters": ["yakshi", "kaalicharan"], "action": "Yakshi stands in the palm grove while Kaalicharan's huge clawed hand looms in the foreground.", "animationNote": "Depth-staging frame; Yakshi in white-gold Kasavu saree seen full-figure.", "confidence": "seen" },
-    { "time": 1590, "frameFile": "frames/00-26-30_zombie-boatman.jpg", "characters": ["zombie_boatman"], "action": "Giant zombie boatman thrall with clawed hands blocks the deck.", "animationNote": "Mook design reference: grey-green skin, mustache, huge shoulders.", "confidence": "seen" },
-    { "time": 1650, "frameFile": "frames/00-27-30_bhasma-boat-fireball.jpg", "characters": ["bhasma"], "action": "Bhasma raises a fireball on the houseboat roof at night.", "animationNote": "Fireball wind-up silhouette against night sky; ship-wheel prop behind.", "confidence": "seen" },
-    { "time": 1665, "frameFile": "frames/00-27-45_bhasma-stands-boat.jpg", "characters": ["bhasma", "zombie_boatman"], "action": "Bhasma faces the zombie boatman on the boat deck.", "animationNote": "Two-shot staging; flame head light on opponent.", "confidence": "seen" },
-    { "time": 1730, "frameFile": "frames/00-28-50_raj-water-oar.jpg", "characters": ["raj"], "action": "Raj clings to the boat with a paddle in the river.", "animationNote": "Water action frame: wet jersey, paddle arc, splash lines.", "confidence": "seen" },
-    { "time": 1745, "frameFile": "frames/00-29-05_yakshi-roshan-boat.jpg", "characters": ["yakshi", "roshan", "raj"], "action": "Yakshi points down from the boat while Roshan looks at Raj in the water.", "animationNote": "Villain mid-shot on deck; Yakshi's white-gold saree and green blouse palette.", "confidence": "seen" },
-    { "time": 1770, "frameFile": "frames/00-29-30_raj-sunset-closeup.jpg", "characters": ["raj"], "action": "Raj close-up against a pink sunset backwater.", "animationNote": "Warm rim light close-up; hero expression reference.", "confidence": "seen" },
-    { "time": 1800, "frameFile": "frames/00-30-00_yakshi-shrine-fire.jpg", "characters": ["yakshi"], "action": "Yakshi sits in her cave shrine with arms raised over a fire.", "animationNote": "Signature pose: cross-legged, arms flexed, firelight; orange forehead crown mark visible.", "confidence": "seen" },
-    { "time": 1830, "frameFile": "frames/00-30-30_bala-laptop-soul-pot.jpg", "characters": ["raj", "bala"], "action": "Bala's laptop displays a glowing golden pot icon while Raj looks on.", "animationNote": "Story-prop insert frame; on-screen UI graphic of the soul matka.", "confidence": "seen" },
-    { "time": 1860, "frameFile": "frames/00-31-00_yakshi-shrine-entrance.jpg", "characters": ["yakshi", "chamgadar"], "action": "Wide shot of Yakshi's cave-shrine entrance with stone steps and her goblin servant.", "animationNote": "Arena establishing shot: stepped stone shrine, throne, zombie attendants.", "confidence": "seen" },
-    { "time": 1870, "frameFile": "frames/00-31-10_yakshi-closeup.jpg", "characters": ["yakshi"], "action": "Yakshi close-up with glowing green eyes and orange crown mark.", "animationNote": "Primary Yakshi face reference; gold jewellery and green eyes.", "confidence": "seen" },
-    { "time": 1955, "frameFile": "frames/00-32-35_raj-bala-backwater-bank.jpg", "characters": ["raj", "bala"], "action": "Raj and Bala stand at the backwater bank in daylight.", "animationNote": "Daylight exterior staging with river and palm background.", "confidence": "seen" },
-    { "time": 1962, "frameFile": "frames/00-32-42_kaka-bala-jungle.jpg", "characters": ["kaka", "bala"], "action": "Kaka stands full-body beside Bala in the jungle.", "animationNote": "Scale reference: round grey crow body, white dhoti, gold mala and medallion, red tie, yellow glasses.", "confidence": "seen" },
-    { "time": 2000, "frameFile": "frames/00-33-20_kaka-dive-attack.jpg", "characters": ["kaka", "zombie_boatman"], "action": "Kaka dives between two zombies, striking at them.", "animationNote": "Airborne attack pose with talons forward and wings tucked.", "confidence": "seen" },
-    { "time": 2050, "frameFile": "frames/00-34-10_kaka-closeup.jpg", "characters": ["kaka"], "action": "Kaka face close-up.", "animationNote": "Shows yellow-framed dark glasses, hooked grey beak, gold beads and red tie in this film.", "confidence": "seen" },
-    { "time": 2070, "frameFile": "frames/00-34-30_kaka-carries-bala.jpg", "characters": ["kaka", "bala"], "action": "Kaka flies carrying Bala holding onto his mala.", "animationNote": "Duo flight pose; strong secondary motion on dhoti and tail feathers.", "confidence": "seen" },
-    { "time": 2130, "frameFile": "frames/00-35-30_chamgadar-closeup.jpg", "characters": ["chamgadar"], "action": "Chamgadar the green goblin imp close-up, frightened.", "animationNote": "Character reference: bald green head, pointed ears, yellow eyes, fangs.", "confidence": "seen" },
-    { "time": 2285, "frameFile": "frames/00-38-05_raj-holds-soul-pot.jpg", "characters": ["raj", "bala"], "action": "Raj holds the glowing golden soul matka on the houseboat deck.", "animationNote": "Prop glow on hero face; belt and jersey 5 visible.", "confidence": "seen" },
-    { "time": 2340, "frameFile": "frames/00-39-00_jungle-banyan-walk.jpg", "characters": ["raj", "bala", "chamgadar"], "action": "Raj, Bala and Chamgadar walk through a giant banyan forest with light shafts.", "animationNote": "Beautiful jungle arena art; scale reference with huge roots and trunks.", "confidence": "seen" },
-    { "time": 2410, "frameFile": "frames/00-40-10_red-demon-grabs-goblin.jpg", "characters": ["demon_scout", "chamgadar"], "action": "A red demon brute seizes Chamgadar by the face.", "animationNote": "Impact/struggle frame; bright-red hulk with yellow armband.", "confidence": "seen" },
-    { "time": 2445, "frameFile": "frames/00-40-45_raj-captures-chamgadar.jpg", "characters": ["raj", "chamgadar"], "action": "Raj stands in a canyon holding a rope tied to the kneeling Chamgadar.", "animationNote": "Full-body Raj reference: blue/white jersey with 5, cargo capris, belt, sneakers.", "confidence": "seen" },
-    { "time": 2470, "frameFile": "frames/00-41-10_soul-pot-underwater.jpg", "characters": [], "action": "The brown clay soul pot floats underwater.", "animationNote": "Hero prop frame: white conch markings on clay pot, blue water falloff.", "confidence": "seen" },
-    { "time": 2520, "frameFile": "frames/00-42-00_yantra-wheel-closeup.jpg", "characters": ["kaka", "makad_singh", "bhasma", "naga"], "action": "Close-up of the golden Yantra pentagon spinner with five avatar emblems on a red burst.", "animationNote": "Best Yantra-wheel reference in this film; emblem icons and rotating triangle pointers.", "confidence": "seen" },
-    { "time": 2540, "frameFile": "frames/00-42-20_naga-underwater-swim.jpg", "characters": ["naga"], "action": "Naga swims underwater with arms trailing.", "animationNote": "Underwater serpent locomotion: tail undulation and hood drag; great swim cycle reference.", "confidence": "seen" },
-    { "time": 2555, "frameFile": "frames/00-42-35_naga-reveal.jpg", "characters": ["naga"], "action": "Naga reveal with flared hood and radial speed lines.", "animationNote": "Hero reveal pose: fangs out, arms spread, magenta vest and lime belly visible.", "confidence": "seen" },
-    { "time": 2585, "frameFile": "frames/00-43-05_yakshi-closeup-daylight.jpg", "characters": ["yakshi"], "action": "Yakshi turns toward camera in daylight, fangs bared.", "animationNote": "Clean daylight Yakshi close-up; forehead crown mark and gold earrings readable.", "confidence": "seen" },
-    { "time": 2660, "frameFile": "frames/00-44-20_kaalicharan-holds-goblin.jpg", "characters": ["kaalicharan", "chamgadar"], "action": "Kaalicharan holds Chamgadar up by the throat in the jungle.", "animationNote": "Villain strength pose; cloak sleeve and goblin dangling secondary motion.", "confidence": "seen" },
-    { "time": 2685, "frameFile": "frames/00-44-45_kaalicharan-fire-arms.jpg", "characters": ["kaalicharan"], "action": "Kaalicharan spreads his arms against a yellow-orange fire burst.", "animationNote": "Dramatic silhouette beat; cloak wings and sleeve flares against bright background.", "confidence": "seen" },
-    { "time": 2900, "frameFile": "frames/00-48-20_kaalicharan-fullbody.jpg", "characters": ["kaalicharan"], "action": "Kaalicharan full body in his lava cave, arms raised.", "animationNote": "Primary full-body Kaalicharan reference; purple cloak with winged shoulders, bare feet.", "confidence": "seen" },
-    { "time": 2925, "frameFile": "frames/00-48-45_kaalicharan-cast-pose.jpg", "characters": ["kaalicharan"], "action": "Kaalicharan extends an arm forward in his lava cave.", "animationNote": "Casting/command pose with cloak swept back; strong anticipation silhouette.", "confidence": "seen" },
-    { "time": 2945, "frameFile": "frames/00-49-05_shin-warrior-closeup.jpg", "characters": ["shin_shang_shun"], "action": "Shin Shang Shun warrior face close-up under a conical hat.", "animationNote": "Villain design detail: braided side locks, thin mustache, conical bamboo hat.", "confidence": "seen" },
-    { "time": 2970, "frameFile": "frames/00-49-30_kaka-speedlines.jpg", "characters": ["kaka"], "action": "Kaka spins/flips inside brown speed-line burst.", "animationNote": "Radial speed-line effect around a tumbling character; good impact/motion reference.", "confidence": "seen" },
-    { "time": 3000, "frameFile": "frames/00-50-00_kaka-fullbody.jpg", "characters": ["kaka"], "action": "Kaka full-body standing pose with one arm raised.", "animationNote": "Best Kaka full-body reference in this film; forearm blade feathers and mala.", "confidence": "seen" },
-    { "time": 3020, "frameFile": "frames/00-50-20_sacred-drum.jpg", "characters": ["kaka"], "action": "Kaka's clawed hand holds a green-and-cream drum with a sun emblem.", "animationNote": "Key prop close-up; drum pattern and colour reference.", "confidence": "seen" },
-    { "time": 3035, "frameFile": "frames/00-50-35_kaka-falls-desert-cliff.jpg", "characters": ["kaka", "raj"], "action": "Kaka falls backward over a cracked desert cliff toward tiny Raj in the distance.", "animationNote": "Big scale gag frame; cracked-earth canyon ground reference.", "confidence": "seen" },
-    { "time": 3150, "frameFile": "frames/00-52-30_karna-temple-establishing.jpg", "characters": ["raj", "bala", "meera"], "action": "Wide establishing shot of Karna's Kavach temple with three friends in foreground.", "animationNote": "Best arena establishing painting; domed shrine, red pavilion, beast pillars, giant birds.", "confidence": "seen" },
-    { "time": 3180, "frameFile": "frames/00-53-00_bhasma-vs-warrior-temple.jpg", "characters": ["bhasma", "shin_shang_shun"], "action": "Bhasma faces the Shin warrior standing on a stone garuda statue.", "animationNote": "Temple-top duel staging; smoke plume from Bhasma's flame head.", "confidence": "seen" },
-    { "time": 3190, "frameFile": "frames/00-53-10_shin-swordsman-pose.jpg", "characters": ["shin_shang_shun"], "action": "Shin swordsman crouches on a rock with long sword drawn.", "animationNote": "Full-body action pose: orange jacket, teal pants, conical hat, low sword guard.", "confidence": "seen" },
-    { "time": 3290, "frameFile": "frames/00-54-50_raj-bala-meera-temple.jpg", "characters": ["raj", "bala", "meera"], "action": "Raj, Bala and Meera explore the carved temple corridor.", "animationNote": "Main trio reference: jersey #5 with belt, Bala's lime polo, Meera's pink-yellow kurta.", "confidence": "seen" },
-    { "time": 3460, "frameFile": "frames/00-57-40_temple-sanctum-relief.jpg", "characters": [], "action": "Temple inner sanctum lined with round stone altars leading to a huge blue demonic face relief.", "animationNote": "Arena interior matte; row perspective and looming face doorway.", "confidence": "seen" },
-    { "time": 3530, "frameFile": "frames/00-58-50_shin-club-strike.jpg", "characters": ["shin_shang_shun"], "action": "Shin club warrior raises a spiked gada overhead with golden speed lines.", "animationNote": "Anticipation/strike pose with radial burst; great heavy-attack reference.", "confidence": "seen" },
-    { "time": 3550, "frameFile": "frames/00-59-10_shin-aura-powerup.jpg", "characters": ["shin_shang_shun"], "action": "Shin broad warrior glows with yellow energy outline.", "animationNote": "Power-up aura frame: full-body rim glow against temple wall.", "confidence": "seen" },
-    { "time": 3610, "frameFile": "frames/01-00-10_red-horned-demon.jpg", "characters": ["demon_scout"], "action": "Horned red demon brute close-up with yellow belt and arm bands.", "animationNote": "Monster close-up; horn rings and yellow eyes readable.", "confidence": "seen" },
-    { "time": 3630, "frameFile": "frames/01-00-30_lion-demon-minions.jpg", "characters": ["lion_demon"], "action": "Lion-faced demon with mane and red neckerchief overlooks two fanged minions.", "animationNote": "New villain design reveal; blue-grey mane and tan lion face.", "confidence": "seen" },
-    { "time": 3690, "frameFile": "frames/01-01-30_lion-demon-closeup.jpg", "characters": ["lion_demon"], "action": "Lion-faced demon close-up smiling.", "animationNote": "Clean face reference; mane silhouette and red scarf.", "confidence": "seen" },
-    { "time": 3740, "frameFile": "frames/01-02-20_shin-trio-pillars.jpg", "characters": ["shin_shang_shun"], "action": "The three Shin Shang Shun warriors pose on red temple pillars with weapons.", "animationNote": "Team lineup reference: swordsman, club warrior and agile fighter on separated pillars.", "confidence": "seen" },
-    { "time": 3810, "frameFile": "frames/01-03-30_shin-trio-aura-stance.jpg", "characters": ["shin_shang_shun"], "action": "Shin trio in combat stance with green aura outlines and concentric energy rings.", "animationNote": "Three-character action tableau; aura outlines and energy rings as VFX reference.", "confidence": "seen" },
-    { "time": 3820, "frameFile": "frames/01-03-40_fusion-demon-roof.jpg", "characters": ["fusion_demon"], "action": "Grey-green fusion demon crouches on the temple roof.", "animationNote": "Fused boss silhouette: topknot with orange band, huge shoulders.", "confidence": "seen" },
-    { "time": 3840, "frameFile": "frames/01-04-00_shin-chases-meera.jpg", "characters": ["shin_shang_shun", "meera"], "action": "Shin swordsman swings a sword while chasing Meera across the temple courtyard.", "animationNote": "Chase composition with foreground sword swing and fleeing Meera; temple pavilion background.", "confidence": "seen" },
-    { "time": 3870, "frameFile": "frames/01-04-30_fusion-demon-firebreath.jpg", "characters": ["fusion_demon"], "action": "Fusion demon breathes a stream of orange fire.", "animationNote": "Fire-breath VFX: mouth emitter, rolling orange plume with soft edges.", "confidence": "seen" },
-    { "time": 3910, "frameFile": "frames/01-05-10_raj-meera-bala-ruins.jpg", "characters": ["raj", "meera", "bala"], "action": "Raj, Meera and Bala stand among temple ruins in daylight.", "animationNote": "Full-body trio reference at ruins; temple architecture and mountains behind.", "confidence": "seen" },
-    { "time": 3980, "frameFile": "frames/01-06-20_golden-restored-figure.jpg", "characters": ["raj", "meera"], "action": "Raj and Meera stand beside a glowing golden figure after the curse is lifted.", "animationNote": "Golden silhouette transformation beat; warm glow key light.", "confidence": "seen" },
-    { "time": 4010, "frameFile": "frames/01-06-50_kaalicharan-orb-credits.jpg", "characters": ["kaalicharan"], "action": "Kaalicharan holds his glowing orb in the lava cave as closing image.", "animationNote": "Villain closing still; good final-boss stinger reference.", "confidence": "seen" }
-  ]
+    {
+      "time": 10,
+      "frameFile": "frames/00-00-10_avatar-silhouette-lineup.jpg",
+      "characters": [
+        "mahi",
+        "makad_singh",
+        "bhasma",
+        "kaka",
+        "naga"
+      ],
+      "action": "Opening title sequence: five avatar silhouettes on red-to-yellow colour bands.",
+      "animationNote": "Flat black silhouette holds on diagonal colour bands; good reference for hero-silhouette lineup cards.",
+      "confidence": "seen",
+      "timeLabel": "0:10",
+      "frame": 1,
+      "tile": 0,
+      "cell": 1
+    },
+    {
+      "time": 40,
+      "frameFile": "frames/00-00-40_transformation-lightning-silhouette.jpg",
+      "characters": [],
+      "action": "Crimson radial-burst transformation silhouette flash.",
+      "animationNote": "Stage-3 style full-body silhouette flash; strong anticipation beat before reveal.",
+      "confidence": "seen",
+      "timeLabel": "0:40",
+      "frame": 4,
+      "tile": 0,
+      "cell": 4
+    },
+    {
+      "time": 50,
+      "frameFile": "frames/00-00-50_yantra-wheel-kaka-emblem.jpg",
+      "characters": [
+        "kaka"
+      ],
+      "action": "Golden Yantra pentagon spinner with crow emblem beside flying Kaka.",
+      "animationNote": "Spinning emblem wheel layer; matches the 5-emblem Yantra wheel in MOVES_AND_TRANSFORMATIONS_ALL_5_MOVIES.json.",
+      "confidence": "seen",
+      "timeLabel": "0:50",
+      "frame": 5,
+      "tile": 0,
+      "cell": 5
+    },
+    {
+      "time": 55,
+      "frameFile": "frames/00-00-55_naga-yantra-wheel.jpg",
+      "characters": [
+        "naga"
+      ],
+      "action": "Yantra pentagon spinner with cobra emblem beside Naga cobra avatar.",
+      "animationNote": "Second emblem-select frame; useful for transform-select VFX timing.",
+      "confidence": "seen",
+      "timeLabel": "0:55",
+      "frame": 5,
+      "tile": 0,
+      "cell": 5
+    },
+    {
+      "time": 65,
+      "frameFile": "frames/00-01-05_title-card-raj.jpg",
+      "characters": [
+        "raj"
+      ],
+      "action": "My Name is Raj 2 title card with Raj standing against white flash.",
+      "animationNote": "Hero title-card pose; clean logo/typography reference.",
+      "confidence": "seen",
+      "timeLabel": "1:05",
+      "frame": 6,
+      "tile": 0,
+      "cell": 6
+    },
+    {
+      "time": 230,
+      "frameFile": "frames/00-03-50_maara-staff-door.jpg",
+      "characters": [
+        "maara"
+      ],
+      "action": "Maara's golden trident-staff head touches a heavy door with green lock glow.",
+      "animationNote": "Prop close-up: scorpion/claw staff head with green gem and gold ring.",
+      "confidence": "seen",
+      "timeLabel": "3:50",
+      "frame": 23,
+      "tile": 0,
+      "cell": 23
+    },
+    {
+      "time": 450,
+      "frameFile": "frames/00-07-30_maara-ring-portal.jpg",
+      "characters": [
+        "maara"
+      ],
+      "action": "Maara holds his trident before a huge golden ring filled with green swirling magic.",
+      "animationNote": "Magic-circle portal VFX; green vortex with silhouette inside and gold rim.",
+      "confidence": "seen",
+      "timeLabel": "7:30",
+      "frame": 45,
+      "tile": 1,
+      "cell": 20
+    },
+    {
+      "time": 520,
+      "frameFile": "frames/00-08-40_raj-meera-jungle-trail.jpg",
+      "characters": [
+        "raj",
+        "meera"
+      ],
+      "action": "Raj and Meera walk a sunlit jungle trail.",
+      "animationNote": "Walking cycle staging in foreground foliage; good colour script for jungle trail.",
+      "confidence": "seen",
+      "timeLabel": "8:40",
+      "frame": 52,
+      "tile": 2,
+      "cell": 2
+    },
+    {
+      "time": 575,
+      "frameFile": "frames/00-09-35_bhasma-transform-midflash.jpg",
+      "characters": [
+        "raj",
+        "bhasma"
+      ],
+      "action": "Bhasma transformation mid-flash: flame head forming over Raj's body.",
+      "animationNote": "Mid-transform blend pose; fire head replaces Raj's head while body silhouette holds.",
+      "confidence": "seen",
+      "timeLabel": "9:35",
+      "frame": 57,
+      "tile": 2,
+      "cell": 7
+    },
+    {
+      "time": 610,
+      "frameFile": "frames/00-10-10_skeleton-soldiers-march.jpg",
+      "characters": [
+        "skeleton_soldier"
+      ],
+      "action": "Skeleton soldiers with spears and red headbands march across the desert.",
+      "animationNote": "March loop reference: synchronized spear-holding walk, tattered red sashes trailing.",
+      "confidence": "seen",
+      "timeLabel": "10:10",
+      "frame": 61,
+      "tile": 2,
+      "cell": 11
+    },
+    {
+      "time": 630,
+      "frameFile": "frames/00-10-30_meera-vs-skeleton.jpg",
+      "characters": [
+        "meera",
+        "skeleton_soldier"
+      ],
+      "action": "Meera swings a wooden stick, knocking down a skeleton.",
+      "animationNote": "Contact frame: two-handed downward strike at full extension, skirt hem swinging.",
+      "confidence": "seen",
+      "timeLabel": "10:30",
+      "frame": 63,
+      "tile": 2,
+      "cell": 13
+    },
+    {
+      "time": 640,
+      "frameFile": "frames/00-10-40_bhasma-reveal.jpg",
+      "characters": [
+        "bhasma"
+      ],
+      "action": "Bhasma full reveal: blazing flame head with black angry mask, charcoal body, flaming hands.",
+      "animationNote": "Heroic landing pose; flames loop and radiate around fists; excellent character front reference.",
+      "confidence": "seen",
+      "timeLabel": "10:40",
+      "frame": 64,
+      "tile": 2,
+      "cell": 14
+    },
+    {
+      "time": 670,
+      "frameFile": "frames/00-11-10_bhasma-fire-palm.jpg",
+      "characters": [
+        "bhasma"
+      ],
+      "action": "Bhasma thrusts a fire-wreathed palm forward.",
+      "animationNote": "Attack contact pose: torso twist, leading arm fully extended, trailing flame hand low.",
+      "confidence": "seen",
+      "timeLabel": "11:10",
+      "frame": 67,
+      "tile": 2,
+      "cell": 17
+    },
+    {
+      "time": 690,
+      "frameFile": "frames/00-11-30_bhasma-vs-tornado.jpg",
+      "characters": [
+        "bhasma",
+        "meera"
+      ],
+      "action": "Bhasma and Meera stand against a desert tornado.",
+      "animationNote": "Wide wind-telegraph shot; dust funnel and blown hair/clothes for secondary motion.",
+      "confidence": "seen",
+      "timeLabel": "11:30",
+      "frame": 69,
+      "tile": 2,
+      "cell": 19
+    },
+    {
+      "time": 715,
+      "frameFile": "frames/00-11-55_maara-dome-shield.jpg",
+      "characters": [
+        "maara",
+        "bhasma"
+      ],
+      "action": "Maara inside a green energy dome while a fireball splashes on the shield.",
+      "animationNote": "Shield-hit VFX: green hemispherical dome with ripple impact; trident held upright.",
+      "confidence": "seen",
+      "timeLabel": "11:55",
+      "frame": 71,
+      "tile": 2,
+      "cell": 21
+    },
+    {
+      "time": 790,
+      "frameFile": "frames/00-13-10_meera-raj-maara-dome.jpg",
+      "characters": [
+        "meera",
+        "raj",
+        "maara"
+      ],
+      "action": "Meera and Raj confront Maara inside the green dome.",
+      "animationNote": "Three-point staging inside translucent dome; rim light from shield.",
+      "confidence": "seen",
+      "timeLabel": "13:10",
+      "frame": 79,
+      "tile": 3,
+      "cell": 4
+    },
+    {
+      "time": 870,
+      "frameFile": "frames/00-14-30_maara-lava-lair.jpg",
+      "characters": [
+        "maara"
+      ],
+      "action": "Maara stands in a lava-lit cave lined with crystals and a small winged creature.",
+      "animationNote": "Villain lair background art; orange-red bounce light against dark purple rock.",
+      "confidence": "seen",
+      "timeLabel": "14:30",
+      "frame": 87,
+      "tile": 3,
+      "cell": 12
+    },
+    {
+      "time": 900,
+      "frameFile": "frames/00-15-00_village-night-skeletons.jpg",
+      "characters": [
+        "skeleton_soldier",
+        "villagers"
+      ],
+      "action": "Night village square: villagers circle a bonfire while skeletons guard them.",
+      "animationNote": "Crowd staging from high angle; firelight pool center screen.",
+      "confidence": "seen",
+      "timeLabel": "15:00",
+      "frame": 90,
+      "tile": 3,
+      "cell": 15
+    },
+    {
+      "time": 920,
+      "frameFile": "frames/00-15-20_maara-closeup.jpg",
+      "characters": [
+        "maara"
+      ],
+      "action": "Maara close-up, wind streaking dust past his face.",
+      "animationNote": "Wind-blown hair and dust streaks frame the face; orange flame glyph with green gem.",
+      "confidence": "seen",
+      "timeLabel": "15:20",
+      "frame": 92,
+      "tile": 3,
+      "cell": 17
+    },
+    {
+      "time": 990,
+      "frameFile": "frames/00-16-30_mahi-closeup.jpg",
+      "characters": [
+        "mahi"
+      ],
+      "action": "Mahi bull-avatar face close-up with gold brow plate and nose ring.",
+      "animationNote": "Neutral-to-growl bull close-up; reference for gold horn bands and white chest mane.",
+      "confidence": "seen",
+      "timeLabel": "16:30",
+      "frame": 99,
+      "tile": 3,
+      "cell": 24
+    },
+    {
+      "time": 1010,
+      "frameFile": "frames/00-16-50_mahi-fullbody.jpg",
+      "characters": [
+        "mahi"
+      ],
+      "action": "Mahi full body standing in the night village.",
+      "animationNote": "Grounded heavy stance; gold wrist/ankle cuffs and purple dhoti.",
+      "confidence": "seen",
+      "timeLabel": "16:50",
+      "frame": 101,
+      "tile": 4,
+      "cell": 1
+    },
+    {
+      "time": 1020,
+      "frameFile": "frames/00-17-00_roshan-carries-raj.jpg",
+      "characters": [
+        "roshan",
+        "raj"
+      ],
+      "action": "Roshan carries an unconscious Raj at night.",
+      "animationNote": "Carry pose; father's worried face readable in profile.",
+      "confidence": "seen",
+      "timeLabel": "17:00",
+      "frame": 102,
+      "tile": 4,
+      "cell": 2
+    },
+    {
+      "time": 1030,
+      "frameFile": "frames/00-17-10_bala-closeup.jpg",
+      "characters": [
+        "bala",
+        "raj"
+      ],
+      "action": "Bala close-up with laptop, first clear look at the glasses friend.",
+      "animationNote": "Character reference: lime polo, square glasses, boxy brown hair.",
+      "confidence": "seen",
+      "timeLabel": "17:10",
+      "frame": 103,
+      "tile": 4,
+      "cell": 3
+    },
+    {
+      "time": 1130,
+      "frameFile": "frames/00-18-50_meera-cactus-dome.jpg",
+      "characters": [
+        "meera",
+        "maara"
+      ],
+      "action": "Meera hides behind a giant cactus while Maara's green dome glows in the desert.",
+      "animationNote": "Environment prop scale: giant cactus foreground framing.",
+      "confidence": "seen",
+      "timeLabel": "18:50",
+      "frame": 113,
+      "tile": 4,
+      "cell": 13
+    },
+    {
+      "time": 1160,
+      "frameFile": "frames/00-19-20_makad-singh-leap.jpg",
+      "characters": [
+        "makad_singh"
+      ],
+      "action": "Makad Singh leaps through the air above Maara.",
+      "animationNote": "Splayed 4-arm + 2-leg spider leap silhouette; great action pose reference.",
+      "confidence": "seen",
+      "timeLabel": "19:20",
+      "frame": 116,
+      "tile": 4,
+      "cell": 16
+    },
+    {
+      "time": 1200,
+      "frameFile": "frames/00-20-00_makad-impact-slam.jpg",
+      "characters": [
+        "makad_singh"
+      ],
+      "action": "Makad Singh slams into the desert floor with a dust burst.",
+      "animationNote": "Impact frame: limbs curled outward from ground point, radial dust ring.",
+      "confidence": "seen",
+      "timeLabel": "20:00",
+      "frame": 120,
+      "tile": 4,
+      "cell": 20
+    },
+    {
+      "time": 1205,
+      "frameFile": "frames/00-20-05_maara-fullbody.jpg",
+      "characters": [
+        "maara"
+      ],
+      "action": "Maara full body on a cliff edge with trident over shoulder.",
+      "animationNote": "Primary villain reference: long black hair, flame-glyph forehead, scarab pendant, beige dhoti.",
+      "confidence": "seen",
+      "timeLabel": "20:05",
+      "frame": 120,
+      "tile": 4,
+      "cell": 20
+    },
+    {
+      "time": 1330,
+      "frameFile": "frames/00-22-10_golden-bull-energy.jpg",
+      "characters": [
+        "mahi"
+      ],
+      "action": "A golden bull-shaped energy silhouette bursts across the desert frame.",
+      "animationNote": "Full-frame energy silhouette with horn/tail read; useful for summon VFX.",
+      "confidence": "seen",
+      "timeLabel": "22:10",
+      "frame": 133,
+      "tile": 5,
+      "cell": 8
+    },
+    {
+      "time": 1350,
+      "frameFile": "frames/00-22-30_raj-roshan-meera-desert.jpg",
+      "characters": [
+        "raj",
+        "roshan",
+        "meera"
+      ],
+      "action": "Raj, Roshan and Meera stand together in the desert.",
+      "animationNote": "Wide trio tableau with back-number 5 clearly readable on Raj's jersey.",
+      "confidence": "seen",
+      "timeLabel": "22:30",
+      "frame": 135,
+      "tile": 5,
+      "cell": 10
+    },
+    {
+      "time": 1400,
+      "frameFile": "frames/00-23-20_kaalicharan-cave-orb.jpg",
+      "characters": [
+        "kaalicharan"
+      ],
+      "action": "Kaalicharan holds a glowing white orb in his cavern.",
+      "animationNote": "Villain reveal composition: orb light on hood and red eyes, orange cave glow behind.",
+      "confidence": "seen",
+      "timeLabel": "23:20",
+      "frame": 140,
+      "tile": 5,
+      "cell": 15
+    },
+    {
+      "time": 1410,
+      "frameFile": "frames/00-23-30_kaalicharan-closeup.jpg",
+      "characters": [
+        "kaalicharan"
+      ],
+      "action": "Hooded Kaalicharan close-up.",
+      "animationNote": "Strong canon close-up: crimson forehead glyph, red eyes, purple veil, red ring pendant.",
+      "confidence": "seen",
+      "timeLabel": "23:30",
+      "frame": 141,
+      "tile": 5,
+      "cell": 16
+    },
+    {
+      "time": 1420,
+      "frameFile": "frames/00-23-40_backwaters-houseboat-night.jpg",
+      "characters": [],
+      "action": "Kerala backwaters houseboat on dark water with palm silhouettes.",
+      "animationNote": "Establishing matte painting; reflection lines and night palette.",
+      "confidence": "seen",
+      "timeLabel": "23:40",
+      "frame": 142,
+      "tile": 5,
+      "cell": 17
+    },
+    {
+      "time": 1500,
+      "frameFile": "frames/00-25-00_kaalicharan-arms-spread.jpg",
+      "characters": [
+        "kaalicharan"
+      ],
+      "action": "Kaalicharan spreads his arms in the night forest.",
+      "animationNote": "Wide cloak silhouette with spiked shoulder wings; arms-spread summon pose.",
+      "confidence": "seen",
+      "timeLabel": "25:00",
+      "frame": 150,
+      "tile": 6,
+      "cell": 0
+    },
+    {
+      "time": 1530,
+      "frameFile": "frames/00-25-30_yakshi-kaalicharan-claw.jpg",
+      "characters": [
+        "yakshi",
+        "kaalicharan"
+      ],
+      "action": "Yakshi stands in the palm grove while Kaalicharan's huge clawed hand looms in the foreground.",
+      "animationNote": "Depth-staging frame; Yakshi in white-gold Kasavu saree seen full-figure.",
+      "confidence": "seen",
+      "timeLabel": "25:30",
+      "frame": 153,
+      "tile": 6,
+      "cell": 3
+    },
+    {
+      "time": 1590,
+      "frameFile": "frames/00-26-30_zombie-boatman.jpg",
+      "characters": [
+        "zombie_boatman"
+      ],
+      "action": "Giant zombie boatman thrall with clawed hands blocks the deck.",
+      "animationNote": "Mook design reference: grey-green skin, mustache, huge shoulders.",
+      "confidence": "seen",
+      "timeLabel": "26:30",
+      "frame": 159,
+      "tile": 6,
+      "cell": 9
+    },
+    {
+      "time": 1650,
+      "frameFile": "frames/00-27-30_bhasma-boat-fireball.jpg",
+      "characters": [
+        "bhasma"
+      ],
+      "action": "Bhasma raises a fireball on the houseboat roof at night.",
+      "animationNote": "Fireball wind-up silhouette against night sky; ship-wheel prop behind.",
+      "confidence": "seen",
+      "timeLabel": "27:30",
+      "frame": 165,
+      "tile": 6,
+      "cell": 15
+    },
+    {
+      "time": 1665,
+      "frameFile": "frames/00-27-45_bhasma-stands-boat.jpg",
+      "characters": [
+        "bhasma",
+        "zombie_boatman"
+      ],
+      "action": "Bhasma faces the zombie boatman on the boat deck.",
+      "animationNote": "Two-shot staging; flame head light on opponent.",
+      "confidence": "seen",
+      "timeLabel": "27:45",
+      "frame": 166,
+      "tile": 6,
+      "cell": 16
+    },
+    {
+      "time": 1730,
+      "frameFile": "frames/00-28-50_raj-water-oar.jpg",
+      "characters": [
+        "raj"
+      ],
+      "action": "Raj clings to the boat with a paddle in the river.",
+      "animationNote": "Water action frame: wet jersey, paddle arc, splash lines.",
+      "confidence": "seen",
+      "timeLabel": "28:50",
+      "frame": 173,
+      "tile": 6,
+      "cell": 23
+    },
+    {
+      "time": 1745,
+      "frameFile": "frames/00-29-05_yakshi-roshan-boat.jpg",
+      "characters": [
+        "yakshi",
+        "roshan",
+        "raj"
+      ],
+      "action": "Yakshi points down from the boat while Roshan looks at Raj in the water.",
+      "animationNote": "Villain mid-shot on deck; Yakshi's white-gold saree and green blouse palette.",
+      "confidence": "seen",
+      "timeLabel": "29:05",
+      "frame": 174,
+      "tile": 6,
+      "cell": 24
+    },
+    {
+      "time": 1770,
+      "frameFile": "frames/00-29-30_raj-sunset-closeup.jpg",
+      "characters": [
+        "raj"
+      ],
+      "action": "Raj close-up against a pink sunset backwater.",
+      "animationNote": "Warm rim light close-up; hero expression reference.",
+      "confidence": "seen",
+      "timeLabel": "29:30",
+      "frame": 177,
+      "tile": 7,
+      "cell": 2
+    },
+    {
+      "time": 1800,
+      "frameFile": "frames/00-30-00_yakshi-shrine-fire.jpg",
+      "characters": [
+        "yakshi"
+      ],
+      "action": "Yakshi sits in her cave shrine with arms raised over a fire.",
+      "animationNote": "Signature pose: cross-legged, arms flexed, firelight; orange forehead crown mark visible.",
+      "confidence": "seen",
+      "timeLabel": "30:00",
+      "frame": 180,
+      "tile": 7,
+      "cell": 5
+    },
+    {
+      "time": 1830,
+      "frameFile": "frames/00-30-30_bala-laptop-soul-pot.jpg",
+      "characters": [
+        "raj",
+        "bala"
+      ],
+      "action": "Bala's laptop displays a glowing golden pot icon while Raj looks on.",
+      "animationNote": "Story-prop insert frame; on-screen UI graphic of the soul matka.",
+      "confidence": "seen",
+      "timeLabel": "30:30",
+      "frame": 183,
+      "tile": 7,
+      "cell": 8
+    },
+    {
+      "time": 1860,
+      "frameFile": "frames/00-31-00_yakshi-shrine-entrance.jpg",
+      "characters": [
+        "yakshi",
+        "chamgadar"
+      ],
+      "action": "Wide shot of Yakshi's cave-shrine entrance with stone steps and her goblin servant.",
+      "animationNote": "Arena establishing shot: stepped stone shrine, throne, zombie attendants.",
+      "confidence": "seen",
+      "timeLabel": "31:00",
+      "frame": 186,
+      "tile": 7,
+      "cell": 11
+    },
+    {
+      "time": 1870,
+      "frameFile": "frames/00-31-10_yakshi-closeup.jpg",
+      "characters": [
+        "yakshi"
+      ],
+      "action": "Yakshi close-up with glowing green eyes and orange crown mark.",
+      "animationNote": "Primary Yakshi face reference; gold jewellery and green eyes.",
+      "confidence": "seen",
+      "timeLabel": "31:10",
+      "frame": 187,
+      "tile": 7,
+      "cell": 12
+    },
+    {
+      "time": 1955,
+      "frameFile": "frames/00-32-35_raj-bala-backwater-bank.jpg",
+      "characters": [
+        "raj",
+        "bala"
+      ],
+      "action": "Raj and Bala stand at the backwater bank in daylight.",
+      "animationNote": "Daylight exterior staging with river and palm background.",
+      "confidence": "seen",
+      "timeLabel": "32:35",
+      "frame": 195,
+      "tile": 7,
+      "cell": 20
+    },
+    {
+      "time": 1962,
+      "frameFile": "frames/00-32-42_kaka-bala-jungle.jpg",
+      "characters": [
+        "kaka",
+        "bala"
+      ],
+      "action": "Kaka stands full-body beside Bala in the jungle.",
+      "animationNote": "Scale reference: round grey crow body, white dhoti, gold mala and medallion, red tie, yellow glasses.",
+      "confidence": "seen",
+      "timeLabel": "32:42",
+      "frame": 196,
+      "tile": 7,
+      "cell": 21
+    },
+    {
+      "time": 2000,
+      "frameFile": "frames/00-33-20_kaka-dive-attack.jpg",
+      "characters": [
+        "kaka",
+        "zombie_boatman"
+      ],
+      "action": "Kaka dives between two zombies, striking at them.",
+      "animationNote": "Airborne attack pose with talons forward and wings tucked.",
+      "confidence": "seen",
+      "timeLabel": "33:20",
+      "frame": 200,
+      "tile": 8,
+      "cell": 0
+    },
+    {
+      "time": 2050,
+      "frameFile": "frames/00-34-10_kaka-closeup.jpg",
+      "characters": [
+        "kaka"
+      ],
+      "action": "Kaka face close-up.",
+      "animationNote": "Shows yellow-framed dark glasses, hooked grey beak, gold beads and red tie in this film.",
+      "confidence": "seen",
+      "timeLabel": "34:10",
+      "frame": 205,
+      "tile": 8,
+      "cell": 5
+    },
+    {
+      "time": 2070,
+      "frameFile": "frames/00-34-30_kaka-carries-bala.jpg",
+      "characters": [
+        "kaka",
+        "bala"
+      ],
+      "action": "Kaka flies carrying Bala holding onto his mala.",
+      "animationNote": "Duo flight pose; strong secondary motion on dhoti and tail feathers.",
+      "confidence": "seen",
+      "timeLabel": "34:30",
+      "frame": 207,
+      "tile": 8,
+      "cell": 7
+    },
+    {
+      "time": 2130,
+      "frameFile": "frames/00-35-30_chamgadar-closeup.jpg",
+      "characters": [
+        "chamgadar"
+      ],
+      "action": "Chamgadar the green goblin imp close-up, frightened.",
+      "animationNote": "Character reference: bald green head, pointed ears, yellow eyes, fangs.",
+      "confidence": "seen",
+      "timeLabel": "35:30",
+      "frame": 213,
+      "tile": 8,
+      "cell": 13
+    },
+    {
+      "time": 2285,
+      "frameFile": "frames/00-38-05_raj-holds-soul-pot.jpg",
+      "characters": [
+        "raj",
+        "bala"
+      ],
+      "action": "Raj holds the glowing golden soul matka on the houseboat deck.",
+      "animationNote": "Prop glow on hero face; belt and jersey 5 visible.",
+      "confidence": "seen",
+      "timeLabel": "38:05",
+      "frame": 228,
+      "tile": 9,
+      "cell": 3
+    },
+    {
+      "time": 2340,
+      "frameFile": "frames/00-39-00_jungle-banyan-walk.jpg",
+      "characters": [
+        "raj",
+        "bala",
+        "chamgadar"
+      ],
+      "action": "Raj, Bala and Chamgadar walk through a giant banyan forest with light shafts.",
+      "animationNote": "Beautiful jungle arena art; scale reference with huge roots and trunks.",
+      "confidence": "seen",
+      "timeLabel": "39:00",
+      "frame": 234,
+      "tile": 9,
+      "cell": 9
+    },
+    {
+      "time": 2410,
+      "frameFile": "frames/00-40-10_red-demon-grabs-goblin.jpg",
+      "characters": [
+        "demon_scout",
+        "chamgadar"
+      ],
+      "action": "A red demon brute seizes Chamgadar by the face.",
+      "animationNote": "Impact/struggle frame; bright-red hulk with yellow armband.",
+      "confidence": "seen",
+      "timeLabel": "40:10",
+      "frame": 241,
+      "tile": 9,
+      "cell": 16
+    },
+    {
+      "time": 2445,
+      "frameFile": "frames/00-40-45_raj-captures-chamgadar.jpg",
+      "characters": [
+        "raj",
+        "chamgadar"
+      ],
+      "action": "Raj stands in a canyon holding a rope tied to the kneeling Chamgadar.",
+      "animationNote": "Full-body Raj reference: blue/white jersey with 5, cargo capris, belt, sneakers.",
+      "confidence": "seen",
+      "timeLabel": "40:45",
+      "frame": 244,
+      "tile": 9,
+      "cell": 19
+    },
+    {
+      "time": 2470,
+      "frameFile": "frames/00-41-10_soul-pot-underwater.jpg",
+      "characters": [],
+      "action": "The brown clay soul pot floats underwater.",
+      "animationNote": "Hero prop frame: white conch markings on clay pot, blue water falloff.",
+      "confidence": "seen",
+      "timeLabel": "41:10",
+      "frame": 247,
+      "tile": 9,
+      "cell": 22
+    },
+    {
+      "time": 2520,
+      "frameFile": "frames/00-42-00_yantra-wheel-closeup.jpg",
+      "characters": [
+        "kaka",
+        "makad_singh",
+        "bhasma",
+        "naga"
+      ],
+      "action": "Close-up of the golden Yantra pentagon spinner with five avatar emblems on a red burst.",
+      "animationNote": "Best Yantra-wheel reference in this film; emblem icons and rotating triangle pointers.",
+      "confidence": "seen",
+      "timeLabel": "42:00",
+      "frame": 252,
+      "tile": 10,
+      "cell": 2
+    },
+    {
+      "time": 2540,
+      "frameFile": "frames/00-42-20_naga-underwater-swim.jpg",
+      "characters": [
+        "naga"
+      ],
+      "action": "Naga swims underwater with arms trailing.",
+      "animationNote": "Underwater serpent locomotion: tail undulation and hood drag; great swim cycle reference.",
+      "confidence": "seen",
+      "timeLabel": "42:20",
+      "frame": 254,
+      "tile": 10,
+      "cell": 4
+    },
+    {
+      "time": 2555,
+      "frameFile": "frames/00-42-35_naga-reveal.jpg",
+      "characters": [
+        "naga"
+      ],
+      "action": "Naga reveal with flared hood and radial speed lines.",
+      "animationNote": "Hero reveal pose: fangs out, arms spread, magenta vest and lime belly visible.",
+      "confidence": "seen",
+      "timeLabel": "42:35",
+      "frame": 255,
+      "tile": 10,
+      "cell": 5
+    },
+    {
+      "time": 2585,
+      "frameFile": "frames/00-43-05_yakshi-closeup-daylight.jpg",
+      "characters": [
+        "yakshi"
+      ],
+      "action": "Yakshi turns toward camera in daylight, fangs bared.",
+      "animationNote": "Clean daylight Yakshi close-up; forehead crown mark and gold earrings readable.",
+      "confidence": "seen",
+      "timeLabel": "43:05",
+      "frame": 258,
+      "tile": 10,
+      "cell": 8
+    },
+    {
+      "time": 2660,
+      "frameFile": "frames/00-44-20_kaalicharan-holds-goblin.jpg",
+      "characters": [
+        "kaalicharan",
+        "chamgadar"
+      ],
+      "action": "Kaalicharan holds Chamgadar up by the throat in the jungle.",
+      "animationNote": "Villain strength pose; cloak sleeve and goblin dangling secondary motion.",
+      "confidence": "seen",
+      "timeLabel": "44:20",
+      "frame": 266,
+      "tile": 10,
+      "cell": 16
+    },
+    {
+      "time": 2685,
+      "frameFile": "frames/00-44-45_kaalicharan-fire-arms.jpg",
+      "characters": [
+        "kaalicharan"
+      ],
+      "action": "Kaalicharan spreads his arms against a yellow-orange fire burst.",
+      "animationNote": "Dramatic silhouette beat; cloak wings and sleeve flares against bright background.",
+      "confidence": "seen",
+      "timeLabel": "44:45",
+      "frame": 268,
+      "tile": 10,
+      "cell": 18
+    },
+    {
+      "time": 2900,
+      "frameFile": "frames/00-48-20_kaalicharan-fullbody.jpg",
+      "characters": [
+        "kaalicharan"
+      ],
+      "action": "Kaalicharan full body in his lava cave, arms raised.",
+      "animationNote": "Primary full-body Kaalicharan reference; purple cloak with winged shoulders, bare feet.",
+      "confidence": "seen",
+      "timeLabel": "48:20",
+      "frame": 290,
+      "tile": 11,
+      "cell": 15
+    },
+    {
+      "time": 2925,
+      "frameFile": "frames/00-48-45_kaalicharan-cast-pose.jpg",
+      "characters": [
+        "kaalicharan"
+      ],
+      "action": "Kaalicharan extends an arm forward in his lava cave.",
+      "animationNote": "Casting/command pose with cloak swept back; strong anticipation silhouette.",
+      "confidence": "seen",
+      "timeLabel": "48:45",
+      "frame": 292,
+      "tile": 11,
+      "cell": 17
+    },
+    {
+      "time": 2945,
+      "frameFile": "frames/00-49-05_shin-warrior-closeup.jpg",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "action": "Shin Shang Shun warrior face close-up under a conical hat.",
+      "animationNote": "Villain design detail: braided side locks, thin mustache, conical bamboo hat.",
+      "confidence": "seen",
+      "timeLabel": "49:05",
+      "frame": 294,
+      "tile": 11,
+      "cell": 19
+    },
+    {
+      "time": 2970,
+      "frameFile": "frames/00-49-30_kaka-speedlines.jpg",
+      "characters": [
+        "kaka"
+      ],
+      "action": "Kaka spins/flips inside brown speed-line burst.",
+      "animationNote": "Radial speed-line effect around a tumbling character; good impact/motion reference.",
+      "confidence": "seen",
+      "timeLabel": "49:30",
+      "frame": 297,
+      "tile": 11,
+      "cell": 22
+    },
+    {
+      "time": 3000,
+      "frameFile": "frames/00-50-00_kaka-fullbody.jpg",
+      "characters": [
+        "kaka"
+      ],
+      "action": "Kaka full-body standing pose with one arm raised.",
+      "animationNote": "Best Kaka full-body reference in this film; forearm blade feathers and mala.",
+      "confidence": "seen",
+      "timeLabel": "50:00",
+      "frame": 300,
+      "tile": 12,
+      "cell": 0
+    },
+    {
+      "time": 3020,
+      "frameFile": "frames/00-50-20_sacred-drum.jpg",
+      "characters": [
+        "kaka"
+      ],
+      "action": "Kaka's clawed hand holds a green-and-cream drum with a sun emblem.",
+      "animationNote": "Key prop close-up; drum pattern and colour reference.",
+      "confidence": "seen",
+      "timeLabel": "50:20",
+      "frame": 302,
+      "tile": 12,
+      "cell": 2
+    },
+    {
+      "time": 3035,
+      "frameFile": "frames/00-50-35_kaka-falls-desert-cliff.jpg",
+      "characters": [
+        "kaka",
+        "raj"
+      ],
+      "action": "Kaka falls backward over a cracked desert cliff toward tiny Raj in the distance.",
+      "animationNote": "Big scale gag frame; cracked-earth canyon ground reference.",
+      "confidence": "seen",
+      "timeLabel": "50:35",
+      "frame": 303,
+      "tile": 12,
+      "cell": 3
+    },
+    {
+      "time": 3150,
+      "frameFile": "frames/00-52-30_karna-temple-establishing.jpg",
+      "characters": [
+        "raj",
+        "bala",
+        "meera"
+      ],
+      "action": "Wide establishing shot of Karna's Kavach temple with three friends in foreground.",
+      "animationNote": "Best arena establishing painting; domed shrine, red pavilion, beast pillars, giant birds.",
+      "confidence": "seen",
+      "timeLabel": "52:30",
+      "frame": 315,
+      "tile": 12,
+      "cell": 15
+    },
+    {
+      "time": 3180,
+      "frameFile": "frames/00-53-00_bhasma-vs-warrior-temple.jpg",
+      "characters": [
+        "bhasma",
+        "shin_shang_shun"
+      ],
+      "action": "Bhasma faces the Shin warrior standing on a stone garuda statue.",
+      "animationNote": "Temple-top duel staging; smoke plume from Bhasma's flame head.",
+      "confidence": "seen",
+      "timeLabel": "53:00",
+      "frame": 318,
+      "tile": 12,
+      "cell": 18
+    },
+    {
+      "time": 3190,
+      "frameFile": "frames/00-53-10_shin-swordsman-pose.jpg",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "action": "Shin swordsman crouches on a rock with long sword drawn.",
+      "animationNote": "Full-body action pose: orange jacket, teal pants, conical hat, low sword guard.",
+      "confidence": "seen",
+      "timeLabel": "53:10",
+      "frame": 319,
+      "tile": 12,
+      "cell": 19
+    },
+    {
+      "time": 3290,
+      "frameFile": "frames/00-54-50_raj-bala-meera-temple.jpg",
+      "characters": [
+        "raj",
+        "bala",
+        "meera"
+      ],
+      "action": "Raj, Bala and Meera explore the carved temple corridor.",
+      "animationNote": "Main trio reference: jersey #5 with belt, Bala's lime polo, Meera's pink-yellow kurta.",
+      "confidence": "seen",
+      "timeLabel": "54:50",
+      "frame": 329,
+      "tile": 13,
+      "cell": 4
+    },
+    {
+      "time": 3460,
+      "frameFile": "frames/00-57-40_temple-sanctum-relief.jpg",
+      "characters": [],
+      "action": "Temple inner sanctum lined with round stone altars leading to a huge blue demonic face relief.",
+      "animationNote": "Arena interior matte; row perspective and looming face doorway.",
+      "confidence": "seen",
+      "timeLabel": "57:40",
+      "frame": 346,
+      "tile": 13,
+      "cell": 21
+    },
+    {
+      "time": 3530,
+      "frameFile": "frames/00-58-50_shin-club-strike.jpg",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "action": "Shin club warrior raises a spiked gada overhead with golden speed lines.",
+      "animationNote": "Anticipation/strike pose with radial burst; great heavy-attack reference.",
+      "confidence": "seen",
+      "timeLabel": "58:50",
+      "frame": 353,
+      "tile": 14,
+      "cell": 3
+    },
+    {
+      "time": 3550,
+      "frameFile": "frames/00-59-10_shin-aura-powerup.jpg",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "action": "Shin broad warrior glows with yellow energy outline.",
+      "animationNote": "Power-up aura frame: full-body rim glow against temple wall.",
+      "confidence": "seen",
+      "timeLabel": "59:10",
+      "frame": 355,
+      "tile": 14,
+      "cell": 5
+    },
+    {
+      "time": 3610,
+      "frameFile": "frames/01-00-10_red-horned-demon.jpg",
+      "characters": [
+        "demon_scout"
+      ],
+      "action": "Horned red demon brute close-up with yellow belt and arm bands.",
+      "animationNote": "Monster close-up; horn rings and yellow eyes readable.",
+      "confidence": "seen",
+      "timeLabel": "60:10",
+      "frame": 361,
+      "tile": 14,
+      "cell": 11
+    },
+    {
+      "time": 3630,
+      "frameFile": "frames/01-00-30_lion-demon-minions.jpg",
+      "characters": [
+        "lion_demon"
+      ],
+      "action": "Lion-faced demon with mane and red neckerchief overlooks two fanged minions.",
+      "animationNote": "New villain design reveal; blue-grey mane and tan lion face.",
+      "confidence": "seen",
+      "timeLabel": "60:30",
+      "frame": 363,
+      "tile": 14,
+      "cell": 13
+    },
+    {
+      "time": 3690,
+      "frameFile": "frames/01-01-30_lion-demon-closeup.jpg",
+      "characters": [
+        "lion_demon"
+      ],
+      "action": "Lion-faced demon close-up smiling.",
+      "animationNote": "Clean face reference; mane silhouette and red scarf.",
+      "confidence": "seen",
+      "timeLabel": "61:30",
+      "frame": 369,
+      "tile": 14,
+      "cell": 19
+    },
+    {
+      "time": 3740,
+      "frameFile": "frames/01-02-20_shin-trio-pillars.jpg",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "action": "The three Shin Shang Shun warriors pose on red temple pillars with weapons.",
+      "animationNote": "Team lineup reference: swordsman, club warrior and agile fighter on separated pillars.",
+      "confidence": "seen",
+      "timeLabel": "62:20",
+      "frame": 374,
+      "tile": 14,
+      "cell": 24
+    },
+    {
+      "time": 3810,
+      "frameFile": "frames/01-03-30_shin-trio-aura-stance.jpg",
+      "characters": [
+        "shin_shang_shun"
+      ],
+      "action": "Shin trio in combat stance with green aura outlines and concentric energy rings.",
+      "animationNote": "Three-character action tableau; aura outlines and energy rings as VFX reference.",
+      "confidence": "seen",
+      "timeLabel": "63:30",
+      "frame": 381,
+      "tile": 15,
+      "cell": 6
+    },
+    {
+      "time": 3820,
+      "frameFile": "frames/01-03-40_fusion-demon-roof.jpg",
+      "characters": [
+        "fusion_demon"
+      ],
+      "action": "Grey-green fusion demon crouches on the temple roof.",
+      "animationNote": "Fused boss silhouette: topknot with orange band, huge shoulders.",
+      "confidence": "seen",
+      "timeLabel": "63:40",
+      "frame": 382,
+      "tile": 15,
+      "cell": 7
+    },
+    {
+      "time": 3840,
+      "frameFile": "frames/01-04-00_shin-chases-meera.jpg",
+      "characters": [
+        "shin_shang_shun",
+        "meera"
+      ],
+      "action": "Shin swordsman swings a sword while chasing Meera across the temple courtyard.",
+      "animationNote": "Chase composition with foreground sword swing and fleeing Meera; temple pavilion background.",
+      "confidence": "seen",
+      "timeLabel": "64:00",
+      "frame": 384,
+      "tile": 15,
+      "cell": 9
+    },
+    {
+      "time": 3870,
+      "frameFile": "frames/01-04-30_fusion-demon-firebreath.jpg",
+      "characters": [
+        "fusion_demon"
+      ],
+      "action": "Fusion demon breathes a stream of orange fire.",
+      "animationNote": "Fire-breath VFX: mouth emitter, rolling orange plume with soft edges.",
+      "confidence": "seen",
+      "timeLabel": "64:30",
+      "frame": 387,
+      "tile": 15,
+      "cell": 12
+    },
+    {
+      "time": 3910,
+      "frameFile": "frames/01-05-10_raj-meera-bala-ruins.jpg",
+      "characters": [
+        "raj",
+        "meera",
+        "bala"
+      ],
+      "action": "Raj, Meera and Bala stand among temple ruins in daylight.",
+      "animationNote": "Full-body trio reference at ruins; temple architecture and mountains behind.",
+      "confidence": "seen",
+      "timeLabel": "65:10",
+      "frame": 391,
+      "tile": 15,
+      "cell": 16
+    },
+    {
+      "time": 3980,
+      "frameFile": "frames/01-06-20_golden-restored-figure.jpg",
+      "characters": [
+        "raj",
+        "meera"
+      ],
+      "action": "Raj and Meera stand beside a glowing golden figure after the curse is lifted.",
+      "animationNote": "Golden silhouette transformation beat; warm glow key light.",
+      "confidence": "seen",
+      "timeLabel": "66:20",
+      "frame": 398,
+      "tile": 15,
+      "cell": 23
+    },
+    {
+      "time": 4010,
+      "frameFile": "frames/01-06-50_kaalicharan-orb-credits.jpg",
+      "characters": [
+        "kaalicharan"
+      ],
+      "action": "Kaalicharan holds his glowing orb in the lava cave as closing image.",
+      "animationNote": "Villain closing still; good final-boss stinger reference.",
+      "confidence": "seen",
+      "timeLabel": "66:50",
+      "frame": 401,
+      "tile": 16,
+      "cell": 1
+    }
+  ],
+  "frameSetBytes": 1980495,
+  "frameSetFiles": 143
 }
