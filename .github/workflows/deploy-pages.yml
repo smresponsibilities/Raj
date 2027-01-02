@@ -9,7 +9,7 @@ on:
   workflow_run:
     workflows: ["Build 3D Assets (Blender 5.2 LTS)"]
     types: [completed]
-    branches: [main]
+    branches: [main, anim-refs-r14]
   workflow_dispatch:
 
 permissions:
@@ -33,12 +33,20 @@ jobs:
         with:
           # workflow_run reports the triggering (pre-rebuild) SHA; deploy main so
           # the newly committed GLBs reach /Raj/ and /Raj/audit/.
-          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref }}
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      - name: Setup Python 3.11 (R14-5 character audit)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python audit deps (Pillow + numpy for ai_slop_detector)
+        run: python3 -m pip install --quiet pillow numpy
 
       - name: Install Node dependencies
         shell: bash
@@ -76,6 +84,46 @@ jobs:
           CI: '1'
         run: npm run test:audit
 
+      - name: Ensure 5-film visual atlas + best refs for the real-film side-by-side sheets
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          if [ ! -f docs/references/film_best_refs/manifest.json ]; then
+            for n in 1 2 3 4 5; do
+              git fetch origin "film-${n}-data:refs/remotes/origin/film-${n}-data" || true
+            done
+            rm -rf .film-data && mkdir -p .film-data
+            for n in 1 2 3 4 5; do
+              git worktree add --detach ".film-data/film-${n}" "origin/film-${n}-data" || true
+            done
+            if [ -f .film-data/film-1/film.json ]; then
+              python3 tools/assets/build-film-atlas.py --film-root .film-data || true
+            fi
+          fi
+
+      - name: Build R14-5 real-film vs 3D character audit gallery (/audit/characters.html)
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python3 tools/assets/build-character-audit.py --audit-dir audit-dist/character-audit || true
+          python3 tools/assets/build-character-audit.py --check --audit-dir audit-dist/character-audit || true
+          test -f docs/references/character_audit_scores.json
+          test -f audit-dist/characters.html
+          cat docs/references/character_audit_scores.json | head -c 600
+          echo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -f docs/references/character_audit_scores.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Character audit scores unchanged."
+          else
+            git commit -m "docs(audit): update R14-5 character audit scores [skip ci]" || true
+            git pull --rebase origin "${GITHUB_REF_NAME:-main}" || true
+            git push origin "HEAD:${GITHUB_REF_NAME:-main}" || true
+          fi
+
       - name: Build mobile-first /audit/ visual gallery
         shell: bash
         run: |
@@ -99,6 +147,8 @@ jobs:
           cp -R artifacts/ref-sheets/. dist/audit/ref-sheets/ 2>/dev/null || true
           test -f dist/audit/index.html
           test -f dist/audit/audit-report.json
+          test -f dist/audit/characters.html
+          test -f docs/references/character_audit_scores.json
           if [ -d dist/audit/shots/audit-desktop ]; then ls dist/audit/shots/audit-desktop | head -n 3; fi
           if [ -d dist/audit/shots/audit-mobile ]; then ls dist/audit/shots/audit-mobile | head -n 3; fi
           if [ -d dist/audit/sheets ]; then echo "contact sheets: $(find dist/audit/sheets -name '*.png' | wc -l)"; fi
@@ -130,10 +180,13 @@ jobs:
           retention-days: 30
           path: |
             audit-dist/index.html
+            audit-dist/characters.html
             audit-dist/audit-report.json
             audit-dist/reports/**
             audit-dist/shots/**
+            audit-dist/character-audit/**
             audit-dist/*-gates.json
+            docs/references/character_audit_scores.json
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

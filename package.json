@@ -24,6 +24,7 @@
     "test:audit": "playwright test -c playwright.audit.config.ts",
     "audit:page": "node scripts/build-audit-page.mjs",
     "audit:publish": "node scripts/publish-audit-preview.mjs",
+    "audit:characters": "python3 tools/assets/build-character-audit.py",
     "roster:v8": "node scripts/build-v8-roster.mjs && npm run manifest"
   },
   "dependencies": {

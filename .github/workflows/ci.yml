@@ -139,9 +139,11 @@ jobs:
           retention-days: 30
           path: |
             audit-dist/index.html
+            audit-dist/characters.html
             audit-dist/audit-report.json
             audit-dist/reports/**
             audit-dist/shots/**
+            audit-dist/character-audit/**
             audit-dist/*-gates.json
 
       - name: Upload Playwright evidence

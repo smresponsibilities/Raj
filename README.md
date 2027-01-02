@@ -6,6 +6,14 @@ The Three.js and Rapier game uses 13 rigged characters built from the supplied v
 - **Live visual audit gallery (desktop 1280×720 + mobile 390×844):** https://shivammahajan.com/Raj/audit/
 - **Audit preview branch:** the deploy workflow publishes compressed WebP thumbnails (≤ 80 KB) + a telemetry README to the orphan `audit-preview` branch for instant viewing in the GitHub mobile app.
 
+## R14 five-film pass highlights
+
+- **Five-film visual index:** `docs/references/FILM_FRAME_ATLAS.json` + `docs/references/film_best_refs/` (top-3 scored refs per character, top-5 lighting palettes per film) built from the film-data branches.
+- **Chapter mechanics (all 5 films):** Pali Nagar Ferris wheel/mela + Asudhama cave with Red-Eye Petrifying Gaze mirror parry & Blood-Imps; Desert Oasis / Backwaters / 7-jump Karna Kavach Temple with Maara's shield + Yakshi matkas; Aflatoon arcade + Nightmare Realm with Ret Danav clay trio, Netran flank & Nidrasur sleep flute; Vizzukama adaptive counters broken by Mayur's HypnoDance + diamond feathers; Nimti Fort + Crystal Astral Sanctum with 2-layer Yantra VFX, toggleable Solar Sunlight Rule and Zohak's 3-phase finale.
+- **Shading/feel:** Guilty Gear Xrd-style cel materials (packed utility texture, bias-shifted 2-tone ramp, tight metallic trim, vertex-coloured inverted-hull ink outlines) and 40–65 ms finisher hitstop + stepped keyframe snaps.
+- **Provenance & LODs:** 13/13 sourced character gate (`scripts/verify-provenance.mjs`), 13/13 characters with LOD1 ≤ 8k / LOD2 ≤ 3k (`scripts/validate-lods.mjs`), runtime scene budget ≤ 60 draw calls / ≤ 195k triangles.
+- **Audit & perf proof:** `/Raj/audit/characters.html` 13-character real-film vs 3D side-by-side gallery with `ai_slop_detector.py` scores, plus `tests/e2e/perf.spec.ts` p50/p95 + leak + HUD-overlap + WebGPU/WebGL2 fallback gates. Full evidence: `docs/evidence/R14_EVIDENCE_REPORT.md`.
+
 ## Game
 
 Press **X** just before impact to parry and reflect incoming shots. Follow with **J** or left click while Counter appears to spend the bonus on your next light attack. Hold **X** to guard.

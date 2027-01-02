@@ -4,7 +4,7 @@ const GL_ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-s
 
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: ['**/visual-audit.spec.ts'],
+  testMatch: ['**/visual-audit.spec.ts', '**/character-audit.spec.ts'],
   timeout: 2_400_000,
   expect: { timeout: 20_000 },
   fullyParallel: false,
