@@ -154,6 +154,7 @@ export class SpringArm {
     _dir.copy(_offset);
     let allowed = this.distance;
     for (const box of this.obstacles) {
+      if (box.isEmpty()) continue;
       const hit = _rayBox(this.lookTarget, _dir, box, this.distance, _hit);
       if (hit) {
         const d = _hit.distanceTo(this.lookTarget);
@@ -228,3 +229,18 @@ function _rayBox(
 }
 
 export { smoothstep };
+
+// A capsule beside a round column can overlap the corners of its camera box.
+// Cut away the column only when its center lies along the camera boom.
+export function blocksView(center: THREE.Vector3, radius: number, height: number,
+  camera: THREE.Vector3, target: THREE.Vector3): boolean {
+  const dx = camera.x - target.x;
+  const dz = camera.z - target.z;
+  const lengthSq = dx * dx + dz * dz;
+  if (lengthSq < 1e-6) return false;
+  const t = Math.min(1, ((center.x - target.x) * dx + (center.z - target.z) * dz) / lengthSq);
+  if (t <= 0 || target.y + (camera.y - target.y) * t > height) return false;
+  const x = center.x - target.x - t * dx;
+  const z = center.z - target.z - t * dz;
+  return x * x + z * z < radius * radius;
+}

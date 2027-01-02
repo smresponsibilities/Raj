@@ -2,8 +2,11 @@ import * as THREE from 'three/webgpu';
 import { ASSETS } from '../assets/manifest';
 import type { AssetLoader, CityNodeData } from '../engine/AssetLoader';
 import type { PhysicsWorld } from '../engine/PhysicsWorld';
+import { blocksView } from '../engine/SpringArm';
 import { Rng } from '../engine/MathUtil';
-import { detectAutomation } from '../engine/RendererSetup';
+import { createCityHorizon, skylineCuller } from './CityHorizon';
+import type { WeatherMode } from './WeatherRules';
+import { detectAutomation, type LightingMode } from '../engine/RendererSetup';
 
 const ARENA_RADIUS = 24;
 const PILLAR_RING = 14.5;
@@ -54,8 +57,8 @@ export interface CityWorldHandle {
   breakPillarsNear(position: THREE.Vector3, radius: number, impulse: THREE.Vector3, force: number): number;
   breakDestructiblesNear(position: THREE.Vector3, radius: number, impulse: THREE.Vector3, force: number): number;
   resetPillars(): void;
-  update(dtReal: number): void;
-  updateLods(camera: THREE.Camera): void;
+  update(dtReal: number, simulationDt?: number): void;
+  updateLods(camera: THREE.Camera, lighting?: LightingMode, weather?: WeatherMode, target?: THREE.Vector3): void;
   getPillarStates(): { total: number; broken: number; debris: number; destructiblesBroken: number; destructiblesTotal: number };
   getPillarViews(): CityPillarView[];
   isInWater(x: number, z: number): boolean;
@@ -65,14 +68,6 @@ export interface CityWorldHandle {
 interface DebrisPiece {
   mesh: THREE.Mesh;
   body: ReturnType<PhysicsWorld['createDebrisBody']>;
-  geometry: THREE.BufferGeometry;
-  timer: number;
-}
-
-interface DestructibleDebris {
-  mesh: THREE.Mesh;
-  body: ReturnType<PhysicsWorld['createDynamicBox']>;
-  geometry: THREE.BufferGeometry;
   timer: number;
 }
 
@@ -87,10 +82,11 @@ interface DestructibleRuntime {
   makeCollider: () => ReturnType<PhysicsWorld['addStaticCylinder']>;
   hide: () => void;
   show: () => void;
-  debris: DestructibleDebris[];
+  debris: DebrisPiece[];
 }
 
 interface PillarRuntime {
+  cameraBox: THREE.Box3;
   index: number;
   position: THREE.Vector3;
   matrix: THREE.Matrix4;
@@ -112,7 +108,7 @@ interface Placement {
 }
 
 const _dummy = new THREE.Object3D();
-const _chunkOffset = new THREE.Vector3();
+
 const _quat = new THREE.Quaternion();
 
 function createWaterNormalTexture(assets: AssetLoader): THREE.CanvasTexture {
@@ -505,7 +501,7 @@ function makeLodOrMesh(
     mesh.scale.setScalar(placement.scale);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    lod.addLevel(mesh, distance);
+    lod.addLevel(mesh, distance, 0.1);
   }
   parent.add(lod);
   return lod;
@@ -800,10 +796,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   const haat = blocksCity.nodes.get('block_haat');
   const haveli = blocksCity.nodes.get('block_haveli');
   const tower = blocksCity.nodes.get('block_tower');
-  // Distant rings use the generated LOD2 nodes (25% triangles) and individual
-  // meshes instead of one whole-ring InstancedMesh: per-building bounds let the
-  // frustum cull the arc behind the camera, which matters a lot on software
-  // WebGL where the full-resolution ring was ~1M triangles per frame.
+  // Batch the lowest available detail per type, with individual visibility.
   const skylineHaveli = blockLod2?.nodes.get('block_haveli') ?? blockLod1?.nodes.get('block_haveli') ?? haveli;
   const skylineHaat = blockLod2?.nodes.get('block_haat') ?? blockLod1?.nodes.get('block_haat') ?? haat;
   const skylineTower = blockLod2?.nodes.get('block_tower') ?? blockLod1?.nodes.get('block_tower') ?? tower;
@@ -817,7 +810,6 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     { node: skylineHaat, count: 6, scaleMin: 1.5, scaleMax: 1.9 },
     { node: skylineTower, count: 5, scaleMin: 1.35, scaleMax: 1.75 },
   ];
-  const buildings: { x: number; z: number; yaw: number; scale: number; node: CityNodeData }[] = [];
   const skylineSets: { node: CityNodeData; placements: Placement[] }[] = [];
   let angleCursor = 0.34;
   for (const spec of skylineTypes) {
@@ -831,25 +823,15 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       const z = Math.sin(angle) * radius;
       const yaw = -angle + Math.PI + rng.range(-0.22, 0.22);
       placements.push({ x, z, yaw, scale });
-      buildings.push({ x, z, yaw, scale, node: spec.node });
       angleCursor += 0.17;
     }
     skylineSets.push({ node: spec.node, placements });
   }
-  // Skyline blocks: LOD2 geometry, one frustum-cullable mesh per building.
-  for (const set of skylineSets) {
-    for (let i = 0; i < set.placements.length; i++) {
-      const p = set.placements[i];
-      const mesh = new THREE.Mesh(set.node.normalized, set.node.material);
-      mesh.name = `skyline_${set.node.name}_${i}`;
-      mesh.position.set(p.x, p.y ?? 0, p.z);
-      mesh.rotation.set(0, p.yaw, 0);
-      mesh.scale.setScalar(p.scale);
-      mesh.castShadow = false;
-      mesh.receiveShadow = true;
-      group.add(mesh);
-    }
-  }
+  const cullers = skylineSets.map(({ node, placements }) => {
+    const mesh = makeInstanced(node, placements, group, 'skyline_' + node.name, false)!;
+    generated.push(mesh);
+    return skylineCuller(mesh);
+  });
 
   // Jumpable rooftops (scaled to double-jump reachable heights) with Rapier boxes.
   const roofSpecs: { x: number; z: number; targetH: number; yaw: number }[] = [
@@ -1008,6 +990,8 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
         new THREE.Vector3(stall.x + (hx * cs + hz * sn), h, stall.z + (hx * sn + hz * cs)),
       ),
     );
+    const cameraBox = obstacles[obstacles.length - 1];
+    const intactBox = cameraBox.clone();
     footprints.push({ x: stall.x, z: stall.z, hx, hz, yaw: stall.yaw, kind: 'stall' });
     destructibles.push({
       kind: 'stall',
@@ -1019,10 +1003,12 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       collider,
       makeCollider: () => physics.addStaticBox(stall.x, h / 2, stall.z, hx * 0.86, h / 2, hz * 0.86, stall.yaw),
       hide: () => {
+        cameraBox.makeEmpty();
         inst.mesh.setMatrixAt(instanceIndex, hiddenMatrix);
         inst.mesh.instanceMatrix.needsUpdate = true;
       },
       show: () => {
+        cameraBox.copy(intactBox);
         inst.mesh.setMatrixAt(instanceIndex, inst.matrices[instanceIndex]);
         inst.mesh.instanceMatrix.needsUpdate = true;
       },
@@ -1129,24 +1115,10 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     });
   }
 
-  // ---------- Distant skyline spires, horizon haze, crimson banners ----------
-  if (spireNode) {
-    const spireHeight = ASSETS.temple_spire.height;
-    const distantSpireNode = spireLod2?.nodes.get('Temple_Spire') ?? spireLod1?.nodes.get('Temple_Spire') ?? spireNode;
-    const spireBaseScale = spireHeight / Math.max(0.01, distantSpireNode.size.y);
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2 + 0.31;
-      const r = 50 + (i % 3) * 3.1;
-      const mesh = new THREE.Mesh(distantSpireNode.normalized, distantSpireNode.material);
-      mesh.name = `distant_skyline_spires_${i}`;
-      mesh.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
-      mesh.rotation.set(0, -a + Math.PI, 0);
-      mesh.scale.setScalar(spireBaseScale * (0.82 + (i % 4) * 0.17));
-      mesh.castShadow = false;
-      mesh.receiveShadow = true;
-      group.add(mesh);
-    }
-  }
+  const horizon = createCityHorizon();
+  assets.trackGenerated(horizon.mesh.geometry);
+  assets.trackGenerated(horizon.mesh.material);
+  group.add(horizon.mesh);
   const hazeTex = createHazeTexture(assets);
   const hazeMat = assets.trackGenerated(
     new THREE.MeshBasicMaterial({
@@ -1181,7 +1153,8 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
   const bannerPoles = new THREE.InstancedMesh(poleGeo, goldPoleMat, bannerPositions.length);
   bannerPoles.name = 'crimson_banner_poles';
   bannerPoles.castShadow = false;
-  const clothGeo = assets.trackGenerated(new THREE.PlaneGeometry(0.85, 2.05));
+  const clothGeo = assets.trackGenerated(new THREE.PlaneGeometry(0.85, 2.05, 6, 10));
+  clothGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1.3);
   const bannerCloths = new THREE.InstancedMesh(clothGeo, bannerMat, bannerPositions.length);
   bannerCloths.name = 'crimson_banners';
   bannerCloths.castShadow = false;
@@ -1235,7 +1208,12 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       mesh.computeBoundingSphere();
       group.add(mesh);
       const collider = physics.addStaticCylinder(x, pillarHeight / 2, z, pillarRadius, pillarHeight / 2);
+      const cameraBox = new THREE.Box3().setFromCenterAndSize(
+        new THREE.Vector3(x, pillarHeight / 2, z), new THREE.Vector3(pillarRadius * 2, pillarHeight, pillarRadius * 2),
+      );
+      obstacles.push(cameraBox);
       pillars.push({
+        cameraBox,
         index: i,
         position: new THREE.Vector3(x, 0, z),
         matrix,
@@ -1282,12 +1260,12 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     for (const piece of d.debris) {
       physics.removeBody(piece.body);
       group.remove(piece.mesh);
-      piece.geometry.dispose();
-      assets.registry.untrack(piece.geometry);
     }
     d.debris.length = 0;
   };
 
+  const plank = assets.trackGenerated(new THREE.BoxGeometry());
+  const stone = assets.trackGenerated(new THREE.DodecahedronGeometry(0.5));
   const breakDestructible = (d: DestructibleRuntime, impulse: THREE.Vector3, force: number): boolean => {
     if (d.broken) return false;
     d.broken = true;
@@ -1298,8 +1276,10 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     d.collider = null;
     const chunks = d.kind === 'crate' ? 3 : 4;
     for (let i = 0; i < chunks; i++) {
-      const geo = assets.trackGenerated(new THREE.BoxGeometry(0.42, 0.42, 0.42));
-      const mesh = new THREE.Mesh(geo, d.kind === 'boulder' ? rockDebrisMat : woodMat);
+      const rock = d.kind === 'boulder';
+      const mesh = new THREE.Mesh(rock ? stone : plank, rock ? rockDebrisMat : woodMat);
+      if (rock) mesh.scale.set(0.56 - i * 0.05, 0.42, 0.51);
+      else mesh.scale.set((d.kind === 'stall' ? 1.12 : 0.7) - i * 0.08, 0.11, 0.24);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       const px = d.position.x + rng.range(-0.35, 0.35);
@@ -1307,7 +1287,10 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       const pz = d.position.z + rng.range(-0.35, 0.35);
       mesh.position.set(px, py, pz);
       group.add(mesh);
-      const body = physics.createDynamicBox(px, py, pz, 0.2, 0.2, 0.2);
+      const half = mesh.scale;
+      const body = physics.createDynamicBox(px, py, pz, half.x / 2, half.y / 2, half.z / 2);
+      body.enableCcd(true);
+      body.setAngvel({ x: 4 - i, y: i + 1, z: i % 2 ? -5 : 5 }, true);
       body.applyImpulse(
         {
           x: (impulse.x * force * 0.5 + rng.range(-1.2, 1.2)) * body.mass(),
@@ -1316,7 +1299,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
         },
         true,
       );
-      d.debris.push({ mesh, body, geometry: geo, timer: 4.2 });
+      d.debris.push({ mesh, body, timer: 4.2 });
     }
     return true;
   };
@@ -1334,41 +1317,35 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     return broken;
   };
 
+  // Share immutable mesh buffers and collider descriptions across every break.
+  const scale = pillars[0]?.matrix.getMaxScaleOnAxis() ?? 1;
+  const templates = chunkNodes.map(node => {
+    const offset = chunkLocalOffset(node, new THREE.Vector3()).multiplyScalar(scale);
+    const attr = node.geometry.getAttribute('position');
+    const hull = new Float32Array(attr.count * 3);
+    for (let i = 0; i < attr.count; i++) {
+      hull[i * 3] = attr.getX(i) * scale;
+      hull[i * 3 + 1] = attr.getY(i) * scale;
+      hull[i * 3 + 2] = attr.getZ(i) * scale;
+    }
+    const half = node.size.clone().multiplyScalar(scale / 2).clampScalar(0.08, Infinity);
+    return { node, offset, shape: physics.createDebrisShape(hull, half) };
+  });
   const spawnDebris = (pillar: PillarRuntime, impulse: THREE.Vector3, force: number): void => {
-    for (const node of chunkNodes) {
-      const geometry = assets.trackGenerated(node.geometry.clone());
-      const mesh = new THREE.Mesh(geometry, node.material);
+    for (const { node, offset, shape } of templates) {
+      const mesh = new THREE.Mesh(node.geometry, node.material);
+      mesh.scale.setScalar(scale);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
-      chunkLocalOffset(node, _chunkOffset);
-      const px = pillar.position.x + _chunkOffset.x;
-      const py = Math.max(0.4, _chunkOffset.y);
-      const pz = pillar.position.z + _chunkOffset.z;
+      const px = pillar.position.x + offset.x;
+      const py = Math.max(0.4, offset.y);
+      const pz = pillar.position.z + offset.z;
       mesh.position.set(px, py, pz);
       mesh.quaternion.copy(node.nodeQuaternion);
       group.add(mesh);
-
-      const posAttr = geometry.getAttribute('position');
-      const hull = new Float32Array(posAttr.count * 3);
-      for (let i = 0; i < posAttr.count; i++) {
-        hull[i * 3] = posAttr.getX(i);
-        hull[i * 3 + 1] = posAttr.getY(i);
-        hull[i * 3 + 2] = posAttr.getZ(i);
-      }
-      const bb = geometry.boundingBox ?? (geometry.computeBoundingBox(), geometry.boundingBox);
-      const half = bb
-        ? { x: Math.max(0.08, (bb.max.x - bb.min.x) * 0.5), y: Math.max(0.08, (bb.max.y - bb.min.y) * 0.5), z: Math.max(0.08, (bb.max.z - bb.min.z) * 0.5) }
-        : { x: 0.25, y: 0.25, z: 0.25 };
-      const body = physics.createDebrisBody(
-        px,
-        py,
-        pz,
-        { x: node.nodeQuaternion.x, y: node.nodeQuaternion.y, z: node.nodeQuaternion.z, w: node.nodeQuaternion.w },
-        hull,
-        half,
-      );
-      const scatterX = _chunkOffset.x * 2 + rng.range(-0.6, 0.6);
-      const scatterZ = _chunkOffset.z * 2 + rng.range(-0.6, 0.6);
+      const body = physics.createDebrisBody(px, py, pz, node.nodeQuaternion, shape);
+      const scatterX = offset.x * 2 + rng.range(-0.6, 0.6);
+      const scatterZ = offset.z * 2 + rng.range(-0.6, 0.6);
       body.applyImpulse(
         {
           x: (impulse.x * force + scatterX * force * 0.35) * body.mass(),
@@ -1381,7 +1358,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
         { x: rng.range(-0.4, 0.4) * body.mass(), y: rng.range(-0.4, 0.4) * body.mass(), z: rng.range(-0.4, 0.4) * body.mass() },
         true,
       );
-      pillar.debris.push({ mesh, body, geometry, timer: 4 });
+      pillar.debris.push({ mesh, body, timer: 4 });
       debrisCount += 1;
     }
   };
@@ -1390,6 +1367,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     const pillar = pillars[index];
     if (!pillar || pillar.broken) return false;
     pillar.broken = true;
+    pillar.cameraBox.makeEmpty();
     pillar.respawn = 14;
     if (pillar.mesh) {
       pillar.mesh.setMatrixAt(pillar.instanceIndex, hiddenMatrix);
@@ -1419,8 +1397,6 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     for (const piece of pillar.debris) {
       physics.removeBody(piece.body);
       group.remove(piece.mesh);
-      piece.geometry.dispose();
-      assets.registry.untrack(piece.geometry);
       debrisCount = Math.max(0, debrisCount - 1);
     }
     pillar.debris.length = 0;
@@ -1436,6 +1412,10 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       pillar.mesh.instanceMatrix.needsUpdate = true;
     }
     const pillarHeight = ASSETS.destructible_pillar.height;
+    pillar.cameraBox.setFromCenterAndSize(
+      new THREE.Vector3(pillar.position.x, pillarHeight / 2, pillar.position.z),
+      new THREE.Vector3(pillar.radius * 2, pillarHeight, pillar.radius * 2),
+    );
     pillar.collider = physics.addStaticCylinder(
       pillar.position.x,
       pillarHeight / 2,
@@ -1447,23 +1427,7 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
 
   const resetPillars = (): void => {
     for (const pillar of pillars) {
-      cleanupDebris(pillar);
-      pillar.broken = false;
-      pillar.respawn = 0;
-      if (pillar.mesh) {
-        pillar.mesh.setMatrixAt(pillar.instanceIndex, pillar.matrix);
-        pillar.mesh.instanceMatrix.needsUpdate = true;
-      }
-      if (!pillar.collider && intactNode) {
-        const pillarHeight = ASSETS.destructible_pillar.height;
-        pillar.collider = physics.addStaticCylinder(
-          pillar.position.x,
-          pillarHeight / 2,
-          pillar.position.z,
-          pillar.radius,
-          pillarHeight / 2,
-        );
-      }
+      if (pillar.broken) restorePillar(pillar);
     }
     for (const d of destructibles) {
       cleanupDestructibleDebris(d);
@@ -1477,50 +1441,50 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     destructiblesBroken = 0;
   };
 
-  const update = (dtReal: number): void => {
+  function syncDebris(pieces: DebrisPiece[], dt: number): number {
+    if (!dt) return 0;
+    const before = pieces.length;
+    for (let i = before - 1; i >= 0; i--) {
+      const piece = pieces[i];
+      piece.timer -= dt;
+      if (piece.timer <= 0) {
+        physics.removeBody(piece.body);
+        group.remove(piece.mesh);
+        pieces.splice(i, 1);
+      } else if (!piece.body.isSleeping()) {
+        piece.mesh.position.copy(piece.body.translation());
+        piece.mesh.quaternion.copy(piece.body.rotation());
+      }
+    }
+    return before - pieces.length;
+  }
+
+  let wind = 1;
+  let windPhase = 0;
+  const update = (dtReal: number, simulationDt = dtReal): void => {
+    windPhase += dtReal * (2.4 + wind);
+    const cloth = clothGeo.attributes.position;
+    for (let i = 0; i < cloth.count; i++) {
+      const drop = 1 - clothGeo.attributes.uv.getY(i);
+      const phase = windPhase - drop * 5 + cloth.getX(i) * 3;
+      cloth.setZ(i, drop * wind * (0.085 * Math.sin(phase) + 0.03 * Math.sin(phase * 2.2)));
+    }
+    cloth.needsUpdate = true;
+    clothGeo.computeVertexNormals();
     elapsedTime += dtReal;
     waterTex.offset.x = elapsedTime * 0.045;
     waterTex.offset.y = elapsedTime * 0.03;
     for (const pillar of pillars) {
-      for (let i = pillar.debris.length - 1; i >= 0; i--) {
-        const piece = pillar.debris[i];
-        const t = piece.body.translation();
-        const r = piece.body.rotation();
-        piece.mesh.position.set(t.x, t.y, t.z);
-        piece.mesh.quaternion.set(r.x, r.y, r.z, r.w);
-        piece.timer -= dtReal;
-        if (piece.timer <= 0) {
-          physics.removeBody(piece.body);
-          group.remove(piece.mesh);
-          piece.geometry.dispose();
-          assets.registry.untrack(piece.geometry);
-          pillar.debris.splice(i, 1);
-          debrisCount = Math.max(0, debrisCount - 1);
-        }
-      }
+      debrisCount -= syncDebris(pillar.debris, simulationDt);
       if (pillar.broken) {
-        pillar.respawn -= dtReal;
+        pillar.respawn -= simulationDt;
         if (pillar.respawn <= 0) restorePillar(pillar);
       }
     }
     for (const d of destructibles) {
-      for (let i = d.debris.length - 1; i >= 0; i--) {
-        const piece = d.debris[i];
-        const t = piece.body.translation();
-        const r = piece.body.rotation();
-        piece.mesh.position.set(t.x, t.y, t.z);
-        piece.mesh.quaternion.set(r.x, r.y, r.z, r.w);
-        piece.timer -= dtReal;
-        if (piece.timer <= 0) {
-          physics.removeBody(piece.body);
-          group.remove(piece.mesh);
-          piece.geometry.dispose();
-          assets.registry.untrack(piece.geometry);
-          d.debris.splice(i, 1);
-        }
-      }
+      syncDebris(d.debris, simulationDt);
       if (d.broken) {
-        d.respawn -= dtReal;
+        d.respawn -= simulationDt;
         if (d.respawn <= 0) {
           cleanupDestructibleDebris(d);
           d.broken = false;
@@ -1559,7 +1523,21 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
       lods.push(lod);
     }
   });
-  const updateLods = (camera: THREE.Camera): void => {
+  const frustum = new THREE.Frustum();
+  const viewProjection = new THREE.Matrix4();
+  const updateLods = (camera: THREE.Camera, lighting: LightingMode = 'sunset', weather: WeatherMode = 'clear', target?: THREE.Vector3): void => {
+    for (const pillar of pillars) {
+      if (!pillar.mesh) continue;
+      const margin = pillar.mesh.visible ? 0.18 : 0.32;
+      pillar.mesh.visible = !pillar.broken && (!target || !blocksView(
+        pillar.position, pillar.radius + margin, pillar.cameraBox.max.y, camera.position, target,
+      ));
+    }
+    frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
+    for (const cull of cullers) cull(frustum);
+    horizon.light(lighting, weather);
+    hazeMat.opacity = lighting === 'night' || weather === 'eclipse' ? 0.12 : 0.4;
+    wind = weather === 'monsoon' ? 2 : 1;
     for (const lod of lods) lod.update(camera);
   };
 

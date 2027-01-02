@@ -127,13 +127,22 @@ export class PhysicsWorld {
     return body;
   }
 
+  createDebrisShape(
+    hullPoints: Float32Array,
+    fallbackHalf: { x: number; y: number; z: number },
+  ): RAPIER.ColliderDesc {
+    const hull = RAPIER.ColliderDesc.convexHull(hullPoints);
+    const desc = hull ?? RAPIER.ColliderDesc.cuboid(fallbackHalf.x, fallbackHalf.y, fallbackHalf.z);
+    desc.setDensity(2.2).setFriction(0.82).setRestitution(0.12);
+    return desc;
+  }
+
   createDebrisBody(
     x: number,
     y: number,
     z: number,
     quat: { x: number; y: number; z: number; w: number },
-    hullPoints: Float32Array,
-    fallbackHalf: { x: number; y: number; z: number },
+    desc: RAPIER.ColliderDesc,
   ): RAPIER.RigidBody {
     const body = this.world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic()
@@ -141,11 +150,9 @@ export class PhysicsWorld {
         .setRotation(quat)
         .setLinearDamping(0.1)
         .setAngularDamping(0.3)
+        .setCcdEnabled(true)
         .setCanSleep(true),
     );
-    const hull = RAPIER.ColliderDesc.convexHull(hullPoints);
-    const desc = hull ?? RAPIER.ColliderDesc.cuboid(fallbackHalf.x, fallbackHalf.y, fallbackHalf.z);
-    desc.setDensity(2.2).setFriction(0.82).setRestitution(0.12);
     this.world.createCollider(desc, body);
     return body;
   }

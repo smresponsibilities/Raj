@@ -651,3 +651,20 @@ test('V2 render budget: every hero, weather and arena stay under 120 draw calls 
   expect(pageErrors).toEqual([]);
   expect(consoleErrors.filter((t) => /shader|webglprogram|three\./i.test(t))).toEqual([]);
 });
+
+test('City destructibles share geometry through simultaneous pillar breaks and cleanup', async ({ page }) => {
+  await bootSandbox(page);
+  const sample = await page.evaluate(() => {
+    const game = window.__RAJ_DEBUG__!.game!;
+    const before = game.getTelemetry().registryGeometries;
+    for (const index of [0, 1, 2]) game.breakPillar(index);
+    return { before, after: game.getTelemetry().registryGeometries, pillars: game.getPillars() };
+  });
+  expect(sample.pillars.broken).toBe(3);
+  expect(sample.pillars.debris).toBe(24);
+  expect(sample.after).toBe(sample.before);
+  await page.waitForFunction(() => window.__RAJ_DEBUG__!.game!.getPillars().debris === 0, undefined, {
+    timeout: 70_000,
+  });
+  expect(await page.evaluate(() => window.__RAJ_DEBUG__!.game!.getPillars().broken)).toBe(3);
+});

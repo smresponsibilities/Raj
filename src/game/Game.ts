@@ -620,6 +620,7 @@ export class Game {
   }
 
   start(): void {
+    this.timer.reset(); // Exclude loading and shader warmup from frame timing.
     void this.ctx.renderer.setAnimationLoop(() => this.frame());
   }
 
@@ -2279,10 +2280,10 @@ export class Game {
   // ---------- Frame loop ----------
   private frame(): void {
     this.timer.update();
-    const dtRaw = clampDelta(this.timer.getDelta());
-    const dtReal = Number.isFinite(dtRaw) ? dtRaw : FIXED_STEP;
+    const dtRaw = this.timer.getDelta();
+    const dtReal = Number.isFinite(dtRaw) ? clampDelta(dtRaw) : FIXED_STEP;
     this.frameCount += 1;
-    const frameMs = dtReal * 1000;
+    const frameMs = (Number.isFinite(dtRaw) ? dtRaw : dtReal) * 1000;
     this.frameMsAvg = this.frameMsAvg * 0.92 + frameMs * 0.08;
     this.fps = this.frameMsAvg > 0 ? 1000 / this.frameMsAvg : 60;
 
@@ -2306,8 +2307,8 @@ export class Game {
       this.ctx.camera.lookAt(0, 3.4, -7.5);
       this.ctx.camera.updateMatrixWorld();
       this.ctx.setShadowFocus(0, -4);
-      this.city.update(dtReal);
-      this.city.updateLods(this.ctx.camera);
+      this.city.update(dtReal, 0);
+      this.city.updateLods(this.ctx.camera, this.ctx.lighting, this.ctx.weather);
       this.weather.update(dtReal, this.ctx.camera.position);
       this.sideQuests.fixedUpdate(dtReal, this.player.pos, 'raj');
       this.vfx.update(dtReal);
@@ -2335,7 +2336,7 @@ export class Game {
         this.intro.skip();
       }
       this.bosses.fixedUpdate(dtReal, this.player.pos, false);
-      this.city.update(dtReal);
+      this.city.update(dtReal, 0);
       this.weather.update(dtReal, this.ctx.camera.position);
       this.hudTimer += dtReal;
       if (this.hudTimer > 0.08) {
@@ -2356,7 +2357,7 @@ export class Game {
       this.updateContactShadows();
       this.hud.updateDamageNumbers(this.ctx.camera, dtReal);
       this.ctx.camera.updateMatrixWorld();
-      this.city.updateLods(this.ctx.camera);
+      this.city.updateLods(this.ctx.camera, this.ctx.lighting, this.ctx.weather);
       this.ctx.render();
       if (this.snapshotRequested) {
         this.snapshotRequested = false;
@@ -2365,6 +2366,7 @@ export class Game {
       return;
     }
 
+    let simulatedSeconds = 0;
     const photoScale = this.photo.active ? this.photo.timeScale : 1;
     const dodgeScale = this.combatSlowmoTimer > 0 ? PERFECT_DODGE_SLOWMO_SCALE : 1;
     const simScale = Math.min(this.belt.slowmo, photoScale, dodgeScale);
@@ -2376,6 +2378,7 @@ export class Game {
       let steps = 0;
       while (this.accumulator >= FIXED_STEP && steps < 5) {
         this.fixedStep(FIXED_STEP);
+        simulatedSeconds += FIXED_STEP;
         this.accumulator -= FIXED_STEP;
         steps += 1;
       }
@@ -2414,7 +2417,7 @@ export class Game {
     const visualDt = this.photo.frozen ? 0 : overlaysPaused ? dtReal * 0.25 : dtReal;
     this.vfx.update(visualDt, this.ctx.camera);
     this.updateTrails(dtReal * (this.photo.frozen ? 0 : 1));
-    this.city.update(visualDt);
+    this.city.update(visualDt, simulatedSeconds);
     this.updateLockOn(dtReal);
     if (this.arenaMode) {
       this.arena.updateAnimations(dtReal * simScale);
@@ -2424,7 +2427,7 @@ export class Game {
     this.ctx.camera.updateMatrixWorld();
     this.hud.updateHealthBars(this.ctx.camera, this.enemies.all);
     this.hud.updateDamageNumbers(this.ctx.camera, dtReal);
-    this.city.updateLods(this.ctx.camera);
+    this.city.updateLods(this.ctx.camera, this.ctx.lighting, this.ctx.weather, this.springArm.lookTarget);
 
     this.hudTimer += dtReal;
     if (this.hudTimer > 0.08) {
