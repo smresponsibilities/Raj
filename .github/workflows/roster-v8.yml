@@ -1,0 +1,55 @@
+name: Rebuild v8 roster (combat clips)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: roster-v8-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rebake:
+    name: Rebake turnaround roster, clips and manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout full history (roster rebuild needs base commit 85ce2ee)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Node dependencies
+        shell: bash
+        run: npm install --no-audit --no-fund
+
+      - name: Rebuild roster GLBs, portraits, combat clips and manifest
+        shell: bash
+        run: npm run roster:v8
+
+      - name: Typecheck and unit tests
+        shell: bash
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Commit rebuilt roster to the dispatched branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/models/characters public/assets/portraits src/assets/manifest.ts
+          if git diff --cached --quiet; then
+            echo "No roster changes to commit."
+            exit 0
+          fi
+          git commit -m "assets: rebake v8 roster with upgraded combat clips [skip ci]"
+          git push origin HEAD:${{ github.ref_name }}

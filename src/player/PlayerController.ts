@@ -3,6 +3,13 @@ import * as THREE from 'three/webgpu';
 import { ASSETS, type HeroId } from '../assets/manifest';
 import type { AssetLoader, CharacterInstance } from '../engine/AssetLoader';
 import { AnimationRig } from '../engine/AnimationRig';
+import {
+  airStretch,
+  decayImpulse,
+  squashFromHeightScale,
+  stepSpring,
+  type SpringState,
+} from '../engine/AnimationPolish';
 import type { CharacterBodyHandle, PhysicsWorld } from '../engine/PhysicsWorld';
 import type { GameAction, InputController } from '../engine/InputController';
 import type { SpringArm } from '../engine/SpringArm';
@@ -147,6 +154,10 @@ export class PlayerController {
   private flightVy = 0;
   private bank = 0;
   private pitch = 0;
+  private readonly landSpring: SpringState = { value: 1, velocity: 0 };
+  private jumpKick = 0;
+  private leanPitch = 0;
+  private leanBank = 0;
   private prevGrounded = true;
   private prevMovedBy: 'none' | 'walk' = 'none';
 
@@ -339,6 +350,11 @@ export class PlayerController {
     this.climbing = false;
     this.swimming = false;
     this.attackLock = 0;
+    this.landSpring.value = 1;
+    this.landSpring.velocity = 0;
+    this.jumpKick = 0;
+    this.leanPitch = 0;
+    this.leanBank = 0;
     this.dead = false;
     this.deadTimer = 0;
     this.invuln = 1.0;
@@ -474,6 +490,7 @@ export class PlayerController {
       this.jumpBufferTimer = 0;
       this.airJumpsLeft = movement.airJumps;
       this.pitch = 0;
+      this.jumpKick = 1;
       this.callbacks.onJump(this.pos, false);
     } else if (this.airJumpsLeft > 0) {
       const movement = this.moveset.movement;
@@ -481,6 +498,7 @@ export class PlayerController {
       this.airJumpsLeft -= 1;
       this.jumpBufferTimer = 0;
       this.jumpBufferTimer = 0;
+      this.jumpKick = 1;
       this.callbacks.onJump(this.pos, true);
       if (input.isDown('jump')) {
         // second tap accepted; nothing further to schedule
@@ -740,6 +758,8 @@ export class PlayerController {
       this.deadTimer += dt;
       this.invuln = Math.max(0, this.invuln - dt);
       this.velocity.set(0, 0, 0);
+      stepSpring(this.landSpring, 1, dt);
+      this.jumpKick = decayImpulse(this.jumpKick, dt, 9);
       this.updateRigOnly(dt);
       this.updateBodyTranslation();
       return;
@@ -994,6 +1014,9 @@ export class PlayerController {
       }
       if (!wasGrounded && fallSpeed > 2.5) {
         this.callbacks.onLand(this.pos, fallSpeed);
+        // Absorb the landing: squash into the knees, let the spring rebound.
+        this.landSpring.value = 1 - clamp(fallSpeed * 0.011, 0.03, 0.14);
+        this.landSpring.velocity = -clamp(fallSpeed * 0.02, 0, 0.45);
         if (this.currentRig?.has('Land') && !this.currentRig.playingOneShot && !this.guardActive && !this.dodging && this.dashTimer <= 0) {
           this.currentRig.play('Land', 0.038, true, 1, clamp(fallSpeed * 0.021, 0.12, 0.26));
         }
@@ -1025,7 +1048,26 @@ export class PlayerController {
     }
 
     this.updateBodyTranslation();
+    this.updatePolishDynamics(dt);
     this.updateStateAndAnimation(dt, input);
+  }
+
+  /**
+   * Weight and follow-through that is not baked into the clips: landing squash
+   * rebound, jump stretch, speed lean and turn bank, in simulated time.
+   */
+  private updatePolishDynamics(dt: number): void {
+    stepSpring(this.landSpring, 1, dt);
+    this.jumpKick = decayImpulse(this.jumpKick, dt, 9);
+    const yawRate = wrapAngle(this.yaw - this.prevYaw) / Math.max(dt, 0.001);
+    const horizontalSpeed = Math.hypot(this.velocity.x, this.velocity.z);
+    const movement = this.moveset.movement;
+    const leanPitchTarget = this.grounded
+      ? clamp(horizontalSpeed / Math.max(1, movement.sprintSpeed), 0, 1) * 0.085
+      : clamp(-this.velocity.y * 0.011, -0.09, 0.11);
+    const leanBankTarget = this.grounded ? clamp(-yawRate * 0.04, -0.15, 0.15) : 0;
+    this.leanPitch = damp(this.leanPitch, leanPitchTarget, this.grounded ? 10 : 6, dt);
+    this.leanBank = damp(this.leanBank, leanBankTarget, 8, dt);
   }
 
   private updateBodyTranslation(): void {
@@ -1045,6 +1087,7 @@ export class PlayerController {
     const horizontalSpeed = Math.hypot(this.velocity.x, this.velocity.z);
     const sprinting = input.isDown('sprint') && horizontalSpeed > movement.runSpeed * 1.08;
 
+    rig.setMotion(clamp(horizontalSpeed / Math.max(1, movement.runSpeed), 0, 1.8), clamp(this.velocity.y / 12, -1, 1));
     rig.update(dt);
     if (this.attackLock > 0 || rig.playingOneShot) {
       if (rig.clipName === 'Land' && (!this.grounded || this.dodging || this.guardActive || this.dashTimer > 0)) {
@@ -1143,12 +1186,24 @@ export class PlayerController {
       if (!slot.instance.root.visible) continue;
       slot.instance.root.position.copy(_renderPos);
       if (id === this.heroId) {
-        slot.instance.root.scale.setScalar(this.visualScale);
+        const stretchY = clamp(
+          this.landSpring.value * (1 + 0.09 * this.jumpKick) * airStretch(this.grounded ? 0 : this.velocity.y),
+          0.82,
+          1.18,
+        );
+        const squash = squashFromHeightScale(stretchY);
+        slot.instance.root.scale.set(
+          this.visualScale * squash.xz,
+          this.visualScale * squash.y,
+          this.visualScale * squash.xz,
+        );
         if (this.swimming) slot.instance.root.position.y -= 0.24;
         slot.instance.root.quaternion.copy(_interpQuat);
-        if (this.flying || Math.abs(this.pitch) > 0.01 || Math.abs(this.bank) > 0.01) {
-          _pitchQ.setFromAxisAngle(_xAxis, this.pitch);
-          _bankQ.setFromAxisAngle(_zAxis, this.bank);
+        const totalPitch = this.pitch + this.leanPitch;
+        const totalBank = this.bank + this.leanBank;
+        if (this.flying || Math.abs(totalPitch) > 0.01 || Math.abs(totalBank) > 0.01) {
+          _pitchQ.setFromAxisAngle(_xAxis, totalPitch);
+          _bankQ.setFromAxisAngle(_zAxis, totalBank);
           slot.instance.root.quaternion.multiply(_pitchQ).multiply(_bankQ);
         }
         if (this.flying) {

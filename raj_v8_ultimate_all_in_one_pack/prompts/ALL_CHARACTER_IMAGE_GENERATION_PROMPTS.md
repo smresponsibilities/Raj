@@ -1,6 +1,6 @@
 # Complete Turnaround & Reference Generation Prompts Catalog (AAA Stylized 3D Toon-PBR)
 
-Use these exact prompts with your uploaded original show frames (`references/user_show_frames/`) in any reference-anchored image generator (or drop the resulting Front views into `microsoft/TRELLIS.2` -> `assets/raw/<id>.glb`).
+Use these exact prompts with your uploaded original show frames (harvested film frames; the old `references/user_show_frames/` folder was trimmed on branch `anim-refs-r14`) in any reference-anchored image generator (or drop the resulting Front views into `microsoft/TRELLIS.2` -> `assets/raw/<id>.glb`).
 
 ## Shared Style Lock Suffix (Append to Every Character Prompt)
 > High-craft stylized 3D sculpt rendered in Blender Cycles with Hi-Fi Rush and Guilty Gear Strive stylized toon-PBR shaders, crisp planar sculpting, bold angular silhouettes, tactile fabric and brushed-metal material separation, subtle cool rim lighting on a clean neutral dark-slate studio background with soft floor contact shadows. No text or labels.

@@ -1,22 +1,34 @@
 import * as THREE from 'three/webgpu';
 import type { CharacterInstance } from './AssetLoader';
+import { damp } from './MathUtil';
+import { SecondaryMotionLayer, decayImpulse, secondaryEnergyForClip } from './AnimationPolish';
 
 /**
  * One AnimationMixer + cached actions per character root with cross-fades.
  * Shared by the player controller, pooled demon scouts and bosses.
+ *
+ * A SecondaryMotionLayer runs after every mixer update so capes, tails, fans,
+ * hoods, wings, serpents and extra limbs keep following through on every clip.
  */
 export class AnimationRig {
   readonly mixer: THREE.AnimationMixer;
   private readonly actions = new Map<string, THREE.AnimationAction>();
   private readonly clips = new Map<string, THREE.AnimationClip>();
+  private readonly polish: SecondaryMotionLayer;
   private current: THREE.AnimationAction | null = null;
   private currentName = '';
   private currentOneShot = false;
   private oneShotRemaining = 0;
+  private polishTime = 0;
+  private polishEnergy = 0;
+  private polishKick = 0;
+  private motionSpeed = 0;
+  private motionVertical = 0;
 
   constructor(instance: CharacterInstance, initialTimeScale = 1) {
     this.mixer = instance.mixer;
     this.mixer.timeScale = initialTimeScale;
+    this.polish = new SecondaryMotionLayer(instance.model);
     for (const clip of instance.animations) {
       this.clips.set(clip.name, clip);
       const action = this.mixer.clipAction(clip);
@@ -24,6 +36,17 @@ export class AnimationRig {
       action.clampWhenFinished = false;
       this.actions.set(clip.name, action);
     }
+  }
+
+  /** Number of secondary bones driven procedurally (capes, tails, fans, ...). */
+  get secondaryBoneCount(): number {
+    return this.polish.boneCount;
+  }
+
+  /** Feeds gameplay motion into the secondary layer (1 = run speed). */
+  setMotion(horizontal: number, vertical: number): void {
+    this.motionSpeed = Number.isFinite(horizontal) ? Math.min(1.8, Math.max(0, horizontal)) : 0;
+    this.motionVertical = Number.isFinite(vertical) ? Math.min(1.5, Math.max(-1.5, vertical)) : 0;
   }
 
   has(name: string): boolean {
@@ -50,6 +73,9 @@ export class AnimationRig {
       next.setEffectiveTimeScale(timeScale);
       return;
     }
+    // Give the mixer the clean base pose so any new binding saves it as its
+    // original state instead of a pose that already carries secondary motion.
+    this.polish.restore();
     // The combat window owns the playback rate, including consecutive strikes.
     const rate = durationOverride > 0 ? next.getClip().duration / durationOverride : timeScale;
     const prev = this.current;
@@ -68,13 +94,24 @@ export class AnimationRig {
     this.currentName = resolvedName;
     this.currentOneShot = loopOnce;
     this.oneShotRemaining = loopOnce ? next.getClip().duration / Math.max(0.001, Math.abs(rate)) : 0;
+    if (loopOnce) this.polishKick = 1;
   }
 
   /** Advances the mixer and returns true on the frame a one-shot clip ends. */
   update(dt: number): boolean {
-    this.mixer.update(dt);
+    const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
+    this.polish.restore();
+    this.mixer.update(step);
+    this.polish.capture();
+    const scaled = step * this.mixer.timeScale;
+    if (scaled > 0) {
+      this.polishTime += scaled;
+      this.polishEnergy = damp(this.polishEnergy, secondaryEnergyForClip(this.currentName), 6, Math.min(0.1, scaled));
+      this.polishKick = decayImpulse(this.polishKick, scaled);
+    }
+    this.polish.apply(this.polishTime, this.polishEnergy, this.motionSpeed, this.motionVertical, this.polishKick);
     if (this.currentOneShot) {
-      this.oneShotRemaining -= dt * this.mixer.timeScale;
+      this.oneShotRemaining -= step * this.mixer.timeScale;
       if (this.oneShotRemaining <= 1e-6) {
         this.currentOneShot = false;
         return true;
@@ -92,10 +129,13 @@ export class AnimationRig {
 
   stopAll(): void {
     this.mixer.stopAllAction();
+    this.polish.capture();
     this.current = null;
     this.currentName = '';
     this.currentOneShot = false;
     this.oneShotRemaining = 0;
+    this.polishEnergy = 0;
+    this.polishKick = 0;
   }
 
   dispose(): void {
