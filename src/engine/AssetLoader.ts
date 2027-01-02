@@ -182,25 +182,13 @@ export class AssetLoader {
     root.updateMatrixWorld(true);
     const box = new THREE.Box3();
     const tmp = new THREE.Box3();
-    const vertex = new THREE.Vector3();
     root.traverse((obj) => {
-      const mesh = getMeshLike(obj);
-      if (!mesh || !(mesh as THREE.SkinnedMesh).isSkinnedMesh) return;
-      const geometry = mesh.geometry;
-      if (!geometry.boundingBox) geometry.computeBoundingBox();
-      const bb = geometry.boundingBox;
-      if (!bb) return;
-      tmp.makeEmpty();
-      for (let i = 0; i < 8; i++) {
-        vertex.set(
-          i & 1 ? bb.max.x : bb.min.x,
-          i & 2 ? bb.max.y : bb.min.y,
-          i & 4 ? bb.max.z : bb.min.z,
-        );
-        vertex.applyMatrix4(mesh.matrixWorld);
-        tmp.expandByPoint(vertex);
-      }
-      if (!tmp.isEmpty()) box.union(tmp);
+      const mesh = getMeshLike(obj) as THREE.SkinnedMesh | null;
+      if (!mesh?.isSkinnedMesh) return;
+      // Bind matrices include authoring scale and origin. Measure the skin
+      // once per loaded mesh, excluding rigid accessories and weapon sockets.
+      if (!mesh.boundingBox) mesh.computeBoundingBox();
+      if (mesh.boundingBox) box.union(tmp.copy(mesh.boundingBox).applyMatrix4(mesh.matrixWorld));
     });
     return box;
   }
