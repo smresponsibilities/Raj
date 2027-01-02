@@ -93,7 +93,7 @@ jobs:
               p = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
                                   "-show_entries", "stream=width,height", "-of", "csv=p=0", path],
                                  capture_output=True, text=True)
-              return p.returncode == 0 and "x" in p.stdout
+              return p.returncode == 0 and bool(p.stdout.strip())
 
           def download(url, dest, timeout=900):
               req = urllib.request.Request(url, headers=UA)
