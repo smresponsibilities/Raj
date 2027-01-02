@@ -54,6 +54,7 @@ jobs:
           FALLBACK_ID: LhSjZtN-XdI
         run: |
           mkdir -p .film5
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
           attempt() {
             local id="$1"; shift
             local label="$1"; shift
@@ -64,7 +65,7 @@ jobs:
                 --remux-video mp4 -o .film5/film.mp4 \
                 "https://www.youtube.com/watch?v=${id}"; then
               echo "$id" > .film5/source-video-id.txt
-              echo "youtube-yt-dlp" > .film5/source-transport.txt
+              echo "youtube-yt-dlp:${label}" > .film5/source-transport.txt
               echo "Downloaded $id via $label"
               echo "::endgroup::"
               return 0
@@ -73,12 +74,14 @@ jobs:
             return 1
           }
           download_url() {
-            local url="$1" id="$2" label="$3"
+            local url="$1" id="$2" label="$3" host="$4"
             echo "::group::Mirror download $label ($id)"
             if curl -fL --retry 3 --retry-delay 2 --connect-timeout 25 --max-time 1800 \
+                -A "$UA" -H "Accept: video/mp4,video/*;q=0.9,*/*;q=0.8" \
+                -H "Referer: https://${host}/" -H "Origin: https://${host}" \
                 -o .film5/film.mp4 "$url" && [ -s .film5/film.mp4 ]; then
               echo "$id" > .film5/source-video-id.txt
-              echo "$label" > .film5/source-transport.txt
+              echo "mirror:${label}" > .film5/source-transport.txt
               echo "Downloaded $id via $label"
               echo "::endgroup::"
               return 0
@@ -90,6 +93,9 @@ jobs:
             local id="$1" host="$2"
             echo "::group::Invidious API ($host $id)"
             if ! curl -fsSL --connect-timeout 20 --max-time 60 \
+                -A "$UA" -H "Accept: application/json,text/plain,*/*" \
+                -H "Accept-Language: en-US,en;q=0.9" \
+                -H "Referer: https://${host}/" \
                 "https://${host}/api/v1/videos/${id}?fields=title,lengthSeconds,adaptiveFormats&local=true" \
                 -o .film5/invidious.json; then
               echo "Invidious API request failed"
@@ -121,6 +127,8 @@ jobs:
             local url
             url="$(cat .film5/download-url.txt)"
             if curl -fL --retry 3 --retry-delay 2 --connect-timeout 25 --max-time 1800 \
+                -A "$UA" -H "Accept: video/mp4,video/*;q=0.9,*/*;q=0.8" \
+                -H "Referer: https://${host}/" -H "Origin: https://${host}" \
                 -o .film5/film.mp4 "$url" && [ -s .film5/film.mp4 ]; then
               echo "$id" > .film5/source-video-id.txt
               echo "invidious:${host}" > .film5/source-transport.txt
@@ -131,13 +139,21 @@ jobs:
             echo "::endgroup::"
             return 1
           }
+          mirror_for_id() {
+            local id="$1"
+            for host in yt.chocolatemoo53.com invidious.nerdvpn.de invidious.tiekoetter.com; do
+              invidious_attempt "$id" "$host" && return 0
+              download_url "https://${host}/latest_version?id=${id}&itag=136&local=true" "$id" "invidious-latest:${host}" "$host" && return 0
+            done
+            return 1
+          }
           ok=0
           attempt "$PRIMARY_ID" "default" || \
-          invidious_attempt "$PRIMARY_ID" "yt.chocolatemoo53.com" || \
-          download_url "https://yt.chocolatemoo53.com/latest_version?id=${PRIMARY_ID}&itag=136&local=true" "$PRIMARY_ID" "invidious-latest" || \
+          mirror_for_id "$PRIMARY_ID" || \
           attempt "$FALLBACK_ID" "default" || \
-          invidious_attempt "$FALLBACK_ID" "yt.chocolatemoo53.com" || \
-          attempt "$PRIMARY_ID" "android-ios" --extractor-args "youtube:player_client=android,ios" || \
+          mirror_for_id "$FALLBACK_ID" || \
+          attempt "$PRIMARY_ID" "web_safari" --extractor-args "youtube:player_client=web_safari,android,web_embedded" || \
+          attempt "$PRIMARY_ID" "android_vr" --extractor-args "youtube:player_client=android_vr,mweb,web_music" || \
           attempt "$PRIMARY_ID" "tv" --extractor-args "youtube:player_client=tv"
           test -s .film5/film.mp4
           ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of json .film5/film.mp4 | tee .film5/source.json
