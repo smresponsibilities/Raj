@@ -166,8 +166,9 @@ densely into the same folder: a **3-second grid across the entire 1:01:37** plus
 title sequence (2:18–3:10), Kaalicharan/jester intro (6:40–7:35), jester temple & Vizzukama meeting
 (12:58–15:50, 2 s), first Bhasma transform (21:35–22:20), Bhasma vs dragon (38:55–39:28), Vizzukama ropes
 (40:40–41:15), Kaka transform (44:40–45:25), Bhasma rematch (50:38–51:15), lake/underwater (52:58–54:22),
-Mayur transform (56:38–57:42) and the finale (59:58–61:37). Total **1,664 frames, 29.78 MB**; contact
-sheets of every frame are in `_check/` (25 cells per sheet, `mm:ss` labels) with `_check/index.json`.
+Mayur transform (56:38–57:42) and the finale (59:58–61:37). Total **1,664 frames, 29.78 MB**; the per-frame contact sheets (`_check/`, 25 cells per sheet, `mm:ss`
+labels, with `_check/index.json`) were removed afterwards to keep the branch under the 2,000-file preview
+limit — the 3 s scan sheets remain in `_scan/` and the complete per-frame list in `frames-catalog.json`.
 
 What the denser frames add / correct:
 - **2:30 — real Yantra transformation wheel close-up:** golden pentagon/star wheel with dark
