@@ -66,6 +66,78 @@ def parse_time(value):
     return seconds
 
 
+PIPED_INSTANCES = [
+    "https://pipedapi.kavin.rocks",
+    "https://pipedapi.adminforge.de",
+    "https://api.piped.private.coffee",
+]
+INVIDIOUS_INSTANCES = [
+    "https://inv.nadeko.net",
+    "https://invidious.nerdvpn.de",
+    "https://yewtu.be",
+    "https://invidious.f5.si",
+]
+
+
+def curl_json(url, timeout=40):
+    r = subprocess.run(["curl", "-fsSL", "--max-time", str(timeout), url],
+                       text=True, capture_output=True, timeout=timeout + 15)
+    if r.returncode:
+        raise RuntimeError(r.stderr.strip()[:200])
+    return json.loads(r.stdout)
+
+
+def curl_file(url, dest, timeout=2400):
+    part = Path(str(dest) + ".part")
+    r = subprocess.run(["curl", "-fSL", "--max-time", str(timeout), "-o", str(part), url],
+                       text=True, capture_output=True, timeout=timeout + 60)
+    if r.returncode or not part.exists() or part.stat().st_size < 1_000_000:
+        if part.exists():
+            part.unlink()
+        raise RuntimeError((r.stderr or "download failed").strip()[:200])
+    part.replace(dest)
+
+
+def download_via_piped(errors):
+    for base in PIPED_INSTANCES:
+        try:
+            data = curl_json(f"{base}/streams/{VIDEO_ID}")
+            streams = [v for v in data.get("videoStreams", [])
+                       if not v.get("videoOnly") and isinstance(v.get("url"), str)]
+            streams = [v for v in streams if (v.get("height") or 0) <= 480]
+            streams.sort(key=lambda v: v.get("height") or 0, reverse=True)
+            if not streams:
+                errors.append(f"{base}: no muxed stream")
+                continue
+            curl_file(streams[0]["url"], FILM_MP4)
+            print("downloaded via Piped", base, streams[0].get("height"))
+            return True
+        except (RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired) as exc:
+            errors.append(f"{base}: {exc}")
+            print("piped failed", base, exc, flush=True)
+    return False
+
+
+def download_via_invidious(errors):
+    for base in INVIDIOUS_INSTANCES:
+        try:
+            data = curl_json(f"{base}/api/v1/videos/{VIDEO_ID}")
+            streams = [v for v in data.get("formatStreams", [])
+                       if isinstance(v.get("url"), str) and v.get("container", "mp4") == "mp4"]
+            streams = [v for v in streams if (v.get("height") or 0) <= 480] or streams
+            streams.sort(key=lambda v: v.get("height") or 0, reverse=True)
+            if not streams:
+                errors.append(f"{base}: no formatStreams")
+                continue
+            curl_file(streams[0]["url"], FILM_MP4)
+            print("downloaded via Invidious", base, streams[0].get("qualityLabel"))
+            return True
+        except (RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired) as exc:
+            errors.append(f"{base}: {exc}")
+            print("invidious failed", base, exc, flush=True)
+    return False
+
+
 def download():
     FILM_MP4.parent.mkdir(parents=True, exist_ok=True)
     if FILM_MP4.exists() and FILM_MP4.stat().st_size > 5_000_000:
@@ -76,23 +148,26 @@ def download():
             "-f", "bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/"
                   "bestvideo[height<=480]+bestaudio/best[height<=480]/best",
             "-o", str(FILM_MP4)]
-    attempts = [
-        ["--extractor-args", "youtube:player_client=web_safari,tv,android_vr"],
-        ["--extractor-args", "youtube:player_client=android,ios"],
-        [],
-    ]
+    clients = ["tv_simply", "web_embedded", "mweb", "android_vr", "ios"]
+    attempts = [["--extractor-args", f"youtube:player_client={c}"] for c in clients] + [[]]
     errors = []
     for extra in attempts:
         try:
             r = subprocess.run([*base, *extra, VIDEO_URL], text=True,
                                capture_output=True, timeout=3000)
             if r.returncode == 0 and FILM_MP4.exists() and FILM_MP4.stat().st_size > 1_000_000:
-                print(r.stdout[-1500:])
+                print("downloaded via yt-dlp", extra, r.stdout[-600:])
                 return
-            errors.append((r.stderr or r.stdout)[-2500:])
+            tail = (r.stderr or r.stdout or "").strip().splitlines()[-3:]
+            print("yt-dlp attempt failed", extra, "::", " | ".join(tail), flush=True)
+            errors.append((r.stderr or r.stdout)[-1500:])
         except subprocess.TimeoutExpired:
             errors.append("timeout")
-    raise SystemExit("yt-dlp failed:\n" + "\n---\n".join(errors))
+    if download_via_piped(errors):
+        return
+    if download_via_invidious(errors):
+        return
+    raise SystemExit("video download failed:\n" + "\n---\n".join(errors))
 
 
 def make_sheet(items, out_path):
