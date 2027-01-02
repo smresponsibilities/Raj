@@ -59,13 +59,137 @@ jobs:
         run: |
           set -euo pipefail
           URL="https://www.youtube.com/watch?v=Nmdwd3twdzI"
-          download() {
-            yt-dlp --no-playlist --no-progress --retries 3 --fragment-retries 10 \
-              -f "bv*[ext=mp4][height<=720]+ba[ext=m4a]/b[ext=mp4][height<=720]/b" \
-              --merge-output-format mp4 --write-info-json -o "film.%(ext)s" "$@" "$URL"
+          mkdir -p dl
+          try_yt() {
+            rm -f dl/film.mp4 dl/film.info.json
+            yt-dlp --no-playlist --no-progress --retries 2 --fragment-retries 5 \
+              -f "bv*[ext=mp4][height<=480]+ba[ext=m4a]/b[ext=mp4][height<=480]/b" \
+              --merge-output-format mp4 --write-info-json -o "dl/film.%(ext)s" "$@" "$URL" && [ -s dl/film.mp4 ]
           }
-          download || download --extractor-args "youtube:player_client=web_safari,android,web_embedded"
+          if try_yt --extractor-args "youtube:player_client=android_vr" \
+             || try_yt --extractor-args "youtube:player_client=tv_simple" \
+             || try_yt --extractor-args "youtube:player_client=ios" \
+             || try_yt --extractor-args "youtube:player_client=mweb,web_creator"; then
+            cp dl/film.mp4 film.mp4
+            cp dl/film.info.json film.info.json 2>/dev/null || true
+            echo "downloaded with yt-dlp"
+          fi
+          if [ ! -s film.mp4 ]; then
+            echo "yt-dlp blocked; falling back to Invidious/Piped mirrors (video-only, frames do not need audio)"
+            python3 - <<'PY'
+          import json, os, shutil, subprocess, sys, urllib.request
+
+          VID = "Nmdwd3twdzI"
+          UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
+
+          def fetch_json(url, timeout=40):
+              req = urllib.request.Request(url, headers=UA)
+              with urllib.request.urlopen(req, timeout=timeout) as r:
+                  return json.loads(r.read().decode("utf-8", "replace"))
+
+          def valid(path):
+              if not os.path.exists(path) or os.path.getsize(path) < 2000000:
+                  return False
+              p = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                                  "-show_entries", "stream=width,height", "-of", "csv=p=0", path],
+                                 capture_output=True, text=True)
+              return p.returncode == 0 and "x" in p.stdout
+
+          def download(url, dest, timeout=900):
+              req = urllib.request.Request(url, headers=UA)
+              total = 0
+              with urllib.request.urlopen(req, timeout=timeout) as r, open(dest, "wb") as fh:
+                  while True:
+                      chunk = r.read(1 << 20)
+                      if not chunk:
+                          break
+                      fh.write(chunk)
+                      total += len(chunk)
+              print("downloaded", total, "bytes from", url[:110], flush=True)
+
+          def invidious_candidates():
+              instances = ["https://yt.chocolatemoo53.com", "https://invidious.nerdvpn.de",
+                           "https://invidious.tiekoetter.com", "https://yewtu.be",
+                           "https://invidious.privacyredirect.com", "https://iv.melmac.space",
+                           "https://invidious.f5.si", "https://inv.tux.pizza",
+                           "https://iv.datura.network", "https://invidious.materialio.us"]
+              for base in instances:
+                  try:
+                      data = fetch_json(f"{base}/api/v1/videos/{VID}?local=true")
+                  except Exception as exc:
+                      print("instance api failed:", base, exc, flush=True)
+                      continue
+                  if not data.get("title"):
+                      continue
+                  cands = []
+                  for f in data.get("formatStreams") or []:
+                      u, h = f.get("url"), f.get("height") or 0
+                      if u and f.get("container") == "mp4":
+                          cands.append((0 if h <= 480 else 1, -min(h, 480), 0, u))
+                  for f in data.get("adaptiveFormats") or []:
+                      u, h = f.get("url"), f.get("height") or 0
+                      typ = f.get("type") or ""
+                      if u and typ.startswith("video/") and f.get("container") == "mp4" and 0 < h <= 480:
+                          cands.append((1, -h, 1, u))
+                  cands.sort()
+                  info = {k: data.get(k) for k in ("title", "author", "lengthSeconds",
+                                                   "viewCount", "publishedText")}
+                  info["videoId"] = VID
+                  info["sourceMirror"] = base
+                  urls = []
+                  for *_, u in cands:
+                      urls.append(u)
+                      if "local=true" not in u:
+                          urls.append(u + ("&" if "?" in u else "?") + "local=true")
+                  for itag in (134, 135, 133):
+                      urls.append(f"{base}/latest_version?id={VID}&itag={itag}&local=true")
+                  yield info, urls
+
+          def piped_candidates():
+              apis = ["https://pipedapi.kavin.rocks", "https://pipedapi.adminforge.de",
+                      "https://api.piped.yt", "https://pipedapi.leptons.xyz"]
+              for base in apis:
+                  try:
+                      data = fetch_json(f"{base}/streams/{VID}")
+                  except Exception as exc:
+                      print("piped api failed:", base, exc, flush=True)
+                      continue
+                  cands = []
+                  for f in data.get("videoStreams") or []:
+                      u, h = f.get("url"), f.get("height") or 0
+                      if not u or not (f.get("mimeType") or "").startswith("video/mp4") or h > 480:
+                          continue
+                      cands.append((0 if not f.get("videoOnly") else 1, -h, u))
+                  cands.sort()
+                  info = {"title": data.get("title"), "author": data.get("uploader"),
+                          "lengthSeconds": data.get("duration"), "videoId": VID,
+                          "sourceMirror": base}
+                  yield info, [u for _, _, u in cands]
+
+          def main():
+              for source in (invidious_candidates, piped_candidates):
+                  for info, urls in source():
+                      for u in urls:
+                          try:
+                              download(u, "/tmp/film_dl.mp4")
+                          except Exception as exc:
+                              print("download failed:", exc, flush=True)
+                              continue
+                          if valid("/tmp/film_dl.mp4"):
+                              shutil.move("/tmp/film_dl.mp4", "film.mp4")
+                              info["webpage_url"] = "https://www.youtube.com/watch?v=" + VID
+                              with open("film.info.json", "w") as fh:
+                                  json.dump(info, fh, ensure_ascii=False, indent=1)
+                              print("OK mirror download", flush=True)
+                              return
+                          print("invalid video file from", u[:110], flush=True)
+              sys.exit("all download strategies failed")
+
+          main()
+          PY
+          fi
           ls -lh film.*
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,codec_name -of default=nw=1 film.mp4
 
       - name: Run frame pass (scan contact sheets or extract picks)
         id: frame-pass
