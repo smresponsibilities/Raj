@@ -9,7 +9,9 @@ Plan shape (times are seconds or "mm:ss" / "hh:mm:ss"):
       "width": 480,
       "quality": 80,
       "clearScans": false,
-      "frames":   [{"time": "46:02", "slug": "raj-belt-buckle"}],
+      "clearCheck": false,
+      "checkSheets": false,
+      "frames":   [{"time": "46:02", "slug": "raj-yantra-wheel"}],
       "scans":    [{"id": "belt-transform", "start": "45:58", "end": "47:42",
                     "step": 1, "cols": 6, "rows": 6, "cellWidth": 200}],
       "sceneCuts": {"threshold": 0.32}
@@ -18,7 +20,8 @@ Plan shape (times are seconds or "mm:ss" / "hh:mm:ss"):
 `frames` are written to docs/films/film-N/frames/HH-MM-SS_slug.jpg (downscaled).
 `scans` are written to docs/films/film-N/_scan/<id>-NN.jpg with burned-in timestamps
 plus a scan-index.json mapping every cell back to its time; `sceneCuts` writes
-_scan/scene-cuts.json (all cuts) and _scan/scene-cuts-top.json (highest scores).
+_scan/scene-cuts.json (all cuts) and _scan/scene-cuts-top.json (highest scores);
+`checkSheets` lays the picked frames out in _check/final-NN.jpg for review.
 """
 import argparse
 import json
@@ -88,6 +91,28 @@ def extract_frames(video, specs, frames_dir, width, quality):
             written.append({"file": dest.name, "time": round(t, 2), "label": clock_label(t),
                             "slug": slug, "bytes": dest.stat().st_size})
     return written
+
+
+def build_check_sheets(frames_dir, written, check_dir, cols=6, rows=6, cell_w=200):
+    cell_h = round(cell_w * 9 / 16)
+    bar = 16
+    per = cols * rows
+    font = ImageFont.load_default()
+    sheets = []
+    for index in range(0, len(written), per):
+        chunk = written[index:index + per]
+        sheet_path = check_dir / f"final-{index // per + 1:02d}.jpg"
+        page = Image.new("RGB", (cols * cell_w, rows * (cell_h + bar)), "#111827")
+        draw = ImageDraw.Draw(page)
+        for slot, item in enumerate(chunk):
+            x, y = slot % cols * cell_w, slot // cols * (cell_h + bar)
+            with Image.open(frames_dir / item["file"]) as frame:
+                page.paste(frame.convert("RGB").resize((cell_w, cell_h), Image.LANCZOS), (x, y))
+            draw.text((x + 3, y + cell_h + 2),
+                      f'{index + slot} {item["label"]} {item["slug"][:18]}', fill="white", font=font)
+        page.save(sheet_path, "JPEG", quality=80, optimize=True)
+        sheets.append(sheet_path.name)
+    return sheets
 
 
 def extract_scan(video, scan, scan_dir):
@@ -164,11 +189,21 @@ def main():
 
     if plan.get("clearScans") and scan_dir.exists():
         shutil.rmtree(scan_dir)
+    if plan.get("clearCheck") and (film_dir / "_check").exists():
+        shutil.rmtree(film_dir / "_check")
 
     summary = {"frames": [], "scans": [], "sceneCuts": None}
     if plan.get("frames"):
         summary["frames"] = extract_frames(args.video, plan["frames"], frames_dir, width, quality)
-        print(f"frames: wrote {len(summary['frames'])} into {frames_dir}")
+        total = sum(f["bytes"] for f in summary["frames"])
+        print(f"frames: wrote {len(summary['frames'])} into {frames_dir} ({total / 1024:.0f} KiB)")
+        if plan.get("checkSheets"):
+            check_dir = film_dir / "_check"
+            if check_dir.exists():
+                shutil.rmtree(check_dir)
+            check_dir.mkdir(parents=True, exist_ok=True)
+            sheets = build_check_sheets(frames_dir, summary["frames"], check_dir)
+            print(f"check sheets: {len(sheets)}")
     if plan.get("scans"):
         scan_dir.mkdir(parents=True, exist_ok=True)
         index = []
