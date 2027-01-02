@@ -1,0 +1,101 @@
+{
+  "film": "film-4",
+  "paletteCount": 5,
+  "palettes": [
+    {
+      "rank": 1,
+      "film": "film-4",
+      "timestamp_s": 1212.0,
+      "time_label": "20:12",
+      "file": "00-20-12_grid.jpg",
+      "branch": "film-4-data",
+      "arena": "mystic_forest",
+      "palette": [
+        "#0c3316",
+        "#3b4a31",
+        "#679fc8",
+        "#5a817b",
+        "#acc8d5"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "grid | Vizzukama full body in forest | Vizzukama full body stalking the blue forest; later talks with Kaalicharan in red realm. Hunched cape-wrapped walk; hunch"
+    },
+    {
+      "rank": 2,
+      "film": "film-4",
+      "timestamp_s": 1215.0,
+      "time_label": "20:15",
+      "file": "00-20-15_grid.jpg",
+      "branch": "film-4-data",
+      "arena": "mystic_forest",
+      "palette": [
+        "#446242",
+        "#1c3a1c",
+        "#5fa1cb",
+        "#a0c3d2",
+        "#578c99"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "grid | Vizzukama full body in forest | Vizzukama full body stalking the blue forest; later talks with Kaalicharan in red realm. Hunched cape-wrapped walk; hunch"
+    },
+    {
+      "rank": 3,
+      "film": "film-4",
+      "timestamp_s": 1218.0,
+      "time_label": "20:18",
+      "file": "00-20-18_grid.jpg",
+      "branch": "film-4-data",
+      "arena": "mystic_forest",
+      "palette": [
+        "#4e5b41",
+        "#113f1b",
+        "#62a3cb",
+        "#a2c5da",
+        "#598c9d"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "grid | Vizzukama full body in forest | Vizzukama full body stalking the blue forest; later talks with Kaalicharan in red realm. Hunched cape-wrapped walk; hunch"
+    },
+    {
+      "rank": 4,
+      "film": "film-4",
+      "timestamp_s": 1221.0,
+      "time_label": "20:21",
+      "file": "00-20-21_vizzukama-full-body-20-21.jpg",
+      "branch": "film-4-data",
+      "arena": "mystic_forest",
+      "palette": [
+        "#436142",
+        "#1c391c",
+        "#60a8d9",
+        "#aac5d2",
+        "#548ea6"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "Vizzukama full body in forest | Vizzukama full body stalking the blue forest; later talks with Kaalicharan in red realm. Hunched cape-wrapped walk; hunched-shou"
+    },
+    {
+      "rank": 5,
+      "film": "film-4",
+      "timestamp_s": 1224.0,
+      "time_label": "20:24",
+      "file": "00-20-24_grid.jpg",
+      "branch": "film-4-data",
+      "arena": "mystic_forest",
+      "palette": [
+        "#0d1613",
+        "#251c1a",
+        "#252e26",
+        "#42413d",
+        "#847e73"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "grid | Vizzukama full body in forest | Vizzukama full body stalking the blue forest; later talks with Kaalicharan in red realm. Hunched cape-wrapped walk; hunch"
+    }
+  ]
+}

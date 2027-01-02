@@ -1,0 +1,101 @@
+{
+  "film": "film-3",
+  "paletteCount": 5,
+  "palettes": [
+    {
+      "rank": 1,
+      "film": "film-3",
+      "timestamp_s": 40.0,
+      "time_label": "00:40",
+      "file": "00-00-40_raj-transform-silhouette.jpg",
+      "branch": "film-3-data",
+      "arena": "film-3-arena",
+      "palette": [
+        "#c9b1b2",
+        "#d2b1b3",
+        "#857878",
+        "#c5a8ab",
+        "#dbb1b4"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "Crimson lightning transformation silhouette | Crimson full-body silhouette inside jagged lightning Stage-3 transformation pose: arms flung wide, head back; ligh"
+    },
+    {
+      "rank": 2,
+      "film": "film-3",
+      "timestamp_s": 1464.0,
+      "time_label": "24:24",
+      "file": "00-24-24_kaalicharan-front.jpg",
+      "branch": "film-3-data",
+      "arena": "kaalicharan_lava_realm",
+      "palette": [
+        "#632922",
+        "#381d20",
+        "#844457",
+        "#713937",
+        "#916459"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "Kaalicharan front pose, arms spread | Kaalicharan reveal in his lava realm: purple winged-shoulder hooded robe, arms spread wide Commanding open-armed stance; r"
+    },
+    {
+      "rank": 3,
+      "film": "film-3",
+      "timestamp_s": 2864.0,
+      "time_label": "47:44",
+      "file": "00-47-44_demon-guard-closeup.jpg",
+      "branch": "film-3-data",
+      "arena": "film-3-arena",
+      "palette": [
+        "#4f3736",
+        "#995943",
+        "#733736",
+        "#7c4d44",
+        "#a2624e"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "Tan demon guard close-up (wide-eyed)"
+    },
+    {
+      "rank": 4,
+      "film": "film-3",
+      "timestamp_s": 3790.0,
+      "time_label": "01:03:10",
+      "file": "01-03-10_kaalicharan-cave-arms-spread.jpg",
+      "branch": "film-3-data",
+      "arena": "asudhama_cave_shrine",
+      "palette": [
+        "#32323a",
+        "#50503a",
+        "#6c9760",
+        "#4f3537",
+        "#5b7451"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "Kaalicharan in cave, arms spread, staff pillar | Kaalicharan in the green-lit cave, arms spread wide beside a carved staff pillar Full upper-body villain reveal"
+    },
+    {
+      "rank": 5,
+      "film": "film-3",
+      "timestamp_s": 4050.0,
+      "time_label": "01:07:30",
+      "file": "01-07-30_kaka-closeup-sky.jpg",
+      "branch": "film-3-data",
+      "arena": "film-3-arena",
+      "palette": [
+        "#4e5e5d",
+        "#193e41",
+        "#567875",
+        "#7d917c",
+        "#3d4b4a"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "Kaka close-up in sky | Kaka close-up in the sky: beak, black glasses, yellow collar, red tie, gold mala, mouth open Kaka story close-up reference."
+    }
+  ]
+}
