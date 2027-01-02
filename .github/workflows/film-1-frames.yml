@@ -1,0 +1,89 @@
+name: Film 1 frames (yt-dlp + ffmpeg)
+
+on:
+  push:
+    branches: [film-1-data]
+    paths:
+      - 'docs/films/film-1/harvest-plan.json'
+      - 'tools/film-data/film_frames.py'
+      - '.github/workflows/film-1-frames.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: film-1-frames
+  cancel-in-progress: false
+
+jobs:
+  harvest:
+    name: Extract Film 1 reference frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Checkout film-1-data
+        uses: actions/checkout@v4
+        with:
+          ref: film-1-data
+
+      - name: Setup yt-dlp (ffmpeg + aria2 + ejs-node)
+        uses: AnimMouse/setup-yt-dlp@v3
+
+      - name: Install Pillow
+        run: python3 -m pip install pillow
+
+      - name: Record source upload metadata
+        run: |
+          mkdir -p docs/films/film-1
+          yt-dlp --no-playlist --no-progress --skip-download \
+            --print "id=%(id)s%ntitle=%(title)s%nchannel=%(channel)s%nuploader=%(uploader)s%nduration=%(duration)s%nupload_date=%(upload_date)s%nview_count=%(view_count)s" \
+            "https://www.youtube.com/watch?v=hTIR5zI9WNk" > docs/films/film-1/source-video.txt || true
+          cat docs/films/film-1/source-video.txt
+
+      - name: Cache source video
+        id: video-cache
+        uses: actions/cache@v4
+        with:
+          path: film-1.mp4
+          key: film-1-hTIR5zI9WNk-720p-v1
+
+      - name: Download film 1 from YouTube
+        if: steps.video-cache.outputs.cache-hit != 'true'
+        run: |
+          URL="https://www.youtube.com/watch?v=hTIR5zI9WNk"
+          yt-dlp --no-playlist --no-progress --socket-timeout 20 --retries 3 --fragment-retries 5 \
+            -f "bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720]" --merge-output-format mp4 \
+            -o film-1.mp4 "$URL" \
+          || yt-dlp --no-playlist --no-progress --socket-timeout 20 --retries 3 --fragment-retries 5 \
+            --extractor-args "youtube:player_client=android,web_safari,tv" \
+            -f "bv*[height<=720]+ba/b[height<=720]" --merge-output-format mp4 \
+            -o film-1.mp4 "$URL"
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 film-1.mp4
+
+      - name: Extract frames and review sheets
+        run: python3 tools/film-data/film_frames.py --video film-1.mp4 --plan docs/films/film-1/harvest-plan.json
+
+      - name: Upload frames and review sheets artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: film-1-frames
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            docs/films/film-1/frames/
+            docs/films/film-1/_scan/
+
+      - name: Commit harvested frames and sheets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/films/film-1
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+            exit 0
+          fi
+          git commit -m "docs(film-1): harvest reference frames"
+          git pull --rebase origin film-1-data
+          git push origin HEAD:film-1-data
