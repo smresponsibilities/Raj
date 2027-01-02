@@ -1,7 +1,8 @@
 {
-  "note": "Film 4 dense harvest: curated picks + full-film grid (every 3 s) + 1 s / 2 s bursts on title, transformations, fights, underwater and finale.",
+  "note": "Film 4 dense harvest: curated picks + full-film 3 s grid + 1 s / 2 s bursts; keeps 3 s scan contact sheets and a complete frames catalog.",
   "minGapSeconds": 0.4,
   "denseStepSeconds": 3,
+  "keepScanSheets": true,
   "bursts": [
     [138, 190, 1],
     [400, 455, 1],
@@ -16,6 +17,7 @@
     [3598, 3697, 1]
   ],
   "picks": [
+    {"time": 0.5, "slug": "copyright-disclaimer-card"},
     {"time": 42, "slug": "guide-raj-meera-climbing"},
     {"time": 69, "slug": "grey-beast-bala"},
     {"time": 90, "slug": "grey-beast-meera"},

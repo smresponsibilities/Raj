@@ -15,13 +15,15 @@
   "tileCount": 15,
   "frameIntervalSeconds": 10,
   "tileGrid": "5x5",
-  "harvestMethod": "GitHub Actions .github/workflows/film-4-frames.yml (yt-dlp + Invidious mirror fallback, ffmpeg frame extraction). Full film scanned every 3 s (50 contact sheets, 1,232 frames) and two curated extraction passes (270 + 281 candidate 480 px frames) inspected; the final harvest holds 1,663 frames (480 px wide, JPEG q80, 29.8 MB): the 163 curated frames listed in frames plus a full-film 3 s grid and 1 s/2 s bursts on the title, transformations, fights, underwater scene and finale. Contact sheets of every frame (25 per sheet) are in _check/ with _check/index.json.",
+  "harvestMethod": "GitHub Actions .github/workflows/film-4-frames.yml (yt-dlp + Invidious mirror fallback, ffmpeg frame extraction). Full film scanned every 3 s (50 contact sheets, 1,232 frames) and two curated extraction passes (270 + 281 candidate 480 px frames) inspected; the final harvest holds ~1,664 frames (480 px wide, JPEG q80, ~29.8 MB): the 164 curated frames listed in frames plus a full-film 3 s grid and 1 s/2 s bursts on the title, transformations, fights, underwater scene and finale. Contact sheets of every frame are in _check/ (index in _check/index.json), 3 s scan sheets in _scan/, and the complete per-frame catalog in frames-catalog.json.",
   "denseHarvest": {
     "gridSeconds": 3,
     "burstWindowsSeconds": [[138, 190, 1], [400, 455, 1], [778, 950, 2], [1295, 1340, 1], [2335, 2368, 1], [2440, 2475, 1], [2680, 2725, 1], [3038, 3075, 1], [3178, 3262, 1], [3398, 3462, 1], [3598, 3697, 1]],
-    "totalFrames": 1663,
-    "totalBytes": 29752697,
-    "checkSheets": "docs/films/film-4/_check/check-*.jpg (25 frames per sheet, 256 px cells with mm:ss labels) + _check/index.json"
+    "totalFrames": 1664,
+    "totalBytesApprox": 29780000,
+    "checkSheets": "docs/films/film-4/_check/check-*.jpg (25 frames per sheet, 256 px cells with mm:ss labels) + _check/index.json",
+    "framesCatalog": "docs/films/film-4/frames-catalog.json (complete per-frame list: file, time, timeLabel, slug, kind curated/grid/burst, bytes)",
+    "scanSheets": "docs/films/film-4/_scan/sheet-*.jpg (3 s full-film contact sheets, 25 cells per sheet, #index + HH:MM:SS labels)"
   },
   "confirmedOnScreenCharacters": ["raj", "meera", "bala", "rishi_satya_vachan", "vizukama", "kaalicharan", "bhasma", "mahi", "kaka", "mayur"],
   "characters": ["raj", "meera", "bala", "vizukama", "kaalicharan", "bhasma", "mahi", "kaka", "mayur"],
