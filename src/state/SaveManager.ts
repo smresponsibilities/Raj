@@ -8,6 +8,7 @@ export interface GameSettings {
   cinematicTransform: boolean;
   canonTimer: boolean;
   canonGlitch: boolean;
+  solarSunlightRule: boolean;
   graphicsPreset: GraphicsPreset;
   rendererMode: RendererMode;
   resolutionScale: ResolutionScale;
@@ -44,6 +45,7 @@ export function defaultSettings(): GameSettings {
     cinematicTransform: true,
     canonTimer: false,
     canonGlitch: false,
+    solarSunlightRule: true,
     graphicsPreset: 'high',
     rendererMode: 'auto',
     resolutionScale: 'native',
@@ -83,6 +85,8 @@ function readSettings(raw: unknown): GameSettings {
     cinematicTransform: typeof rec.cinematicTransform === 'boolean' ? rec.cinematicTransform : base.cinematicTransform,
     canonTimer: typeof rec.canonTimer === 'boolean' ? rec.canonTimer : base.canonTimer,
     canonGlitch: typeof rec.canonGlitch === 'boolean' ? rec.canonGlitch : base.canonGlitch,
+    solarSunlightRule:
+      typeof rec.solarSunlightRule === 'boolean' ? rec.solarSunlightRule : base.solarSunlightRule,
     graphicsPreset: preset === 'high' || preset === 'medium' || preset === 'mobile' ? preset : base.graphicsPreset,
     rendererMode: renderer === 'auto' || renderer === 'webgl2' ? renderer : base.rendererMode,
     resolutionScale:

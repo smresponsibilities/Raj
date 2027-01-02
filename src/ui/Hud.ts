@@ -76,7 +76,7 @@ export interface HudCallbacks {
   onStartQuest(id: QuestId): void;
   onCancelQuest(): void;
   onOpenQuests(): void;
-  onSettingsToggle(key: 'cinematicTransform' | 'canonTimer' | 'canonGlitch'): void;
+  onSettingsToggle(key: 'cinematicTransform' | 'canonTimer' | 'canonGlitch' | 'solarSunlightRule'): void;
   onGraphicsPreset(preset: GraphicsPreset): void;
   onRendererMode(mode: RendererMode): void;
   onResolutionScale(scale: ResolutionScale): void;
@@ -127,6 +127,7 @@ export class Hud {
     cinematicTransform: true,
     canonTimer: false,
     canonGlitch: false,
+    solarSunlightRule: true,
     graphicsPreset: 'high',
     rendererMode: 'auto',
     resolutionScale: 'native',
@@ -560,6 +561,7 @@ export class Hud {
             <button class="settings-row" type="button" data-setting="cinematicTransform"><span>Cinematic Transformation</span><b data-setting-value="cinematicTransform">ON</b></button>
             <button class="settings-row" type="button" data-setting="canonTimer"><span>Canon Form Timer</span><b data-setting-value="canonTimer">OFF</b></button>
             <button class="settings-row" type="button" data-setting="canonGlitch"><span>Canon Mistransformation Glitch</span><b data-setting-value="canonGlitch">OFF</b></button>
+            <button class="settings-row" type="button" data-setting="solarSunlightRule"><span>Solar Sunlight Rule (Night/Eclipse drain)</span><b data-setting-value="solarSunlightRule">ON</b></button>
             <div class="settings-row is-static"><span>Graphics Preset</span>
               <span class="settings-preset-row">
                 <button class="btn btn-small" type="button" data-graphics="high">High</button>
@@ -751,7 +753,7 @@ export class Hud {
 
     this.uiRoot.querySelectorAll('[data-setting]').forEach((el) => {
       el.addEventListener('click', () => {
-        const key = (el as HTMLElement).dataset.setting as 'cinematicTransform' | 'canonTimer' | 'canonGlitch';
+        const key = (el as HTMLElement).dataset.setting as 'cinematicTransform' | 'canonTimer' | 'canonGlitch' | 'solarSunlightRule';
         this.callbacks.onSettingsToggle(key);
       });
     });
@@ -1097,6 +1099,7 @@ export class Hud {
       ['cinematicTransform', settings.cinematicTransform],
       ['canonTimer', settings.canonTimer],
       ['canonGlitch', settings.canonGlitch],
+      ['solarSunlightRule', settings.solarSunlightRule],
     ];
     for (const [key, on] of map) {
       const valueEl = this.uiRoot.querySelector(`[data-setting-value="${key}"]`);

@@ -188,6 +188,7 @@ describe('SaveManager persistence', () => {
       cinematicTransform: true,
       canonTimer: true,
       canonGlitch: true,
+      solarSunlightRule: true,
       graphicsPreset: 'medium',
       rendererMode: 'auto',
       resolutionScale: 'native',

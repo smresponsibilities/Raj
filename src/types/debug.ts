@@ -116,6 +116,17 @@ export interface GameDebugApi {
     introActive: boolean;
     state: string;
   } | null;
+  setChapter?(id: string): boolean;
+  getChapterState?(): Record<string, unknown> | undefined;
+  talkHub?(): string | null;
+  getCodex?(): {
+    chapter: { id: string; title: string; quest: string; mechanics: readonly string[]; arenas: readonly string[] };
+    cast: readonly { id: string; name: string; role: string; outfit: string; dialogue: readonly string[]; codex: string }[];
+    villains: readonly { rank: number; name: string; film: number; codex: string }[];
+  };
+  getHubCast?(): { id: string; name: string; role: string; dialogue: string[]; codex: string }[];
+  getVillains?(): { rank: number; name: string; film: number; arena: string; weakness: string; counter: string; codex: string }[];
+  getYantraState?(): { active: boolean; elapsed: number; duration: number; layer1: string; layer2: string } | null;
   getPillars(): { total: number; broken: number; debris: number; destructiblesBroken: number; destructiblesTotal: number };
   getDecals(): { active: number; spawned: number; capacity: number };
   getWeather(): { mode: string; rainActive: number; flashing: boolean; wetness: number; lightningTimer: number };

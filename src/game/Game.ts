@@ -75,6 +75,10 @@ import {
 } from '../combat/ActionRules';
 import { evaluateCombatBudget } from '../engine/SceneBudget';
 import { finisherSmearFor } from '../combat/CombatFeel';
+import { createChapterArenas, type ChapterArenasHandle } from '../world/ChapterArenas';
+import { ChapterDirector } from './ChapterDirector';
+import { CHAPTERS, HUB_CAST, RANKED_VILLAINS, chapterForMission, getChapterCodex } from './ChapterData';
+import { CHAPTER_IDS, type ChapterId } from './ChapterRules';
 
 const BOSS_ARENA_POS = { x: 0, z: -7.5 };
 const RADAR_RATE = 12;
@@ -100,6 +104,9 @@ export class Game {
   private loader!: AssetLoader;
   private physics!: PhysicsWorld;
   private city!: CityWorldHandle;
+  private chapterArenas!: ChapterArenasHandle;
+  private chapterDirector!: ChapterDirector;
+  private chapterId: ChapterId = 'chapter-1';
   private springArm!: SpringArm;
   private input!: InputController;
   private belt!: BeltSystem;
@@ -299,6 +306,26 @@ export class Game {
           boss.takeDamage(amount, 'none', { knockbackX: 0, knockbackZ: 0, stun: 0, crit: false, heavy: false });
         }
       },
+      setChapter: (id) => {
+        if (!CHAPTER_IDS.includes(id as ChapterId)) return false;
+        this.setChapterArena(id as ChapterId);
+        return true;
+      },
+      getChapterState: () =>
+        this.chapterDirector?.getDebugState({
+          heroId: this.player?.heroId ?? 'raj',
+          lighting: this.currentLighting,
+          eclipse: this.currentWeather === 'eclipse',
+          solarRuleEnabled: this.saveManager.data.settings.solarSunlightRule,
+        }),
+      talkHub: () => {
+        const member = this.chapterDirector?.talkToHubCast(this.player.pos.x, this.player.pos.z) ?? null;
+        return member ? member.id : null;
+      },
+      getCodex: () => getChapterCodex(this.chapterId),
+      getHubCast: () => HUB_CAST.map((m) => ({ id: m.id, name: m.name, role: m.role, dialogue: [...m.dialogue], codex: m.codex })),
+      getVillains: () => RANKED_VILLAINS.map((v) => ({ ...v })),
+      getYantraState: () => this.vfx?.getYantraState() ?? null,
     };
   }
 
@@ -329,6 +356,8 @@ export class Game {
     this.ctx.scene.add(this.city.group);
     if (detectAutomation()) applyAutomationMaterialFallback(this.city.group);
     this.vfx = new VfxManager(this.ctx.scene);
+    this.chapterArenas = createChapterArenas(this.ctx.scene);
+    if (detectAutomation()) applyAutomationMaterialFallback(this.chapterArenas.group);
     this.weather = new WeatherSystem(this.ctx.scene, this.ctx, {
       onLightning: (intensity) => {
         this.audio?.play('lightning', intensity);
@@ -531,6 +560,34 @@ export class Game {
     });
 
     this.applySettings(this.saveManager.data.settings, false);
+
+    // R14-4: five-film chapter director (canon mechanics + living hub cast codex).
+    this.chapterDirector = new ChapterDirector({
+      toast: (msg, warn) => this.hud?.toast(msg, warn),
+      spawnScouts: (count, label) => {
+        if (count <= 0) return;
+        this.enemies.spawnMany(count);
+        if (label) this.hud?.toast(`${label.replace(/_/g, ' ')} joins the fight`, true);
+      },
+      petrifyPlayer: (seconds) => {
+        this.player.applyChapterCrowdControl('petrify', seconds);
+        this.vfx.spawnFlash(this.player.pos, 0xff5a4a, 0.5, 2.2, 0.4, 0.5);
+      },
+      sleepPlayer: (seconds) => this.player.applyChapterCrowdControl('sleep', seconds),
+      spawnYantra: (color) => this.vfx.spawnYantraTransformation(this.player.pos, color),
+      bossStagger: (seconds) => this.bosses.staggerActive(seconds),
+      damageBoss: (amount) => {
+        const boss = this.bosses.active;
+        if (boss && boss.alive) {
+          boss.takeDamage(amount, 'none', { knockbackX: 0, knockbackZ: 0, stun: 0, crit: false, heavy: false });
+        }
+      },
+      drainEnergy: (amount) => {
+        this.belt.energy = Math.max(0, this.belt.energy - amount);
+      },
+      speakHero: (text) => this.player.speak(text, 1.0),
+    });
+    this.setChapterArena('chapter-1', true);
 
     this.audioUnlockHandler = () => this.audio.unlock();
     window.addEventListener('pointerdown', this.audioUnlockHandler, { passive: true });
@@ -834,6 +891,8 @@ export class Game {
     const save = this.savedForMode;
     this.mode = mode;
     this.missionIndex = mode === 'adventure' ? clamp(missionIndex, 0, 3) : 0;
+    const chapter: ChapterId = mode === 'adventure' ? chapterForMission(this.missionIndex) : this.chapterId;
+    this.setChapterArena(chapter, true);
     let hero: HeroId = HERO_IDS.includes(heroId) ? heroId : 'raj';
     let beltUnlocked: HeroId[] = HERO_ORDER.slice();
     let masterUnlocked = true;
@@ -1248,6 +1307,61 @@ export class Game {
     this.player.setFaceLookTarget(null);
   }
 
+  private setChapterArena(id: ChapterId, silent = false): void {
+    this.chapterId = id;
+    this.chapterArenas?.setChapter(id);
+    this.chapterDirector?.setChapter(id);
+    if (!silent) this.hud?.toast(CHAPTERS[id].title);
+  }
+
+  /** R14-4: drives canon chapter mechanics, solar rule drain and arena landmarks. */
+  private updateChapterMechanics(dt: number): void {
+    if (!this.chapterDirector || !this.player) return;
+    const bossState = this.bosses?.getBossState() ?? null;
+    let enemyDistance: number | null = null;
+    let enemyAngleDeg: number | null = null;
+    for (const t of this.targetScratch) {
+      if (!t.alive || t.targetKind === 'dummy') continue;
+      const dx = t.position.x - this.player.pos.x;
+      const dz = t.position.z - this.player.pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d < 0.01) continue;
+      if (enemyDistance === null || d < enemyDistance) {
+        enemyDistance = d;
+        let rel = Math.atan2(dx, dz) - this.player.yaw;
+        while (rel > Math.PI) rel -= Math.PI * 2;
+        while (rel < -Math.PI) rel += Math.PI * 2;
+        enemyAngleDeg = (Math.abs(rel) * 180) / Math.PI;
+      }
+    }
+    const ctx = {
+      heroId: this.player.heroId,
+      heroX: this.player.pos.x,
+      heroZ: this.player.pos.z,
+      heroInWater: this.player.inWater,
+      heroMiniMakad: this.player.heroId === 'makad_singh' && this.player.formScale < 0.7,
+      lighting: this.currentLighting,
+      eclipse: this.currentWeather === 'eclipse',
+      bossId: (bossState?.id ?? null) as BossId | null,
+      bossAlive: Boolean(bossState && bossState.active && !bossState.dead),
+      bossPhase: bossState?.phase ?? 1,
+      bossX: this.bosses?.active?.pos.x ?? 0,
+      bossZ: this.bosses?.active?.pos.z ?? -7.5,
+      enemyDistance,
+      enemyAngleDeg,
+      solarRuleEnabled: this.saveManager.data.settings.solarSunlightRule,
+      matkaPositions: this.chapterArenas.getMatkaPositions(),
+    };
+    this.chapterDirector.update(dt, ctx);
+    if (this.chapterId === 'chapter-5') {
+      const mult = this.chapterDirector.getSolarBeltDrainMultiplier(ctx);
+      if (mult > 1) this.belt.energy = Math.max(0, this.belt.energy - 1.4 * (mult - 1) * dt);
+    }
+    if (this.chapterId === 'chapter-4' && this.player.heroId === 'kaka' && this.player.flying) {
+      this.belt.energy = Math.max(0, this.belt.energy - 2.4 * dt);
+    }
+  }
+
   private updateLockOn(dtReal: number): void {
     if (this.lockTargetId === null || this.arenaMode) {
       if (this.lockReticle) this.lockReticle.visible = false;
@@ -1294,14 +1408,14 @@ export class Game {
     }
   }
 
-  private getOutgoingDamageScale(heroId: HeroId, _slot: MoveSlot): number {
-    if (heroId === 'mahi') return mahiRageDamageScale(this.mahiRaging);
-    return 1;
+  private getOutgoingDamageScale(heroId: HeroId, slot: MoveSlot): number {
+    const base = heroId === 'mahi' ? mahiRageDamageScale(this.mahiRaging) : 1;
+    return base * (this.chapterDirector?.getOutgoingDamageScale(heroId, slot) ?? 1);
   }
 
   private getIncomingDamageScale(heroId: HeroId): number {
-    if (heroId === 'mahi') return mahiIncomingDamageScale(this.mahiRaging);
-    return 1;
+    const base = heroId === 'mahi' ? mahiIncomingDamageScale(this.mahiRaging) : 1;
+    return base * (this.chapterDirector?.getIncomingDamageScale() ?? 1);
   }
 
   private updateCanonAvatars(dt: number): void {
@@ -1432,6 +1546,7 @@ export class Game {
     this.combatSlowmoTimer = Math.max(this.combatSlowmoTimer, 0.16);
     this.enemies.staggerNear(x, z, 4.6, 1.2);
     this.bosses.staggerActive(0.95);
+    this.chapterDirector?.onPlayerParry(this.player.heroId, true);
     this.sideQuests.parryCaptain();
     this.hud.toast(reflected ? 'Shot reflected! Attack to counter' : 'Perfect parry! Attack to counter');
     this.vfx.addShake(0.45, 0, 0);
@@ -1444,7 +1559,10 @@ export class Game {
   }
 
   /** R14-3-T3: finisher smear burst + stepped keyframe snap for canon heavy moves. */
-  private onPlayerMoveCast(heroId: HeroId, slot: MoveSlot, _move: MoveSpec): void {
+  private onPlayerMoveCast(heroId: HeroId, slot: MoveSlot, move: MoveSpec): void {
+    this.chapterDirector?.onPlayerMoveCast(heroId, slot, move.damage, {
+      heroMiniMakad: this.player.heroId === 'makad_singh' && this.player.formScale < 0.7,
+    });
     const smear = finisherSmearFor(heroId, slot);
     if (!smear) return;
     this.player.currentRig?.triggerKeyframeSnap(smear.snapFps, smear.durationMs / 1000);
@@ -1847,7 +1965,7 @@ export class Game {
       this.applySettings({ ...cur, rendererMode: value }, true);
     } else if (key === 'resolutionScale' && (value === '0.75' || value === '1.0' || value === 'native')) {
       this.applySettings({ ...cur, resolutionScale: value }, true);
-    } else if ((key === 'cinematicTransform' || key === 'canonTimer' || key === 'canonGlitch') && typeof value === 'boolean') {
+    } else if ((key === 'cinematicTransform' || key === 'canonTimer' || key === 'canonGlitch' || key === 'solarSunlightRule') && typeof value === 'boolean') {
       const patch: Partial<GameSettings> = {};
       patch[key] = value;
       this.applySettings({ ...cur, ...patch }, true);
@@ -2041,6 +2159,7 @@ export class Game {
     const callout = cinematic ? playable_heroes[newId].catchphrase : moveName;
     this.hud.toast(`${ASSETS[newId].name}${oldId === newId ? '' : ' — ' + callout}`);
     this.player.speak(callout, cinematic ? 1.15 : 0.7);
+    this.chapterDirector?.onTransformation(newId, color, callout);
     this.belt.setCurrentHero(newId);
     this.activeHeroId = newId;
     this.comboDisplayTimer = 2.4;
@@ -2463,6 +2582,7 @@ export class Game {
     this.vfx.update(visualDt, this.ctx.camera);
     this.updateTrails(dtReal * (this.photo.frozen ? 0 : 1));
     this.city.update(visualDt);
+    this.chapterArenas.update(visualDt);
     this.updateFaceTracking();
     this.updateLockOn(dtReal);
     if (this.arenaMode) {
@@ -2662,6 +2782,7 @@ export class Game {
     this.updateCanonAvatars(dt);
     this.rebuildTargets();
     this.combat.updateFixed(dt);
+    this.updateChapterMechanics(dt);
     this.physics.step();
 
     // ----- Combo, DPS and timers -----

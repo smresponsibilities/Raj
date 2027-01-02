@@ -138,6 +138,8 @@ export class PlayerController {
   private perfectDodgeWindow = 0;
   private counterTimer = 0;
   private guardTimer = 0;
+  private crowdControlTimer = 0;
+  private crowdControlKind: 'petrify' | 'sleep' | null = null;
   private dodgeDirX = 0;
   private dodgeDirZ = 0;
   private lockTargetId: number | null = null;
@@ -316,6 +318,19 @@ export class PlayerController {
   /** R14-2-T2: drive jaw visemes for a transformation catchphrase / callout. */
   speak(text: string, duration = 0.95): void {
     this.currentRig?.speak(text, duration);
+  }
+
+  /** R14-4: chapter crowd control (Asudhama petrify gaze / Nidrasur sleep flute). */
+  applyChapterCrowdControl(kind: 'petrify' | 'sleep', seconds: number): void {
+    this.crowdControlKind = kind;
+    this.crowdControlTimer = Math.max(this.crowdControlTimer, Math.max(0.1, seconds));
+    this.attackLock = 0;
+    this.dashTimer = 0;
+    this.velocity.set(0, this.velocity.y, 0);
+  }
+
+  get crowdControlled(): boolean {
+    return this.crowdControlTimer > 0;
   }
 
   getChestPosition(out: THREE.Vector3): THREE.Vector3 {
@@ -777,6 +792,10 @@ export class PlayerController {
 
     this.invuln = Math.max(0, this.invuln - dt);
     this.hitTimer = Math.max(0, this.hitTimer - dt);
+    if (this.crowdControlTimer > 0) {
+      this.crowdControlTimer = Math.max(0, this.crowdControlTimer - dt);
+      if (this.crowdControlTimer <= 0) this.crowdControlKind = null;
+    }
     this.dashCooldown = Math.max(0, this.dashCooldown - dt);
     this.attackLock = Math.max(0, this.attackLock - dt);
     if (this.comboWindow > 0) this.comboWindow = Math.max(0, this.comboWindow - dt);
@@ -784,7 +803,7 @@ export class PlayerController {
     if (this.counterTimer > 0) this.counterTimer = Math.max(0, this.counterTimer - dt);
 
     const movement = this.moveset.movement;
-    const busy = this.cinematic;
+    const busy = this.cinematic || this.crowdControlTimer > 0;
 
     // Camera-relative movement basis (reused temp vectors).
     this.springArm.getBasis(_forward, _right);
@@ -1126,6 +1145,11 @@ export class PlayerController {
       this.state = 'dash';
       const dashClip = this.heroId === 'kaka' && rig.has('DiveBomb') ? 'DiveBomb' : rig.has('Dash') ? 'Dash' : 'Jump';
       rig.play(dashClip, 0.1);
+      return;
+    }
+    if (this.crowdControlTimer > 0) {
+      this.state = 'hit';
+      rig.play(this.crowdControlKind === 'petrify' ? 'HitReact' : 'Idle', 0.18);
       return;
     }
     if (this.hitTimer > 0) {

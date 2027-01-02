@@ -129,6 +129,18 @@ export class VfxManager {
   private auraColor = 0xffd166;
   private auraElapsed = 0;
 
+  // R14-4: 2-layer Yantra transformation VFX pool (lotus gear ring + pentagon
+  // avatar spinner + crimson lightning silhouette + red-gold liquid wipe).
+  private yantraGroup = new THREE.Group();
+  private yantraPetals: THREE.Mesh[] = [];
+  private yantraPentagon: THREE.Mesh | null = null;
+  private yantraLightning: THREE.Mesh[] = [];
+  private yantraWipe: THREE.Mesh | null = null;
+  private yantraWipeMat: THREE.MeshBasicMaterial | null = null;
+  private yantraActive = false;
+  private yantraTime = 0;
+  private yantraDuration = 1.15;
+
   private particles!: THREE.InstancedMesh;
   private particleMatBasic!: THREE.MeshBasicMaterial;
   private particleMatSoft: THREE.MeshBasicNodeMaterial | null = null;
@@ -420,6 +432,119 @@ export class VfxManager {
     this.auraRunes.instanceMatrix.needsUpdate = true;
     this.auraGroup.add(this.auraRunes);
     this.group.add(this.auraGroup);
+
+    // -------- R14-4 2-layer Yantra transformation rig --------
+    this.yantraGroup.name = 'yantra_2layer_transform';
+    this.yantraGroup.visible = false;
+    const petalGeo = this.track(new THREE.PlaneGeometry(0.52, 1.45));
+    const goldMat = this.track(
+      new THREE.MeshBasicMaterial({ color: 0xf5c84b, transparent: true, opacity: 0.92, side: THREE.DoubleSide, toneMapped: false, depthWrite: false }),
+    );
+    const blackMat = this.track(
+      new THREE.MeshBasicMaterial({ color: 0x17121f, transparent: true, opacity: 0.9, side: THREE.DoubleSide, toneMapped: false, depthWrite: false }),
+    );
+    const gearGeo = this.track(new THREE.TorusGeometry(1.6, 0.075, 6, 30));
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const petal = new THREE.Mesh(petalGeo, i % 2 === 0 ? goldMat : blackMat);
+      petal.position.set(Math.cos(a) * 1.25, 0.1, Math.sin(a) * 1.25);
+      petal.rotation.set(-Math.PI / 2, 0, a + Math.PI / 2);
+      petal.frustumCulled = false;
+      this.yantraGroup.add(petal);
+      this.yantraPetals.push(petal);
+    }
+    const gear = new THREE.Mesh(gearGeo, goldMat);
+    gear.rotation.x = Math.PI / 2;
+    gear.name = 'yantra_lotus_gear_ring';
+    this.yantraGroup.add(gear);
+    const pentagonGeo = this.track(new THREE.RingGeometry(0.92, 1.14, 5, 1, 0, Math.PI * 2));
+    const pentagonMat = this.track(
+      new THREE.MeshBasicMaterial({ color: 0x7ef0ff, transparent: true, opacity: 0.95, side: THREE.DoubleSide, toneMapped: false, depthWrite: false }),
+    );
+    this.yantraPentagon = new THREE.Mesh(pentagonGeo, pentagonMat);
+    this.yantraPentagon.rotation.x = -Math.PI / 2;
+    this.yantraPentagon.name = 'yantra_pentagon_avatar_spinner';
+    this.yantraGroup.add(this.yantraPentagon);
+    const boltGeo = this.track(new THREE.PlaneGeometry(0.16, 2.8));
+    const boltMat = this.track(
+      new THREE.MeshBasicMaterial({ color: 0xe53935, transparent: true, opacity: 0.9, side: THREE.DoubleSide, toneMapped: false, depthWrite: false }),
+    );
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const bolt = new THREE.Mesh(boltGeo, boltMat);
+      bolt.position.set(Math.cos(a) * 1.35, 1.4, Math.sin(a) * 1.35);
+      bolt.rotation.y = a;
+      bolt.rotation.z = (i % 2 === 0 ? 1 : -1) * 0.14;
+      bolt.frustumCulled = false;
+      this.yantraGroup.add(bolt);
+      this.yantraLightning.push(bolt);
+    }
+    this.yantraWipeMat = this.track(
+      new THREE.MeshBasicMaterial({ color: 0xff5a1f, transparent: true, opacity: 0.85, side: THREE.DoubleSide, toneMapped: false, depthWrite: false }),
+    );
+    const wipeGeo = this.track(new THREE.RingGeometry(1.1, 1.62, 32));
+    this.yantraWipe = new THREE.Mesh(wipeGeo, this.yantraWipeMat);
+    this.yantraWipe.rotation.x = -Math.PI / 2;
+    this.yantraWipe.position.y = 0.14;
+    this.yantraWipe.name = 'yantra_red_gold_wipe';
+    this.yantraGroup.add(this.yantraWipe);
+    this.group.add(this.yantraGroup);
+  }
+
+  /** R14-4: 2-layer Yantra transformation VFX (layer 1 lotus gear + layer 2 pentagon spinner). */
+  spawnYantraTransformation(position: THREE.Vector3, color = 0xf5c84b): void {
+    this.yantraActive = true;
+    this.yantraTime = 0;
+    this.yantraGroup.position.set(position.x, Math.max(0.05, position.y) + 0.08, position.z);
+    this.yantraGroup.visible = true;
+    if (this.yantraWipeMat) this.yantraWipeMat.color.setHex(0xff5a1f);
+    this.spawnFlash(position, color, 0.8, 4.2, 0.35, 1.0);
+    this.spawnShockwave(position, color, 4.8, 0.5, 0, 0.5);
+    this.spawnShockwave(position, 0xc1121f, 3.6, 0.45, 0.08, 0.35);
+    this.spawnParticles(position, color, 24, 7.5, 0.55, 1.05);
+  }
+
+  getYantraState(): { active: boolean; elapsed: number; duration: number; layer1: string; layer2: string } {
+    return {
+      active: this.yantraActive,
+      elapsed: Number(this.yantraTime.toFixed(3)),
+      duration: this.yantraDuration,
+      layer1: '5-petal golden/black lotus gear ring',
+      layer2: '5-pointed pentagon avatar spinner + crimson lightning + red-gold wipe',
+    };
+  }
+
+  private updateYantra(dt: number): void {
+    if (!this.yantraActive) return;
+    this.yantraTime += dt;
+    const t = clamp(this.yantraTime / this.yantraDuration, 0, 1);
+    const fade = 1 - t;
+    for (let i = 0; i < this.yantraPetals.length; i++) {
+      const a = (i / 5) * Math.PI * 2 + this.yantraTime * 7.6;
+      this.yantraPetals[i].position.set(Math.cos(a) * 1.25, 0.1 + t * 0.35, Math.sin(a) * 1.25);
+      this.yantraPetals[i].rotation.z = a + Math.PI / 2;
+      const mat = this.yantraPetals[i].material as THREE.MeshBasicMaterial;
+      mat.opacity = 0.92 * fade;
+    }
+    if (this.yantraPentagon) {
+      this.yantraPentagon.rotation.z = -this.yantraTime * 9.4;
+      this.yantraPentagon.scale.setScalar(0.85 + t * 0.35);
+      (this.yantraPentagon.material as THREE.MeshBasicMaterial).opacity = 0.95 * fade;
+    }
+    for (let i = 0; i < this.yantraLightning.length; i++) {
+      const mat = this.yantraLightning[i].material as THREE.MeshBasicMaterial;
+      const flicker = i % 2 === 0 ? Math.sin(this.yantraTime * 31 + i) : Math.cos(this.yantraTime * 27 + i);
+      this.yantraLightning[i].scale.y = 1 + flicker * 0.18;
+      mat.opacity = Math.max(0, 0.9 * fade * (0.7 + 0.3 * Math.abs(flicker)));
+    }
+    if (this.yantraWipe && this.yantraWipeMat) {
+      this.yantraWipe.scale.setScalar(0.5 + t * 2.4);
+      this.yantraWipeMat.opacity = 0.85 * fade;
+    }
+    if (t >= 1) {
+      this.yantraActive = false;
+      this.yantraGroup.visible = false;
+    }
   }
 
   private withRing(): RingFx | null {
@@ -716,6 +841,7 @@ export class VfxManager {
     this.updateTrails();
     this.updateSpikes(dtReal);
     this.updateAura(dtReal);
+    this.updateYantra(dtReal);
     this.decals.update(dtReal);
     if (camera) this.applyCameraShake(camera, dtReal);
   }
