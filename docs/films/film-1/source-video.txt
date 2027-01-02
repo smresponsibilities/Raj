@@ -1,0 +1,13 @@
+id=x8yqcv6
+extractor=dailymotion
+extractor_key=Dailymotion
+title=My Name is Raj Movie in Hindi
+uploader=Sasta Cartoon network
+channel=None
+duration=3677
+upload_date=20240519
+width=512
+height=288
+fps=None
+view_count=7898
+webpage_url=https://www.dailymotion.com/video/x8yqcv6
