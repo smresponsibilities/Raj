@@ -33,33 +33,55 @@ jobs:
       - name: Install Pillow
         run: python3 -m pip install pillow
 
-      - name: Record source upload metadata
-        run: |
-          mkdir -p docs/films/film-1
-          yt-dlp --no-playlist --no-progress --skip-download \
-            --print "id=%(id)s%ntitle=%(title)s%nchannel=%(channel)s%nuploader=%(uploader)s%nduration=%(duration)s%nupload_date=%(upload_date)s%nview_count=%(view_count)s" \
-            "https://www.youtube.com/watch?v=hTIR5zI9WNk" > docs/films/film-1/source-video.txt || true
-          cat docs/films/film-1/source-video.txt
-
       - name: Cache source video
         id: video-cache
         uses: actions/cache@v4
         with:
-          path: film-1.mp4
-          key: film-1-hTIR5zI9WNk-720p-v1
+          path: |
+            film-1.mp4
+            film-1.info.json
+          key: film-1-source-720p-v2
 
-      - name: Download film 1 from YouTube
+      # YouTube's bot check refuses GitHub-hosted runner IPs for the primary
+      # upload (hTIR5zI9WNk), so fall back to the same cut mirrored on Dailymotion
+      # (x8yqcv6, 1:01:17) and record which source produced the frames.
+      - name: Download film 1 (YouTube primary, Dailymotion mirror)
         if: steps.video-cache.outputs.cache-hit != 'true'
         run: |
-          URL="https://www.youtube.com/watch?v=hTIR5zI9WNk"
-          yt-dlp --no-playlist --no-progress --socket-timeout 20 --retries 3 --fragment-retries 5 \
-            -f "bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720]" --merge-output-format mp4 \
-            -o film-1.mp4 "$URL" \
-          || yt-dlp --no-playlist --no-progress --socket-timeout 20 --retries 3 --fragment-retries 5 \
-            --extractor-args "youtube:player_client=android,web_safari,tv" \
-            -f "bv*[height<=720]+ba/b[height<=720]" --merge-output-format mp4 \
-            -o film-1.mp4 "$URL"
+          set -uo pipefail
+          try_download() {
+            yt-dlp --no-playlist --no-progress --socket-timeout 20 --retries 3 --fragment-retries 10 \
+              --write-info-json -f "bv*[height<=720]+ba/b[height<=720]" --merge-output-format mp4 \
+              -o "film-1.%(ext)s" "$@" || true
+          }
+          try_download "https://www.youtube.com/watch?v=hTIR5zI9WNk"
+          if [ ! -s film-1.mp4 ]; then
+            echo "YouTube download unavailable; trying Dailymotion mirror x8yqcv6"
+            rm -f film-1.info.json
+            try_download "https://www.dailymotion.com/video/x8yqcv6"
+          fi
+          if [ ! -s film-1.mp4 ]; then
+            echo "::error::both film 1 sources failed to download"
+            exit 1
+          fi
           ffprobe -v error -show_entries format=duration,size -of default=nw=1 film-1.mp4
+
+      - name: Record source metadata
+        run: |
+          mkdir -p docs/films/film-1
+          python3 - <<'PY' > docs/films/film-1/source-video.txt
+          import json
+          from pathlib import Path
+          info = {}
+          path = Path("film-1.info.json")
+          if path.exists():
+              info = json.loads(path.read_text())
+          keys = ("id", "extractor", "extractor_key", "title", "uploader", "channel",
+                  "duration", "upload_date", "width", "height", "fps", "view_count", "webpage_url")
+          for key in keys:
+              print(f"{key}={info.get(key)}")
+          PY
+          cat docs/films/film-1/source-video.txt
 
       - name: Extract frames and review sheets
         run: python3 tools/film-data/film_frames.py --video film-1.mp4 --plan docs/films/film-1/harvest-plan.json
