@@ -244,8 +244,9 @@ quoted from the repo files named in each row.
 
 ## 11. Orange jester demon (name unconfirmed)
 - **First appearance:** **6:51** ([00-06-51_jester-orange-appear.jpg](frames/00-06-51_jester-orange-appear.jpg)).
-- **Look (seen):** orange/red jester suit, white face, brown-red jester hat, green eyes, red nose, wide
-  toothy grin, red tie/ruff; carries a green screen device/tablet (9:27, 11:03) and a glowing orb (44:21).
+- **Look (seen):** orange/red jester suit with tails, white face, long pointed nose, dark jester hat with
+  bells, red bow tie/ruff, long thin fingers; carries a green handheld game-console device (screen shows
+  Kaalicharan's face at 12:24–12:27) and a glowing orb (44:21). No flute is ever played in this upload.
 - **Poses seen:** bowing pop-up (6:51), grin close-ups (6:57, 9:27, 50:30), pointing/gesturing (11:03,
   15:12 candidate), sneaking walk (7:33–7:45 candidates), orb presentation (44:21), reporting to
   Kaalicharan (47:21, 55:00 candidate).

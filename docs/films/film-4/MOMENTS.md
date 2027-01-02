@@ -156,3 +156,36 @@ The source video is open in the chat browser: <https://www.youtube.com/watch?v=N
 - The **belt** on screen is a plain gold band with a round/star buckle; `CANON_ROSTER_SPEC_V6.json` lists a silver V-shield buckle with green gem for movies 1–4 (flag for asset team).
 - **Powers/names of side creatures** (grey beast, red horned creature, cyclops, yellow creature, water serpent, dragon, green scaled demon head prop) are described from frames only; no canon ids exist for them in the repo.
 - **Timing caveat:** the YouTube storyboard tiles are 10 s apart and miss sub-second beats; final frames were extracted with ffmpeg at the listed times from the same video id's mirror stream. The 3 s scan labels are ±1 s (fps filter rounding), so a handful of candidate-pass slugs were corrected after visual QA (see `frame-picks.json`).
+
+---
+
+## Dense harvest addendum (1,663 frames in `frames/`)
+
+After the curated 163-frame set, the workflow was extended (commit `950ab78`) to harvest the whole film
+densely into the same folder: a **3-second grid across the entire 1:01:37** plus **1-second bursts** on the
+title sequence (2:18–3:10), Kaalicharan/jester intro (6:40–7:35), jester temple & Vizzukama meeting
+(12:58–15:50, 2 s), first Bhasma transform (21:35–22:20), Bhasma vs dragon (38:55–39:28), Vizzukama ropes
+(40:40–41:15), Kaka transform (44:40–45:25), Bhasma rematch (50:38–51:15), lake/underwater (52:58–54:22),
+Mayur transform (56:38–57:42) and the finale (59:58–61:37). Total **1,663 frames, 29.75 MB**; contact
+sheets of every frame are in `_check/` (25 cells per sheet, `mm:ss` labels) with `_check/index.json`.
+
+What the denser frames add / correct:
+- **2:30 — real Yantra transformation wheel close-up:** golden pentagon/star wheel with dark
+  avatar-emblem silhouettes on its rim, glowing orb centre and a red pointer triangle
+  (`frames/00-02-30_grid.jpg`). This is the clearest in-film Yantra wheel design (matches the spec's
+  spinning golden mandala with emblems + red selector).
+- **2:39–2:42 — title cards:** the close-up at 2:42 (`frames/00-02-42_grid.jpg`) is Kaka's crow face with
+  beak and gold bead mala (title-card art), not the grey cliff beast; 2:39 is the full Kaka silhouette on
+  the colour-panel background.
+- **2:51 — cyan-outline silhouette:** Raj's dark silhouette with a glowing cyan edge
+  (`frames/00-02-51_red-lightning-silhouette.jpg`); the only cyan-aura image in the film (Avasta-like
+  palette but Raj-shaped, not a white-suited Avasta reveal).
+- **2:56–2:57 — title logo:** the "green serpent" seen on the 3 s scan is the peacock-feather-styled
+  "RAJ" lettering of the `MY NAME IS RAJ` logo (`frames/00-02-56_burst.jpg`), not a creature.
+- **11:15–12:27 — jester's device:** the jester holds a green handheld **game-console** with a screen
+  (Kaalicharan's face appears on it at 12:24–12:27); no flute is played anywhere in the temple scene.
+- **53:12–53:24 — underwater:** Bhasma sinks as a small dark figure; the giant green water serpent only
+  resolves from 53:39 onward. No cobra-avatar (Naga) design appears.
+- **Full-grid + bursts re-check for missing canon characters:** **Avasta** still does not appear anywhere
+  in the 3 s full-film grid or the 1 s bursts (title, transformations, finale); **Nidrasaur** remains
+  unconfirmed by name (no flute). Updated per-character notes are in `CHARACTERS.md`.
