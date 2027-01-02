@@ -1,0 +1,101 @@
+{
+  "film": "film-5",
+  "paletteCount": 5,
+  "palettes": [
+    {
+      "rank": 1,
+      "film": "film-5",
+      "timestamp_s": 184.0,
+      "time_label": "03:04",
+      "file": "00-03-04_raj-full-body-blue-tee.jpg",
+      "branch": "film-5-data",
+      "arena": "film-5-arena",
+      "palette": [
+        "#72f3e4",
+        "#8ff7e7",
+        "#3b1c27",
+        "#77cbd8",
+        "#b8f6e7"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "Raj full-body hero pose in blue/white raglan tee and khaki | Raj full-body hero stance in blue raglan tee and khaki Wide stance, arms loose/ready, weight balanc"
+    },
+    {
+      "rank": 2,
+      "film": "film-5",
+      "timestamp_s": 965.5,
+      "time_label": "16:06",
+      "file": "00-16-06_mahi-red-bull-avatar-bridge.jpg",
+      "branch": "film-5-data",
+      "arena": "film-5-arena",
+      "palette": [
+        "#6d3227",
+        "#0d0906",
+        "#826238",
+        "#d6a94b",
+        "#b7913d"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "Mahi red bull avatar full-body reveal on bridge | Mahi red bull avatar full-body reveal on bridge Knees bend then push up to wide heavy stance; gold wristbands/"
+    },
+    {
+      "rank": 3,
+      "film": "film-5",
+      "timestamp_s": 1351.0,
+      "time_label": "22:31",
+      "file": "00-22-31_zohak-general-full-body-tower.jpg",
+      "branch": "film-5-data",
+      "arena": "desert_oasis",
+      "palette": [
+        "#965c33",
+        "#b7754d",
+        "#160d08",
+        "#d88c5e",
+        "#cc8257"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "Zohak physical general full body on desert tower | Zohak physical general full-body on desert tower Authoritative wide stance, arms down; tan general, navy/gold"
+    },
+    {
+      "rank": 4,
+      "film": "film-5",
+      "timestamp_s": 2167.0,
+      "time_label": "36:07",
+      "file": "00-36-07_mayur-peacock-avatar-front.jpg",
+      "branch": "film-5-data",
+      "arena": "film-5-arena",
+      "palette": [
+        "#8fc2ea",
+        "#05100a",
+        "#abceea",
+        "#559292",
+        "#c1dcf0"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "Mayur peacock avatar front pose in sky | Mayur peacock avatar front pose Neck upright, gold-brown chest harness, wings folded; clean front read."
+    },
+    {
+      "rank": 5,
+      "film": "film-5",
+      "timestamp_s": 2845.4,
+      "time_label": "47:25",
+      "file": "00-47-25_zohak-general-talking-closeup.jpg",
+      "branch": "film-5-data",
+      "arena": "film-5-arena",
+      "palette": [
+        "#2a2b27",
+        "#050504",
+        "#625540",
+        "#444137",
+        "#7c7660"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "Zohak general close-up talking in palace"
+    }
+  ]
+}

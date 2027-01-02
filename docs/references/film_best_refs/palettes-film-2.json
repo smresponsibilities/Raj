@@ -1,0 +1,101 @@
+{
+  "film": "film-2",
+  "paletteCount": 5,
+  "palettes": [
+    {
+      "rank": 1,
+      "film": "film-2",
+      "timestamp_s": 1010.0,
+      "time_label": "16:50",
+      "file": "00-16-50_mahi-fullbody.jpg",
+      "branch": "film-2-data",
+      "arena": "film-2-arena",
+      "palette": [
+        "#151a2b",
+        "#163d5d",
+        "#362235",
+        "#353046",
+        "#3a4e60"
+      ],
+      "lighting": "night",
+      "score": 108.0,
+      "topic": "Mahi full body night village | Mahi full body standing in the night village. Grounded heavy stance; gold wrist/ankle cuffs and purple dhoti."
+    },
+    {
+      "rank": 2,
+      "film": "film-2",
+      "timestamp_s": 1770.0,
+      "time_label": "29:30",
+      "file": "00-29-30_raj-sunset-closeup.jpg",
+      "branch": "film-2-data",
+      "arena": "kerala_backwaters",
+      "palette": [
+        "#301f2c",
+        "#704950",
+        "#d894b7",
+        "#de829b",
+        "#a89dc7"
+      ],
+      "lighting": "sunset",
+      "score": 108.0,
+      "topic": "Raj sunset backwater close-up | Raj close-up against a pink sunset backwater. Warm rim light close-up; hero expression reference."
+    },
+    {
+      "rank": 3,
+      "film": "film-2",
+      "timestamp_s": 2900.0,
+      "time_label": "48:20",
+      "file": "00-48-20_kaalicharan-fullbody.jpg",
+      "branch": "film-2-data",
+      "arena": "asudhama_cave_shrine",
+      "palette": [
+        "#371a15",
+        "#43221e",
+        "#251311",
+        "#a24324",
+        "#692a1c"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "Kaalicharan full body in lava cave | Kaalicharan full body in his lava cave, arms raised. Primary full-body Kaalicharan reference; purple cloak with winged shou"
+    },
+    {
+      "rank": 4,
+      "film": "film-2",
+      "timestamp_s": 40.0,
+      "time_label": "0:40",
+      "file": "00-00-40_transformation-lightning-silhouette.jpg",
+      "branch": "film-2-data",
+      "arena": "film-2-arena",
+      "palette": [
+        "#4f0a10",
+        "#790c15",
+        "#7d121a",
+        "#f0eae9",
+        "#935b60"
+      ],
+      "lighting": "day",
+      "score": 104.0,
+      "topic": "Transformation VFX: crimson silhouette flash | Crimson radial-burst transformation silhouette flash. Stage-3 style full-body silhouette flash; strong anticipati"
+    },
+    {
+      "rank": 5,
+      "film": "film-2",
+      "timestamp_s": 415.0,
+      "time_label": "6:55",
+      "file": "00-06-55_sage-closeup.jpg",
+      "branch": "film-2-data",
+      "arena": "mystic_forest",
+      "palette": [
+        "#182433",
+        "#171c28",
+        "#0d141f",
+        "#272c2d",
+        "#343f43"
+      ],
+      "lighting": "night",
+      "score": 104.0,
+      "topic": "Sage close-up night jungle"
+    }
+  ]
+}

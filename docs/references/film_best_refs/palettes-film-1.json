@@ -1,0 +1,101 @@
+{
+  "film": "film-1",
+  "paletteCount": 5,
+  "palettes": [
+    {
+      "rank": 1,
+      "film": "film-1",
+      "timestamp_s": 3250.5,
+      "time_label": "54:10",
+      "file": "00-54-10_cave-lord-purple-full.jpg",
+      "branch": "film-1-data",
+      "arena": "asudhama_cave_shrine",
+      "palette": [
+        "#46270d",
+        "#26141a",
+        "#623b18",
+        "#8e6135",
+        "#cfb174"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "Purple demon lord full body in torch-lit cave hall"
+    },
+    {
+      "rank": 2,
+      "film": "film-1",
+      "timestamp_s": 3508.8,
+      "time_label": "58:29",
+      "file": "00-58-29_belt-buckle-closeup-3.jpg",
+      "branch": "film-1-data",
+      "arena": "asudhama_cave_shrine",
+      "palette": [
+        "#795925",
+        "#2f1a11",
+        "#35385f",
+        "#bb9542",
+        "#7e643a"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "Belt buckle close-up before the cave transformation"
+    },
+    {
+      "rank": 3,
+      "film": "film-1",
+      "timestamp_s": 3528.5,
+      "time_label": "58:48",
+      "file": "00-58-48_mahi-full-cave.jpg",
+      "branch": "film-1-data",
+      "arena": "asudhama_cave_shrine",
+      "palette": [
+        "#1d0d09",
+        "#4b2717",
+        "#361b13",
+        "#5c3326",
+        "#746553"
+      ],
+      "lighting": "day",
+      "score": 108.0,
+      "topic": "Mahi full body in the cave hall (purple trousers, gold belt)"
+    },
+    {
+      "rank": 4,
+      "film": "film-1",
+      "timestamp_s": 98.5,
+      "time_label": "01:38",
+      "file": "00-01-38_apartment-night-claw-demons.jpg",
+      "branch": "film-1-data",
+      "arena": "pali_nagar_home",
+      "palette": [
+        "#2d222b",
+        "#1a1723",
+        "#121522",
+        "#534c3b",
+        "#2c1921"
+      ],
+      "lighting": "night",
+      "score": 100.0,
+      "topic": "Night city: red clawed demons swarm the apartment building"
+    },
+    {
+      "rank": 5,
+      "film": "film-1",
+      "timestamp_s": 937.0,
+      "time_label": "15:37",
+      "file": "00-15-37_funfair-aerial.jpg",
+      "branch": "film-1-data",
+      "arena": "pali_nagar_mela",
+      "palette": [
+        "#77884b",
+        "#e1c07f",
+        "#bb9b6a",
+        "#c5bd7e",
+        "#e7d28e"
+      ],
+      "lighting": "day",
+      "score": 100.0,
+      "topic": "Aerial establishing shot of the Pali Nagar funfair"
+    }
+  ]
+}
