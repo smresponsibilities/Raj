@@ -2,38 +2,39 @@
 === GATE C — ASSET VALIDATION REPORT ===
 characters dir: public/assets/models/characters
 city dir:       public/assets/models/city
-[FAIL] char:raj                0.51MB tris=15292 verts=8244 joints=22 clips=15 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
+[FAIL] char:raj                0.52MB tris=13400 verts=7278 joints=22 clips=15 skins=1 pbr=1/1/1/0 emis=1.0x src=procedural-fallback
          FAIL: anti-primitive gate: sourceType 'procedural-fallback' is not allowed (only raw-sculpt-trellis2 / mpfb2-cc0 / mcp-cc0-rerigged) — every character must come from TRELLIS.2 image-to-3D raw sculpts, MPFB2 CC0 humanoids or re-rigged CC0 MCP meshes
-[FAIL] char:mahi               0.54MB tris=13008 verts=7054 joints=26 clips=15 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
+[FAIL] char:mahi               0.60MB tris=13008 verts=7088 joints=26 clips=15 skins=1 pbr=1/1/1/0 emis=1.0x src=procedural-fallback
          FAIL: anti-primitive gate: sourceType 'procedural-fallback' is not allowed (only raw-sculpt-trellis2 / mpfb2-cc0 / mcp-cc0-rerigged) — every character must come from TRELLIS.2 image-to-3D raw sculpts, MPFB2 CC0 humanoids or re-rigged CC0 MCP meshes
-[FAIL] char:bhasma             0.46MB tris=12224 verts=6638 joints=22 clips=15 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
+[FAIL] char:bhasma             0.52MB tris=11072 verts=5968 joints=22 clips=15 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
          FAIL: anti-primitive gate: sourceType 'procedural-fallback' is not allowed (only raw-sculpt-trellis2 / mpfb2-cc0 / mcp-cc0-rerigged) — every character must come from TRELLIS.2 image-to-3D raw sculpts, MPFB2 CC0 humanoids or re-rigged CC0 MCP meshes
-[FAIL] char:kaka               0.55MB tris=11032 verts=6048 joints=32 clips=17 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
+[FAIL] char:kaka               0.57MB tris=9744 verts=5414 joints=32 clips=17 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
          FAIL: anti-primitive gate: sourceType 'procedural-fallback' is not allowed (only raw-sculpt-trellis2 / mpfb2-cc0 / mcp-cc0-rerigged) — every character must come from TRELLIS.2 image-to-3D raw sculpts, MPFB2 CC0 humanoids or re-rigged CC0 MCP meshes
-[FAIL] char:makad_singh        0.53MB tris=9160 verts=4980 joints=33 clips=17 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
+[FAIL] char:makad_singh        0.74MB tris=13588 verts=7402 joints=33 clips=17 skins=1 pbr=1/1/1/0 emis=1.0x src=procedural-fallback
          FAIL: anti-primitive gate: sourceType 'procedural-fallback' is not allowed (only raw-sculpt-trellis2 / mpfb2-cc0 / mcp-cc0-rerigged) — every character must come from TRELLIS.2 image-to-3D raw sculpts, MPFB2 CC0 humanoids or re-rigged CC0 MCP meshes
-[FAIL] char:naga               0.54MB tris=10276 verts=5595 joints=21 clips=17 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
+[FAIL] char:naga               0.69MB tris=10276 verts=5858 joints=27 clips=17 skins=1 pbr=1/1/1/0 emis=1.0x src=procedural-fallback
          FAIL: anti-primitive gate: sourceType 'procedural-fallback' is not allowed (only raw-sculpt-trellis2 / mpfb2-cc0 / mcp-cc0-rerigged) — every character must come from TRELLIS.2 image-to-3D raw sculpts, MPFB2 CC0 humanoids or re-rigged CC0 MCP meshes
-[FAIL] char:mayur              0.67MB tris=15608 verts=8914 joints=35 clips=16 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
+[FAIL] char:mayur              0.84MB tris=14564 verts=8280 joints=35 clips=16 skins=1 pbr=1/1/1/0 emis=1.0x src=procedural-fallback
          FAIL: anti-primitive gate: sourceType 'procedural-fallback' is not allowed (only raw-sculpt-trellis2 / mpfb2-cc0 / mcp-cc0-rerigged) — every character must come from TRELLIS.2 image-to-3D raw sculpts, MPFB2 CC0 humanoids or re-rigged CC0 MCP meshes
-[FAIL] char:avasta             0.47MB tris=11372 verts=6122 joints=22 clips=15 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
+[FAIL] char:avasta             0.55MB tris=10224 verts=5510 joints=22 clips=15 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
          FAIL: anti-primitive gate: sourceType 'procedural-fallback' is not allowed (only raw-sculpt-trellis2 / mpfb2-cc0 / mcp-cc0-rerigged) — every character must come from TRELLIS.2 image-to-3D raw sculpts, MPFB2 CC0 humanoids or re-rigged CC0 MCP meshes
-[FAIL] char:demon_scout        0.42MB tris=8780 verts=4790 joints=22 clips=15 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
+[FAIL] char:demon_scout        0.46MB tris=8780 verts=4790 joints=22 clips=15 skins=1 pbr=1/1/1/0 emis=1.0x src=procedural-fallback
          FAIL: anti-primitive gate: sourceType 'procedural-fallback' is not allowed (only raw-sculpt-trellis2 / mpfb2-cc0 / mcp-cc0-rerigged) — every character must come from TRELLIS.2 image-to-3D raw sculpts, MPFB2 CC0 humanoids or re-rigged CC0 MCP meshes
-[FAIL] char:asudhama           0.55MB tris=10856 verts=5900 joints=31 clips=15 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
+[FAIL] char:asudhama           0.59MB tris=10856 verts=5904 joints=31 clips=15 skins=1 pbr=1/1/1/0 emis=1.0x src=procedural-fallback
          FAIL: anti-primitive gate: sourceType 'procedural-fallback' is not allowed (only raw-sculpt-trellis2 / mpfb2-cc0 / mcp-cc0-rerigged) — every character must come from TRELLIS.2 image-to-3D raw sculpts, MPFB2 CC0 humanoids or re-rigged CC0 MCP meshes
-[FAIL] char:kaalicharan        0.50MB tris=10704 verts=5802 joints=31 clips=15 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
+[FAIL] char:kaalicharan        0.51MB tris=9704 verts=5242 joints=31 clips=15 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
          FAIL: anti-primitive gate: sourceType 'procedural-fallback' is not allowed (only raw-sculpt-trellis2 / mpfb2-cc0 / mcp-cc0-rerigged) — every character must come from TRELLIS.2 image-to-3D raw sculpts, MPFB2 CC0 humanoids or re-rigged CC0 MCP meshes
-[FAIL] char:vizukama           0.54MB tris=12256 verts=6660 joints=32 clips=15 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
+[FAIL] char:vizukama           0.66MB tris=14648 verts=7826 joints=32 clips=15 skins=1 pbr=1/1/1/0 emis=1.0x src=procedural-fallback
          FAIL: anti-primitive gate: sourceType 'procedural-fallback' is not allowed (only raw-sculpt-trellis2 / mpfb2-cc0 / mcp-cc0-rerigged) — every character must come from TRELLIS.2 image-to-3D raw sculpts, MPFB2 CC0 humanoids or re-rigged CC0 MCP meshes
-[FAIL] char:zohak              0.58MB tris=12536 verts=6800 joints=32 clips=15 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
+         warn: triangles 14648 outside roster target 6000-14000
+[FAIL] char:zohak              0.59MB tris=9208 verts=4988 joints=32 clips=15 skins=1 pbr=1/1/1/1 emis=1.0x src=procedural-fallback
          FAIL: anti-primitive gate: sourceType 'procedural-fallback' is not allowed (only raw-sculpt-trellis2 / mpfb2-cc0 / mcp-cc0-rerigged) — every character must come from TRELLIS.2 image-to-3D raw sculpts, MPFB2 CC0 humanoids or re-rigged CC0 MCP meshes
 [PASS] city:temple_spire       0.57MB tris=55196 nodes=1 tex=4
 [PASS] city:city_blocks        0.92MB tris=73020 nodes=3 tex=4
 [PASS] city:destructible_pillar 0.22MB tris=10296 nodes=9 tex=4
 [PASS] city:city_props         0.61MB tris=16950 nodes=8 tex=4
 
-Summary: 4/17 passed, 13 failed, 0 with warnings.
+Summary: 4/17 passed, 13 failed, 1 with warnings.
 [evidence] wrote artifacts/gate-c-evidence.json — sourced=0 procedural-fallback=13
 
 GATE C FAILED.

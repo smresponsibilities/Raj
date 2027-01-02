@@ -94,8 +94,8 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
       const foot = s === 1 ? 'Foot.L' : 'Foot.R';
       if (raj) {
         // Hem, ankle cuff, cargo pocket flap and shoe welt.
-        loop(bone, s * 25, 245, 0, 16.8, 18, 1.4, [124, 248], true);
-        loop(s === 1 ? 'Shin.L' : 'Shin.R', s * 26, 306, 0, 11.8, 12.2, 1.65, [121, 286], true);
+        loop(bone, s * 21, 245, 0, 15, 15.3, .75, [124, 248], true);
+        loop(s === 1 ? 'Shin.L' : 'Shin.R', s * 23, 301, 0, 12, 12.5, 1.15, [121, 286], true);
         sweep(
           bone,
           [
@@ -107,7 +107,7 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
           [123, 289],
           7,
         );
-        loop(foot, s * 42, 358, 10, 12.6, 23, 1.8, [135, 358], true);
+        loop(foot, s * 32, 359, 10, 13.6, 19, 1.4, [135, 358], true);
         for (let i = 0; i < 3; i++)
           sweep(
             foot,
@@ -124,50 +124,8 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
     }
     if (raj) {
       loop('Chest', 0, 115, 0, 14, 13, 1.65, [94, 126], true);
-      loop('Hips', 0, 197, 0, 31, 22, 2.6, [110, 199], true, 28);
-      sweep(
-        'Hips',
-        [
-          [-14, 190, 23, 1.3],
-          [0, 187, 25, 1.6],
-          [14, 190, 23, 1.3],
-          [10, 207, 25, 1.2],
-          [0, 216, 26, 1.5],
-          [-10, 207, 25, 1.2],
-          [-14, 190, 23, 1.3],
-        ],
-        [94, 211],
-        22,
-      );
-      loop('Forearm.L', 57, 207, 0, 6.9, 7.3, 2.3, [150, 206], true, 14);
-    } else {
-      // Staff and twin Chakra hoops share the right hand pivot through every action.
-      const pole = [38, 117],
-        light = [34, 68];
-      sweep(
-        'Hand.R',
-        [
-          [-46, 112, 5, 3],
-          [-46, 192, 5, 2.8],
-          [-46, 299, 5, 2.4],
-        ],
-        pole,
-        8,
-        10,
-      );
-      loop('Hand.R', -46, 91, 5, 20, 21, 2.5, pole, false, 30);
-      loop('Hand.R', -46, 91, 5, 14, 14, 1.6, light, false, 24);
-      sweep(
-        'Hand.R',
-        [
-          [-46, 83, 5, 1],
-          [-46, 91, 5, 7],
-          [-46, 99, 5, 1],
-        ],
-        light,
-        8,
-        10,
-      );
+      loop('Hips', 0, 191, 0, 28, 20, 1.7, [110, 191], true, 28);
+      loop('Forearm.L', 69, 193, 0, 6.9, 7.3, 1.5, [163, 193], true, 14);
     }
   }
   if (id === 'mahi') {
@@ -192,7 +150,7 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
       loop(s === 1 ? 'Forearm.L' : 'Forearm.R', s * 72, 204, 0, 11, 12, 2, [94, 202], true);
     }
   }
-  if (id === 'bhasma' || id === 'zohak') {
+  if (id === 'bhasma') {
     for (let k = 0; k < 9; k++) {
       const a = (k * Math.PI * 2) / 9,
         x = Math.sin(a),
@@ -231,32 +189,8 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
   if (id === 'naga') {
     for (const s of [-1, 1]) {
       loop('NagaSpine16', s * 42, 95, 1, 4, 8, 1.4, [93, 196]);
-      loop('NagaSpine14', s * 64, 207, 0, 8.7, 9.5, 2.8, [157, 205], true);
+      loop(s === 1 ? 'Hand.L' : 'Hand.R', s * 64, 207, 0, 8.7, 9.5, 2.8, [157, 205], true);
     }
-  }
-  if (id === 'mayur') {
-    sweep(
-      'Head',
-      [
-        [0, 89, 0, 2],
-        [4, 80, 0, 1.6],
-        [-6, 73, 0, 1.2],
-        [-7, 66, 0, 2.8],
-      ],
-      [103, 115],
-      11,
-    );
-    sweep(
-      'Head',
-      [
-        [1, 89, 1, 1.5],
-        [6, 80, 1, 1.4],
-        [10, 76, 1, 1],
-        [11, 71, 1, 2.3],
-      ],
-      [103, 115],
-      10,
-    );
   }
   // Individual, slightly curled fingers attach to each palm.
   if (!['mayur', 'makad_singh', 'naga', 'kaalicharan'].includes(id)) {

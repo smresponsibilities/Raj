@@ -1,3 +1,4 @@
+import {finishCharacter} from './CharacterFinish';
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -135,7 +136,10 @@ export class AssetLoader {
   private async loadGltfByPath(path: string): Promise<GltfResult> {
     const cached = this.gltfCache.get(path);
     if (cached) return cached;
-    const promise = this.loader.loadAsync(this.resolveUrl(path)).then((gltf) => {
+    const promise = this.loader.loadAsync(this.resolveUrl(path)).then(async (gltf) => {
+      if(path.includes('models/characters/')){
+        await finishCharacter(gltf.scene,async asset=>(await this.loadGltfByPath(asset)).scene);
+      }
       this.trackGltf(gltf);
       return gltf;
     });
@@ -181,7 +185,7 @@ export class AssetLoader {
     const vertex = new THREE.Vector3();
     root.traverse((obj) => {
       const mesh = getMeshLike(obj);
-      if (!mesh) return;
+      if (!mesh || !(mesh as THREE.SkinnedMesh).isSkinnedMesh) return;
       const geometry = mesh.geometry;
       if (!geometry.boundingBox) geometry.computeBoundingBox();
       const bb = geometry.boundingBox;

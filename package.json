@@ -23,7 +23,10 @@
     "test:audit": "playwright test -c playwright.audit.config.ts",
     "audit:page": "node scripts/build-audit-page.mjs",
     "audit:publish": "node scripts/publish-audit-preview.mjs",
-    "roster:v8": "node scripts/build-v8-roster.mjs && npm run manifest"
+    "roster:v8": "node scripts/build-v8-roster.mjs && npm run manifest",
+    "review:models": "node scripts/review-characters.mjs",
+    "check:models": "node scripts/check-characters.mjs",
+    "publish:models": "node scripts/publish-character-review.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
@@ -33,10 +36,13 @@
     "@gltf-transform/cli": "4.5.1",
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
     "@playwright/test": "1.66.1",
     "@types/node": "^22.16.0",
     "@types/three": "0.188.0",
+    "gltf-validator": "2.0.0-dev.3.10",
     "meshoptimizer": "1.2.0",
+    "mikktspace": "1.1.1",
     "sharp": "0.35.6",
     "typescript": "5.9.3",
     "vite": "8.4.6",

@@ -24,8 +24,19 @@ STANDARD_CLIPS = [
 
 def _q_delta(arm, bone_name, rx, ry, rz):
     R = Euler((math.radians(rx), math.radians(ry), math.radians(rz)), "XYZ").to_matrix()
-    M = arm.data.bones[bone_name].matrix_local.to_3x3()
-    q = (M.inverted() @ R @ M).to_quaternion()
+    # Strip inherited scale/shear. Apply a mirrored shoulder socket frame
+    # in armature space before converting back through each bone's rest roll.
+    M = arm.data.bones[bone_name].matrix_local.to_quaternion().to_matrix()
+    if bone_name.startswith(("Shoulder.", "UpperArm.", "Forearm.")):
+        side = 1 if bone_name.endswith(".L") else -1
+        socket = arm.data.bones.get("UpperArm." + bone_name[-1])
+        if socket:
+            axis = (socket.tail_local - socket.head_local).normalized()
+            splay = math.atan2(axis.x, -axis.z)
+            splay = clamp(splay, -math.radians(38), math.radians(38))
+            frame = Euler((0, -splay, side * math.radians(9)), "XYZ").to_matrix()
+            R = frame @ R @ frame.transposed()
+    q = (M.transposed() @ R @ M).to_quaternion()
     return q.normalized()
 
 
@@ -404,8 +415,8 @@ def _biped_standard_keys(arm, L, bones, clip_name):
         # strike
         r, loc = {}, {}
         _add(r, "Spine", rx=10, rz=-16); _add(r, "Chest", rx=16, rz=-32); _add(r, "Head", rz=16, rx=4)
-        _add(r, "UpperArm.R", rx=-102, ry=18, rz=-8); _add(r, "Forearm.R", rx=-8); _add(r, "Hand.R", rx=-15)
-        _add(r, "UpperArm.L", rx=35, ry=-18); _add(r, "Forearm.L", rx=-35)
+        _add(r, "Shoulder.R", rz=-10); _add(r, "UpperArm.R", rx=-68, ry=14, rz=-8); _add(r, "Forearm.R", rx=-37); _add(r, "Hand.R", rx=-15)
+        _add(r, "UpperArm.L", rx=-24, ry=-18); _add(r, "Forearm.L", rx=-96)
         _add(r, "Thigh.L", rx=-34); _add(r, "Shin.L", rx=38); _add(r, "Foot.L", rx=-10)
         _add(r, "Thigh.R", rx=18); _add(r, "Shin.R", rx=25); _add(r, "Foot.R", rx=10)
         _loc_add(loc, "Hips", dy=-0.045 * H, dz=-0.025 * H)
@@ -520,7 +531,8 @@ def _biped_standard_keys(arm, L, bones, clip_name):
         _add(r, "Spine", rx=-10); _add(r, "Chest", rx=-14); _add(r, "Head", rx=-16)
         _add(r, "Thigh.L", rx=-6, ry=4); _add(r, "Thigh.R", rx=-6, ry=-4)
         _add(r, "Shin.L", rx=10); _add(r, "Shin.R", rx=10)
-        _add(r, "UpperArm.L", rx=-50, ry=-58); _add(r, "UpperArm.R", rx=-50, ry=58)
+        _add(r, "UpperArm.L", rx=-50, ry=-58); _add(r, "Chest", rz=-23); _add(r, "Shoulder.R", rz=-8)
+        _add(r, "UpperArm.R", rx=-64, ry=15); _add(r, "Forearm.R", rx=-32)
         _pretty_arms(r, -18, -18)
         _add(r, "Hand.L", rx=-10); _add(r, "Hand.R", rx=-10)
         _loc_add(loc, "Hips", dz=0.02 * H)

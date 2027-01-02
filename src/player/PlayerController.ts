@@ -371,6 +371,9 @@ export class PlayerController {
     this.visualScale = scale;
     for (const slot of this.slots.values()) slot.instance.root.scale.setScalar(scale);
     this.teleport(x, 0, z, Math.PI);
+    // Starting a mode bypasses swapHero. Match the live Rapier collider to
+    // the new capsule, even on a same-hero reset from a scaled form.
+    this.rebuildScale(true);
     this.initialiseRig(heroId, true);
     this.callbacks.onCameraSpec(heroId);
   }

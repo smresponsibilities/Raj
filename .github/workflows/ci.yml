@@ -58,6 +58,9 @@ jobs:
         shell: bash
         run: npm run build
 
+      - name: Validate shipped and decoded character GLBs
+        run: npm run check:models
+
       - name: Unit tests (Vitest)
         shell: bash
         run: npm test

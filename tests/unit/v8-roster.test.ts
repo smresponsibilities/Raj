@@ -41,6 +41,23 @@ it('ships volumetric turnaround meshes with normalized skin weights on every ver
     expect(extras.raj_source, id).toBe('turnaround-loft');
     expect(fs.existsSync(String(extras.raj_provenance)), id).toBe(true);
     const primitive = node.getMesh()!.listPrimitives()[0];
+    expect(primitive.getAttribute('TANGENT'), id).toBeTruthy();
+    if (id === 'naga') {
+      const joints = node.getSkin()!.listJoints();
+      for (const side of ['.L', '.R']) {
+        const hand = joints.find((joint) => joint.getName() === 'Hand' + side)!;
+        const elbow = hand.getParentNode()!;
+        expect(elbow.getName()).toBe('Forearm' + side);
+        expect(elbow.getParentNode()!.getName()).toBe('UpperArm' + side);
+        for (const name of ['Guard', 'Parry', 'Counter']) {
+          const clip = root.listAnimations().find((clip) => clip.getName() === name)!;
+          expect(
+            clip.listChannels().some((channel) => channel.getTargetNode() === elbow),
+            name,
+          ).toBe(true);
+        }
+      }
+    }
     const positions = primitive.getAttribute('POSITION')!;
     expect(positions.getMax([])[2] - positions.getMin([])[2], id).toBeGreaterThan(0.18);
     const weights = primitive.getAttribute('WEIGHTS_0')!;
@@ -55,3 +72,75 @@ it('ships volumetric turnaround meshes with normalized skin weights on every ver
     }
   }
 }, 30000);
+
+it('keeps final references, hand sockets and articulated attack tracks on the shipped roster', async () => {
+  await MeshoptDecoder.ready;
+  const io = new NodeIO()
+    .registerExtensions(ALL_EXTENSIONS)
+    .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  const sheets: Record<string, number> = {
+    raj: 78,
+    bhasma: 80,
+    makad_singh: 82,
+    mayur: 84,
+    avasta: 85,
+    vizukama: 88,
+    zohak: 89,
+  };
+  const attachments: Record<string, Record<string, string>> = {
+    avasta: { chakra_staff: 'Hand.R' },
+    zohak: { crystal_spear: 'Hand.R' },
+    vizukama: { vizukama_sword: 'Hand.R' },
+    kaka: { kaka_blades_l: 'Forearm.L', kaka_blades_r: 'Forearm.R' },
+    kaalicharan: { kaalicharan_wings: 'Chest' },
+  };
+  for (const id of roster.immutable_asset_ids) {
+    const root = (await io.read('public/assets/models/characters/' + id + '.glb')).getRoot();
+    const mesh = root.listNodes().find((n) => n.getSkin())!;
+    if (sheets[id])
+      expect(mesh.getExtras().raj_provenance).toContain('/aaa_3d_turnarounds/input_file_' + sheets[id] + '.png');
+    const mounts = root.listNodes().filter((n) => n.getExtras().attachment);
+    expect(
+      Object.fromEntries(mounts.map((n) => [n.getExtras().attachment, n.getParentNode()?.getName()])),
+    ).toEqual(attachments[id] || {});
+    for (const mount of mounts) {
+      const prop = (
+        await io.read('public/assets/models/attachments/' + mount.getExtras().attachment + '.glb')
+      ).getRoot();
+      expect(prop.listMeshes().length).toBeGreaterThan(0);
+      expect(prop.listSkins()).toHaveLength(0);
+      expect(mount.getMesh()).toBeNull();
+    }
+    const elbows =
+      id === 'makad_singh' ? ['Leg1_Mid.L', 'Leg1_Mid.R', 'Leg2_Mid.L', 'Leg2_Mid.R'] : ['Forearm.L', 'Forearm.R'];
+    for (const action of ['Attack1', 'Special']) {
+      const clip = root.listAnimations().find((a) => a.getName() === action)!;
+      for (const name of elbows) {
+        const channel = clip
+          .listChannels()
+          .find((c) => c.getTargetNode()?.getName() === name && c.getTargetPath() === 'rotation');
+        const track = channel?.getSampler()?.getOutput();
+        expect(track, id + ' ' + action + ' ' + name).toBeTruthy();
+        const initial = track!.getElement(0, []);
+        const offsets = Array.from({ length: track!.getCount() }, (_, i) =>
+          track!.getElement(i, []).reduce((sum, v, j) => sum + v * initial[j], 0),
+        );
+        expect(Math.min(...offsets.map(Math.abs)), id + ' ' + name).toBeLessThan(0.9999);
+      }
+    }
+  }
+}, 30000);
+
+it('publishes all thirteen eight-view sheets with hashes of the actual GLBs', async () => {
+  const { createHash } = await import('node:crypto');
+  const gallery = 'public/audit/characters/';
+  const { labels, hashes } = JSON.parse(fs.readFileSync(gallery + 'roster.json', 'utf8'));
+  expect(labels).toHaveLength(8);
+  expect(Object.keys(hashes)).toEqual(roster.immutable_asset_ids);
+  expect(Object.keys(hashes)).toHaveLength(13);
+  for (const [id, hash] of Object.entries(hashes)) {
+    const bin = fs.readFileSync('public/assets/models/characters/' + id + '.glb');
+    expect(createHash('sha256').update(bin).digest('hex'), id).toBe(hash);
+    expect(fs.readFileSync(gallery + id + '.webp').toString('ascii', 8, 12)).toBe('WEBP');
+  }
+});

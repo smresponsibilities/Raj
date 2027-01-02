@@ -21,7 +21,7 @@ Each form has its own maximum health. Switching from Raj at 50/100 to Mahi gives
 - **Canon belt mechanics**: cinematic transformation sequence, toggleable instant quick-swap, active-form timer with pulsing warning + revert, optional 15% mistransformation glitch (Settings/Sandbox).
 - **Photo & 9:16 YT Shorts Director (`P`)**: freeze-frame or 0.2× slow-mo, orbit/dolly free-cam, 9:16 mask, hide-HUD, 1-tap PNG snapshot, and 1-tap **Record Clip** (canvas + AudioEngine SFX via `MediaRecorder`, MP4 on iOS Safari / WebM fallback) with live timer and Save/Share.
 - **V3 engine & iOS**: async `renderer.compileAsync()` shader pre-warm across city, all 8 heroes and VFX pools with loading progress; r188 `GPUTimer` frame-ms telemetry (graceful `null`); TSL depth-faded soft particles on Desktop/High only; physical clearcoat Temple Kund water; iOS-safe touch/overscroll/safe-area CSS; Settings toggles for Renderer (Auto WebGPU / Compatibility WebGL2) and Resolution Scale (0.75x / 1.0x / Native); portrait + landscape adaptive touch arc.
-- **Audit mode (`?mode=audit`, linked from the viewer top bar)**: bundled Blender 6-angle turnaround sheets (`public/audit-sheets/`) plus an in-browser **Capture Live Gallery** runner that renders 6 live scenes with telemetry and PNG downloads, and a `/audit/` gallery that includes six V4 live-angle gameplay captures.
+- **Audit mode (`?mode=audit`, linked from the viewer top bar)**: eight-view character sheets and city contact sheets (`public/audit-sheets/`) plus an in-browser **Capture Live Gallery** runner that renders 6 live scenes with telemetry and PNG downloads, and a `/audit/` gallery that includes six V4 live-angle gameplay captures.
 - **AI vs AI Battle Arena** (Sandbox `M` → VS Battle): pick Team A vs Team B (hero/boss/squad, Normal/Ascended), watch autonomous combat with spectator free-cam, 9:16 framing, split health bars and winner banner.
 - **Living city**: Temple Kund & canal with animated water, 4 side quests (Rooftop Speed Rings, Villager Rescue, Mini-Boss Bounty, Pillar Smash Blitz), ambient guards & floating lanterns, dynamic weather (Clear / Monsoon Rain / Demon Eclipse), pooled 48-slot ground decals, layered foley audio and persistent `localStorage` save.
 - Controls: `WASD` move · `Shift` sprint · `Space` jump ×2 · `E` dash · `Ctrl` dodge · `X` guard/parry · `J`/LMB attack · `K`/RMB heavy · `C` special · `R` ultimate · `F` lock-on · `U` ascend · `G` flight/form/traverse · `Q`/Tab belt wheel · `V` quick-swap · `T` Master Control · `M` world menu · `P` photo mode · `Esc` pause.
@@ -40,7 +40,7 @@ Each form has its own maximum health. Switching from Raj at 50/100 to Mahi gives
 | `src/arena/` | `BattleSim` deterministic AI-vs-AI rules engine + `BattleArena` renderer |
 | `src/camera/PhotoDirector.ts` | Free-cam orbit/dolly, freeze-frame, 0.2× slow-mo, 9:16 framing, snapshot telemetry |
 | `src/camera/ClipRecorder.ts`, `src/camera/recordingRules.ts` | 1-tap 9:16 Shorts recorder (9:16 crop canvas, `captureStream`, `AudioEngine` master-gain `MediaStreamAudioDestinationNode` tap, Safari-first MIME probe, visibility pause, Save/Share) |
-| `src/audit/AuditApp.ts`, `scripts/publish-audit-preview.mjs` | `?mode=audit` Blender sheets + live capture runner; orphan `audit-preview` WebP/telemetry publisher |
+| `src/audit/AuditApp.ts`, `scripts/publish-audit-preview.mjs` | `?mode=audit` model sheets + live capture runner; orphan `audit-preview` WebP/telemetry publisher |
 | `src/vfx/softParticles.ts`, `src/vfx/softParticleRules.ts` | r188 TSL depth-fade soft particles (viewportLinearDepth/linearDepth) gated to Desktop High |
 | `src/audio/`, `src/state/` | Layered Web Audio foley (`FoleySpecs` + `AudioEngine` loops) and `SaveManager` persistent save |
 | `src/state/SaveManager.ts` | Versioned `localStorage` save (v1 migration, unlocks, medals, best combo/DPS, settings) |
@@ -55,7 +55,7 @@ Each form has its own maximum health. Switching from Raj at 50/100 to Mahi gives
 | --- | --- |
 | `public/assets/models/characters/` | 13 rigged, PBR-textured, animated characters (Meshopt + WebP, <= 3 MB hard gate, 2.5 MB target) |
 | `public/assets/models/city/` | `temple_spire.glb`, `city_blocks.glb`, `destructible_pillar.glb`, `city_props.glb` (<= 5 MB each) |
-| `artifacts/asset-sheets/` | 6-angle character turnaround sheets (Front / 3-4 / Left / Right / Back / Hero Low-Angle + 0.5 m scale ruler) and city contact sheets (committed by CI and uploaded as workflow artifact) |
+| `artifacts/asset-sheets/` | Eight-view character sheets (front, three-quarter, profile, back, guard, attack, special and counter) and city contact sheets (committed by CI and uploaded as workflow artifact) |
 | `docs/RESEARCH_LOG.md` | Verified Blender / glTF-Transform / Three.js facts and URLs |
 
 ## Character roster
@@ -196,6 +196,8 @@ For a full offline run, put 1.mp4 through 5.mp4 in the local folder and omit
 
 ## V8 playable roster
 
+See the [full character review](public/audit/characters/index.html), [attack grid](public/audit/characters/roster.png), [review notes](docs/review/character-audit.md) and [reusable Codex skill](.agents/skills/raj-model-review/SKILL.md). The published character gallery lives at `/Raj/audit/characters/`.
+
 Run `npm run roster:v8` from a checkout with Git history and dev dependencies.
 This rebuilds the 13 character GLBs, both Demon Brute LODs, eight HUD portraits
 and the typed manifest. The skeletons and animation tracks come from commit
@@ -204,11 +206,13 @@ that commit to regenerate them. Playing the game only needs the built assets.
 
 The builder generates new skinned meshes from the front, side and rear
 views in the supplied sheets. The manually traced cross sections and depth
-measurements live in scripts/turnaround-profiles.mjs. The builder projects
+measurements live in `scripts/turnaround-profiles.mjs` and the final overrides in `scripts/aaa-profiles.mjs`. The builder projects
 front and back artwork onto the surfaces and adjusts limb pivots. The
 manifest reads display names and heights from the pack while retaining internal
 IDs. The transformation wheel uses the supplied Hindi lines as text. Quick swaps
 keep the move callout.
+
+Run `npm run review:models` with Playwright Chromium installed, then inspect both rows of each capture in `artifacts/review`. Run `npm run publish:models` to refresh the grid, individual character sheets and asset hashes before testing. Regenerate the separate socket props only when needed with `blender -b -t 2 -P tools/blender/build_attachments.py`.
 
 The new meshes use procedural lofts from the supplied artwork. They can be played and
 reviewed, but do not meet the stricter source requirements of the Blender

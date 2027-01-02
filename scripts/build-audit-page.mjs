@@ -262,6 +262,7 @@ const html = `<!doctype html>
   <div class="summary" id="summary"></div>
   <div class="filters" id="filters" role="tablist" aria-label="Audit categories"></div>
 </header>
+<p style="text-align:center"><a href="./characters/" style="color:#efc26d">Open the 13-character combat grid and eight-view sheets</a></p>
 <main>
   <details style="overflow:auto;padding:14px;background:#162133;border-radius:12px;margin-bottom:16px" open>
     <summary>Gate C · model evidence</summary>
