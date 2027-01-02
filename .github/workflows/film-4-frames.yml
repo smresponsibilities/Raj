@@ -292,7 +292,38 @@ jobs:
           def extract():
               if not picks_file.exists():
                   sys.exit("frame-picks.json missing")
-              picks = sorted(json.loads(picks_file.read_text())["picks"], key=lambda p: float(p["time"]))
+              cfg = json.loads(picks_file.read_text())
+              dur = duration()
+              dense_step = cfg.get("denseStepSeconds")
+              bursts = cfg.get("bursts") or []
+              min_gap = float(cfg.get("minGapSeconds", 0.4))
+              chosen = []
+
+              def try_add(t, slug):
+                  t = round(float(t), 2)
+                  if t <= 0 or t >= dur - 0.05:
+                      return
+                  for x, _s in chosen:
+                      if abs(x - t) < min_gap:
+                          return
+                  chosen.append((t, slug))
+
+              for p in cfg["picks"]:
+                  try_add(p["time"], p["slug"])
+              if dense_step:
+                  step = float(dense_step)
+                  t = step
+                  while t < dur:
+                      try_add(t, "grid")
+                      t += step
+              for b in bursts:
+                  a, z, st = float(b[0]), float(b[1]), float(b[2])
+                  t = a
+                  while t <= min(z, dur - 1):
+                      try_add(t, "burst")
+                      t += st
+              picks = [{"time": t, "slug": s} for t, s in sorted(chosen, key=lambda c: c[0])]
+              print(f"expanded picks: {len(picks)} frames (denseStep={dense_step}, bursts={len(bursts)})", flush=True)
               frames_dir.mkdir(parents=True, exist_ok=True)
               for old in frames_dir.glob("*.jpg"):
                   old.unlink()

@@ -1,5 +1,20 @@
 {
-  "note": "Final curated picks for Film 4 (Vizzukama Ki Takkar), verified against 3 s scan sheets and candidate extractions.",
+  "note": "Film 4 dense harvest: curated picks + full-film grid (every 3 s) + 1 s / 2 s bursts on title, transformations, fights, underwater and finale.",
+  "minGapSeconds": 0.4,
+  "denseStepSeconds": 3,
+  "bursts": [
+    [138, 190, 1],
+    [400, 455, 1],
+    [778, 950, 2],
+    [1295, 1340, 1],
+    [2335, 2368, 1],
+    [2440, 2475, 1],
+    [2680, 2725, 1],
+    [3038, 3075, 1],
+    [3178, 3262, 1],
+    [3398, 3462, 1],
+    [3598, 3697, 1]
+  ],
   "picks": [
     {"time": 42, "slug": "guide-raj-meera-climbing"},
     {"time": 69, "slug": "grey-beast-bala"},
