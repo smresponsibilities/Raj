@@ -197,6 +197,14 @@ def main():
         summary["frames"] = extract_frames(args.video, plan["frames"], frames_dir, width, quality)
         total = sum(f["bytes"] for f in summary["frames"])
         print(f"frames: wrote {len(summary['frames'])} into {frames_dir} ({total / 1024:.0f} KiB)")
+        if plan.get("pruneFrames"):
+            keep = {f["file"] for f in summary["frames"]}
+            removed = 0
+            for old in sorted(frames_dir.glob("*.jpg")):
+                if old.name not in keep:
+                    old.unlink()
+                    removed += 1
+            print(f"pruned {removed} stale frame files")
         if plan.get("checkSheets"):
             check_dir = film_dir / "_check"
             if check_dir.exists():
