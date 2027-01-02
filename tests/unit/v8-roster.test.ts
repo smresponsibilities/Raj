@@ -63,6 +63,41 @@ it('ships volumetric turnaround meshes with normalized skin weights on every ver
     const weights = primitive.getAttribute('WEIGHTS_0')!;
     const bones = primitive.getAttribute('JOINTS_0')!;
     const count = node.getSkin()!.listJoints().length;
+    const used = new Set<number>();
+    for (let i = 0; i < weights.getCount(); i++) {
+      const row = bones.getElement(i, []);
+      weights.getElement(i, []).forEach((w, k) => {
+        if (w > 0.05) used.add(row[k]);
+      });
+    }
+    const joints = node.getSkin()!.listJoints();
+    function checkControl(name: string, action: string, moves = true) {
+      const index = joints.findIndex((j) => j.getName() === name);
+      expect(used.has(index), id + ' unweighted ' + name).toBe(true);
+      const track = root
+        .listAnimations()
+        .find((a) => a.getName() === action)!
+        .listChannels()
+        .find((c) => c.getTargetNode() === joints[index])!;
+      expect(track, id + ' missing ' + name).toBeDefined();
+      const output = track.getSampler()!.getOutput()!;
+      const rest = output.getElement(0, []);
+      const changed = Array.from({ length: output.getCount() }, (_, i) => output.getElement(i, [])).some(
+        (v) => v.some((component, k) => Math.abs(component - rest[k]) > 0.01),
+      );
+      expect(changed, id + ' ' + name + ' in ' + action).toBe(moves);
+    }
+    for (const side of ['.L', '.R']) {
+      if (id === 'raj' || id === 'avasta') {
+        checkControl('Lid' + side, 'Idle');
+        checkControl('Brow' + side, 'Attack1');
+        checkControl('Lip' + side, 'HitReact');
+      }
+      if (id === 'makad_singh' || id.startsWith('demon_scout')) continue;
+      const gripping = side === '.R' && ['avasta', 'vizukama', 'zohak'].includes(id);
+      for (const digit of ['Thumb', 'Index', 'Middle', 'Ring', 'Little'])
+        for (const segment of [1, 2]) checkControl(digit + segment + side, 'Attack1', !gripping);
+    }
     expect(weights.getCount()).toBe(positions.getCount());
     for (let i = 0; i < weights.getCount(); i++) {
       const sum = weights.getElement(i, []).reduce((a, b) => a + b, 0);
@@ -98,7 +133,9 @@ it('keeps final references, hand sockets and articulated attack tracks on the sh
     const root = (await io.read('public/assets/models/characters/' + id + '.glb')).getRoot();
     const mesh = root.listNodes().find((n) => n.getSkin())!;
     if (sheets[id])
-      expect(mesh.getExtras().raj_provenance).toContain('/aaa_3d_turnarounds/input_file_' + sheets[id] + '.png');
+      expect(mesh.getExtras().raj_provenance).toContain(
+        '/aaa_3d_turnarounds/input_file_' + sheets[id] + '.png',
+      );
     const mounts = root.listNodes().filter((n) => n.getExtras().attachment);
     expect(
       Object.fromEntries(mounts.map((n) => [n.getExtras().attachment, n.getParentNode()?.getName()])),
@@ -112,7 +149,9 @@ it('keeps final references, hand sockets and articulated attack tracks on the sh
       expect(mount.getMesh()).toBeNull();
     }
     const elbows =
-      id === 'makad_singh' ? ['Leg1_Mid.L', 'Leg1_Mid.R', 'Leg2_Mid.L', 'Leg2_Mid.R'] : ['Forearm.L', 'Forearm.R'];
+      id === 'makad_singh'
+        ? ['Leg1_Mid.L', 'Leg1_Mid.R', 'Leg2_Mid.L', 'Leg2_Mid.R']
+        : ['Forearm.L', 'Forearm.R'];
     for (const action of ['Attack1', 'Special']) {
       const clip = root.listAnimations().find((a) => a.getName() === action)!;
       for (const name of elbows) {
@@ -152,15 +191,22 @@ it('keeps all nine Mayur plumes and Bhasma’s two fire palms animated', async (
     .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
   for (const id of ['mayur', 'bhasma']) {
     const doc = await io.read('public/assets/models/characters/' + id + '.glb');
-    const clip = doc.getRoot().listAnimations().find(a => a.getName() === 'Special')!;
-    const expected = id === 'mayur'
-      ? Array.from({length: 9}, (_,i) => 'Fan_0' + (i+1))
-      : ['FirePalm_L', 'FirePalm_R', 'FlameCrown'];
+    const clip = doc
+      .getRoot()
+      .listAnimations()
+      .find((a) => a.getName() === 'Special')!;
+    const expected =
+      id === 'mayur'
+        ? Array.from({ length: 9 }, (_, i) => 'Fan_0' + (i + 1))
+        : ['FirePalm_L', 'FirePalm_R', 'FlameCrown'];
     for (const name of expected) {
-      const channel = clip.listChannels().find(c => c.getTargetNode()?.getName() === name)!;
+      const channel = clip.listChannels().find((c) => c.getTargetNode()?.getName() === name)!;
       const output = channel.getSampler()!.getOutput()!;
       const start = output.getElement(0, []);
-      expect(output.getArray()!.some((v: number, i: number) => Math.abs(v - start[i % start.length]) > 0.01), name).toBe(true);
+      expect(
+        output.getArray()!.some((v: number, i: number) => Math.abs(v - start[i % start.length]) > 0.01),
+        name,
+      ).toBe(true);
     }
   }
 });

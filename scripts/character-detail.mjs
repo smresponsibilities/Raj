@@ -4,7 +4,7 @@ import { CatmullRomCurve3, Vector3 } from 'three';
 
 // Sweep tapered strands and rolled edges in the same drawing space as the
 // anatomical profiles. Sample each material from the corresponding sheet.
-export function detailCharacter(id, profile, vertex, tri, lod) {
+export function detailCharacter(id, profile, vertex, tri, lod, controls) {
   const { c, arm, wrist } = profile;
 
   function sweep(bone, path, color, steps = 9, sides = 6, closed = false) {
@@ -28,7 +28,14 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
           .multiplyScalar(Math.cos(a))
           .addScaledVector(binormals[i], Math.sin(a));
         const p = center.clone().addScaledVector(normal, radius);
-        ring.push(vertex(bone, p, normal, typeof color === 'function' ? color(t, k) : color));
+        ring.push(
+          vertex(
+            typeof bone === 'function' ? bone(u) : bone,
+            p,
+            normal,
+            typeof color === 'function' ? color(t, k) : color,
+          ),
+        );
       }
       rings.push(ring);
       if (i)
@@ -59,11 +66,14 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
       true,
     );
   }
+  function finger(hand, index, path, ...args) {
+    sweep(controls.finger(hand, index, path), path, ...args);
+  }
   if (lod) return;
   creature(id, vertex, tri, sweep, loop);
   if (id === 'raj' || id === 'avasta') {
     const raj = id === 'raj';
-    portrait(id, vertex, tri, sweep);
+    portrait(id, vertex, tri, sweep, controls.face);
     const flesh = raj ? [100, 93] : [99, 103];
     for (const s of [-1, 1]) {
       const hand = s > 0 ? 'Hand.L' : 'Hand.R';
@@ -72,8 +82,9 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
       for (let j = 0; j < 4; j++) {
         const h = start + [27, 29, 27, 23][j],
           z = 5.2 - 3.5 * j;
-        sweep(
+        finger(
           hand,
+          j,
           [
             [s * 74, start + 6, z, 2.5],
             [s * (76 + j * 0.5), start + 15, z, 2],
@@ -86,8 +97,9 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
           8,
         );
       }
-      sweep(
+      finger(
         hand,
+        4,
         [
           [71 * s, start, 2, 3],
           [69 * s, start + 5, 6, 3.2],
@@ -101,23 +113,11 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
       );
     }
     for (const s of [-1, 1]) {
-      const bone = s === 1 ? 'Thigh.L' : 'Thigh.R';
       const foot = s === 1 ? 'Foot.L' : 'Foot.R';
       if (raj) {
         // Hem, ankle cuff, cargo pocket flap and shoe welt.
 
         loop(s === 1 ? 'Shin.L' : 'Shin.R', s * 23, 301, 0, 12, 12.5, 1.15, [121, 286], true);
-        sweep(
-          bone,
-          [
-            [s * 34, 238, -8, 1],
-            [s * 38, 240, 0, 3],
-            [s * 36, 242, 10, 3],
-            [s * 32, 241, 14, 1],
-          ],
-          [123, 289],
-          7,
-        );
         loop(foot, s * 32, 359, 10, 13.6, 19, 1.4, [135, 358], true);
         for (let i = 0; i < 3; i++)
           sweep(
@@ -263,8 +263,9 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
           r = depth * 0.264;
         const h = (tip - y) * [0.92, 1, 0.93, 0.78][i];
         const bend = (right - left) * (0.32 + i * 0.07);
-        sweep(
+        finger(
           bone,
+          i,
           [
             [s * x, y - 4, z, r * 1.45],
             [s * (x + 1), y + 2, z, r * 1.13],
@@ -278,8 +279,9 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
           8,
         );
       }
-      sweep(
+      finger(
         bone,
+        4,
         [
           [s * (x - 2), y - 10, depth * 0.38, depth * 0.47],
           [s * (left + 1), y - 5, depth * 0.74, depth * 0.45],

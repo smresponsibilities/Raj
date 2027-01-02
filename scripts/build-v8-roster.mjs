@@ -1,3 +1,4 @@
+import { expressionRig } from './expression-rig.mjs';
 import { bakeSurfaces } from './character-surfaces.mjs';
 import { detailCharacter } from './character-detail.mjs';
 import { bakeCombatClips } from './combat-clips.mjs';
@@ -127,7 +128,11 @@ async function rebuild(id, source, lod) {
       if (k) {
         const a = controls[k - 1],
           h = row[0] - a[0];
-        const steps = Math.ceil(h / [smooth ? 3 : 5, 8, 14][lod]);
+        const fabric =
+          id === 'raj' &&
+          ((rows === torso && row[0] >= 150 && row[0] <= 190) ||
+            (rows === leg && row[0] >= 269 && row[0] <= 304));
+        const steps = Math.ceil(h / [fabric ? 1.1 : smooth ? 3 : 5, 8, 14][lod]);
         for (let l = 1; l < steps; l++) {
           const t = l / steps;
           rings.push(
@@ -152,7 +157,25 @@ async function rebuild(id, source, lod) {
             s = -Math.cos(a),
             f = Math.sin(a) * sign;
           const section = rows === torso || rows === leg || rows === arm;
-          const square = section ? 1 + 0.12 * s * s * f * f * 4 : 1;
+          let square = section ? 1 + 0.12 * s * s * f * f * 4 : 1;
+          // Bias tension lines toward the lateral seams. Both UV islands
+          // share the same displacement at the seam, even on the bent knee.
+          if (id === 'raj' && (rows === torso || rows === leg)) {
+            const fold = (center, width) => {
+              const t = (y - center) / width;
+              return Math.exp(-t * t) - 0.56 * Math.exp(-((t - 1.34) ** 2));
+            };
+            if (rows === torso)
+              square +=
+                0.049 * fold(166 + 6 * s + 3 * f, 2.6) * (0.5 + 0.5 * s) +
+                0.054 * fold(176 - 4 * s - 2 * f, 2.35) * (0.65 - 0.35 * s) +
+                0.038 * fold(185 + 1.4 * s, 1.9);
+            else
+              square +=
+                0.075 * fold(271 + 4 * side * s + 2 * f, 2.6) * (0.6 - 0.4 * f) +
+                0.087 * fold(283 - 3 * s * side, 2.4) +
+                0.06 * fold(293 + 3 * side * s, 2);
+          }
           const x = (side || 1) * mid + s * rx * square;
           let forward = z + d + f * rz * square;
           if (id === 'vizukama' && z === -20) forward += Math.cos(x * 0.33) * (y - 78) * 0.017;
@@ -393,7 +416,12 @@ async function rebuild(id, source, lod) {
   const hero = ['raj', 'avasta'].includes(id);
   loft(torso, body, { segments: 16 });
   if (!hero && !spider)
-    loft(head, ['Head'], { segments: 22, face: true, z: profile.headZ || 0, back: !spider });
+    loft(head, ['Head'], {
+      segments: 22,
+      face: true,
+      z: profile.headZ || 0,
+      back: !spider,
+    });
   if (hero) {
     const delta = id === 'raj' ? 0 : 13;
     loft(
@@ -446,7 +474,12 @@ async function rebuild(id, source, lod) {
             [elbow, 'Forearm' + suffix, 15],
             [wrist, 'Hand' + suffix, 8],
           ];
-    loft(arm, arms, { side, depth: 1.04, segments: 10, back: !profile.aaa && !spider });
+    loft(arm, arms, {
+      side,
+      depth: 1.04,
+      segments: 10,
+      back: !profile.aaa && !spider,
+    });
     if (leg)
       loft(
         leg,
@@ -455,6 +488,35 @@ async function rebuild(id, source, lod) {
           : ['Hips', [hip, 'Thigh' + suffix, 13], [knee, 'Shin' + suffix, 17], [ankle, 'Foot' + suffix, 8]],
         { side, segments: 12 },
       );
+    if (id === 'raj') {
+      // Box pleat and overlapping flap share thigh weights with the trouser panel.
+      const pocket = (rows, shade) =>
+        loft(rows, ['Thigh' + suffix], {
+          side,
+          segments: 12,
+          texture: (x, y) => [c + 22 + shade + 0.3 * (Math.abs(x) - 36), y],
+        });
+      pocket(
+        [
+          [231, 30, 34, 8],
+          [234, 30, 39, 11],
+          [248, 31, 40, 11],
+          [253, 32, 39, 9],
+          [255, 32, 35, 7],
+        ],
+        0,
+      );
+      pocket(
+        [
+          [230, 31, 36, 9],
+          [232, 32, 41, 12],
+          [237, 33, 41, 11],
+          [239, 34, 40, 9],
+          [240, 35, 38, 5],
+        ],
+        4,
+      );
+    }
     profile.pair?.({ loft, side, suffix, arms, body, c, b });
   }
   // Tail geometry
@@ -516,23 +578,32 @@ async function rebuild(id, source, lod) {
     if (swatches.size > 42) throw Error('Material strip full');
     return [8 + 16 * swatches.get(value), 8];
   }
+  const controls = expressionRig(doc, skin, names, id, (x, y, z) => [
+    ox + x * scale,
+    oy + (foot - y) * scale,
+    oz + z * scale,
+  ]);
   detailCharacter(
     id,
     profile,
     (name, point, n, color) => {
       const [x, y] = paint(color);
-      const joint = names.indexOf(name);
+      const [base, extra, w] = Array.isArray(name) ? name : [name, name, 0];
+      const joint = names.indexOf(base),
+        second = names.indexOf(extra);
+      if (second < 0) throw Error(extra);
       if (joint < 0) throw Error(id + ' needs ' + name);
       const index = position.length / 3;
       position.push(ox + point.x * scale, oy + (foot + point.y) * scale, oz + point.z * scale);
       normal.push(n.x, n.y, n.z);
       uv.push(x / 672, y / 378);
-      bones.push(joint, 0, 0, 0);
-      weights.push(1, 0, 0, 0);
+      bones.push(joint, second, 0, 0);
+      weights.push(1 - w, w, 0, 0);
       return index;
     },
     (...face) => indices.push(...face),
     lod,
+    controls,
   );
   // Zero-weight slots must not reference a live joint (including tail endpoints).
   for (let i = 0; i < bones.length; i++) if (weights[i] === 0) bones[i] = 0;
@@ -575,7 +646,11 @@ async function rebuild(id, source, lod) {
   mat.getBaseColorTexture().setImage(atlas);
   await bakeSurfaces(doc, mat, id, swatches.size ? atlas : image);
   mat.getExtension('KHR_materials_emissive_strength')?.setEmissiveStrength(1);
-  node.setExtras({ ...node.getExtras(), raj_source: 'turnaround-loft', raj_provenance: image });
+  node.setExtras({
+    ...node.getExtras(),
+    raj_source: 'turnaround-loft',
+    raj_provenance: image,
+  });
   // Sockets are local to the original bone. Their Y axis points up in bind space.
   function socket(bone, asset, x, y, z) {
     const j = names.indexOf(bone);
@@ -597,6 +672,7 @@ async function rebuild(id, source, lod) {
   }
   if (id === 'kaalicharan') socket('Chest', 'kaalicharan_wings', 0, 119, 1);
   bakeCombatClips(doc, skin, id);
+  controls.animate();
   // glTF skinning ignores the mesh parent's transform. Only flatten the
   // identity wrapper from this rig, never discard an animated transform.
   const parent = node.getParentNode();

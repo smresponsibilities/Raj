@@ -6,8 +6,8 @@ import path from 'node:path';
 import sharp from 'sharp';
 const source = process.env.MODEL_DIR || 'public/assets/models/characters';
 const detail = process.env.DETAIL_VIEW || '';
-if (!['', 'head', 'torso', 'legs', 'strike'].includes(detail))
-  throw Error('Choose head, torso, legs or strike');
+if (!['', 'head', 'torso', 'legs', 'strike', 'expression'].includes(detail))
+  throw Error('Choose head, torso, legs, strike or expression');
 const dest = path.join(process.env.REVIEW_DIR || 'artifacts/review', detail);
 const ids = process.argv.slice(2);
 if (!ids.length)
@@ -52,7 +52,10 @@ try {
     const { MeshoptDecoder } =
       await import('/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js');
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    const renderer = new T.WebGPURenderer({ forceWebGL: true, antialias: true });
+    const renderer = new T.WebGPURenderer({
+      forceWebGL: true,
+      antialias: true,
+    });
     await renderer.init();
     renderer.setSize(400, 480);
     const scene = new T.Scene(),
@@ -76,33 +79,42 @@ try {
       await finishCharacter(root, async (path) => (await loader.loadAsync('/' + path)).scene);
       camera.zoom = 1.64 / Math.max(size.y, size.x * 1.2, size.z * 1.2);
       if (detail && detail !== 'strike') {
-        center.y += size.y * (detail === 'head' ? 0.378 : detail === 'legs' ? -0.27 : 0.1);
-        camera.zoom *= detail === 'head' ? 4.1 : 2.15;
+        center.y +=
+          size.y * (['head', 'expression'].includes(detail) ? 0.378 : detail === 'legs' ? -0.27 : 0.1);
+        camera.zoom *= ['head', 'expression'].includes(detail) ? 4.1 : 2.15;
       }
       camera.updateProjectionMatrix();
       let guardPalette;
       const frames = [],
         mixer = new T.AnimationMixer(root);
       const views =
-        detail === 'strike'
-          ? [0, 0.045, 0.09, 0.135, 0.18, 0.24, 0.34, 0.46].map((t) => [-0.64, 'Attack1', t])
-          : [
-              [0],
-              [0.72],
-              [Math.PI / 2],
-              [Math.PI],
-              [0.38, 'Guard', 0],
-              [-0.48, 'Attack1', 0.18],
-              [0.63, 'Special', 0.41],
-              [-0.75, 'Counter', 0.13],
-            ];
+        detail === 'expression'
+          ? [0, 0.41, 0.44, 0.485, 0.54]
+              .map((t) => [0, 'Idle', t])
+              .concat([
+                [0, 'Attack1', 0.09],
+                [0, 'Attack1', 0.18],
+                [0, 'HitReact', 0.12],
+              ])
+          : detail === 'strike'
+            ? [0, 0.045, 0.09, 0.135, 0.18, 0.24, 0.34, 0.46].map((t) => [-0.64, 'Attack1', t])
+            : [
+                [0],
+                [0.72],
+                [Math.PI / 2],
+                [Math.PI],
+                [0.38, 'Guard', 0],
+                [-0.48, 'Attack1', 0.18],
+                [0.63, 'Special', 0.41],
+                [-0.75, 'Counter', 0.13],
+              ];
       for (const [angle, name, t] of views) {
         mixer.stopAllAction();
         if (name) {
           const clip = T.AnimationClip.findByName(animations, name);
           if (!clip) throw Error('Missing ' + name);
           mixer.clipAction(clip).play();
-          mixer.update(t);
+          mixer.update(name === 'Idle' ? t * clip.duration : t);
         }
         camera.position.copy(center).add(new T.Vector3(-Math.sin(angle) * 6, 0, Math.cos(angle) * 6));
         camera.lookAt(center);
@@ -111,7 +123,7 @@ try {
         renderer.render(scene, camera);
         // Guard and strike must produce different skin matrices on the GPU.
         const skin = root.getObjectByProperty('isSkinnedMesh', true);
-        if (name === 'Guard' || (name === 'Attack1' && t === 0))
+        if (name === 'Guard' || (name === 'Attack1' && (t === 0 || (detail === 'expression' && t === 0.09))))
           guardPalette = skin.skeleton.boneMatrices.slice();
         if (
           name === 'Attack1' &&
@@ -144,10 +156,19 @@ try {
       [0, ''],
       [4, '-poses'],
     ]) {
-      const files = frames
-        .slice(offset, offset + 4)
-        .map((frame, i) => ({ input: Buffer.from(frame, 'base64'), left: i * 400, top: 0 }));
-      await sharp({ create: { width: 1600, height: 480, channels: 3, background: '#202a40' } })
+      const files = frames.slice(offset, offset + 4).map((frame, i) => ({
+        input: Buffer.from(frame, 'base64'),
+        left: i * 400,
+        top: 0,
+      }));
+      await sharp({
+        create: {
+          width: 1600,
+          height: 480,
+          channels: 3,
+          background: '#202a40',
+        },
+      })
         .composite(files)
         .png()
         .toFile(path.join(dest, id + suffix + '.png'));

@@ -2,7 +2,7 @@ import { CatmullRomCurve3, Vector3 } from 'three';
 
 // Both versions of Raj share the same skull. The masked portrait is drawn
 // lower on its sheet and has a shorter chin.
-export function portrait(id, vertex, tri, sweep) {
+export function portrait(id, vertex, tri, sweep, face) {
   const mask = id === 'avasta';
   const dy = mask ? 13 : 0;
   const c = mask ? 93 : 94.5;
@@ -29,7 +29,7 @@ export function portrait(id, vertex, tri, sweep) {
           const guide = new Vector3(p.x * 0.036, (-p.y - dy - 72) * -0.021, 1).normalize();
           n.lerp(guide, 0.58 * Math.min(1, (p.z - 10) / 8)).normalize();
         }
-        ring.push(vertex('Head', p, n, uv(u, v, p)));
+        ring.push(vertex(surface === front ? face(p) : 'Head', p, n, uv(u, v, p)));
         if (i && j) {
           const A = last[i - 1],
             B = last[i],

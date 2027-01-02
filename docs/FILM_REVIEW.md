@@ -69,9 +69,37 @@ The strike view captures eight samples of the same primary attack at a fixed obl
 
 To compare two builds, capture the head views with separate `REVIEW_DIR` paths, then run `node scripts/compare-portraits.mjs before/head after/head comparison.png`. The comparison verifies the revised model hashes and pairs the same camera angles.
 
+### Random scene check
+
+With Pillow installed and the five pinned Git objects fetched, run
+`python scripts/sample-film-frames.py /tmp/film-review --seed 6842`.
+Inspect blind.jpg before opening the named groups. This draw yielded 40 unrestricted
+frames and 72 filename matches. The sampler spaces picks within each group and film
+by at least 40 seconds and rejects close luminance hashes. It cannot recognize all
+reused shots. Count the matching title compositions in Kaka 05 and 10 once.
+Use samples.json for exact times, source names and revisions.
+
+| Group and frame numbers | Observed evidence | Decision |
+| --- | --- | --- |
+| Raj 05, 09, 14, 18, 23 and blind 13 | Blue shirt, white sleeves, number 5 visible from behind | Keep the shirt, add waist folds, shape trouser knees and pocket flaps. The sheet supplies pocket construction. |
+| Raj 04, 14, 24 | Rope, carried basket, flash | Exclude these from the base body. |
+| Raj 16, 18, 19 and blind 19 | Closed eyes, lowered brows, open mouth, hand near cheek | Animate lids, brows, lips and hand curl. Open-mouth dialogue still needs work. |
+| Avasta 02, 04, 05 | Eye mask and pale suit in ice setting | Preserve mask. Sample only supports film 5. Ignore 03 for facial proportions. |
+| Kaka 08, 11, 12, 15, 16 | Dark glasses, medallions, white lower garment | Preserve recurring accessories. Ignore credits 13. |
+| Mahi 01, 08, 11, 13, 15 | Red body and horns in normal lighting, dark under blue light | Keep red material. Reject 03 and 04 as body references. |
+| Makad 02, 03, 04, 05, 10 | Multiple colors and characters in the same tagged group | Keep the gold upright form from combat shots. Never average in the blue figure. |
+
+### Checking expression and grip
+
+Run `DETAIL_VIEW=expression node scripts/review-characters.mjs raj avasta`.
+The first four views sample an idle blink. The second strip shows reopening,
+two attack samples and hit reaction. Inspect the eyelid texture at full closure.
+The unit test checks weighted vertices and moving animation channels on both
+segments of each digit. Right hands gripping weapons stay curled.
+
 ### Remaining gaps
 
-- Eyes and lips are largely painted. Expressions and gaze remain fixed across attacks.
-- Fingers are posed geometry bound to the hand, so moving the wrist does not tighten the grip.
-- Some clothing and armor still use front and rear sheet projections. Check the shoulders and hip seams from the side.
-- The five revised models still use procedural surfaces on the existing rigs. The release provenance validator requires approved raw sculpts or qualifying imported bodies. Keep this result separate from glTF integrity checks.
+- Raj and Avasta deform painted facial features. There is no independent gaze, mouth cavity or speech synchronization. The other faces still use their earlier animation.
+- Eleven rigs articulate fingers. Makad Singh and the scout variants retain their existing hand geometry. Grip keys do not solve contact against a moving object.
+- Raj has modeled fabric folds and pocket geometry. The clothes still use projected texture islands and have no cloth simulation.
+- The roster uses procedural surfaces. The release provenance check still requires approved raw sculpts or qualifying imported bodies.
