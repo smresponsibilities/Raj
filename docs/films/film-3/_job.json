@@ -1,4 +1,5 @@
 {
   "mode": "process",
-  "note": "Crop browser screenshots in _raw/ to 480x270 frames in frames/"
+  "raw": 89,
+  "note": "Browser screenshots from youtube VhyftpRL1bU cropped from 16:9 centre band to 480x270 JPEG q80 frames"
 }
