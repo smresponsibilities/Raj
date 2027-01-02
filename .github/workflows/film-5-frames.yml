@@ -47,7 +47,7 @@ jobs:
           ffmpeg -version | head -n 1
           yt-dlp --version
 
-      - name: Download Film 5 upload (yt-dlp)
+      - name: Download Film 5 upload (yt-dlp + Invidious mirror fallback)
         shell: bash
         env:
           PRIMARY_ID: aKSn5Zmbp9s
@@ -57,14 +57,74 @@ jobs:
           attempt() {
             local id="$1"; shift
             local label="$1"; shift
-            echo "::group::Download attempt $label ($id)"
-            if yt-dlp --no-playlist --no-warnings --no-progress \
-                --socket-timeout 20 --retries 3 --extractor-retries 3 \
+            echo "::group::yt-dlp attempt $label ($id)"
+            if timeout 90 yt-dlp --no-playlist --no-warnings --no-progress \
+                --socket-timeout 20 --retries 2 --extractor-retries 2 \
                 "$@" -f "bv*[height<=720][ext=mp4]/bv*[height<=720]/b[height<=720]" \
                 --remux-video mp4 -o .film5/film.mp4 \
                 "https://www.youtube.com/watch?v=${id}"; then
               echo "$id" > .film5/source-video-id.txt
+              echo "youtube-yt-dlp" > .film5/source-transport.txt
               echo "Downloaded $id via $label"
+              echo "::endgroup::"
+              return 0
+            fi
+            echo "::endgroup::"
+            return 1
+          }
+          download_url() {
+            local url="$1" id="$2" label="$3"
+            echo "::group::Mirror download $label ($id)"
+            if curl -fL --retry 3 --retry-delay 2 --connect-timeout 25 --max-time 1800 \
+                -o .film5/film.mp4 "$url" && [ -s .film5/film.mp4 ]; then
+              echo "$id" > .film5/source-video-id.txt
+              echo "$label" > .film5/source-transport.txt
+              echo "Downloaded $id via $label"
+              echo "::endgroup::"
+              return 0
+            fi
+            echo "::endgroup::"
+            return 1
+          }
+          invidious_attempt() {
+            local id="$1" host="$2"
+            echo "::group::Invidious API ($host $id)"
+            if ! curl -fsSL --connect-timeout 20 --max-time 60 \
+                "https://${host}/api/v1/videos/${id}?fields=title,lengthSeconds,adaptiveFormats&local=true" \
+                -o .film5/invidious.json; then
+              echo "Invidious API request failed"
+              echo "::endgroup::"
+              return 1
+            fi
+            if ! python3 - > .film5/download-url.txt <<'PY'
+          import json
+          j = json.load(open(".film5/invidious.json"))
+          formats = j.get("adaptiveFormats") or []
+          def is_mp4_video(f):
+              return "video/mp4" in (f.get("type") or "") and f.get("url")
+          for itag in ("136", "135", "134", "133"):
+              for fmt in formats:
+                  if str(fmt.get("itag")) == itag and is_mp4_video(fmt):
+                      print(fmt["url"])
+                      raise SystemExit(0)
+          for fmt in formats:
+              if is_mp4_video(fmt):
+                  print(fmt["url"])
+                  raise SystemExit(0)
+          raise SystemExit("no mp4 video format in Invidious response")
+          PY
+            then
+              echo "Could not parse Invidious formats"
+              echo "::endgroup::"
+              return 1
+            fi
+            local url
+            url="$(cat .film5/download-url.txt)"
+            if curl -fL --retry 3 --retry-delay 2 --connect-timeout 25 --max-time 1800 \
+                -o .film5/film.mp4 "$url" && [ -s .film5/film.mp4 ]; then
+              echo "$id" > .film5/source-video-id.txt
+              echo "invidious:${host}" > .film5/source-transport.txt
+              echo "Downloaded $id via Invidious ${host}"
               echo "::endgroup::"
               return 0
             fi
@@ -73,11 +133,12 @@ jobs:
           }
           ok=0
           attempt "$PRIMARY_ID" "default" || \
-          attempt "$PRIMARY_ID" "android-ios" --extractor-args "youtube:player_client=android,ios" || \
-          attempt "$PRIMARY_ID" "tv" --extractor-args "youtube:player_client=tv" || \
+          invidious_attempt "$PRIMARY_ID" "yt.chocolatemoo53.com" || \
+          download_url "https://yt.chocolatemoo53.com/latest_version?id=${PRIMARY_ID}&itag=136&local=true" "$PRIMARY_ID" "invidious-latest" || \
           attempt "$FALLBACK_ID" "default" || \
-          attempt "$FALLBACK_ID" "android-ios" --extractor-args "youtube:player_client=android,ios" || \
-          attempt "$FALLBACK_ID" "tv" --extractor-args "youtube:player_client=tv"
+          invidious_attempt "$FALLBACK_ID" "yt.chocolatemoo53.com" || \
+          attempt "$PRIMARY_ID" "android-ios" --extractor-args "youtube:player_client=android,ios" || \
+          attempt "$PRIMARY_ID" "tv" --extractor-args "youtube:player_client=tv"
           test -s .film5/film.mp4
           ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of json .film5/film.mp4 | tee .film5/source.json
           ls -lh .film5/film.mp4
