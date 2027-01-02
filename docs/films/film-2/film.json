@@ -16,7 +16,7 @@
   "tileCount": 17,
   "frameIntervalSeconds": 10,
   "tileGrid": "5x5",
-  "framesSource": "Frames captured in the chat browser from the YouTube upload <video> element at exact currentTime values (canvas drawImage), transferred as 2x2 1280x720 sheets, then cropped to 480x270 JPEG quality 80 by .github/workflows/film-2-frames.yml. Raw 2x2 capture sheets are recorded in captures.json; raw/ images were removed from the final tree to keep the frame set small.",
+  "framesSource": "Frames captured in the chat browser from the YouTube upload <video> element at exact currentTime values (canvas drawImage), transferred as 2x2 1280x720 sheets, then cropped to 480x270 JPEG quality 80 by .github/workflows/film-2-crop2.yml from the manifest in captures-v2.json. Raw 2x2 capture sheets (raw/) were removed from the final tree to keep the frame set small.",
   "overlays": "Many frames carry a faint translucent 'TOONWORLD TAMIL' watermark left-middle from the upload, and each harvested frame retains the small black timestamp label drawn bottom-left on the capture sheet.",
   "uncertainties": [
     "The storyboard tiles in docs/references/show_frames/movie-2 are approximate (sampled near each 10 s mark, visible drift of up to ~20 s against the actual video timeline). Timestamps in this film-2 dataset are measured directly from the upload's video.currentTime.",
