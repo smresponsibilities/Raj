@@ -1,1914 +1,609 @@
 [
  {
-  "id": "p2-opening",
-  "start": 0.0,
-  "end": 52.0,
-  "step": 1.5,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-opening-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 0.0,
-      "label": "00:00"
-     },
-     {
-      "cell": 1,
-      "time": 1.5,
-      "label": "00:02"
-     },
-     {
-      "cell": 2,
-      "time": 3.0,
-      "label": "00:03"
-     },
-     {
-      "cell": 3,
-      "time": 4.5,
-      "label": "00:04"
-     },
-     {
-      "cell": 4,
-      "time": 6.0,
-      "label": "00:06"
-     },
-     {
-      "cell": 5,
-      "time": 7.5,
-      "label": "00:08"
-     },
-     {
-      "cell": 6,
-      "time": 9.0,
-      "label": "00:09"
-     },
-     {
-      "cell": 7,
-      "time": 10.5,
-      "label": "00:10"
-     },
-     {
-      "cell": 8,
-      "time": 12.0,
-      "label": "00:12"
-     },
-     {
-      "cell": 9,
-      "time": 13.5,
-      "label": "00:14"
-     },
-     {
-      "cell": 10,
-      "time": 15.0,
-      "label": "00:15"
-     },
-     {
-      "cell": 11,
-      "time": 16.5,
-      "label": "00:16"
-     },
-     {
-      "cell": 12,
-      "time": 18.0,
-      "label": "00:18"
-     },
-     {
-      "cell": 13,
-      "time": 19.5,
-      "label": "00:20"
-     },
-     {
-      "cell": 14,
-      "time": 21.0,
-      "label": "00:21"
-     },
-     {
-      "cell": 15,
-      "time": 22.5,
-      "label": "00:22"
-     },
-     {
-      "cell": 16,
-      "time": 24.0,
-      "label": "00:24"
-     },
-     {
-      "cell": 17,
-      "time": 25.5,
-      "label": "00:26"
-     },
-     {
-      "cell": 18,
-      "time": 27.0,
-      "label": "00:27"
-     },
-     {
-      "cell": 19,
-      "time": 28.5,
-      "label": "00:28"
-     },
-     {
-      "cell": 20,
-      "time": 30.0,
-      "label": "00:30"
-     },
-     {
-      "cell": 21,
-      "time": 31.5,
-      "label": "00:32"
-     },
-     {
-      "cell": 22,
-      "time": 33.0,
-      "label": "00:33"
-     },
-     {
-      "cell": 23,
-      "time": 34.5,
-      "label": "00:34"
-     },
-     {
-      "cell": 24,
-      "time": 36.0,
-      "label": "00:36"
-     },
-     {
-      "cell": 25,
-      "time": 37.5,
-      "label": "00:38"
-     },
-     {
-      "cell": 26,
-      "time": 39.0,
-      "label": "00:39"
-     },
-     {
-      "cell": 27,
-      "time": 40.5,
-      "label": "00:40"
-     },
-     {
-      "cell": 28,
-      "time": 42.0,
-      "label": "00:42"
-     },
-     {
-      "cell": 29,
-      "time": 43.5,
-      "label": "00:44"
-     },
-     {
-      "cell": 30,
-      "time": 45.0,
-      "label": "00:45"
-     },
-     {
-      "cell": 31,
-      "time": 46.5,
-      "label": "00:46"
-     },
-     {
-      "cell": 32,
-      "time": 48.0,
-      "label": "00:48"
-     },
-     {
-      "cell": 33,
-      "time": 49.5,
-      "label": "00:50"
-     },
-     {
-      "cell": 34,
-      "time": 51.0,
-      "label": "00:51"
-     },
-     {
-      "cell": 35,
-      "time": 52.5,
-      "label": "00:52"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-intro-night",
-  "start": 52.0,
-  "end": 100.0,
-  "step": 2.0,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-intro-night-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 52.0,
-      "label": "00:52"
-     },
-     {
-      "cell": 1,
-      "time": 54.0,
-      "label": "00:54"
-     },
-     {
-      "cell": 2,
-      "time": 56.0,
-      "label": "00:56"
-     },
-     {
-      "cell": 3,
-      "time": 58.0,
-      "label": "00:58"
-     },
-     {
-      "cell": 4,
-      "time": 60.0,
-      "label": "01:00"
-     },
-     {
-      "cell": 5,
-      "time": 62.0,
-      "label": "01:02"
-     },
-     {
-      "cell": 6,
-      "time": 64.0,
-      "label": "01:04"
-     },
-     {
-      "cell": 7,
-      "time": 66.0,
-      "label": "01:06"
-     },
-     {
-      "cell": 8,
-      "time": 68.0,
-      "label": "01:08"
-     },
-     {
-      "cell": 9,
-      "time": 70.0,
-      "label": "01:10"
-     },
-     {
-      "cell": 10,
-      "time": 72.0,
-      "label": "01:12"
-     },
-     {
-      "cell": 11,
-      "time": 74.0,
-      "label": "01:14"
-     },
-     {
-      "cell": 12,
-      "time": 76.0,
-      "label": "01:16"
-     },
-     {
-      "cell": 13,
-      "time": 78.0,
-      "label": "01:18"
-     },
-     {
-      "cell": 14,
-      "time": 80.0,
-      "label": "01:20"
-     },
-     {
-      "cell": 15,
-      "time": 82.0,
-      "label": "01:22"
-     },
-     {
-      "cell": 16,
-      "time": 84.0,
-      "label": "01:24"
-     },
-     {
-      "cell": 17,
-      "time": 86.0,
-      "label": "01:26"
-     },
-     {
-      "cell": 18,
-      "time": 88.0,
-      "label": "01:28"
-     },
-     {
-      "cell": 19,
-      "time": 90.0,
-      "label": "01:30"
-     },
-     {
-      "cell": 20,
-      "time": 92.0,
-      "label": "01:32"
-     },
-     {
-      "cell": 21,
-      "time": 94.0,
-      "label": "01:34"
-     },
-     {
-      "cell": 22,
-      "time": 96.0,
-      "label": "01:36"
-     },
-     {
-      "cell": 23,
-      "time": 98.0,
-      "label": "01:38"
-     },
-     {
-      "cell": 24,
-      "time": 100.0,
-      "label": "01:40"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-makad-transform",
-  "start": 108.0,
-  "end": 148.0,
+  "id": "p3-callouts",
+  "start": 44.0,
+  "end": 66.0,
   "step": 0.75,
   "cols": 6,
   "rows": 6,
   "sheets": [
    {
-    "sheet": "p2-makad-transform-01.jpg",
+    "sheet": "p3-callouts-01.jpg",
     "cells": [
      {
       "cell": 0,
-      "time": 108.0,
-      "label": "01:48"
+      "time": 44.0,
+      "label": "00:44"
      },
      {
       "cell": 1,
-      "time": 108.75,
-      "label": "01:49"
+      "time": 44.75,
+      "label": "00:45"
      },
      {
       "cell": 2,
-      "time": 109.5,
-      "label": "01:50"
+      "time": 45.5,
+      "label": "00:46"
      },
      {
       "cell": 3,
-      "time": 110.25,
-      "label": "01:50"
+      "time": 46.25,
+      "label": "00:46"
      },
      {
       "cell": 4,
-      "time": 111.0,
-      "label": "01:51"
+      "time": 47.0,
+      "label": "00:47"
      },
      {
       "cell": 5,
-      "time": 111.75,
-      "label": "01:52"
+      "time": 47.75,
+      "label": "00:48"
      },
      {
       "cell": 6,
-      "time": 112.5,
-      "label": "01:52"
+      "time": 48.5,
+      "label": "00:48"
      },
      {
       "cell": 7,
-      "time": 113.25,
-      "label": "01:53"
+      "time": 49.25,
+      "label": "00:49"
      },
      {
       "cell": 8,
-      "time": 114.0,
-      "label": "01:54"
+      "time": 50.0,
+      "label": "00:50"
      },
      {
       "cell": 9,
-      "time": 114.75,
-      "label": "01:55"
+      "time": 50.75,
+      "label": "00:51"
      },
      {
       "cell": 10,
-      "time": 115.5,
-      "label": "01:56"
+      "time": 51.5,
+      "label": "00:52"
      },
      {
       "cell": 11,
-      "time": 116.25,
-      "label": "01:56"
+      "time": 52.25,
+      "label": "00:52"
      },
      {
       "cell": 12,
-      "time": 117.0,
-      "label": "01:57"
+      "time": 53.0,
+      "label": "00:53"
      },
      {
       "cell": 13,
-      "time": 117.75,
-      "label": "01:58"
+      "time": 53.75,
+      "label": "00:54"
      },
      {
       "cell": 14,
-      "time": 118.5,
-      "label": "01:58"
+      "time": 54.5,
+      "label": "00:54"
      },
      {
       "cell": 15,
-      "time": 119.25,
-      "label": "01:59"
+      "time": 55.25,
+      "label": "00:55"
      },
      {
       "cell": 16,
-      "time": 120.0,
-      "label": "02:00"
+      "time": 56.0,
+      "label": "00:56"
      },
      {
       "cell": 17,
-      "time": 120.75,
-      "label": "02:01"
+      "time": 56.75,
+      "label": "00:57"
      },
      {
       "cell": 18,
-      "time": 121.5,
-      "label": "02:02"
+      "time": 57.5,
+      "label": "00:58"
      },
      {
       "cell": 19,
-      "time": 122.25,
-      "label": "02:02"
+      "time": 58.25,
+      "label": "00:58"
      },
      {
       "cell": 20,
-      "time": 123.0,
-      "label": "02:03"
+      "time": 59.0,
+      "label": "00:59"
      },
      {
       "cell": 21,
-      "time": 123.75,
-      "label": "02:04"
+      "time": 59.75,
+      "label": "01:00"
      },
      {
       "cell": 22,
-      "time": 124.5,
-      "label": "02:04"
+      "time": 60.5,
+      "label": "01:00"
      },
      {
       "cell": 23,
-      "time": 125.25,
-      "label": "02:05"
+      "time": 61.25,
+      "label": "01:01"
      },
      {
       "cell": 24,
-      "time": 126.0,
-      "label": "02:06"
+      "time": 62.0,
+      "label": "01:02"
      },
      {
       "cell": 25,
-      "time": 126.75,
-      "label": "02:07"
+      "time": 62.75,
+      "label": "01:03"
      },
      {
       "cell": 26,
-      "time": 127.5,
-      "label": "02:08"
+      "time": 63.5,
+      "label": "01:04"
      },
      {
       "cell": 27,
-      "time": 128.25,
-      "label": "02:08"
+      "time": 64.25,
+      "label": "01:04"
      },
      {
       "cell": 28,
-      "time": 129.0,
-      "label": "02:09"
+      "time": 65.0,
+      "label": "01:05"
      },
      {
       "cell": 29,
-      "time": 129.75,
-      "label": "02:10"
+      "time": 65.75,
+      "label": "01:06"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "p3-magic-fire",
+  "start": 604.0,
+  "end": 634.0,
+  "step": 0.75,
+  "cols": 6,
+  "rows": 6,
+  "sheets": [
+   {
+    "sheet": "p3-magic-fire-01.jpg",
+    "cells": [
+     {
+      "cell": 0,
+      "time": 604.0,
+      "label": "10:04"
+     },
+     {
+      "cell": 1,
+      "time": 604.75,
+      "label": "10:05"
+     },
+     {
+      "cell": 2,
+      "time": 605.5,
+      "label": "10:06"
+     },
+     {
+      "cell": 3,
+      "time": 606.25,
+      "label": "10:06"
+     },
+     {
+      "cell": 4,
+      "time": 607.0,
+      "label": "10:07"
+     },
+     {
+      "cell": 5,
+      "time": 607.75,
+      "label": "10:08"
+     },
+     {
+      "cell": 6,
+      "time": 608.5,
+      "label": "10:08"
+     },
+     {
+      "cell": 7,
+      "time": 609.25,
+      "label": "10:09"
+     },
+     {
+      "cell": 8,
+      "time": 610.0,
+      "label": "10:10"
+     },
+     {
+      "cell": 9,
+      "time": 610.75,
+      "label": "10:11"
+     },
+     {
+      "cell": 10,
+      "time": 611.5,
+      "label": "10:12"
+     },
+     {
+      "cell": 11,
+      "time": 612.25,
+      "label": "10:12"
+     },
+     {
+      "cell": 12,
+      "time": 613.0,
+      "label": "10:13"
+     },
+     {
+      "cell": 13,
+      "time": 613.75,
+      "label": "10:14"
+     },
+     {
+      "cell": 14,
+      "time": 614.5,
+      "label": "10:14"
+     },
+     {
+      "cell": 15,
+      "time": 615.25,
+      "label": "10:15"
+     },
+     {
+      "cell": 16,
+      "time": 616.0,
+      "label": "10:16"
+     },
+     {
+      "cell": 17,
+      "time": 616.75,
+      "label": "10:17"
+     },
+     {
+      "cell": 18,
+      "time": 617.5,
+      "label": "10:18"
+     },
+     {
+      "cell": 19,
+      "time": 618.25,
+      "label": "10:18"
+     },
+     {
+      "cell": 20,
+      "time": 619.0,
+      "label": "10:19"
+     },
+     {
+      "cell": 21,
+      "time": 619.75,
+      "label": "10:20"
+     },
+     {
+      "cell": 22,
+      "time": 620.5,
+      "label": "10:20"
+     },
+     {
+      "cell": 23,
+      "time": 621.25,
+      "label": "10:21"
+     },
+     {
+      "cell": 24,
+      "time": 622.0,
+      "label": "10:22"
+     },
+     {
+      "cell": 25,
+      "time": 622.75,
+      "label": "10:23"
+     },
+     {
+      "cell": 26,
+      "time": 623.5,
+      "label": "10:24"
+     },
+     {
+      "cell": 27,
+      "time": 624.25,
+      "label": "10:24"
+     },
+     {
+      "cell": 28,
+      "time": 625.0,
+      "label": "10:25"
+     },
+     {
+      "cell": 29,
+      "time": 625.75,
+      "label": "10:26"
      },
      {
       "cell": 30,
-      "time": 130.5,
-      "label": "02:10"
+      "time": 626.5,
+      "label": "10:26"
      },
      {
       "cell": 31,
-      "time": 131.25,
-      "label": "02:11"
+      "time": 627.25,
+      "label": "10:27"
      },
      {
       "cell": 32,
-      "time": 132.0,
-      "label": "02:12"
+      "time": 628.0,
+      "label": "10:28"
      },
      {
       "cell": 33,
-      "time": 132.75,
-      "label": "02:13"
+      "time": 628.75,
+      "label": "10:29"
      },
      {
       "cell": 34,
-      "time": 133.5,
-      "label": "02:14"
+      "time": 629.5,
+      "label": "10:30"
      },
      {
       "cell": 35,
-      "time": 134.25,
-      "label": "02:14"
+      "time": 630.25,
+      "label": "10:30"
      }
     ]
    },
    {
-    "sheet": "p2-makad-transform-02.jpg",
+    "sheet": "p3-magic-fire-02.jpg",
     "cells": [
      {
       "cell": 0,
-      "time": 135.0,
-      "label": "02:15"
+      "time": 631.0,
+      "label": "10:31"
      },
      {
       "cell": 1,
-      "time": 135.75,
-      "label": "02:16"
+      "time": 631.75,
+      "label": "10:32"
      },
      {
       "cell": 2,
-      "time": 136.5,
-      "label": "02:16"
+      "time": 632.5,
+      "label": "10:32"
      },
      {
       "cell": 3,
-      "time": 137.25,
-      "label": "02:17"
+      "time": 633.25,
+      "label": "10:33"
      },
      {
       "cell": 4,
-      "time": 138.0,
-      "label": "02:18"
-     },
-     {
-      "cell": 5,
-      "time": 138.75,
-      "label": "02:19"
-     },
-     {
-      "cell": 6,
-      "time": 139.5,
-      "label": "02:20"
-     },
-     {
-      "cell": 7,
-      "time": 140.25,
-      "label": "02:20"
-     },
-     {
-      "cell": 8,
-      "time": 141.0,
-      "label": "02:21"
-     },
-     {
-      "cell": 9,
-      "time": 141.75,
-      "label": "02:22"
-     },
-     {
-      "cell": 10,
-      "time": 142.5,
-      "label": "02:22"
-     },
-     {
-      "cell": 11,
-      "time": 143.25,
-      "label": "02:23"
-     },
-     {
-      "cell": 12,
-      "time": 144.0,
-      "label": "02:24"
-     },
-     {
-      "cell": 13,
-      "time": 144.75,
-      "label": "02:25"
-     },
-     {
-      "cell": 14,
-      "time": 145.5,
-      "label": "02:26"
-     },
-     {
-      "cell": 15,
-      "time": 146.25,
-      "label": "02:26"
-     },
-     {
-      "cell": 16,
-      "time": 147.0,
-      "label": "02:27"
-     },
-     {
-      "cell": 17,
-      "time": 147.75,
-      "label": "02:28"
+      "time": 634.0,
+      "label": "10:34"
      }
     ]
    }
   ]
  },
  {
-  "id": "p2-home-family",
-  "start": 188.0,
-  "end": 238.0,
-  "step": 2.0,
+  "id": "p3-mahi-transform2",
+  "start": 1550.0,
+  "end": 1572.0,
+  "step": 0.75,
   "cols": 6,
   "rows": 6,
   "sheets": [
    {
-    "sheet": "p2-home-family-01.jpg",
+    "sheet": "p3-mahi-transform2-01.jpg",
     "cells": [
      {
       "cell": 0,
-      "time": 188.0,
-      "label": "03:08"
+      "time": 1550.0,
+      "label": "25:50"
      },
      {
       "cell": 1,
-      "time": 190.0,
-      "label": "03:10"
+      "time": 1550.75,
+      "label": "25:51"
      },
      {
       "cell": 2,
-      "time": 192.0,
-      "label": "03:12"
+      "time": 1551.5,
+      "label": "25:52"
      },
      {
       "cell": 3,
-      "time": 194.0,
-      "label": "03:14"
+      "time": 1552.25,
+      "label": "25:52"
      },
      {
       "cell": 4,
-      "time": 196.0,
-      "label": "03:16"
+      "time": 1553.0,
+      "label": "25:53"
      },
      {
       "cell": 5,
-      "time": 198.0,
-      "label": "03:18"
+      "time": 1553.75,
+      "label": "25:54"
      },
      {
       "cell": 6,
-      "time": 200.0,
-      "label": "03:20"
+      "time": 1554.5,
+      "label": "25:54"
      },
      {
       "cell": 7,
-      "time": 202.0,
-      "label": "03:22"
+      "time": 1555.25,
+      "label": "25:55"
      },
      {
       "cell": 8,
-      "time": 204.0,
-      "label": "03:24"
+      "time": 1556.0,
+      "label": "25:56"
      },
      {
       "cell": 9,
-      "time": 206.0,
-      "label": "03:26"
+      "time": 1556.75,
+      "label": "25:57"
      },
      {
       "cell": 10,
-      "time": 208.0,
-      "label": "03:28"
+      "time": 1557.5,
+      "label": "25:58"
      },
      {
       "cell": 11,
-      "time": 210.0,
-      "label": "03:30"
+      "time": 1558.25,
+      "label": "25:58"
      },
      {
       "cell": 12,
-      "time": 212.0,
-      "label": "03:32"
+      "time": 1559.0,
+      "label": "25:59"
      },
      {
       "cell": 13,
-      "time": 214.0,
-      "label": "03:34"
+      "time": 1559.75,
+      "label": "26:00"
      },
      {
       "cell": 14,
-      "time": 216.0,
-      "label": "03:36"
+      "time": 1560.5,
+      "label": "26:00"
      },
      {
       "cell": 15,
-      "time": 218.0,
-      "label": "03:38"
+      "time": 1561.25,
+      "label": "26:01"
      },
      {
       "cell": 16,
-      "time": 220.0,
-      "label": "03:40"
+      "time": 1562.0,
+      "label": "26:02"
      },
      {
       "cell": 17,
-      "time": 222.0,
-      "label": "03:42"
+      "time": 1562.75,
+      "label": "26:03"
      },
      {
       "cell": 18,
-      "time": 224.0,
-      "label": "03:44"
+      "time": 1563.5,
+      "label": "26:04"
      },
      {
       "cell": 19,
-      "time": 226.0,
-      "label": "03:46"
+      "time": 1564.25,
+      "label": "26:04"
      },
      {
       "cell": 20,
-      "time": 228.0,
-      "label": "03:48"
+      "time": 1565.0,
+      "label": "26:05"
      },
      {
       "cell": 21,
-      "time": 230.0,
-      "label": "03:50"
+      "time": 1565.75,
+      "label": "26:06"
      },
      {
       "cell": 22,
-      "time": 232.0,
-      "label": "03:52"
+      "time": 1566.5,
+      "label": "26:06"
      },
      {
       "cell": 23,
-      "time": 234.0,
-      "label": "03:54"
+      "time": 1567.25,
+      "label": "26:07"
      },
      {
       "cell": 24,
-      "time": 236.0,
-      "label": "03:56"
+      "time": 1568.0,
+      "label": "26:08"
      },
      {
       "cell": 25,
-      "time": 238.0,
-      "label": "03:58"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-fair-show",
-  "start": 432.0,
-  "end": 494.0,
-  "step": 2.0,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-fair-show-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 432.0,
-      "label": "07:12"
-     },
-     {
-      "cell": 1,
-      "time": 434.0,
-      "label": "07:14"
-     },
-     {
-      "cell": 2,
-      "time": 436.0,
-      "label": "07:16"
-     },
-     {
-      "cell": 3,
-      "time": 438.0,
-      "label": "07:18"
-     },
-     {
-      "cell": 4,
-      "time": 440.0,
-      "label": "07:20"
-     },
-     {
-      "cell": 5,
-      "time": 442.0,
-      "label": "07:22"
-     },
-     {
-      "cell": 6,
-      "time": 444.0,
-      "label": "07:24"
-     },
-     {
-      "cell": 7,
-      "time": 446.0,
-      "label": "07:26"
-     },
-     {
-      "cell": 8,
-      "time": 448.0,
-      "label": "07:28"
-     },
-     {
-      "cell": 9,
-      "time": 450.0,
-      "label": "07:30"
-     },
-     {
-      "cell": 10,
-      "time": 452.0,
-      "label": "07:32"
-     },
-     {
-      "cell": 11,
-      "time": 454.0,
-      "label": "07:34"
-     },
-     {
-      "cell": 12,
-      "time": 456.0,
-      "label": "07:36"
-     },
-     {
-      "cell": 13,
-      "time": 458.0,
-      "label": "07:38"
-     },
-     {
-      "cell": 14,
-      "time": 460.0,
-      "label": "07:40"
-     },
-     {
-      "cell": 15,
-      "time": 462.0,
-      "label": "07:42"
-     },
-     {
-      "cell": 16,
-      "time": 464.0,
-      "label": "07:44"
-     },
-     {
-      "cell": 17,
-      "time": 466.0,
-      "label": "07:46"
-     },
-     {
-      "cell": 18,
-      "time": 468.0,
-      "label": "07:48"
-     },
-     {
-      "cell": 19,
-      "time": 470.0,
-      "label": "07:50"
-     },
-     {
-      "cell": 20,
-      "time": 472.0,
-      "label": "07:52"
-     },
-     {
-      "cell": 21,
-      "time": 474.0,
-      "label": "07:54"
-     },
-     {
-      "cell": 22,
-      "time": 476.0,
-      "label": "07:56"
-     },
-     {
-      "cell": 23,
-      "time": 478.0,
-      "label": "07:58"
-     },
-     {
-      "cell": 24,
-      "time": 480.0,
-      "label": "08:00"
-     },
-     {
-      "cell": 25,
-      "time": 482.0,
-      "label": "08:02"
+      "time": 1568.75,
+      "label": "26:09"
      },
      {
       "cell": 26,
-      "time": 484.0,
-      "label": "08:04"
+      "time": 1569.5,
+      "label": "26:10"
      },
      {
       "cell": 27,
-      "time": 486.0,
-      "label": "08:06"
+      "time": 1570.25,
+      "label": "26:10"
      },
      {
       "cell": 28,
-      "time": 488.0,
-      "label": "08:08"
+      "time": 1571.0,
+      "label": "26:11"
      },
      {
       "cell": 29,
-      "time": 490.0,
-      "label": "08:10"
-     },
-     {
-      "cell": 30,
-      "time": 492.0,
-      "label": "08:12"
-     },
-     {
-      "cell": 31,
-      "time": 494.0,
-      "label": "08:14"
+      "time": 1571.75,
+      "label": "26:12"
      }
     ]
    }
   ]
  },
  {
-  "id": "p2-sage-belt",
-  "start": 696.0,
-  "end": 770.0,
-  "step": 2.0,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-sage-belt-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 696.0,
-      "label": "11:36"
-     },
-     {
-      "cell": 1,
-      "time": 698.0,
-      "label": "11:38"
-     },
-     {
-      "cell": 2,
-      "time": 700.0,
-      "label": "11:40"
-     },
-     {
-      "cell": 3,
-      "time": 702.0,
-      "label": "11:42"
-     },
-     {
-      "cell": 4,
-      "time": 704.0,
-      "label": "11:44"
-     },
-     {
-      "cell": 5,
-      "time": 706.0,
-      "label": "11:46"
-     },
-     {
-      "cell": 6,
-      "time": 708.0,
-      "label": "11:48"
-     },
-     {
-      "cell": 7,
-      "time": 710.0,
-      "label": "11:50"
-     },
-     {
-      "cell": 8,
-      "time": 712.0,
-      "label": "11:52"
-     },
-     {
-      "cell": 9,
-      "time": 714.0,
-      "label": "11:54"
-     },
-     {
-      "cell": 10,
-      "time": 716.0,
-      "label": "11:56"
-     },
-     {
-      "cell": 11,
-      "time": 718.0,
-      "label": "11:58"
-     },
-     {
-      "cell": 12,
-      "time": 720.0,
-      "label": "12:00"
-     },
-     {
-      "cell": 13,
-      "time": 722.0,
-      "label": "12:02"
-     },
-     {
-      "cell": 14,
-      "time": 724.0,
-      "label": "12:04"
-     },
-     {
-      "cell": 15,
-      "time": 726.0,
-      "label": "12:06"
-     },
-     {
-      "cell": 16,
-      "time": 728.0,
-      "label": "12:08"
-     },
-     {
-      "cell": 17,
-      "time": 730.0,
-      "label": "12:10"
-     },
-     {
-      "cell": 18,
-      "time": 732.0,
-      "label": "12:12"
-     },
-     {
-      "cell": 19,
-      "time": 734.0,
-      "label": "12:14"
-     },
-     {
-      "cell": 20,
-      "time": 736.0,
-      "label": "12:16"
-     },
-     {
-      "cell": 21,
-      "time": 738.0,
-      "label": "12:18"
-     },
-     {
-      "cell": 22,
-      "time": 740.0,
-      "label": "12:20"
-     },
-     {
-      "cell": 23,
-      "time": 742.0,
-      "label": "12:22"
-     },
-     {
-      "cell": 24,
-      "time": 744.0,
-      "label": "12:24"
-     },
-     {
-      "cell": 25,
-      "time": 746.0,
-      "label": "12:26"
-     },
-     {
-      "cell": 26,
-      "time": 748.0,
-      "label": "12:28"
-     },
-     {
-      "cell": 27,
-      "time": 750.0,
-      "label": "12:30"
-     },
-     {
-      "cell": 28,
-      "time": 752.0,
-      "label": "12:32"
-     },
-     {
-      "cell": 29,
-      "time": 754.0,
-      "label": "12:34"
-     },
-     {
-      "cell": 30,
-      "time": 756.0,
-      "label": "12:36"
-     },
-     {
-      "cell": 31,
-      "time": 758.0,
-      "label": "12:38"
-     },
-     {
-      "cell": 32,
-      "time": 760.0,
-      "label": "12:40"
-     },
-     {
-      "cell": 33,
-      "time": 762.0,
-      "label": "12:42"
-     },
-     {
-      "cell": 34,
-      "time": 764.0,
-      "label": "12:44"
-     },
-     {
-      "cell": 35,
-      "time": 766.0,
-      "label": "12:46"
-     }
-    ]
-   },
-   {
-    "sheet": "p2-sage-belt-02.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 768.0,
-      "label": "12:48"
-     },
-     {
-      "cell": 1,
-      "time": 770.0,
-      "label": "12:50"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-kaka-transform",
-  "start": 800.0,
-  "end": 840.0,
+  "id": "p3-zoo-fight",
+  "start": 1572.0,
+  "end": 1596.0,
   "step": 1.0,
   "cols": 6,
   "rows": 6,
   "sheets": [
    {
-    "sheet": "p2-kaka-transform-01.jpg",
+    "sheet": "p3-zoo-fight-01.jpg",
     "cells": [
      {
       "cell": 0,
-      "time": 800.0,
-      "label": "13:20"
-     },
-     {
-      "cell": 1,
-      "time": 801.0,
-      "label": "13:21"
-     },
-     {
-      "cell": 2,
-      "time": 802.0,
-      "label": "13:22"
-     },
-     {
-      "cell": 3,
-      "time": 803.0,
-      "label": "13:23"
-     },
-     {
-      "cell": 4,
-      "time": 804.0,
-      "label": "13:24"
-     },
-     {
-      "cell": 5,
-      "time": 805.0,
-      "label": "13:25"
-     },
-     {
-      "cell": 6,
-      "time": 806.0,
-      "label": "13:26"
-     },
-     {
-      "cell": 7,
-      "time": 807.0,
-      "label": "13:27"
-     },
-     {
-      "cell": 8,
-      "time": 808.0,
-      "label": "13:28"
-     },
-     {
-      "cell": 9,
-      "time": 809.0,
-      "label": "13:29"
-     },
-     {
-      "cell": 10,
-      "time": 810.0,
-      "label": "13:30"
-     },
-     {
-      "cell": 11,
-      "time": 811.0,
-      "label": "13:31"
-     },
-     {
-      "cell": 12,
-      "time": 812.0,
-      "label": "13:32"
-     },
-     {
-      "cell": 13,
-      "time": 813.0,
-      "label": "13:33"
-     },
-     {
-      "cell": 14,
-      "time": 814.0,
-      "label": "13:34"
-     },
-     {
-      "cell": 15,
-      "time": 815.0,
-      "label": "13:35"
-     },
-     {
-      "cell": 16,
-      "time": 816.0,
-      "label": "13:36"
-     },
-     {
-      "cell": 17,
-      "time": 817.0,
-      "label": "13:37"
-     },
-     {
-      "cell": 18,
-      "time": 818.0,
-      "label": "13:38"
-     },
-     {
-      "cell": 19,
-      "time": 819.0,
-      "label": "13:39"
-     },
-     {
-      "cell": 20,
-      "time": 820.0,
-      "label": "13:40"
-     },
-     {
-      "cell": 21,
-      "time": 821.0,
-      "label": "13:41"
-     },
-     {
-      "cell": 22,
-      "time": 822.0,
-      "label": "13:42"
-     },
-     {
-      "cell": 23,
-      "time": 823.0,
-      "label": "13:43"
-     },
-     {
-      "cell": 24,
-      "time": 824.0,
-      "label": "13:44"
-     },
-     {
-      "cell": 25,
-      "time": 825.0,
-      "label": "13:45"
-     },
-     {
-      "cell": 26,
-      "time": 826.0,
-      "label": "13:46"
-     },
-     {
-      "cell": 27,
-      "time": 827.0,
-      "label": "13:47"
-     },
-     {
-      "cell": 28,
-      "time": 828.0,
-      "label": "13:48"
-     },
-     {
-      "cell": 29,
-      "time": 829.0,
-      "label": "13:49"
-     },
-     {
-      "cell": 30,
-      "time": 830.0,
-      "label": "13:50"
-     },
-     {
-      "cell": 31,
-      "time": 831.0,
-      "label": "13:51"
-     },
-     {
-      "cell": 32,
-      "time": 832.0,
-      "label": "13:52"
-     },
-     {
-      "cell": 33,
-      "time": 833.0,
-      "label": "13:53"
-     },
-     {
-      "cell": 34,
-      "time": 834.0,
-      "label": "13:54"
-     },
-     {
-      "cell": 35,
-      "time": 835.0,
-      "label": "13:55"
-     }
-    ]
-   },
-   {
-    "sheet": "p2-kaka-transform-02.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 836.0,
-      "label": "13:56"
-     },
-     {
-      "cell": 1,
-      "time": 837.0,
-      "label": "13:57"
-     },
-     {
-      "cell": 2,
-      "time": 838.0,
-      "label": "13:58"
-     },
-     {
-      "cell": 3,
-      "time": 839.0,
-      "label": "13:59"
-     },
-     {
-      "cell": 4,
-      "time": 840.0,
-      "label": "14:00"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-kaka-hut",
-  "start": 934.0,
-  "end": 1044.0,
-  "step": 2.0,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-kaka-hut-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 934.0,
-      "label": "15:34"
-     },
-     {
-      "cell": 1,
-      "time": 936.0,
-      "label": "15:36"
-     },
-     {
-      "cell": 2,
-      "time": 938.0,
-      "label": "15:38"
-     },
-     {
-      "cell": 3,
-      "time": 940.0,
-      "label": "15:40"
-     },
-     {
-      "cell": 4,
-      "time": 942.0,
-      "label": "15:42"
-     },
-     {
-      "cell": 5,
-      "time": 944.0,
-      "label": "15:44"
-     },
-     {
-      "cell": 6,
-      "time": 946.0,
-      "label": "15:46"
-     },
-     {
-      "cell": 7,
-      "time": 948.0,
-      "label": "15:48"
-     },
-     {
-      "cell": 8,
-      "time": 950.0,
-      "label": "15:50"
-     },
-     {
-      "cell": 9,
-      "time": 952.0,
-      "label": "15:52"
-     },
-     {
-      "cell": 10,
-      "time": 954.0,
-      "label": "15:54"
-     },
-     {
-      "cell": 11,
-      "time": 956.0,
-      "label": "15:56"
-     },
-     {
-      "cell": 12,
-      "time": 958.0,
-      "label": "15:58"
-     },
-     {
-      "cell": 13,
-      "time": 960.0,
-      "label": "16:00"
-     },
-     {
-      "cell": 14,
-      "time": 962.0,
-      "label": "16:02"
-     },
-     {
-      "cell": 15,
-      "time": 964.0,
-      "label": "16:04"
-     },
-     {
-      "cell": 16,
-      "time": 966.0,
-      "label": "16:06"
-     },
-     {
-      "cell": 17,
-      "time": 968.0,
-      "label": "16:08"
-     },
-     {
-      "cell": 18,
-      "time": 970.0,
-      "label": "16:10"
-     },
-     {
-      "cell": 19,
-      "time": 972.0,
-      "label": "16:12"
-     },
-     {
-      "cell": 20,
-      "time": 974.0,
-      "label": "16:14"
-     },
-     {
-      "cell": 21,
-      "time": 976.0,
-      "label": "16:16"
-     },
-     {
-      "cell": 22,
-      "time": 978.0,
-      "label": "16:18"
-     },
-     {
-      "cell": 23,
-      "time": 980.0,
-      "label": "16:20"
-     },
-     {
-      "cell": 24,
-      "time": 982.0,
-      "label": "16:22"
-     },
-     {
-      "cell": 25,
-      "time": 984.0,
-      "label": "16:24"
-     },
-     {
-      "cell": 26,
-      "time": 986.0,
-      "label": "16:26"
-     },
-     {
-      "cell": 27,
-      "time": 988.0,
-      "label": "16:28"
-     },
-     {
-      "cell": 28,
-      "time": 990.0,
-      "label": "16:30"
-     },
-     {
-      "cell": 29,
-      "time": 992.0,
-      "label": "16:32"
-     },
-     {
-      "cell": 30,
-      "time": 994.0,
-      "label": "16:34"
-     },
-     {
-      "cell": 31,
-      "time": 996.0,
-      "label": "16:36"
-     },
-     {
-      "cell": 32,
-      "time": 998.0,
-      "label": "16:38"
-     },
-     {
-      "cell": 33,
-      "time": 1000.0,
-      "label": "16:40"
-     },
-     {
-      "cell": 34,
-      "time": 1002.0,
-      "label": "16:42"
-     },
-     {
-      "cell": 35,
-      "time": 1004.0,
-      "label": "16:44"
-     }
-    ]
-   },
-   {
-    "sheet": "p2-kaka-hut-02.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 1006.0,
-      "label": "16:46"
-     },
-     {
-      "cell": 1,
-      "time": 1008.0,
-      "label": "16:48"
-     },
-     {
-      "cell": 2,
-      "time": 1010.0,
-      "label": "16:50"
-     },
-     {
-      "cell": 3,
-      "time": 1012.0,
-      "label": "16:52"
-     },
-     {
-      "cell": 4,
-      "time": 1014.0,
-      "label": "16:54"
-     },
-     {
-      "cell": 5,
-      "time": 1016.0,
-      "label": "16:56"
-     },
-     {
-      "cell": 6,
-      "time": 1018.0,
-      "label": "16:58"
-     },
-     {
-      "cell": 7,
-      "time": 1020.0,
-      "label": "17:00"
-     },
-     {
-      "cell": 8,
-      "time": 1022.0,
-      "label": "17:02"
-     },
-     {
-      "cell": 9,
-      "time": 1024.0,
-      "label": "17:04"
-     },
-     {
-      "cell": 10,
-      "time": 1026.0,
-      "label": "17:06"
-     },
-     {
-      "cell": 11,
-      "time": 1028.0,
-      "label": "17:08"
-     },
-     {
-      "cell": 12,
-      "time": 1030.0,
-      "label": "17:10"
-     },
-     {
-      "cell": 13,
-      "time": 1032.0,
-      "label": "17:12"
-     },
-     {
-      "cell": 14,
-      "time": 1034.0,
-      "label": "17:14"
-     },
-     {
-      "cell": 15,
-      "time": 1036.0,
-      "label": "17:16"
-     },
-     {
-      "cell": 16,
-      "time": 1038.0,
-      "label": "17:18"
-     },
-     {
-      "cell": 17,
-      "time": 1040.0,
-      "label": "17:20"
-     },
-     {
-      "cell": 18,
-      "time": 1042.0,
-      "label": "17:22"
-     },
-     {
-      "cell": 19,
-      "time": 1044.0,
-      "label": "17:24"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-panther-city",
-  "start": 1384.0,
-  "end": 1432.0,
-  "step": 1.5,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-panther-city-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 1384.0,
-      "label": "23:04"
-     },
-     {
-      "cell": 1,
-      "time": 1385.5,
-      "label": "23:06"
-     },
-     {
-      "cell": 2,
-      "time": 1387.0,
-      "label": "23:07"
-     },
-     {
-      "cell": 3,
-      "time": 1388.5,
-      "label": "23:08"
-     },
-     {
-      "cell": 4,
-      "time": 1390.0,
-      "label": "23:10"
-     },
-     {
-      "cell": 5,
-      "time": 1391.5,
-      "label": "23:12"
-     },
-     {
-      "cell": 6,
-      "time": 1393.0,
-      "label": "23:13"
-     },
-     {
-      "cell": 7,
-      "time": 1394.5,
-      "label": "23:14"
-     },
-     {
-      "cell": 8,
-      "time": 1396.0,
-      "label": "23:16"
-     },
-     {
-      "cell": 9,
-      "time": 1397.5,
-      "label": "23:18"
-     },
-     {
-      "cell": 10,
-      "time": 1399.0,
-      "label": "23:19"
-     },
-     {
-      "cell": 11,
-      "time": 1400.5,
-      "label": "23:20"
-     },
-     {
-      "cell": 12,
-      "time": 1402.0,
-      "label": "23:22"
-     },
-     {
-      "cell": 13,
-      "time": 1403.5,
-      "label": "23:24"
-     },
-     {
-      "cell": 14,
-      "time": 1405.0,
-      "label": "23:25"
-     },
-     {
-      "cell": 15,
-      "time": 1406.5,
-      "label": "23:26"
-     },
-     {
-      "cell": 16,
-      "time": 1408.0,
-      "label": "23:28"
-     },
-     {
-      "cell": 17,
-      "time": 1409.5,
-      "label": "23:30"
-     },
-     {
-      "cell": 18,
-      "time": 1411.0,
-      "label": "23:31"
-     },
-     {
-      "cell": 19,
-      "time": 1412.5,
-      "label": "23:32"
-     },
-     {
-      "cell": 20,
-      "time": 1414.0,
-      "label": "23:34"
-     },
-     {
-      "cell": 21,
-      "time": 1415.5,
-      "label": "23:36"
-     },
-     {
-      "cell": 22,
-      "time": 1417.0,
-      "label": "23:37"
-     },
-     {
-      "cell": 23,
-      "time": 1418.5,
-      "label": "23:38"
-     },
-     {
-      "cell": 24,
-      "time": 1420.0,
-      "label": "23:40"
-     },
-     {
-      "cell": 25,
-      "time": 1421.5,
-      "label": "23:42"
-     },
-     {
-      "cell": 26,
-      "time": 1423.0,
-      "label": "23:43"
-     },
-     {
-      "cell": 27,
-      "time": 1424.5,
-      "label": "23:44"
-     },
-     {
-      "cell": 28,
-      "time": 1426.0,
-      "label": "23:46"
-     },
-     {
-      "cell": 29,
-      "time": 1427.5,
-      "label": "23:48"
-     },
-     {
-      "cell": 30,
-      "time": 1429.0,
-      "label": "23:49"
-     },
-     {
-      "cell": 31,
-      "time": 1430.5,
-      "label": "23:50"
-     },
-     {
-      "cell": 32,
-      "time": 1432.0,
-      "label": "23:52"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-zoo-bull",
-  "start": 1564.0,
-  "end": 1684.0,
-  "step": 2.0,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-zoo-bull-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 1564.0,
-      "label": "26:04"
-     },
-     {
-      "cell": 1,
-      "time": 1566.0,
-      "label": "26:06"
-     },
-     {
-      "cell": 2,
-      "time": 1568.0,
-      "label": "26:08"
-     },
-     {
-      "cell": 3,
-      "time": 1570.0,
-      "label": "26:10"
-     },
-     {
-      "cell": 4,
       "time": 1572.0,
       "label": "26:12"
      },
      {
-      "cell": 5,
+      "cell": 1,
+      "time": 1573.0,
+      "label": "26:13"
+     },
+     {
+      "cell": 2,
       "time": 1574.0,
       "label": "26:14"
      },
      {
-      "cell": 6,
+      "cell": 3,
+      "time": 1575.0,
+      "label": "26:15"
+     },
+     {
+      "cell": 4,
       "time": 1576.0,
       "label": "26:16"
      },
      {
-      "cell": 7,
+      "cell": 5,
+      "time": 1577.0,
+      "label": "26:17"
+     },
+     {
+      "cell": 6,
       "time": 1578.0,
       "label": "26:18"
+     },
+     {
+      "cell": 7,
+      "time": 1579.0,
+      "label": "26:19"
      },
      {
       "cell": 8,
@@ -1917,2958 +612,673 @@
      },
      {
       "cell": 9,
+      "time": 1581.0,
+      "label": "26:21"
+     },
+     {
+      "cell": 10,
       "time": 1582.0,
       "label": "26:22"
      },
      {
-      "cell": 10,
+      "cell": 11,
+      "time": 1583.0,
+      "label": "26:23"
+     },
+     {
+      "cell": 12,
       "time": 1584.0,
       "label": "26:24"
      },
      {
-      "cell": 11,
+      "cell": 13,
+      "time": 1585.0,
+      "label": "26:25"
+     },
+     {
+      "cell": 14,
       "time": 1586.0,
       "label": "26:26"
      },
      {
-      "cell": 12,
+      "cell": 15,
+      "time": 1587.0,
+      "label": "26:27"
+     },
+     {
+      "cell": 16,
       "time": 1588.0,
       "label": "26:28"
      },
      {
-      "cell": 13,
+      "cell": 17,
+      "time": 1589.0,
+      "label": "26:29"
+     },
+     {
+      "cell": 18,
       "time": 1590.0,
       "label": "26:30"
      },
      {
-      "cell": 14,
+      "cell": 19,
+      "time": 1591.0,
+      "label": "26:31"
+     },
+     {
+      "cell": 20,
       "time": 1592.0,
       "label": "26:32"
      },
      {
-      "cell": 15,
+      "cell": 21,
+      "time": 1593.0,
+      "label": "26:33"
+     },
+     {
+      "cell": 22,
       "time": 1594.0,
       "label": "26:34"
      },
      {
-      "cell": 16,
+      "cell": 23,
+      "time": 1595.0,
+      "label": "26:35"
+     },
+     {
+      "cell": 24,
       "time": 1596.0,
       "label": "26:36"
-     },
-     {
-      "cell": 17,
-      "time": 1598.0,
-      "label": "26:38"
-     },
-     {
-      "cell": 18,
-      "time": 1600.0,
-      "label": "26:40"
-     },
-     {
-      "cell": 19,
-      "time": 1602.0,
-      "label": "26:42"
-     },
-     {
-      "cell": 20,
-      "time": 1604.0,
-      "label": "26:44"
-     },
-     {
-      "cell": 21,
-      "time": 1606.0,
-      "label": "26:46"
-     },
-     {
-      "cell": 22,
-      "time": 1608.0,
-      "label": "26:48"
-     },
-     {
-      "cell": 23,
-      "time": 1610.0,
-      "label": "26:50"
-     },
-     {
-      "cell": 24,
-      "time": 1612.0,
-      "label": "26:52"
-     },
-     {
-      "cell": 25,
-      "time": 1614.0,
-      "label": "26:54"
-     },
-     {
-      "cell": 26,
-      "time": 1616.0,
-      "label": "26:56"
-     },
-     {
-      "cell": 27,
-      "time": 1618.0,
-      "label": "26:58"
-     },
-     {
-      "cell": 28,
-      "time": 1620.0,
-      "label": "27:00"
-     },
-     {
-      "cell": 29,
-      "time": 1622.0,
-      "label": "27:02"
-     },
-     {
-      "cell": 30,
-      "time": 1624.0,
-      "label": "27:04"
-     },
-     {
-      "cell": 31,
-      "time": 1626.0,
-      "label": "27:06"
-     },
-     {
-      "cell": 32,
-      "time": 1628.0,
-      "label": "27:08"
-     },
-     {
-      "cell": 33,
-      "time": 1630.0,
-      "label": "27:10"
-     },
-     {
-      "cell": 34,
-      "time": 1632.0,
-      "label": "27:12"
-     },
-     {
-      "cell": 35,
-      "time": 1634.0,
-      "label": "27:14"
-     }
-    ]
-   },
-   {
-    "sheet": "p2-zoo-bull-02.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 1636.0,
-      "label": "27:16"
-     },
-     {
-      "cell": 1,
-      "time": 1638.0,
-      "label": "27:18"
-     },
-     {
-      "cell": 2,
-      "time": 1640.0,
-      "label": "27:20"
-     },
-     {
-      "cell": 3,
-      "time": 1642.0,
-      "label": "27:22"
-     },
-     {
-      "cell": 4,
-      "time": 1644.0,
-      "label": "27:24"
-     },
-     {
-      "cell": 5,
-      "time": 1646.0,
-      "label": "27:26"
-     },
-     {
-      "cell": 6,
-      "time": 1648.0,
-      "label": "27:28"
-     },
-     {
-      "cell": 7,
-      "time": 1650.0,
-      "label": "27:30"
-     },
-     {
-      "cell": 8,
-      "time": 1652.0,
-      "label": "27:32"
-     },
-     {
-      "cell": 9,
-      "time": 1654.0,
-      "label": "27:34"
-     },
-     {
-      "cell": 10,
-      "time": 1656.0,
-      "label": "27:36"
-     },
-     {
-      "cell": 11,
-      "time": 1658.0,
-      "label": "27:38"
-     },
-     {
-      "cell": 12,
-      "time": 1660.0,
-      "label": "27:40"
-     },
-     {
-      "cell": 13,
-      "time": 1662.0,
-      "label": "27:42"
-     },
-     {
-      "cell": 14,
-      "time": 1664.0,
-      "label": "27:44"
-     },
-     {
-      "cell": 15,
-      "time": 1666.0,
-      "label": "27:46"
-     },
-     {
-      "cell": 16,
-      "time": 1668.0,
-      "label": "27:48"
-     },
-     {
-      "cell": 17,
-      "time": 1670.0,
-      "label": "27:50"
-     },
-     {
-      "cell": 18,
-      "time": 1672.0,
-      "label": "27:52"
-     },
-     {
-      "cell": 19,
-      "time": 1674.0,
-      "label": "27:54"
-     },
-     {
-      "cell": 20,
-      "time": 1676.0,
-      "label": "27:56"
-     },
-     {
-      "cell": 21,
-      "time": 1678.0,
-      "label": "27:58"
-     },
-     {
-      "cell": 22,
-      "time": 1680.0,
-      "label": "28:00"
-     },
-     {
-      "cell": 23,
-      "time": 1682.0,
-      "label": "28:02"
-     },
-     {
-      "cell": 24,
-      "time": 1684.0,
-      "label": "28:04"
      }
     ]
    }
   ]
  },
  {
-  "id": "p2-sage-book",
-  "start": 1868.0,
-  "end": 1970.0,
-  "step": 2.0,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-sage-book-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 1868.0,
-      "label": "31:08"
-     },
-     {
-      "cell": 1,
-      "time": 1870.0,
-      "label": "31:10"
-     },
-     {
-      "cell": 2,
-      "time": 1872.0,
-      "label": "31:12"
-     },
-     {
-      "cell": 3,
-      "time": 1874.0,
-      "label": "31:14"
-     },
-     {
-      "cell": 4,
-      "time": 1876.0,
-      "label": "31:16"
-     },
-     {
-      "cell": 5,
-      "time": 1878.0,
-      "label": "31:18"
-     },
-     {
-      "cell": 6,
-      "time": 1880.0,
-      "label": "31:20"
-     },
-     {
-      "cell": 7,
-      "time": 1882.0,
-      "label": "31:22"
-     },
-     {
-      "cell": 8,
-      "time": 1884.0,
-      "label": "31:24"
-     },
-     {
-      "cell": 9,
-      "time": 1886.0,
-      "label": "31:26"
-     },
-     {
-      "cell": 10,
-      "time": 1888.0,
-      "label": "31:28"
-     },
-     {
-      "cell": 11,
-      "time": 1890.0,
-      "label": "31:30"
-     },
-     {
-      "cell": 12,
-      "time": 1892.0,
-      "label": "31:32"
-     },
-     {
-      "cell": 13,
-      "time": 1894.0,
-      "label": "31:34"
-     },
-     {
-      "cell": 14,
-      "time": 1896.0,
-      "label": "31:36"
-     },
-     {
-      "cell": 15,
-      "time": 1898.0,
-      "label": "31:38"
-     },
-     {
-      "cell": 16,
-      "time": 1900.0,
-      "label": "31:40"
-     },
-     {
-      "cell": 17,
-      "time": 1902.0,
-      "label": "31:42"
-     },
-     {
-      "cell": 18,
-      "time": 1904.0,
-      "label": "31:44"
-     },
-     {
-      "cell": 19,
-      "time": 1906.0,
-      "label": "31:46"
-     },
-     {
-      "cell": 20,
-      "time": 1908.0,
-      "label": "31:48"
-     },
-     {
-      "cell": 21,
-      "time": 1910.0,
-      "label": "31:50"
-     },
-     {
-      "cell": 22,
-      "time": 1912.0,
-      "label": "31:52"
-     },
-     {
-      "cell": 23,
-      "time": 1914.0,
-      "label": "31:54"
-     },
-     {
-      "cell": 24,
-      "time": 1916.0,
-      "label": "31:56"
-     },
-     {
-      "cell": 25,
-      "time": 1918.0,
-      "label": "31:58"
-     },
-     {
-      "cell": 26,
-      "time": 1920.0,
-      "label": "32:00"
-     },
-     {
-      "cell": 27,
-      "time": 1922.0,
-      "label": "32:02"
-     },
-     {
-      "cell": 28,
-      "time": 1924.0,
-      "label": "32:04"
-     },
-     {
-      "cell": 29,
-      "time": 1926.0,
-      "label": "32:06"
-     },
-     {
-      "cell": 30,
-      "time": 1928.0,
-      "label": "32:08"
-     },
-     {
-      "cell": 31,
-      "time": 1930.0,
-      "label": "32:10"
-     },
-     {
-      "cell": 32,
-      "time": 1932.0,
-      "label": "32:12"
-     },
-     {
-      "cell": 33,
-      "time": 1934.0,
-      "label": "32:14"
-     },
-     {
-      "cell": 34,
-      "time": 1936.0,
-      "label": "32:16"
-     },
-     {
-      "cell": 35,
-      "time": 1938.0,
-      "label": "32:18"
-     }
-    ]
-   },
-   {
-    "sheet": "p2-sage-book-02.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 1940.0,
-      "label": "32:20"
-     },
-     {
-      "cell": 1,
-      "time": 1942.0,
-      "label": "32:22"
-     },
-     {
-      "cell": 2,
-      "time": 1944.0,
-      "label": "32:24"
-     },
-     {
-      "cell": 3,
-      "time": 1946.0,
-      "label": "32:26"
-     },
-     {
-      "cell": 4,
-      "time": 1948.0,
-      "label": "32:28"
-     },
-     {
-      "cell": 5,
-      "time": 1950.0,
-      "label": "32:30"
-     },
-     {
-      "cell": 6,
-      "time": 1952.0,
-      "label": "32:32"
-     },
-     {
-      "cell": 7,
-      "time": 1954.0,
-      "label": "32:34"
-     },
-     {
-      "cell": 8,
-      "time": 1956.0,
-      "label": "32:36"
-     },
-     {
-      "cell": 9,
-      "time": 1958.0,
-      "label": "32:38"
-     },
-     {
-      "cell": 10,
-      "time": 1960.0,
-      "label": "32:40"
-     },
-     {
-      "cell": 11,
-      "time": 1962.0,
-      "label": "32:42"
-     },
-     {
-      "cell": 12,
-      "time": 1964.0,
-      "label": "32:44"
-     },
-     {
-      "cell": 13,
-      "time": 1966.0,
-      "label": "32:46"
-     },
-     {
-      "cell": 14,
-      "time": 1968.0,
-      "label": "32:48"
-     },
-     {
-      "cell": 15,
-      "time": 1970.0,
-      "label": "32:50"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-naga-close",
-  "start": 2044.0,
-  "end": 2062.0,
+  "id": "p3-naga-intro",
+  "start": 2028.0,
+  "end": 2046.0,
   "step": 1.0,
   "cols": 6,
   "rows": 6,
   "sheets": [
    {
-    "sheet": "p2-naga-close-01.jpg",
+    "sheet": "p3-naga-intro-01.jpg",
     "cells": [
      {
       "cell": 0,
+      "time": 2028.0,
+      "label": "33:48"
+     },
+     {
+      "cell": 1,
+      "time": 2029.0,
+      "label": "33:49"
+     },
+     {
+      "cell": 2,
+      "time": 2030.0,
+      "label": "33:50"
+     },
+     {
+      "cell": 3,
+      "time": 2031.0,
+      "label": "33:51"
+     },
+     {
+      "cell": 4,
+      "time": 2032.0,
+      "label": "33:52"
+     },
+     {
+      "cell": 5,
+      "time": 2033.0,
+      "label": "33:53"
+     },
+     {
+      "cell": 6,
+      "time": 2034.0,
+      "label": "33:54"
+     },
+     {
+      "cell": 7,
+      "time": 2035.0,
+      "label": "33:55"
+     },
+     {
+      "cell": 8,
+      "time": 2036.0,
+      "label": "33:56"
+     },
+     {
+      "cell": 9,
+      "time": 2037.0,
+      "label": "33:57"
+     },
+     {
+      "cell": 10,
+      "time": 2038.0,
+      "label": "33:58"
+     },
+     {
+      "cell": 11,
+      "time": 2039.0,
+      "label": "33:59"
+     },
+     {
+      "cell": 12,
+      "time": 2040.0,
+      "label": "34:00"
+     },
+     {
+      "cell": 13,
+      "time": 2041.0,
+      "label": "34:01"
+     },
+     {
+      "cell": 14,
+      "time": 2042.0,
+      "label": "34:02"
+     },
+     {
+      "cell": 15,
+      "time": 2043.0,
+      "label": "34:03"
+     },
+     {
+      "cell": 16,
       "time": 2044.0,
       "label": "34:04"
      },
      {
-      "cell": 1,
+      "cell": 17,
       "time": 2045.0,
       "label": "34:05"
      },
      {
-      "cell": 2,
+      "cell": 18,
       "time": 2046.0,
       "label": "34:06"
-     },
-     {
-      "cell": 3,
-      "time": 2047.0,
-      "label": "34:07"
-     },
-     {
-      "cell": 4,
-      "time": 2048.0,
-      "label": "34:08"
-     },
-     {
-      "cell": 5,
-      "time": 2049.0,
-      "label": "34:09"
-     },
-     {
-      "cell": 6,
-      "time": 2050.0,
-      "label": "34:10"
-     },
-     {
-      "cell": 7,
-      "time": 2051.0,
-      "label": "34:11"
-     },
-     {
-      "cell": 8,
-      "time": 2052.0,
-      "label": "34:12"
-     },
-     {
-      "cell": 9,
-      "time": 2053.0,
-      "label": "34:13"
-     },
-     {
-      "cell": 10,
-      "time": 2054.0,
-      "label": "34:14"
-     },
-     {
-      "cell": 11,
-      "time": 2055.0,
-      "label": "34:15"
-     },
-     {
-      "cell": 12,
-      "time": 2056.0,
-      "label": "34:16"
-     },
-     {
-      "cell": 13,
-      "time": 2057.0,
-      "label": "34:17"
-     },
-     {
-      "cell": 14,
-      "time": 2058.0,
-      "label": "34:18"
-     },
-     {
-      "cell": 15,
-      "time": 2059.0,
-      "label": "34:19"
-     },
-     {
-      "cell": 16,
-      "time": 2060.0,
-      "label": "34:20"
-     },
-     {
-      "cell": 17,
-      "time": 2061.0,
-      "label": "34:21"
-     },
-     {
-      "cell": 18,
-      "time": 2062.0,
-      "label": "34:22"
      }
     ]
    }
   ]
  },
  {
-  "id": "p2-naga-strike",
-  "start": 2084.0,
-  "end": 2098.0,
+  "id": "p3-golem-fight",
+  "start": 2268.0,
+  "end": 2312.0,
   "step": 0.75,
   "cols": 6,
   "rows": 6,
   "sheets": [
    {
-    "sheet": "p2-naga-strike-01.jpg",
+    "sheet": "p3-golem-fight-01.jpg",
     "cells": [
      {
       "cell": 0,
-      "time": 2084.0,
-      "label": "34:44"
+      "time": 2268.0,
+      "label": "37:48"
      },
      {
       "cell": 1,
-      "time": 2084.75,
-      "label": "34:45"
+      "time": 2268.75,
+      "label": "37:49"
      },
      {
       "cell": 2,
-      "time": 2085.5,
-      "label": "34:46"
+      "time": 2269.5,
+      "label": "37:50"
      },
      {
       "cell": 3,
-      "time": 2086.25,
-      "label": "34:46"
+      "time": 2270.25,
+      "label": "37:50"
      },
      {
       "cell": 4,
-      "time": 2087.0,
-      "label": "34:47"
+      "time": 2271.0,
+      "label": "37:51"
      },
      {
       "cell": 5,
-      "time": 2087.75,
-      "label": "34:48"
+      "time": 2271.75,
+      "label": "37:52"
      },
      {
       "cell": 6,
-      "time": 2088.5,
-      "label": "34:48"
+      "time": 2272.5,
+      "label": "37:52"
      },
      {
       "cell": 7,
-      "time": 2089.25,
-      "label": "34:49"
+      "time": 2273.25,
+      "label": "37:53"
      },
      {
       "cell": 8,
-      "time": 2090.0,
-      "label": "34:50"
+      "time": 2274.0,
+      "label": "37:54"
      },
      {
       "cell": 9,
-      "time": 2090.75,
-      "label": "34:51"
+      "time": 2274.75,
+      "label": "37:55"
      },
      {
       "cell": 10,
-      "time": 2091.5,
-      "label": "34:52"
+      "time": 2275.5,
+      "label": "37:56"
      },
      {
       "cell": 11,
-      "time": 2092.25,
-      "label": "34:52"
+      "time": 2276.25,
+      "label": "37:56"
      },
      {
       "cell": 12,
-      "time": 2093.0,
-      "label": "34:53"
+      "time": 2277.0,
+      "label": "37:57"
      },
      {
       "cell": 13,
-      "time": 2093.75,
-      "label": "34:54"
+      "time": 2277.75,
+      "label": "37:58"
      },
      {
       "cell": 14,
-      "time": 2094.5,
-      "label": "34:54"
+      "time": 2278.5,
+      "label": "37:58"
      },
      {
       "cell": 15,
-      "time": 2095.25,
-      "label": "34:55"
+      "time": 2279.25,
+      "label": "37:59"
      },
      {
       "cell": 16,
-      "time": 2096.0,
-      "label": "34:56"
+      "time": 2280.0,
+      "label": "38:00"
      },
      {
       "cell": 17,
-      "time": 2096.75,
-      "label": "34:57"
+      "time": 2280.75,
+      "label": "38:01"
      },
      {
       "cell": 18,
-      "time": 2097.5,
-      "label": "34:58"
+      "time": 2281.5,
+      "label": "38:02"
      },
      {
       "cell": 19,
-      "time": 2098.25,
-      "label": "34:58"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-hill-figure",
-  "start": 2424.0,
-  "end": 2476.0,
-  "step": 2.0,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-hill-figure-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 2424.0,
-      "label": "40:24"
-     },
-     {
-      "cell": 1,
-      "time": 2426.0,
-      "label": "40:26"
-     },
-     {
-      "cell": 2,
-      "time": 2428.0,
-      "label": "40:28"
-     },
-     {
-      "cell": 3,
-      "time": 2430.0,
-      "label": "40:30"
-     },
-     {
-      "cell": 4,
-      "time": 2432.0,
-      "label": "40:32"
-     },
-     {
-      "cell": 5,
-      "time": 2434.0,
-      "label": "40:34"
-     },
-     {
-      "cell": 6,
-      "time": 2436.0,
-      "label": "40:36"
-     },
-     {
-      "cell": 7,
-      "time": 2438.0,
-      "label": "40:38"
-     },
-     {
-      "cell": 8,
-      "time": 2440.0,
-      "label": "40:40"
-     },
-     {
-      "cell": 9,
-      "time": 2442.0,
-      "label": "40:42"
-     },
-     {
-      "cell": 10,
-      "time": 2444.0,
-      "label": "40:44"
-     },
-     {
-      "cell": 11,
-      "time": 2446.0,
-      "label": "40:46"
-     },
-     {
-      "cell": 12,
-      "time": 2448.0,
-      "label": "40:48"
-     },
-     {
-      "cell": 13,
-      "time": 2450.0,
-      "label": "40:50"
-     },
-     {
-      "cell": 14,
-      "time": 2452.0,
-      "label": "40:52"
-     },
-     {
-      "cell": 15,
-      "time": 2454.0,
-      "label": "40:54"
-     },
-     {
-      "cell": 16,
-      "time": 2456.0,
-      "label": "40:56"
-     },
-     {
-      "cell": 17,
-      "time": 2458.0,
-      "label": "40:58"
-     },
-     {
-      "cell": 18,
-      "time": 2460.0,
-      "label": "41:00"
-     },
-     {
-      "cell": 19,
-      "time": 2462.0,
-      "label": "41:02"
+      "time": 2282.25,
+      "label": "38:02"
      },
      {
       "cell": 20,
-      "time": 2464.0,
-      "label": "41:04"
+      "time": 2283.0,
+      "label": "38:03"
      },
      {
       "cell": 21,
-      "time": 2466.0,
-      "label": "41:06"
+      "time": 2283.75,
+      "label": "38:04"
      },
      {
       "cell": 22,
-      "time": 2468.0,
-      "label": "41:08"
+      "time": 2284.5,
+      "label": "38:04"
      },
      {
       "cell": 23,
-      "time": 2470.0,
-      "label": "41:10"
+      "time": 2285.25,
+      "label": "38:05"
      },
      {
       "cell": 24,
-      "time": 2472.0,
-      "label": "41:12"
+      "time": 2286.0,
+      "label": "38:06"
      },
      {
       "cell": 25,
-      "time": 2474.0,
-      "label": "41:14"
+      "time": 2286.75,
+      "label": "38:07"
      },
      {
       "cell": 26,
-      "time": 2476.0,
-      "label": "41:16"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-village-camp",
-  "start": 2604.0,
-  "end": 2646.0,
-  "step": 2.0,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-village-camp-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 2604.0,
-      "label": "43:24"
-     },
-     {
-      "cell": 1,
-      "time": 2606.0,
-      "label": "43:26"
-     },
-     {
-      "cell": 2,
-      "time": 2608.0,
-      "label": "43:28"
-     },
-     {
-      "cell": 3,
-      "time": 2610.0,
-      "label": "43:30"
-     },
-     {
-      "cell": 4,
-      "time": 2612.0,
-      "label": "43:32"
-     },
-     {
-      "cell": 5,
-      "time": 2614.0,
-      "label": "43:34"
-     },
-     {
-      "cell": 6,
-      "time": 2616.0,
-      "label": "43:36"
-     },
-     {
-      "cell": 7,
-      "time": 2618.0,
-      "label": "43:38"
-     },
-     {
-      "cell": 8,
-      "time": 2620.0,
-      "label": "43:40"
-     },
-     {
-      "cell": 9,
-      "time": 2622.0,
-      "label": "43:42"
-     },
-     {
-      "cell": 10,
-      "time": 2624.0,
-      "label": "43:44"
-     },
-     {
-      "cell": 11,
-      "time": 2626.0,
-      "label": "43:46"
-     },
-     {
-      "cell": 12,
-      "time": 2628.0,
-      "label": "43:48"
-     },
-     {
-      "cell": 13,
-      "time": 2630.0,
-      "label": "43:50"
-     },
-     {
-      "cell": 14,
-      "time": 2632.0,
-      "label": "43:52"
-     },
-     {
-      "cell": 15,
-      "time": 2634.0,
-      "label": "43:54"
-     },
-     {
-      "cell": 16,
-      "time": 2636.0,
-      "label": "43:56"
-     },
-     {
-      "cell": 17,
-      "time": 2638.0,
-      "label": "43:58"
-     },
-     {
-      "cell": 18,
-      "time": 2640.0,
-      "label": "44:00"
-     },
-     {
-      "cell": 19,
-      "time": 2642.0,
-      "label": "44:02"
-     },
-     {
-      "cell": 20,
-      "time": 2644.0,
-      "label": "44:04"
-     },
-     {
-      "cell": 21,
-      "time": 2646.0,
-      "label": "44:06"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-buckle-yantra",
-  "start": 2760.0,
-  "end": 2764.0,
-  "step": 0.5,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-buckle-yantra-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 2760.0,
-      "label": "46:00"
-     },
-     {
-      "cell": 1,
-      "time": 2760.5,
-      "label": "46:00"
-     },
-     {
-      "cell": 2,
-      "time": 2761.0,
-      "label": "46:01"
-     },
-     {
-      "cell": 3,
-      "time": 2761.5,
-      "label": "46:02"
-     },
-     {
-      "cell": 4,
-      "time": 2762.0,
-      "label": "46:02"
-     },
-     {
-      "cell": 5,
-      "time": 2762.5,
-      "label": "46:02"
-     },
-     {
-      "cell": 6,
-      "time": 2763.0,
-      "label": "46:03"
-     },
-     {
-      "cell": 7,
-      "time": 2763.5,
-      "label": "46:04"
-     },
-     {
-      "cell": 8,
-      "time": 2764.0,
-      "label": "46:04"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-bhasma-reveal",
-  "start": 2773.0,
-  "end": 2792.0,
-  "step": 0.75,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-bhasma-reveal-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 2773.0,
-      "label": "46:13"
-     },
-     {
-      "cell": 1,
-      "time": 2773.75,
-      "label": "46:14"
-     },
-     {
-      "cell": 2,
-      "time": 2774.5,
-      "label": "46:14"
-     },
-     {
-      "cell": 3,
-      "time": 2775.25,
-      "label": "46:15"
-     },
-     {
-      "cell": 4,
-      "time": 2776.0,
-      "label": "46:16"
-     },
-     {
-      "cell": 5,
-      "time": 2776.75,
-      "label": "46:17"
-     },
-     {
-      "cell": 6,
-      "time": 2777.5,
-      "label": "46:18"
-     },
-     {
-      "cell": 7,
-      "time": 2778.25,
-      "label": "46:18"
-     },
-     {
-      "cell": 8,
-      "time": 2779.0,
-      "label": "46:19"
-     },
-     {
-      "cell": 9,
-      "time": 2779.75,
-      "label": "46:20"
-     },
-     {
-      "cell": 10,
-      "time": 2780.5,
-      "label": "46:20"
-     },
-     {
-      "cell": 11,
-      "time": 2781.25,
-      "label": "46:21"
-     },
-     {
-      "cell": 12,
-      "time": 2782.0,
-      "label": "46:22"
-     },
-     {
-      "cell": 13,
-      "time": 2782.75,
-      "label": "46:23"
-     },
-     {
-      "cell": 14,
-      "time": 2783.5,
-      "label": "46:24"
-     },
-     {
-      "cell": 15,
-      "time": 2784.25,
-      "label": "46:24"
-     },
-     {
-      "cell": 16,
-      "time": 2785.0,
-      "label": "46:25"
-     },
-     {
-      "cell": 17,
-      "time": 2785.75,
-      "label": "46:26"
-     },
-     {
-      "cell": 18,
-      "time": 2786.5,
-      "label": "46:26"
-     },
-     {
-      "cell": 19,
-      "time": 2787.25,
-      "label": "46:27"
-     },
-     {
-      "cell": 20,
-      "time": 2788.0,
-      "label": "46:28"
-     },
-     {
-      "cell": 21,
-      "time": 2788.75,
-      "label": "46:29"
-     },
-     {
-      "cell": 22,
-      "time": 2789.5,
-      "label": "46:30"
-     },
-     {
-      "cell": 23,
-      "time": 2790.25,
-      "label": "46:30"
-     },
-     {
-      "cell": 24,
-      "time": 2791.0,
-      "label": "46:31"
-     },
-     {
-      "cell": 25,
-      "time": 2791.75,
-      "label": "46:32"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-asudhama-reveal",
-  "start": 2893.0,
-  "end": 2938.0,
-  "step": 0.75,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-asudhama-reveal-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 2893.0,
-      "label": "48:13"
-     },
-     {
-      "cell": 1,
-      "time": 2893.75,
-      "label": "48:14"
-     },
-     {
-      "cell": 2,
-      "time": 2894.5,
-      "label": "48:14"
-     },
-     {
-      "cell": 3,
-      "time": 2895.25,
-      "label": "48:15"
-     },
-     {
-      "cell": 4,
-      "time": 2896.0,
-      "label": "48:16"
-     },
-     {
-      "cell": 5,
-      "time": 2896.75,
-      "label": "48:17"
-     },
-     {
-      "cell": 6,
-      "time": 2897.5,
-      "label": "48:18"
-     },
-     {
-      "cell": 7,
-      "time": 2898.25,
-      "label": "48:18"
-     },
-     {
-      "cell": 8,
-      "time": 2899.0,
-      "label": "48:19"
-     },
-     {
-      "cell": 9,
-      "time": 2899.75,
-      "label": "48:20"
-     },
-     {
-      "cell": 10,
-      "time": 2900.5,
-      "label": "48:20"
-     },
-     {
-      "cell": 11,
-      "time": 2901.25,
-      "label": "48:21"
-     },
-     {
-      "cell": 12,
-      "time": 2902.0,
-      "label": "48:22"
-     },
-     {
-      "cell": 13,
-      "time": 2902.75,
-      "label": "48:23"
-     },
-     {
-      "cell": 14,
-      "time": 2903.5,
-      "label": "48:24"
-     },
-     {
-      "cell": 15,
-      "time": 2904.25,
-      "label": "48:24"
-     },
-     {
-      "cell": 16,
-      "time": 2905.0,
-      "label": "48:25"
-     },
-     {
-      "cell": 17,
-      "time": 2905.75,
-      "label": "48:26"
-     },
-     {
-      "cell": 18,
-      "time": 2906.5,
-      "label": "48:26"
-     },
-     {
-      "cell": 19,
-      "time": 2907.25,
-      "label": "48:27"
-     },
-     {
-      "cell": 20,
-      "time": 2908.0,
-      "label": "48:28"
-     },
-     {
-      "cell": 21,
-      "time": 2908.75,
-      "label": "48:29"
-     },
-     {
-      "cell": 22,
-      "time": 2909.5,
-      "label": "48:30"
-     },
-     {
-      "cell": 23,
-      "time": 2910.25,
-      "label": "48:30"
-     },
-     {
-      "cell": 24,
-      "time": 2911.0,
-      "label": "48:31"
-     },
-     {
-      "cell": 25,
-      "time": 2911.75,
-      "label": "48:32"
-     },
-     {
-      "cell": 26,
-      "time": 2912.5,
-      "label": "48:32"
+      "time": 2287.5,
+      "label": "38:08"
      },
      {
       "cell": 27,
-      "time": 2913.25,
-      "label": "48:33"
+      "time": 2288.25,
+      "label": "38:08"
      },
      {
       "cell": 28,
-      "time": 2914.0,
-      "label": "48:34"
+      "time": 2289.0,
+      "label": "38:09"
      },
      {
       "cell": 29,
-      "time": 2914.75,
-      "label": "48:35"
+      "time": 2289.75,
+      "label": "38:10"
      },
      {
       "cell": 30,
-      "time": 2915.5,
-      "label": "48:36"
+      "time": 2290.5,
+      "label": "38:10"
      },
      {
       "cell": 31,
-      "time": 2916.25,
-      "label": "48:36"
+      "time": 2291.25,
+      "label": "38:11"
      },
      {
       "cell": 32,
-      "time": 2917.0,
-      "label": "48:37"
+      "time": 2292.0,
+      "label": "38:12"
      },
      {
       "cell": 33,
-      "time": 2917.75,
-      "label": "48:38"
+      "time": 2292.75,
+      "label": "38:13"
      },
      {
       "cell": 34,
-      "time": 2918.5,
-      "label": "48:38"
+      "time": 2293.5,
+      "label": "38:14"
      },
      {
       "cell": 35,
-      "time": 2919.25,
-      "label": "48:39"
+      "time": 2294.25,
+      "label": "38:14"
      }
     ]
    },
    {
-    "sheet": "p2-asudhama-reveal-02.jpg",
+    "sheet": "p3-golem-fight-02.jpg",
     "cells": [
      {
       "cell": 0,
-      "time": 2920.0,
-      "label": "48:40"
+      "time": 2295.0,
+      "label": "38:15"
      },
      {
       "cell": 1,
-      "time": 2920.75,
-      "label": "48:41"
+      "time": 2295.75,
+      "label": "38:16"
      },
      {
       "cell": 2,
-      "time": 2921.5,
-      "label": "48:42"
+      "time": 2296.5,
+      "label": "38:16"
      },
      {
       "cell": 3,
-      "time": 2922.25,
-      "label": "48:42"
+      "time": 2297.25,
+      "label": "38:17"
      },
      {
       "cell": 4,
-      "time": 2923.0,
-      "label": "48:43"
+      "time": 2298.0,
+      "label": "38:18"
      },
      {
       "cell": 5,
-      "time": 2923.75,
-      "label": "48:44"
+      "time": 2298.75,
+      "label": "38:19"
      },
      {
       "cell": 6,
-      "time": 2924.5,
-      "label": "48:44"
+      "time": 2299.5,
+      "label": "38:20"
      },
      {
       "cell": 7,
-      "time": 2925.25,
-      "label": "48:45"
+      "time": 2300.25,
+      "label": "38:20"
      },
      {
       "cell": 8,
-      "time": 2926.0,
-      "label": "48:46"
+      "time": 2301.0,
+      "label": "38:21"
      },
      {
       "cell": 9,
-      "time": 2926.75,
-      "label": "48:47"
+      "time": 2301.75,
+      "label": "38:22"
      },
      {
       "cell": 10,
-      "time": 2927.5,
-      "label": "48:48"
+      "time": 2302.5,
+      "label": "38:22"
      },
      {
       "cell": 11,
-      "time": 2928.25,
-      "label": "48:48"
+      "time": 2303.25,
+      "label": "38:23"
      },
      {
       "cell": 12,
-      "time": 2929.0,
-      "label": "48:49"
+      "time": 2304.0,
+      "label": "38:24"
      },
      {
       "cell": 13,
-      "time": 2929.75,
-      "label": "48:50"
+      "time": 2304.75,
+      "label": "38:25"
      },
      {
       "cell": 14,
-      "time": 2930.5,
-      "label": "48:50"
+      "time": 2305.5,
+      "label": "38:26"
      },
      {
       "cell": 15,
-      "time": 2931.25,
-      "label": "48:51"
+      "time": 2306.25,
+      "label": "38:26"
      },
      {
       "cell": 16,
-      "time": 2932.0,
-      "label": "48:52"
+      "time": 2307.0,
+      "label": "38:27"
      },
      {
       "cell": 17,
-      "time": 2932.75,
-      "label": "48:53"
+      "time": 2307.75,
+      "label": "38:28"
      },
      {
       "cell": 18,
-      "time": 2933.5,
-      "label": "48:54"
+      "time": 2308.5,
+      "label": "38:28"
      },
      {
       "cell": 19,
-      "time": 2934.25,
-      "label": "48:54"
+      "time": 2309.25,
+      "label": "38:29"
      },
      {
       "cell": 20,
-      "time": 2935.0,
-      "label": "48:55"
+      "time": 2310.0,
+      "label": "38:30"
      },
      {
       "cell": 21,
-      "time": 2935.75,
-      "label": "48:56"
+      "time": 2310.75,
+      "label": "38:31"
      },
      {
       "cell": 22,
-      "time": 2936.5,
-      "label": "48:56"
+      "time": 2311.5,
+      "label": "38:32"
      },
      {
       "cell": 23,
-      "time": 2937.25,
-      "label": "48:57"
-     },
-     {
-      "cell": 24,
-      "time": 2938.0,
-      "label": "48:58"
+      "time": 2312.25,
+      "label": "38:32"
      }
     ]
    }
   ]
  },
  {
-  "id": "p2-yantra2-buckle",
-  "start": 2943.0,
-  "end": 2950.0,
-  "step": 0.5,
+  "id": "p3-lantern-guard",
+  "start": 3245.0,
+  "end": 3272.0,
+  "step": 1.5,
   "cols": 6,
   "rows": 6,
   "sheets": [
    {
-    "sheet": "p2-yantra2-buckle-01.jpg",
+    "sheet": "p3-lantern-guard-01.jpg",
     "cells": [
      {
       "cell": 0,
-      "time": 2943.0,
-      "label": "49:03"
+      "time": 3245.0,
+      "label": "54:05"
      },
      {
       "cell": 1,
-      "time": 2943.5,
-      "label": "49:04"
+      "time": 3246.5,
+      "label": "54:06"
      },
      {
       "cell": 2,
-      "time": 2944.0,
-      "label": "49:04"
+      "time": 3248.0,
+      "label": "54:08"
      },
      {
       "cell": 3,
-      "time": 2944.5,
-      "label": "49:04"
+      "time": 3249.5,
+      "label": "54:10"
      },
      {
       "cell": 4,
-      "time": 2945.0,
-      "label": "49:05"
+      "time": 3251.0,
+      "label": "54:11"
      },
      {
       "cell": 5,
-      "time": 2945.5,
-      "label": "49:06"
+      "time": 3252.5,
+      "label": "54:12"
      },
      {
       "cell": 6,
-      "time": 2946.0,
-      "label": "49:06"
+      "time": 3254.0,
+      "label": "54:14"
      },
      {
       "cell": 7,
-      "time": 2946.5,
-      "label": "49:06"
+      "time": 3255.5,
+      "label": "54:16"
      },
      {
       "cell": 8,
-      "time": 2947.0,
-      "label": "49:07"
+      "time": 3257.0,
+      "label": "54:17"
      },
      {
       "cell": 9,
-      "time": 2947.5,
-      "label": "49:08"
+      "time": 3258.5,
+      "label": "54:18"
      },
      {
       "cell": 10,
-      "time": 2948.0,
-      "label": "49:08"
+      "time": 3260.0,
+      "label": "54:20"
      },
      {
       "cell": 11,
-      "time": 2948.5,
-      "label": "49:08"
+      "time": 3261.5,
+      "label": "54:22"
      },
      {
       "cell": 12,
-      "time": 2949.0,
-      "label": "49:09"
+      "time": 3263.0,
+      "label": "54:23"
      },
      {
       "cell": 13,
-      "time": 2949.5,
-      "label": "49:10"
+      "time": 3264.5,
+      "label": "54:24"
      },
      {
       "cell": 14,
-      "time": 2950.0,
-      "label": "49:10"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-mahi-kaka-fight",
-  "start": 2950.0,
-  "end": 2986.0,
-  "step": 0.75,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-mahi-kaka-fight-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 2950.0,
-      "label": "49:10"
-     },
-     {
-      "cell": 1,
-      "time": 2950.75,
-      "label": "49:11"
-     },
-     {
-      "cell": 2,
-      "time": 2951.5,
-      "label": "49:12"
-     },
-     {
-      "cell": 3,
-      "time": 2952.25,
-      "label": "49:12"
-     },
-     {
-      "cell": 4,
-      "time": 2953.0,
-      "label": "49:13"
-     },
-     {
-      "cell": 5,
-      "time": 2953.75,
-      "label": "49:14"
-     },
-     {
-      "cell": 6,
-      "time": 2954.5,
-      "label": "49:14"
-     },
-     {
-      "cell": 7,
-      "time": 2955.25,
-      "label": "49:15"
-     },
-     {
-      "cell": 8,
-      "time": 2956.0,
-      "label": "49:16"
-     },
-     {
-      "cell": 9,
-      "time": 2956.75,
-      "label": "49:17"
-     },
-     {
-      "cell": 10,
-      "time": 2957.5,
-      "label": "49:18"
-     },
-     {
-      "cell": 11,
-      "time": 2958.25,
-      "label": "49:18"
-     },
-     {
-      "cell": 12,
-      "time": 2959.0,
-      "label": "49:19"
-     },
-     {
-      "cell": 13,
-      "time": 2959.75,
-      "label": "49:20"
-     },
-     {
-      "cell": 14,
-      "time": 2960.5,
-      "label": "49:20"
+      "time": 3266.0,
+      "label": "54:26"
      },
      {
       "cell": 15,
-      "time": 2961.25,
-      "label": "49:21"
+      "time": 3267.5,
+      "label": "54:28"
      },
      {
       "cell": 16,
-      "time": 2962.0,
-      "label": "49:22"
+      "time": 3269.0,
+      "label": "54:29"
      },
      {
       "cell": 17,
-      "time": 2962.75,
-      "label": "49:23"
+      "time": 3270.5,
+      "label": "54:30"
      },
      {
       "cell": 18,
-      "time": 2963.5,
-      "label": "49:24"
-     },
-     {
-      "cell": 19,
-      "time": 2964.25,
-      "label": "49:24"
-     },
-     {
-      "cell": 20,
-      "time": 2965.0,
-      "label": "49:25"
-     },
-     {
-      "cell": 21,
-      "time": 2965.75,
-      "label": "49:26"
-     },
-     {
-      "cell": 22,
-      "time": 2966.5,
-      "label": "49:26"
-     },
-     {
-      "cell": 23,
-      "time": 2967.25,
-      "label": "49:27"
-     },
-     {
-      "cell": 24,
-      "time": 2968.0,
-      "label": "49:28"
-     },
-     {
-      "cell": 25,
-      "time": 2968.75,
-      "label": "49:29"
-     },
-     {
-      "cell": 26,
-      "time": 2969.5,
-      "label": "49:30"
-     },
-     {
-      "cell": 27,
-      "time": 2970.25,
-      "label": "49:30"
-     },
-     {
-      "cell": 28,
-      "time": 2971.0,
-      "label": "49:31"
-     },
-     {
-      "cell": 29,
-      "time": 2971.75,
-      "label": "49:32"
-     },
-     {
-      "cell": 30,
-      "time": 2972.5,
-      "label": "49:32"
-     },
-     {
-      "cell": 31,
-      "time": 2973.25,
-      "label": "49:33"
-     },
-     {
-      "cell": 32,
-      "time": 2974.0,
-      "label": "49:34"
-     },
-     {
-      "cell": 33,
-      "time": 2974.75,
-      "label": "49:35"
-     },
-     {
-      "cell": 34,
-      "time": 2975.5,
-      "label": "49:36"
-     },
-     {
-      "cell": 35,
-      "time": 2976.25,
-      "label": "49:36"
-     }
-    ]
-   },
-   {
-    "sheet": "p2-mahi-kaka-fight-02.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 2977.0,
-      "label": "49:37"
-     },
-     {
-      "cell": 1,
-      "time": 2977.75,
-      "label": "49:38"
-     },
-     {
-      "cell": 2,
-      "time": 2978.5,
-      "label": "49:38"
-     },
-     {
-      "cell": 3,
-      "time": 2979.25,
-      "label": "49:39"
-     },
-     {
-      "cell": 4,
-      "time": 2980.0,
-      "label": "49:40"
-     },
-     {
-      "cell": 5,
-      "time": 2980.75,
-      "label": "49:41"
-     },
-     {
-      "cell": 6,
-      "time": 2981.5,
-      "label": "49:42"
-     },
-     {
-      "cell": 7,
-      "time": 2982.25,
-      "label": "49:42"
-     },
-     {
-      "cell": 8,
-      "time": 2983.0,
-      "label": "49:43"
-     },
-     {
-      "cell": 9,
-      "time": 2983.75,
-      "label": "49:44"
-     },
-     {
-      "cell": 10,
-      "time": 2984.5,
-      "label": "49:44"
-     },
-     {
-      "cell": 11,
-      "time": 2985.25,
-      "label": "49:45"
-     },
-     {
-      "cell": 12,
-      "time": 2986.0,
-      "label": "49:46"
+      "time": 3272.0,
+      "label": "54:32"
      }
     ]
    }
   ]
  },
  {
-  "id": "p2-night-march",
-  "start": 2990.0,
-  "end": 3106.0,
+  "id": "p3-tail",
+  "start": 3630.0,
+  "end": 3676.0,
   "step": 2.0,
   "cols": 6,
   "rows": 6,
   "sheets": [
    {
-    "sheet": "p2-night-march-01.jpg",
+    "sheet": "p3-tail-01.jpg",
     "cells": [
      {
       "cell": 0,
-      "time": 2990.0,
-      "label": "49:50"
-     },
-     {
-      "cell": 1,
-      "time": 2992.0,
-      "label": "49:52"
-     },
-     {
-      "cell": 2,
-      "time": 2994.0,
-      "label": "49:54"
-     },
-     {
-      "cell": 3,
-      "time": 2996.0,
-      "label": "49:56"
-     },
-     {
-      "cell": 4,
-      "time": 2998.0,
-      "label": "49:58"
-     },
-     {
-      "cell": 5,
-      "time": 3000.0,
-      "label": "50:00"
-     },
-     {
-      "cell": 6,
-      "time": 3002.0,
-      "label": "50:02"
-     },
-     {
-      "cell": 7,
-      "time": 3004.0,
-      "label": "50:04"
-     },
-     {
-      "cell": 8,
-      "time": 3006.0,
-      "label": "50:06"
-     },
-     {
-      "cell": 9,
-      "time": 3008.0,
-      "label": "50:08"
-     },
-     {
-      "cell": 10,
-      "time": 3010.0,
-      "label": "50:10"
-     },
-     {
-      "cell": 11,
-      "time": 3012.0,
-      "label": "50:12"
-     },
-     {
-      "cell": 12,
-      "time": 3014.0,
-      "label": "50:14"
-     },
-     {
-      "cell": 13,
-      "time": 3016.0,
-      "label": "50:16"
-     },
-     {
-      "cell": 14,
-      "time": 3018.0,
-      "label": "50:18"
-     },
-     {
-      "cell": 15,
-      "time": 3020.0,
-      "label": "50:20"
-     },
-     {
-      "cell": 16,
-      "time": 3022.0,
-      "label": "50:22"
-     },
-     {
-      "cell": 17,
-      "time": 3024.0,
-      "label": "50:24"
-     },
-     {
-      "cell": 18,
-      "time": 3026.0,
-      "label": "50:26"
-     },
-     {
-      "cell": 19,
-      "time": 3028.0,
-      "label": "50:28"
-     },
-     {
-      "cell": 20,
-      "time": 3030.0,
-      "label": "50:30"
-     },
-     {
-      "cell": 21,
-      "time": 3032.0,
-      "label": "50:32"
-     },
-     {
-      "cell": 22,
-      "time": 3034.0,
-      "label": "50:34"
-     },
-     {
-      "cell": 23,
-      "time": 3036.0,
-      "label": "50:36"
-     },
-     {
-      "cell": 24,
-      "time": 3038.0,
-      "label": "50:38"
-     },
-     {
-      "cell": 25,
-      "time": 3040.0,
-      "label": "50:40"
-     },
-     {
-      "cell": 26,
-      "time": 3042.0,
-      "label": "50:42"
-     },
-     {
-      "cell": 27,
-      "time": 3044.0,
-      "label": "50:44"
-     },
-     {
-      "cell": 28,
-      "time": 3046.0,
-      "label": "50:46"
-     },
-     {
-      "cell": 29,
-      "time": 3048.0,
-      "label": "50:48"
-     },
-     {
-      "cell": 30,
-      "time": 3050.0,
-      "label": "50:50"
-     },
-     {
-      "cell": 31,
-      "time": 3052.0,
-      "label": "50:52"
-     },
-     {
-      "cell": 32,
-      "time": 3054.0,
-      "label": "50:54"
-     },
-     {
-      "cell": 33,
-      "time": 3056.0,
-      "label": "50:56"
-     },
-     {
-      "cell": 34,
-      "time": 3058.0,
-      "label": "50:58"
-     },
-     {
-      "cell": 35,
-      "time": 3060.0,
-      "label": "51:00"
-     }
-    ]
-   },
-   {
-    "sheet": "p2-night-march-02.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 3062.0,
-      "label": "51:02"
-     },
-     {
-      "cell": 1,
-      "time": 3064.0,
-      "label": "51:04"
-     },
-     {
-      "cell": 2,
-      "time": 3066.0,
-      "label": "51:06"
-     },
-     {
-      "cell": 3,
-      "time": 3068.0,
-      "label": "51:08"
-     },
-     {
-      "cell": 4,
-      "time": 3070.0,
-      "label": "51:10"
-     },
-     {
-      "cell": 5,
-      "time": 3072.0,
-      "label": "51:12"
-     },
-     {
-      "cell": 6,
-      "time": 3074.0,
-      "label": "51:14"
-     },
-     {
-      "cell": 7,
-      "time": 3076.0,
-      "label": "51:16"
-     },
-     {
-      "cell": 8,
-      "time": 3078.0,
-      "label": "51:18"
-     },
-     {
-      "cell": 9,
-      "time": 3080.0,
-      "label": "51:20"
-     },
-     {
-      "cell": 10,
-      "time": 3082.0,
-      "label": "51:22"
-     },
-     {
-      "cell": 11,
-      "time": 3084.0,
-      "label": "51:24"
-     },
-     {
-      "cell": 12,
-      "time": 3086.0,
-      "label": "51:26"
-     },
-     {
-      "cell": 13,
-      "time": 3088.0,
-      "label": "51:28"
-     },
-     {
-      "cell": 14,
-      "time": 3090.0,
-      "label": "51:30"
-     },
-     {
-      "cell": 15,
-      "time": 3092.0,
-      "label": "51:32"
-     },
-     {
-      "cell": 16,
-      "time": 3094.0,
-      "label": "51:34"
-     },
-     {
-      "cell": 17,
-      "time": 3096.0,
-      "label": "51:36"
-     },
-     {
-      "cell": 18,
-      "time": 3098.0,
-      "label": "51:38"
-     },
-     {
-      "cell": 19,
-      "time": 3100.0,
-      "label": "51:40"
-     },
-     {
-      "cell": 20,
-      "time": 3102.0,
-      "label": "51:42"
-     },
-     {
-      "cell": 21,
-      "time": 3104.0,
-      "label": "51:44"
-     },
-     {
-      "cell": 22,
-      "time": 3106.0,
-      "label": "51:46"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-asudhama-face",
-  "start": 3193.0,
-  "end": 3202.0,
-  "step": 0.75,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-asudhama-face-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 3193.0,
-      "label": "53:13"
-     },
-     {
-      "cell": 1,
-      "time": 3193.75,
-      "label": "53:14"
-     },
-     {
-      "cell": 2,
-      "time": 3194.5,
-      "label": "53:14"
-     },
-     {
-      "cell": 3,
-      "time": 3195.25,
-      "label": "53:15"
-     },
-     {
-      "cell": 4,
-      "time": 3196.0,
-      "label": "53:16"
-     },
-     {
-      "cell": 5,
-      "time": 3196.75,
-      "label": "53:17"
-     },
-     {
-      "cell": 6,
-      "time": 3197.5,
-      "label": "53:18"
-     },
-     {
-      "cell": 7,
-      "time": 3198.25,
-      "label": "53:18"
-     },
-     {
-      "cell": 8,
-      "time": 3199.0,
-      "label": "53:19"
-     },
-     {
-      "cell": 9,
-      "time": 3199.75,
-      "label": "53:20"
-     },
-     {
-      "cell": 10,
-      "time": 3200.5,
-      "label": "53:20"
-     },
-     {
-      "cell": 11,
-      "time": 3201.25,
-      "label": "53:21"
-     },
-     {
-      "cell": 12,
-      "time": 3202.0,
-      "label": "53:22"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-asudhama-rage",
-  "start": 3224.0,
-  "end": 3234.0,
-  "step": 0.75,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-asudhama-rage-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 3224.0,
-      "label": "53:44"
-     },
-     {
-      "cell": 1,
-      "time": 3224.75,
-      "label": "53:45"
-     },
-     {
-      "cell": 2,
-      "time": 3225.5,
-      "label": "53:46"
-     },
-     {
-      "cell": 3,
-      "time": 3226.25,
-      "label": "53:46"
-     },
-     {
-      "cell": 4,
-      "time": 3227.0,
-      "label": "53:47"
-     },
-     {
-      "cell": 5,
-      "time": 3227.75,
-      "label": "53:48"
-     },
-     {
-      "cell": 6,
-      "time": 3228.5,
-      "label": "53:48"
-     },
-     {
-      "cell": 7,
-      "time": 3229.25,
-      "label": "53:49"
-     },
-     {
-      "cell": 8,
-      "time": 3230.0,
-      "label": "53:50"
-     },
-     {
-      "cell": 9,
-      "time": 3230.75,
-      "label": "53:51"
-     },
-     {
-      "cell": 10,
-      "time": 3231.5,
-      "label": "53:52"
-     },
-     {
-      "cell": 11,
-      "time": 3232.25,
-      "label": "53:52"
-     },
-     {
-      "cell": 12,
-      "time": 3233.0,
-      "label": "53:53"
-     },
-     {
-      "cell": 13,
-      "time": 3233.75,
-      "label": "53:54"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-gate-arrival",
-  "start": 3460.0,
-  "end": 3502.0,
-  "step": 2.0,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-gate-arrival-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 3460.0,
-      "label": "57:40"
-     },
-     {
-      "cell": 1,
-      "time": 3462.0,
-      "label": "57:42"
-     },
-     {
-      "cell": 2,
-      "time": 3464.0,
-      "label": "57:44"
-     },
-     {
-      "cell": 3,
-      "time": 3466.0,
-      "label": "57:46"
-     },
-     {
-      "cell": 4,
-      "time": 3468.0,
-      "label": "57:48"
-     },
-     {
-      "cell": 5,
-      "time": 3470.0,
-      "label": "57:50"
-     },
-     {
-      "cell": 6,
-      "time": 3472.0,
-      "label": "57:52"
-     },
-     {
-      "cell": 7,
-      "time": 3474.0,
-      "label": "57:54"
-     },
-     {
-      "cell": 8,
-      "time": 3476.0,
-      "label": "57:56"
-     },
-     {
-      "cell": 9,
-      "time": 3478.0,
-      "label": "57:58"
-     },
-     {
-      "cell": 10,
-      "time": 3480.0,
-      "label": "58:00"
-     },
-     {
-      "cell": 11,
-      "time": 3482.0,
-      "label": "58:02"
-     },
-     {
-      "cell": 12,
-      "time": 3484.0,
-      "label": "58:04"
-     },
-     {
-      "cell": 13,
-      "time": 3486.0,
-      "label": "58:06"
-     },
-     {
-      "cell": 14,
-      "time": 3488.0,
-      "label": "58:08"
-     },
-     {
-      "cell": 15,
-      "time": 3490.0,
-      "label": "58:10"
-     },
-     {
-      "cell": 16,
-      "time": 3492.0,
-      "label": "58:12"
-     },
-     {
-      "cell": 17,
-      "time": 3494.0,
-      "label": "58:14"
-     },
-     {
-      "cell": 18,
-      "time": 3496.0,
-      "label": "58:16"
-     },
-     {
-      "cell": 19,
-      "time": 3498.0,
-      "label": "58:18"
-     },
-     {
-      "cell": 20,
-      "time": 3500.0,
-      "label": "58:20"
-     },
-     {
-      "cell": 21,
-      "time": 3502.0,
-      "label": "58:22"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-buckle3-yantra",
-  "start": 3507.0,
-  "end": 3512.0,
-  "step": 0.5,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-buckle3-yantra-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 3507.0,
-      "label": "58:27"
-     },
-     {
-      "cell": 1,
-      "time": 3507.5,
-      "label": "58:28"
-     },
-     {
-      "cell": 2,
-      "time": 3508.0,
-      "label": "58:28"
-     },
-     {
-      "cell": 3,
-      "time": 3508.5,
-      "label": "58:28"
-     },
-     {
-      "cell": 4,
-      "time": 3509.0,
-      "label": "58:29"
-     },
-     {
-      "cell": 5,
-      "time": 3509.5,
-      "label": "58:30"
-     },
-     {
-      "cell": 6,
-      "time": 3510.0,
-      "label": "58:30"
-     },
-     {
-      "cell": 7,
-      "time": 3510.5,
-      "label": "58:30"
-     },
-     {
-      "cell": 8,
-      "time": 3511.0,
-      "label": "58:31"
-     },
-     {
-      "cell": 9,
-      "time": 3511.5,
-      "label": "58:32"
-     },
-     {
-      "cell": 10,
-      "time": 3512.0,
-      "label": "58:32"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-mahi-reveal",
-  "start": 3513.0,
-  "end": 3533.0,
-  "step": 0.75,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-mahi-reveal-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 3513.0,
-      "label": "58:33"
-     },
-     {
-      "cell": 1,
-      "time": 3513.75,
-      "label": "58:34"
-     },
-     {
-      "cell": 2,
-      "time": 3514.5,
-      "label": "58:34"
-     },
-     {
-      "cell": 3,
-      "time": 3515.25,
-      "label": "58:35"
-     },
-     {
-      "cell": 4,
-      "time": 3516.0,
-      "label": "58:36"
-     },
-     {
-      "cell": 5,
-      "time": 3516.75,
-      "label": "58:37"
-     },
-     {
-      "cell": 6,
-      "time": 3517.5,
-      "label": "58:38"
-     },
-     {
-      "cell": 7,
-      "time": 3518.25,
-      "label": "58:38"
-     },
-     {
-      "cell": 8,
-      "time": 3519.0,
-      "label": "58:39"
-     },
-     {
-      "cell": 9,
-      "time": 3519.75,
-      "label": "58:40"
-     },
-     {
-      "cell": 10,
-      "time": 3520.5,
-      "label": "58:40"
-     },
-     {
-      "cell": 11,
-      "time": 3521.25,
-      "label": "58:41"
-     },
-     {
-      "cell": 12,
-      "time": 3522.0,
-      "label": "58:42"
-     },
-     {
-      "cell": 13,
-      "time": 3522.75,
-      "label": "58:43"
-     },
-     {
-      "cell": 14,
-      "time": 3523.5,
-      "label": "58:44"
-     },
-     {
-      "cell": 15,
-      "time": 3524.25,
-      "label": "58:44"
-     },
-     {
-      "cell": 16,
-      "time": 3525.0,
-      "label": "58:45"
-     },
-     {
-      "cell": 17,
-      "time": 3525.75,
-      "label": "58:46"
-     },
-     {
-      "cell": 18,
-      "time": 3526.5,
-      "label": "58:46"
-     },
-     {
-      "cell": 19,
-      "time": 3527.25,
-      "label": "58:47"
-     },
-     {
-      "cell": 20,
-      "time": 3528.0,
-      "label": "58:48"
-     },
-     {
-      "cell": 21,
-      "time": 3528.75,
-      "label": "58:49"
-     },
-     {
-      "cell": 22,
-      "time": 3529.5,
-      "label": "58:50"
-     },
-     {
-      "cell": 23,
-      "time": 3530.25,
-      "label": "58:50"
-     },
-     {
-      "cell": 24,
-      "time": 3531.0,
-      "label": "58:51"
-     },
-     {
-      "cell": 25,
-      "time": 3531.75,
-      "label": "58:52"
-     },
-     {
-      "cell": 26,
-      "time": 3532.5,
-      "label": "58:52"
-     },
-     {
-      "cell": 27,
-      "time": 3533.25,
-      "label": "58:53"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "p2-mirror-gaze",
-  "start": 3608.0,
-  "end": 3646.0,
-  "step": 1.0,
-  "cols": 6,
-  "rows": 6,
-  "sheets": [
-   {
-    "sheet": "p2-mirror-gaze-01.jpg",
-    "cells": [
-     {
-      "cell": 0,
-      "time": 3608.0,
-      "label": "60:08"
-     },
-     {
-      "cell": 1,
-      "time": 3609.0,
-      "label": "60:09"
-     },
-     {
-      "cell": 2,
-      "time": 3610.0,
-      "label": "60:10"
-     },
-     {
-      "cell": 3,
-      "time": 3611.0,
-      "label": "60:11"
-     },
-     {
-      "cell": 4,
-      "time": 3612.0,
-      "label": "60:12"
-     },
-     {
-      "cell": 5,
-      "time": 3613.0,
-      "label": "60:13"
-     },
-     {
-      "cell": 6,
-      "time": 3614.0,
-      "label": "60:14"
-     },
-     {
-      "cell": 7,
-      "time": 3615.0,
-      "label": "60:15"
-     },
-     {
-      "cell": 8,
-      "time": 3616.0,
-      "label": "60:16"
-     },
-     {
-      "cell": 9,
-      "time": 3617.0,
-      "label": "60:17"
-     },
-     {
-      "cell": 10,
-      "time": 3618.0,
-      "label": "60:18"
-     },
-     {
-      "cell": 11,
-      "time": 3619.0,
-      "label": "60:19"
-     },
-     {
-      "cell": 12,
-      "time": 3620.0,
-      "label": "60:20"
-     },
-     {
-      "cell": 13,
-      "time": 3621.0,
-      "label": "60:21"
-     },
-     {
-      "cell": 14,
-      "time": 3622.0,
-      "label": "60:22"
-     },
-     {
-      "cell": 15,
-      "time": 3623.0,
-      "label": "60:23"
-     },
-     {
-      "cell": 16,
-      "time": 3624.0,
-      "label": "60:24"
-     },
-     {
-      "cell": 17,
-      "time": 3625.0,
-      "label": "60:25"
-     },
-     {
-      "cell": 18,
-      "time": 3626.0,
-      "label": "60:26"
-     },
-     {
-      "cell": 19,
-      "time": 3627.0,
-      "label": "60:27"
-     },
-     {
-      "cell": 20,
-      "time": 3628.0,
-      "label": "60:28"
-     },
-     {
-      "cell": 21,
-      "time": 3629.0,
-      "label": "60:29"
-     },
-     {
-      "cell": 22,
       "time": 3630.0,
       "label": "60:30"
      },
      {
-      "cell": 23,
-      "time": 3631.0,
-      "label": "60:31"
-     },
-     {
-      "cell": 24,
+      "cell": 1,
       "time": 3632.0,
       "label": "60:32"
      },
      {
-      "cell": 25,
-      "time": 3633.0,
-      "label": "60:33"
-     },
-     {
-      "cell": 26,
+      "cell": 2,
       "time": 3634.0,
       "label": "60:34"
      },
      {
-      "cell": 27,
-      "time": 3635.0,
-      "label": "60:35"
-     },
-     {
-      "cell": 28,
+      "cell": 3,
       "time": 3636.0,
       "label": "60:36"
      },
      {
-      "cell": 29,
-      "time": 3637.0,
-      "label": "60:37"
-     },
-     {
-      "cell": 30,
+      "cell": 4,
       "time": 3638.0,
       "label": "60:38"
      },
      {
-      "cell": 31,
-      "time": 3639.0,
-      "label": "60:39"
-     },
-     {
-      "cell": 32,
+      "cell": 5,
       "time": 3640.0,
       "label": "60:40"
      },
      {
-      "cell": 33,
-      "time": 3641.0,
-      "label": "60:41"
-     },
-     {
-      "cell": 34,
+      "cell": 6,
       "time": 3642.0,
       "label": "60:42"
-     },
-     {
-      "cell": 35,
-      "time": 3643.0,
-      "label": "60:43"
      }
     ]
    }
