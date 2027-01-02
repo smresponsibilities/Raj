@@ -1,0 +1,84 @@
+name: Film 3 frame harvest
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'scan | window | extract | noop (blank uses docs/films/film-3/_job.json)'
+        required: false
+        default: ''
+  push:
+    branches: [film-3-data]
+    paths:
+      - '.github/workflows/film-3-frames.yml'
+      - 'tools/assets/film-3-harvest.py'
+      - 'docs/films/film-3/_job.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: film-3-frames-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  harvest:
+    name: Sample film 3 and harvest picked frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Checkout film-3-data
+        uses: actions/checkout@v4
+        with:
+          ref: film-3-data
+
+      - name: Setup yt-dlp (ffmpeg + ejs-node)
+        uses: AnimMouse/setup-yt-dlp@v3
+
+      - name: Install Pillow
+        run: |
+          python3 -m pip install --quiet pillow
+          ffmpeg -version | head -1
+          yt-dlp --version
+
+      - name: Cache source video
+        uses: actions/cache@v4
+        with:
+          path: artifacts/film-3/film.mp4
+          key: film3-rQZVwv5OL_4-480p-v1
+
+      - name: Harvest frames
+        env:
+          JOB_MODE: ${{ github.event.inputs.mode }}
+        run: |
+          if [ -n "$JOB_MODE" ]; then
+            python3 tools/assets/film-3-harvest.py --mode "$JOB_MODE"
+          else
+            python3 tools/assets/film-3-harvest.py
+          fi
+
+      - name: Upload sheets and frames
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: film-3-harvest
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            docs/films/film-3/_scan/
+            docs/films/film-3/frames/
+
+      - name: Commit harvested sheets and frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/films/film-3
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+            exit 0
+          fi
+          git commit -m "docs(film-3): harvest scan sheets and picked frames"
+          git pull --rebase origin film-3-data
+          git push origin HEAD:film-3-data
