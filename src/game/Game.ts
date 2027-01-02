@@ -2002,7 +2002,7 @@ export class Game {
     const moveName = (this.ascendedActive ? this.combat.getCooldowns(newId)[0]?.name : getMoveset(newId).moves.attack1.name) ?? getMoveset(newId).moves.attack1.name;
     const cinematic = this.belt.cinematicTransform && this.belt.lastSwapMode === 'wheel' && !this.arenaMode;
     const callout = cinematic ? playable_heroes[newId].catchphrase : moveName;
-    this.hud.toast(`${ASSETS[newId].name}${oldId === newId ? '' : ' — ' + callout}`);
+    this.hud.showTransformation(`${ASSETS[newId].name}${oldId === newId ? '' : ' — ' + callout}`);
     this.belt.setCurrentHero(newId);
     this.activeHeroId = newId;
     this.comboDisplayTimer = 2.4;

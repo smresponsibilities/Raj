@@ -1424,6 +1424,17 @@ export class Hud {
     }
   }
 
+  showTransformation(message: string): void {
+    const badge = this.refs.heroName.closest('.hero-cluster');
+    if (!badge) return;
+    badge.querySelector('.form-callout')?.remove();
+    const callout = document.createElement('div');
+    callout.className = 'toast form-callout';
+    callout.textContent = message;
+    badge.appendChild(callout);
+    window.setTimeout(() => callout.remove(), 2500);
+  }
+
   toast(message: string, warn = false): void {
     const el = document.createElement('div');
     const bossToast = /boss/i.test(message);
