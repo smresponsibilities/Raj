@@ -366,7 +366,7 @@ jobs:
                       raw = tmp / f"{i:04d}.png"
                       run(["ffmpeg", "-nostdin", "-v", "error", "-y",
                            "-ss", f"{t:.3f}", "-i", SOURCE, "-frames:v", "1",
-                           "-vsync", "0", raw])
+                           raw])
                       if not raw.exists():
                           raise SystemExit(f"ffmpeg produced no frame at {t} ({slug})")
                       with Image.open(raw) as im:
