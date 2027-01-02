@@ -1,0 +1,1294 @@
+{
+ "count": 161,
+ "totalBytes": 2953637,
+ "frames": [
+  {
+   "file": "frames/00-00-00_copyright-disclaimer-card.jpg",
+   "time": 0.5,
+   "timeLabel": "00:00",
+   "width": 480,
+   "height": 270,
+   "bytes": 23703
+  },
+  {
+   "file": "frames/00-00-42_guide-raj-meera-climbing.jpg",
+   "time": 42.0,
+   "timeLabel": "00:42",
+   "width": 480,
+   "height": 270,
+   "bytes": 27783
+  },
+  {
+   "file": "frames/00-01-09_grey-beast-bala.jpg",
+   "time": 69.0,
+   "timeLabel": "01:09",
+   "width": 480,
+   "height": 270,
+   "bytes": 18203
+  },
+  {
+   "file": "frames/00-01-30_grey-beast-meera.jpg",
+   "time": 90.0,
+   "timeLabel": "01:30",
+   "width": 480,
+   "height": 270,
+   "bytes": 18665
+  },
+  {
+   "file": "frames/00-02-00_kaalicharan-cold-open.jpg",
+   "time": 120.0,
+   "timeLabel": "02:00",
+   "width": 480,
+   "height": 270,
+   "bytes": 15290
+  },
+  {
+   "file": "frames/00-02-15_vizzukama-cold-open.jpg",
+   "time": 135.0,
+   "timeLabel": "02:15",
+   "width": 480,
+   "height": 270,
+   "bytes": 17744
+  },
+  {
+   "file": "frames/00-02-28_title-four-avatar-panels.jpg",
+   "time": 148.0,
+   "timeLabel": "02:28",
+   "width": 480,
+   "height": 270,
+   "bytes": 15350
+  },
+  {
+   "file": "frames/00-02-29_yantra-wheel-title.jpg",
+   "time": 149.0,
+   "timeLabel": "02:29",
+   "width": 480,
+   "height": 270,
+   "bytes": 14644
+  },
+  {
+   "file": "frames/00-02-36_title-logo-my.jpg",
+   "time": 156.0,
+   "timeLabel": "02:36",
+   "width": 480,
+   "height": 270,
+   "bytes": 15241
+  },
+  {
+   "file": "frames/00-02-45_village-sunset.jpg",
+   "time": 165.0,
+   "timeLabel": "02:45",
+   "width": 480,
+   "height": 270,
+   "bytes": 19786
+  },
+  {
+   "file": "frames/00-02-51_red-lightning-silhouette.jpg",
+   "time": 171.0,
+   "timeLabel": "02:51",
+   "width": 480,
+   "height": 270,
+   "bytes": 23067
+  },
+  {
+   "file": "frames/00-02-57_title-logo-raj.jpg",
+   "time": 177.0,
+   "timeLabel": "02:57",
+   "width": 480,
+   "height": 270,
+   "bytes": 18935
+  },
+  {
+   "file": "frames/00-03-27_raj-meera-autumn-forest.jpg",
+   "time": 207.0,
+   "timeLabel": "03:27",
+   "width": 480,
+   "height": 270,
+   "bytes": 18866
+  },
+  {
+   "file": "frames/00-04-12_houses-burning-night.jpg",
+   "time": 252.0,
+   "timeLabel": "04:12",
+   "width": 480,
+   "height": 270,
+   "bytes": 21971
+  },
+  {
+   "file": "frames/00-05-06_full-moon.jpg",
+   "time": 306.0,
+   "timeLabel": "05:06",
+   "width": 480,
+   "height": 270,
+   "bytes": 19795
+  },
+  {
+   "file": "frames/00-06-00_kaalicharan-cave-intro.jpg",
+   "time": 360.0,
+   "timeLabel": "06:00",
+   "width": 480,
+   "height": 270,
+   "bytes": 16438
+  },
+  {
+   "file": "frames/00-06-39_kaalicharan-glyph-closeup.jpg",
+   "time": 399.0,
+   "timeLabel": "06:39",
+   "width": 480,
+   "height": 270,
+   "bytes": 13537
+  },
+  {
+   "file": "frames/00-06-51_jester-orange-appear.jpg",
+   "time": 411.0,
+   "timeLabel": "06:51",
+   "width": 480,
+   "height": 270,
+   "bytes": 16219
+  },
+  {
+   "file": "frames/00-06-57_jester-grin.jpg",
+   "time": 417.0,
+   "timeLabel": "06:57",
+   "width": 480,
+   "height": 270,
+   "bytes": 19309
+  },
+  {
+   "file": "frames/00-09-27_jester-face-closeup.jpg",
+   "time": 567.0,
+   "timeLabel": "09:27",
+   "width": 480,
+   "height": 270,
+   "bytes": 17412
+  },
+  {
+   "file": "frames/00-11-03_jester-blue-statue.jpg",
+   "time": 663.0,
+   "timeLabel": "11:03",
+   "width": 480,
+   "height": 270,
+   "bytes": 13292
+  },
+  {
+   "file": "frames/00-13-03_rishi-divine-appear.jpg",
+   "time": 783.0,
+   "timeLabel": "13:03",
+   "width": 480,
+   "height": 270,
+   "bytes": 14063
+  },
+  {
+   "file": "frames/00-14-18_temple-lion-red-eyes.jpg",
+   "time": 858.0,
+   "timeLabel": "14:18",
+   "width": 480,
+   "height": 270,
+   "bytes": 13616
+  },
+  {
+   "file": "frames/00-14-33_vizzukama-closeup-14-33.jpg",
+   "time": 873.0,
+   "timeLabel": "14:33",
+   "width": 480,
+   "height": 270,
+   "bytes": 17339
+  },
+  {
+   "file": "frames/00-14-45_vizzukama-jester-talk.jpg",
+   "time": 885.0,
+   "timeLabel": "14:45",
+   "width": 480,
+   "height": 270,
+   "bytes": 20461
+  },
+  {
+   "file": "frames/00-15-48_mother-child-forest.jpg",
+   "time": 948.0,
+   "timeLabel": "15:48",
+   "width": 480,
+   "height": 270,
+   "bytes": 18581
+  },
+  {
+   "file": "frames/00-16-27_meera-asleep.jpg",
+   "time": 987.0,
+   "timeLabel": "16:27",
+   "width": 480,
+   "height": 270,
+   "bytes": 17901
+  },
+  {
+   "file": "frames/00-18-51_tiger-stalking.jpg",
+   "time": 1131.0,
+   "timeLabel": "18:51",
+   "width": 480,
+   "height": 270,
+   "bytes": 14808
+  },
+  {
+   "file": "frames/00-18-57_red-creature-closeup.jpg",
+   "time": 1137.0,
+   "timeLabel": "18:57",
+   "width": 480,
+   "height": 270,
+   "bytes": 17679
+  },
+  {
+   "file": "frames/00-19-18_red-creature-vs-tiger.jpg",
+   "time": 1158.0,
+   "timeLabel": "19:18",
+   "width": 480,
+   "height": 270,
+   "bytes": 19104
+  },
+  {
+   "file": "frames/00-19-36_meera-raj-forest-portrait.jpg",
+   "time": 1176.0,
+   "timeLabel": "19:36",
+   "width": 480,
+   "height": 270,
+   "bytes": 23052
+  },
+  {
+   "file": "frames/00-20-00_vizzukama-closeup-20-00.jpg",
+   "time": 1200.0,
+   "timeLabel": "20:00",
+   "width": 480,
+   "height": 270,
+   "bytes": 21323
+  },
+  {
+   "file": "frames/00-20-21_vizzukama-full-body-20-21.jpg",
+   "time": 1221.0,
+   "timeLabel": "20:21",
+   "width": 480,
+   "height": 270,
+   "bytes": 22147
+  },
+  {
+   "file": "frames/00-20-33_red-demon-realm.jpg",
+   "time": 1233.0,
+   "timeLabel": "20:33",
+   "width": 480,
+   "height": 270,
+   "bytes": 18178
+  },
+  {
+   "file": "frames/00-20-39_kaalicharan-closeup-20-39.jpg",
+   "time": 1239.0,
+   "timeLabel": "20:39",
+   "width": 480,
+   "height": 270,
+   "bytes": 15612
+  },
+  {
+   "file": "frames/00-20-51_kaalicharan-arms-20-51.jpg",
+   "time": 1251.0,
+   "timeLabel": "20:51",
+   "width": 480,
+   "height": 270,
+   "bytes": 14607
+  },
+  {
+   "file": "frames/00-21-00_vizzukama-kaalicharan-talk.jpg",
+   "time": 1260.0,
+   "timeLabel": "21:00",
+   "width": 480,
+   "height": 270,
+   "bytes": 16934
+  },
+  {
+   "file": "frames/00-21-27_meera-portrait-21-27.jpg",
+   "time": 1287.0,
+   "timeLabel": "21:27",
+   "width": 480,
+   "height": 270,
+   "bytes": 17938
+  },
+  {
+   "file": "frames/00-21-39_raj-closeup-21-39.jpg",
+   "time": 1299.0,
+   "timeLabel": "21:39",
+   "width": 480,
+   "height": 270,
+   "bytes": 16558
+  },
+  {
+   "file": "frames/00-23-24_bhasma-portrait-23-24.jpg",
+   "time": 1404.0,
+   "timeLabel": "23:24",
+   "width": 480,
+   "height": 270,
+   "bytes": 16311
+  },
+  {
+   "file": "frames/00-23-33_burning-house-23-33.jpg",
+   "time": 1413.0,
+   "timeLabel": "23:33",
+   "width": 480,
+   "height": 270,
+   "bytes": 17410
+  },
+  {
+   "file": "frames/00-24-00_bhasma-with-kids-24-00.jpg",
+   "time": 1440.0,
+   "timeLabel": "24:00",
+   "width": 480,
+   "height": 270,
+   "bytes": 18717
+  },
+  {
+   "file": "frames/00-24-45_village-group-24-45.jpg",
+   "time": 1485.0,
+   "timeLabel": "24:45",
+   "width": 480,
+   "height": 270,
+   "bytes": 18954
+  },
+  {
+   "file": "frames/00-25-57_raj-eye-closeup.jpg",
+   "time": 1557.0,
+   "timeLabel": "25:57",
+   "width": 480,
+   "height": 270,
+   "bytes": 16765
+  },
+  {
+   "file": "frames/00-26-00_letter-read.jpg",
+   "time": 1560.0,
+   "timeLabel": "26:00",
+   "width": 480,
+   "height": 270,
+   "bytes": 18300
+  },
+  {
+   "file": "frames/00-26-03_letter-closeup.jpg",
+   "time": 1563.0,
+   "timeLabel": "26:03",
+   "width": 480,
+   "height": 270,
+   "bytes": 23975
+  },
+  {
+   "file": "frames/00-26-33_old-woman-tree.jpg",
+   "time": 1593.0,
+   "timeLabel": "26:33",
+   "width": 480,
+   "height": 270,
+   "bytes": 19628
+  },
+  {
+   "file": "frames/00-26-51_old-woman-closeup.jpg",
+   "time": 1611.0,
+   "timeLabel": "26:51",
+   "width": 480,
+   "height": 270,
+   "bytes": 21458
+  },
+  {
+   "file": "frames/00-27-06_overlay-magoo-bug.jpg",
+   "time": 1626.0,
+   "timeLabel": "27:06",
+   "width": 480,
+   "height": 270,
+   "bytes": 21833
+  },
+  {
+   "file": "frames/00-27-45_group-walk-forest.jpg",
+   "time": 1665.0,
+   "timeLabel": "27:45",
+   "width": 480,
+   "height": 270,
+   "bytes": 22491
+  },
+  {
+   "file": "frames/00-28-24_pink-palace-interior.jpg",
+   "time": 1704.0,
+   "timeLabel": "28:24",
+   "width": 480,
+   "height": 270,
+   "bytes": 16789
+  },
+  {
+   "file": "frames/00-29-21_granny-fangs-reveal.jpg",
+   "time": 1761.0,
+   "timeLabel": "29:21",
+   "width": 480,
+   "height": 270,
+   "bytes": 16078
+  },
+  {
+   "file": "frames/00-29-24_vizzukama-silhouette-29-24.jpg",
+   "time": 1764.0,
+   "timeLabel": "29:24",
+   "width": 480,
+   "height": 270,
+   "bytes": 16405
+  },
+  {
+   "file": "frames/00-29-45_vizzukama-pink-palace.jpg",
+   "time": 1785.0,
+   "timeLabel": "29:45",
+   "width": 480,
+   "height": 270,
+   "bytes": 20608
+  },
+  {
+   "file": "frames/00-29-51_tiny-kids-vizzukama.jpg",
+   "time": 1791.0,
+   "timeLabel": "29:51",
+   "width": 480,
+   "height": 270,
+   "bytes": 20015
+  },
+  {
+   "file": "frames/00-30-48_green-demon-head.jpg",
+   "time": 1848.0,
+   "timeLabel": "30:48",
+   "width": 480,
+   "height": 270,
+   "bytes": 21539
+  },
+  {
+   "file": "frames/00-31-54_orange-yantra-sun-31-54.jpg",
+   "time": 1914.0,
+   "timeLabel": "31:54",
+   "width": 480,
+   "height": 270,
+   "bytes": 14833
+  },
+  {
+   "file": "frames/00-32-09_raj-punch-32-09.jpg",
+   "time": 1929.0,
+   "timeLabel": "32:09",
+   "width": 480,
+   "height": 270,
+   "bytes": 19209
+  },
+  {
+   "file": "frames/00-32-18_red-canyon-wide.jpg",
+   "time": 1938.0,
+   "timeLabel": "32:18",
+   "width": 480,
+   "height": 270,
+   "bytes": 29915
+  },
+  {
+   "file": "frames/00-32-21_vizzukama-closeup-32-21.jpg",
+   "time": 1941.0,
+   "timeLabel": "32:21",
+   "width": 480,
+   "height": 270,
+   "bytes": 19338
+  },
+  {
+   "file": "frames/00-32-42_vizzukama-grin-32-42.jpg",
+   "time": 1962.0,
+   "timeLabel": "32:42",
+   "width": 480,
+   "height": 270,
+   "bytes": 17997
+  },
+  {
+   "file": "frames/00-32-48_raj-calm-32-48.jpg",
+   "time": 1968.0,
+   "timeLabel": "32:48",
+   "width": 480,
+   "height": 270,
+   "bytes": 29233
+  },
+  {
+   "file": "frames/00-32-51_raj-fist-glow-32-51.jpg",
+   "time": 1971.0,
+   "timeLabel": "32:51",
+   "width": 480,
+   "height": 270,
+   "bytes": 22704
+  },
+  {
+   "file": "frames/00-32-54_golden-flash-32-54.jpg",
+   "time": 1974.0,
+   "timeLabel": "32:54",
+   "width": 480,
+   "height": 270,
+   "bytes": 12555
+  },
+  {
+   "file": "frames/00-33-00_rishi-full-body-33-00.jpg",
+   "time": 1980.0,
+   "timeLabel": "33:00",
+   "width": 480,
+   "height": 270,
+   "bytes": 23546
+  },
+  {
+   "file": "frames/00-33-33_rishi-portrait-33-33.jpg",
+   "time": 2013.0,
+   "timeLabel": "33:33",
+   "width": 480,
+   "height": 270,
+   "bytes": 24019
+  },
+  {
+   "file": "frames/00-33-39_rishi-raj-meera-hill.jpg",
+   "time": 2019.0,
+   "timeLabel": "33:39",
+   "width": 480,
+   "height": 270,
+   "bytes": 18918
+  },
+  {
+   "file": "frames/00-34-39_village-burning-34-39.jpg",
+   "time": 2079.0,
+   "timeLabel": "34:39",
+   "width": 480,
+   "height": 270,
+   "bytes": 20318
+  },
+  {
+   "file": "frames/00-36-00_rishi-arms-raised-36-00.jpg",
+   "time": 2160.0,
+   "timeLabel": "36:00",
+   "width": 480,
+   "height": 270,
+   "bytes": 20313
+  },
+  {
+   "file": "frames/00-36-42_kids-leap-cliff-36-42.jpg",
+   "time": 2202.0,
+   "timeLabel": "36:42",
+   "width": 480,
+   "height": 270,
+   "bytes": 16625
+  },
+  {
+   "file": "frames/00-36-54_kids-flying-cosmic-36-54.jpg",
+   "time": 2214.0,
+   "timeLabel": "36:54",
+   "width": 480,
+   "height": 270,
+   "bytes": 17558
+  },
+  {
+   "file": "frames/00-37-12_golden-sun-mandala-37-12.jpg",
+   "time": 2232.0,
+   "timeLabel": "37:12",
+   "width": 480,
+   "height": 270,
+   "bytes": 13546
+  },
+  {
+   "file": "frames/00-37-48_peacock-closeup-37-48.jpg",
+   "time": 2268.0,
+   "timeLabel": "37:48",
+   "width": 480,
+   "height": 270,
+   "bytes": 15225
+  },
+  {
+   "file": "frames/00-37-54_meera-feeds-peacock.jpg",
+   "time": 2274.0,
+   "timeLabel": "37:54",
+   "width": 480,
+   "height": 270,
+   "bytes": 17678
+  },
+  {
+   "file": "frames/00-38-21_mountain-fortress-38-21.jpg",
+   "time": 2301.0,
+   "timeLabel": "38:21",
+   "width": 480,
+   "height": 270,
+   "bytes": 16288
+  },
+  {
+   "file": "frames/00-39-09_bhasma-transform-white-flash-39-09.jpg",
+   "time": 2349.0,
+   "timeLabel": "39:09",
+   "width": 480,
+   "height": 270,
+   "bytes": 15205
+  },
+  {
+   "file": "frames/00-39-15_bhasma-emerges-39-15.jpg",
+   "time": 2355.0,
+   "timeLabel": "39:15",
+   "width": 480,
+   "height": 270,
+   "bytes": 18079
+  },
+  {
+   "file": "frames/00-39-30_bhasma-action-39-30.jpg",
+   "time": 2370.0,
+   "timeLabel": "39:30",
+   "width": 480,
+   "height": 270,
+   "bytes": 17411
+  },
+  {
+   "file": "frames/00-39-36_dragon-head-39-36.jpg",
+   "time": 2376.0,
+   "timeLabel": "39:36",
+   "width": 480,
+   "height": 270,
+   "bytes": 18819
+  },
+  {
+   "file": "frames/00-40-00_bhasma-vs-dragon-sky-40-00.jpg",
+   "time": 2400.0,
+   "timeLabel": "40:00",
+   "width": 480,
+   "height": 270,
+   "bytes": 15043
+  },
+  {
+   "file": "frames/00-40-45_vizzukama-green-ropes-40-45.jpg",
+   "time": 2445.0,
+   "timeLabel": "40:45",
+   "width": 480,
+   "height": 270,
+   "bytes": 19817
+  },
+  {
+   "file": "frames/00-41-06_vizzukama-carries-kids-41-06.jpg",
+   "time": 2466.0,
+   "timeLabel": "41:06",
+   "width": 480,
+   "height": 270,
+   "bytes": 18309
+  },
+  {
+   "file": "frames/00-42-27_mahi-full-body-42-27.jpg",
+   "time": 2547.0,
+   "timeLabel": "42:27",
+   "width": 480,
+   "height": 270,
+   "bytes": 21151
+  },
+  {
+   "file": "frames/00-42-30_vizzukama-full-body-42-30.jpg",
+   "time": 2550.0,
+   "timeLabel": "42:30",
+   "width": 480,
+   "height": 270,
+   "bytes": 24747
+  },
+  {
+   "file": "frames/00-42-48_mahi-vs-vizzukama-red-cape-42-48.jpg",
+   "time": 2568.0,
+   "timeLabel": "42:48",
+   "width": 480,
+   "height": 270,
+   "bytes": 20234
+  },
+  {
+   "file": "frames/00-42-51_mahi-red-rage-closeup-42-51.jpg",
+   "time": 2571.0,
+   "timeLabel": "42:51",
+   "width": 480,
+   "height": 270,
+   "bytes": 17518
+  },
+  {
+   "file": "frames/00-42-54_vizzukama-red-cape-42-54.jpg",
+   "time": 2574.0,
+   "timeLabel": "42:54",
+   "width": 480,
+   "height": 270,
+   "bytes": 20343
+  },
+  {
+   "file": "frames/00-43-06_vizzukama-mahi-grapple-43-06.jpg",
+   "time": 2586.0,
+   "timeLabel": "43:06",
+   "width": 480,
+   "height": 270,
+   "bytes": 19916
+  },
+  {
+   "file": "frames/00-43-18_vizzukama-kicks-mahi-43-18.jpg",
+   "time": 2598.0,
+   "timeLabel": "43:18",
+   "width": 480,
+   "height": 270,
+   "bytes": 22048
+  },
+  {
+   "file": "frames/00-43-21_vizzukama-water-fist-43-21.jpg",
+   "time": 2601.0,
+   "timeLabel": "43:21",
+   "width": 480,
+   "height": 270,
+   "bytes": 14943
+  },
+  {
+   "file": "frames/00-43-24_water-vortex-ring-43-24.jpg",
+   "time": 2604.0,
+   "timeLabel": "43:24",
+   "width": 480,
+   "height": 270,
+   "bytes": 15310
+  },
+  {
+   "file": "frames/00-43-27_vizzukama-blasts-mahi-43-27.jpg",
+   "time": 2607.0,
+   "timeLabel": "43:27",
+   "width": 480,
+   "height": 270,
+   "bytes": 21244
+  },
+  {
+   "file": "frames/00-44-18_jester-scoreboard-1-0-44-18.jpg",
+   "time": 2658.0,
+   "timeLabel": "44:18",
+   "width": 480,
+   "height": 270,
+   "bytes": 19470
+  },
+  {
+   "file": "frames/00-44-21_jester-orb-raj-44-21.jpg",
+   "time": 2661.0,
+   "timeLabel": "44:21",
+   "width": 480,
+   "height": 270,
+   "bytes": 19105
+  },
+  {
+   "file": "frames/00-44-24_raj-determined-44-24.jpg",
+   "time": 2664.0,
+   "timeLabel": "44:24",
+   "width": 480,
+   "height": 270,
+   "bytes": 19820
+  },
+  {
+   "file": "frames/00-44-39_yantra-sun-kaka-44-39.jpg",
+   "time": 2679.0,
+   "timeLabel": "44:39",
+   "width": 480,
+   "height": 270,
+   "bytes": 12757
+  },
+  {
+   "file": "frames/00-44-51_kaka-full-body-44-51.jpg",
+   "time": 2691.0,
+   "timeLabel": "44:51",
+   "width": 480,
+   "height": 270,
+   "bytes": 23399
+  },
+  {
+   "file": "frames/00-45-09_kaka-wings-spread-45-09.jpg",
+   "time": 2709.0,
+   "timeLabel": "45:09",
+   "width": 480,
+   "height": 270,
+   "bytes": 24218
+  },
+  {
+   "file": "frames/00-45-15_kaka-face-closeup-45-15.jpg",
+   "time": 2715.0,
+   "timeLabel": "45:15",
+   "width": 480,
+   "height": 270,
+   "bytes": 18191
+  },
+  {
+   "file": "frames/00-45-21_kaka-vs-vizzukama-45-21.jpg",
+   "time": 2721.0,
+   "timeLabel": "45:21",
+   "width": 480,
+   "height": 270,
+   "bytes": 24683
+  },
+  {
+   "file": "frames/00-46-06_cyclops-chase-46-06.jpg",
+   "time": 2766.0,
+   "timeLabel": "46:06",
+   "width": 480,
+   "height": 270,
+   "bytes": 20307
+  },
+  {
+   "file": "frames/00-46-33_kaka-closeup-46-33.jpg",
+   "time": 2793.0,
+   "timeLabel": "46:33",
+   "width": 480,
+   "height": 270,
+   "bytes": 18893
+  },
+  {
+   "file": "frames/00-47-21_kaalicharan-jester-47-21.jpg",
+   "time": 2841.0,
+   "timeLabel": "47:21",
+   "width": 480,
+   "height": 270,
+   "bytes": 15748
+  },
+  {
+   "file": "frames/00-47-39_scoreboard-viz-2-0-47-39.jpg",
+   "time": 2859.0,
+   "timeLabel": "47:39",
+   "width": 480,
+   "height": 270,
+   "bytes": 15741
+  },
+  {
+   "file": "frames/00-48-30_yellow-creature-vs-vizzukama-48-30.jpg",
+   "time": 2910.0,
+   "timeLabel": "48:30",
+   "width": 480,
+   "height": 270,
+   "bytes": 20809
+  },
+  {
+   "file": "frames/00-49-51_yellow-creature-tornado-49-51.jpg",
+   "time": 2991.0,
+   "timeLabel": "49:51",
+   "width": 480,
+   "height": 270,
+   "bytes": 19161
+  },
+  {
+   "file": "frames/00-50-30_kaalicharan-closeup-50-30.jpg",
+   "time": 3030.0,
+   "timeLabel": "50:30",
+   "width": 480,
+   "height": 270,
+   "bytes": 16698
+  },
+  {
+   "file": "frames/00-50-36_scoreboard-viz-3-0-50-36.jpg",
+   "time": 3036.0,
+   "timeLabel": "50:36",
+   "width": 480,
+   "height": 270,
+   "bytes": 15552
+  },
+  {
+   "file": "frames/00-50-45_bhasma-transform-raj-50-45.jpg",
+   "time": 3045.0,
+   "timeLabel": "50:45",
+   "width": 480,
+   "height": 270,
+   "bytes": 20661
+  },
+  {
+   "file": "frames/00-50-51_bhasma-silhouette-50-51.jpg",
+   "time": 3051.0,
+   "timeLabel": "50:51",
+   "width": 480,
+   "height": 270,
+   "bytes": 15550
+  },
+  {
+   "file": "frames/00-50-54_bhasma-full-archway-50-54.jpg",
+   "time": 3054.0,
+   "timeLabel": "50:54",
+   "width": 480,
+   "height": 270,
+   "bytes": 17667
+  },
+  {
+   "file": "frames/00-51-06_bhasma-fireblast-51-06.jpg",
+   "time": 3066.0,
+   "timeLabel": "51:06",
+   "width": 480,
+   "height": 270,
+   "bytes": 16653
+  },
+  {
+   "file": "frames/00-51-24_vizzukama-water-orb-51-24.jpg",
+   "time": 3084.0,
+   "timeLabel": "51:24",
+   "width": 480,
+   "height": 270,
+   "bytes": 12950
+  },
+  {
+   "file": "frames/00-51-36_vizzukama-water-beam-51-36.jpg",
+   "time": 3096.0,
+   "timeLabel": "51:36",
+   "width": 480,
+   "height": 270,
+   "bytes": 15967
+  },
+  {
+   "file": "frames/00-51-57_bhasma-hit-steam-51-57.jpg",
+   "time": 3117.0,
+   "timeLabel": "51:57",
+   "width": 480,
+   "height": 270,
+   "bytes": 15339
+  },
+  {
+   "file": "frames/00-52-03_bhasma-fireballs-52-03.jpg",
+   "time": 3123.0,
+   "timeLabel": "52:03",
+   "width": 480,
+   "height": 270,
+   "bytes": 14510
+  },
+  {
+   "file": "frames/00-52-24_fortress-island-aerial-52-24.jpg",
+   "time": 3144.0,
+   "timeLabel": "52:24",
+   "width": 480,
+   "height": 270,
+   "bytes": 22853
+  },
+  {
+   "file": "frames/00-52-48_vizzukama-punch-52-48.jpg",
+   "time": 3168.0,
+   "timeLabel": "52:48",
+   "width": 480,
+   "height": 270,
+   "bytes": 17629
+  },
+  {
+   "file": "frames/00-53-06_bhasma-falls-water-53-06.jpg",
+   "time": 3186.0,
+   "timeLabel": "53:06",
+   "width": 480,
+   "height": 270,
+   "bytes": 17273
+  },
+  {
+   "file": "frames/00-53-39_vizzukama-serpent-underwater-53-39.jpg",
+   "time": 3219.0,
+   "timeLabel": "53:39",
+   "width": 480,
+   "height": 270,
+   "bytes": 15444
+  },
+  {
+   "file": "frames/00-54-06_serpent-fangs-54-06.jpg",
+   "time": 3246.0,
+   "timeLabel": "54:06",
+   "width": 480,
+   "height": 270,
+   "bytes": 13442
+  },
+  {
+   "file": "frames/00-54-24_raj-unconscious-kids-54-24.jpg",
+   "time": 3264.0,
+   "timeLabel": "54:24",
+   "width": 480,
+   "height": 270,
+   "bytes": 23348
+  },
+  {
+   "file": "frames/00-55-12_kaalicharan-fangs-closeup-55-12.jpg",
+   "time": 3312.0,
+   "timeLabel": "55:12",
+   "width": 480,
+   "height": 270,
+   "bytes": 16727
+  },
+  {
+   "file": "frames/00-55-39_green-bolt-55-39.jpg",
+   "time": 3339.0,
+   "timeLabel": "55:39",
+   "width": 480,
+   "height": 270,
+   "bytes": 15434
+  },
+  {
+   "file": "frames/00-55-51_kids-shore-55-51.jpg",
+   "time": 3351.0,
+   "timeLabel": "55:51",
+   "width": 480,
+   "height": 270,
+   "bytes": 20863
+  },
+  {
+   "file": "frames/00-56-06_meera-determined-56-06.jpg",
+   "time": 3366.0,
+   "timeLabel": "56:06",
+   "width": 480,
+   "height": 270,
+   "bytes": 19523
+  },
+  {
+   "file": "frames/00-56-54_raj-hand-belt-56-54.jpg",
+   "time": 3414.0,
+   "timeLabel": "56:54",
+   "width": 480,
+   "height": 270,
+   "bytes": 20867
+  },
+  {
+   "file": "frames/00-56-57_blade-gold-burst-56-57.jpg",
+   "time": 3417.0,
+   "timeLabel": "56:57",
+   "width": 480,
+   "height": 270,
+   "bytes": 16166
+  },
+  {
+   "file": "frames/00-57-00_gold-flash-57-00.jpg",
+   "time": 3420.0,
+   "timeLabel": "57:00",
+   "width": 480,
+   "height": 270,
+   "bytes": 18392
+  },
+  {
+   "file": "frames/00-57-09_yantra-wheel-57-09.jpg",
+   "time": 3429.0,
+   "timeLabel": "57:09",
+   "width": 480,
+   "height": 270,
+   "bytes": 13708
+  },
+  {
+   "file": "frames/00-57-12_yantra-sun-wheel-57-12.jpg",
+   "time": 3432.0,
+   "timeLabel": "57:12",
+   "width": 480,
+   "height": 270,
+   "bytes": 13313
+  },
+  {
+   "file": "frames/00-57-15_peacock-emblem-57-15.jpg",
+   "time": 3435.0,
+   "timeLabel": "57:15",
+   "width": 480,
+   "height": 270,
+   "bytes": 14489
+  },
+  {
+   "file": "frames/00-57-24_peacock-silhouette-57-24.jpg",
+   "time": 3444.0,
+   "timeLabel": "57:24",
+   "width": 480,
+   "height": 270,
+   "bytes": 12076
+  },
+  {
+   "file": "frames/00-57-30_mayur-reveal-57-30.jpg",
+   "time": 3450.0,
+   "timeLabel": "57:30",
+   "width": 480,
+   "height": 270,
+   "bytes": 18756
+  },
+  {
+   "file": "frames/00-57-33_mayur-fan-front-57-33.jpg",
+   "time": 3453.0,
+   "timeLabel": "57:33",
+   "width": 480,
+   "height": 270,
+   "bytes": 21794
+  },
+  {
+   "file": "frames/00-57-36_mayur-flies-wall-57-36.jpg",
+   "time": 3456.0,
+   "timeLabel": "57:36",
+   "width": 480,
+   "height": 270,
+   "bytes": 15065
+  },
+  {
+   "file": "frames/00-58-00_mayur-fan-full-58-00.jpg",
+   "time": 3480.0,
+   "timeLabel": "58:00",
+   "width": 480,
+   "height": 270,
+   "bytes": 24237
+  },
+  {
+   "file": "frames/00-58-18_feather-disc-attack-58-18.jpg",
+   "time": 3498.0,
+   "timeLabel": "58:18",
+   "width": 480,
+   "height": 270,
+   "bytes": 15252
+  },
+  {
+   "file": "frames/00-58-21_mayur-flying-58-21.jpg",
+   "time": 3501.0,
+   "timeLabel": "58:21",
+   "width": 480,
+   "height": 270,
+   "bytes": 16407
+  },
+  {
+   "file": "frames/00-58-39_mayur-energy-beam-58-39.jpg",
+   "time": 3519.0,
+   "timeLabel": "58:39",
+   "width": 480,
+   "height": 270,
+   "bytes": 14657
+  },
+  {
+   "file": "frames/00-58-42_mayur-head-portrait-58-42.jpg",
+   "time": 3522.0,
+   "timeLabel": "58:42",
+   "width": 480,
+   "height": 270,
+   "bytes": 15325
+  },
+  {
+   "file": "frames/00-58-45_mayur-vs-vizzukama-clash-58-45.jpg",
+   "time": 3525.0,
+   "timeLabel": "58:45",
+   "width": 480,
+   "height": 270,
+   "bytes": 16286
+  },
+  {
+   "file": "frames/00-59-00_peacock-fan-closeup-59-00.jpg",
+   "time": 3540.0,
+   "timeLabel": "59:00",
+   "width": 480,
+   "height": 270,
+   "bytes": 19089
+  },
+  {
+   "file": "frames/00-59-09_mayur-over-ruins-59-09.jpg",
+   "time": 3549.0,
+   "timeLabel": "59:09",
+   "width": 480,
+   "height": 270,
+   "bytes": 18821
+  },
+  {
+   "file": "frames/00-59-33_mayur-fly-sky-59-33.jpg",
+   "time": 3573.0,
+   "timeLabel": "59:33",
+   "width": 480,
+   "height": 270,
+   "bytes": 18774
+  },
+  {
+   "file": "frames/00-59-39_fortress-aerial-59-39.jpg",
+   "time": 3579.0,
+   "timeLabel": "59:39",
+   "width": 480,
+   "height": 270,
+   "bytes": 22112
+  },
+  {
+   "file": "frames/01-00-06_mayur-fan-hall-60-06.jpg",
+   "time": 3606.0,
+   "timeLabel": "60:06",
+   "width": 480,
+   "height": 270,
+   "bytes": 13297
+  },
+  {
+   "file": "frames/01-00-09_mayur-fan-portrait-60-09.jpg",
+   "time": 3609.0,
+   "timeLabel": "60:09",
+   "width": 480,
+   "height": 270,
+   "bytes": 21650
+  },
+  {
+   "file": "frames/01-00-18_mayur-head-closeup-60-18.jpg",
+   "time": 3618.0,
+   "timeLabel": "60:18",
+   "width": 480,
+   "height": 270,
+   "bytes": 16059
+  },
+  {
+   "file": "frames/01-00-21_vizzukama-hypnotized-60-21.jpg",
+   "time": 3621.0,
+   "timeLabel": "60:21",
+   "width": 480,
+   "height": 270,
+   "bytes": 14141
+  },
+  {
+   "file": "frames/01-00-24_vizzukama-hypnotized-face-60-24.jpg",
+   "time": 3624.0,
+   "timeLabel": "60:24",
+   "width": 480,
+   "height": 270,
+   "bytes": 20504
+  },
+  {
+   "file": "frames/01-00-33_vizzukama-dazed-closeup-60-33.jpg",
+   "time": 3633.0,
+   "timeLabel": "60:33",
+   "width": 480,
+   "height": 270,
+   "bytes": 16713
+  },
+  {
+   "file": "frames/01-00-36_stone-tablet-hall-60-36.jpg",
+   "time": 3636.0,
+   "timeLabel": "60:36",
+   "width": 480,
+   "height": 270,
+   "bytes": 19281
+  },
+  {
+   "file": "frames/01-00-42_feather-storm-ground-60-42.jpg",
+   "time": 3642.0,
+   "timeLabel": "60:42",
+   "width": 480,
+   "height": 270,
+   "bytes": 18052
+  },
+  {
+   "file": "frames/01-00-54_mayur-dive-pit-60-54.jpg",
+   "time": 3654.0,
+   "timeLabel": "60:54",
+   "width": 480,
+   "height": 270,
+   "bytes": 17143
+  },
+  {
+   "file": "frames/01-01-06_sunrise-hills-61-06.jpg",
+   "time": 3666.0,
+   "timeLabel": "61:06",
+   "width": 480,
+   "height": 270,
+   "bytes": 20531
+  },
+  {
+   "file": "frames/01-01-09_kids-group-61-09.jpg",
+   "time": 3669.0,
+   "timeLabel": "61:09",
+   "width": 480,
+   "height": 270,
+   "bytes": 21622
+  },
+  {
+   "file": "frames/01-01-12_meera-raj-feather-61-12.jpg",
+   "time": 3672.0,
+   "timeLabel": "61:12",
+   "width": 480,
+   "height": 270,
+   "bytes": 22661
+  },
+  {
+   "file": "frames/01-01-21_peacock-forest-61-21.jpg",
+   "time": 3681.0,
+   "timeLabel": "61:21",
+   "width": 480,
+   "height": 270,
+   "bytes": 22017
+  },
+  {
+   "file": "frames/01-01-27_peacock-fan-closeup-61-27.jpg",
+   "time": 3687.0,
+   "timeLabel": "61:27",
+   "width": 480,
+   "height": 270,
+   "bytes": 20257
+  },
+  {
+   "file": "frames/01-01-33_phoebus-card-61-33.jpg",
+   "time": 3693.0,
+   "timeLabel": "61:33",
+   "width": 480,
+   "height": 270,
+   "bytes": 5356
+  }
+ ]
+}
