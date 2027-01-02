@@ -5,73 +5,19 @@
   "review": {
     "jobs": [
       {
-        "prefix": "pre1",
-        "start": 6,
-        "end": 38,
-        "fps": 1,
-        "cols": 5,
-        "rows": 5,
-        "cell_width": 320
-      },
-      {
-        "prefix": "pre2",
-        "start": 74,
-        "end": 106,
-        "fps": 1,
-        "cols": 5,
-        "rows": 5,
-        "cell_width": 320
-      },
-      {
-        "prefix": "zoh",
-        "start": 140,
-        "end": 202,
-        "fps": 1,
-        "cols": 5,
-        "rows": 5,
-        "cell_width": 320
-      },
-      {
-        "prefix": "yan15",
+        "prefix": "yan15b",
         "start": 946,
         "end": 984,
-        "fps": 0.5,
-        "cols": 5,
-        "rows": 5,
-        "cell_width": 320
-      },
-      {
-        "prefix": "thr22",
-        "start": 1348,
-        "end": 1406,
-        "fps": 1,
-        "cols": 5,
-        "rows": 5,
-        "cell_width": 320
-      },
-      {
-        "prefix": "may36",
-        "start": 2162,
-        "end": 2191,
-        "fps": 1,
-        "cols": 5,
-        "rows": 5,
-        "cell_width": 320
-      },
-      {
-        "prefix": "ava",
-        "start": 3188,
-        "end": 3305,
-        "fps": 1,
-        "cols": 5,
-        "rows": 5,
-        "cell_width": 320
-      },
-      {
-        "prefix": "fin",
-        "start": 3565,
-        "end": 3700,
         "fps": 2,
+        "cols": 5,
+        "rows": 5,
+        "cell_width": 320
+      },
+      {
+        "prefix": "ava2",
+        "start": 3305,
+        "end": 3565,
+        "fps": 0.5,
         "cols": 5,
         "rows": 5,
         "cell_width": 320
