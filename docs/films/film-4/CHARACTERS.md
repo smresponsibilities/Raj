@@ -77,7 +77,8 @@ quoted from the repo files named in each row.
 - **Reference frames:** [00-33-00_rishi-full-body-33-00.jpg](frames/00-33-00_rishi-full-body-33-00.jpg),
   [00-33-33_rishi-portrait-33-33.jpg](frames/00-33-33_rishi-portrait-33-33.jpg),
   [00-33-39_rishi-raj-meera-hill.jpg](frames/00-33-39_rishi-raj-meera-hill.jpg),
-  [00-36-00_hillside-shrine-rishi-36-00.jpg](frames/00-36-00_hillside-shrine-rishi-36-00.jpg).
+  [00-36-00_hillside-shrine-rishi-36-00.jpg](frames/00-36-00_hillside-shrine-rishi-36-00.jpg),
+  [00-34-51_grid.jpg](frames/00-34-51_grid.jpg) (back view during the village attack, 34:51).
 - **Canon notes:** `SIDE_CHARACTERS_AND_ALLIES_ALL_5_MOVIES.json` `ally_rishi_satya_vachan` (movies 1, 4, 5;
   "Guardian of the Mystical Belt; unlocks Mayur (after kindness trial) and Avasta / Master Control");
   `CHARACTER_BIBLE.md` R6 lock lists the belt as received from a Maharshi/saint. No asset id.
@@ -299,6 +300,12 @@ quoted from the repo files named in each row.
 - **Supporting humans** — canyon guide (blue cap, yellow shirt; 0:12–0:57), village mother & child
   (15:48, [00-15-48_mother-child-forest.jpg](frames/00-15-48_mother-child-forest.jpg)), village headman
   (saffron turban, green shirt; ~17:03 candidate pass), villagers/kids crowd (24:45).
+- **Village cows (no donkey seen)** — 34:51–35:06: Vizzukama leads a herd of village cows at sunset;
+  a cow close-up with his hand on its head (35:00) and an angry cow with a rope halter (35:03). The
+  village livestock read as cows; no donkey is identifiable anywhere in the 3 s full-film grid or the
+  bursts. Frames: [00-34-51_grid.jpg](frames/00-34-51_grid.jpg),
+  [00-34-54_grid.jpg](frames/00-34-54_grid.jpg), [00-35-00_grid.jpg](frames/00-35-00_grid.jpg),
+  [00-35-03_grid.jpg](frames/00-35-03_grid.jpg).
 - **Props / statues** — blue stone statue at night temple (11:03), temple stone lion face with red eyes
   (14:18), green scaled demon-head prop (30:48), pink palace interior (28:24), stone tablet in colonnade
   hall (60:36), Hindi invitation letter (26:03), golden belt (56:54), blade with gold burst (56:57).

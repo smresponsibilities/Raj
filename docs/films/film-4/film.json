@@ -226,7 +226,11 @@
     {"file": "frames/01-01-12_meera-raj-feather-61-12.jpg", "time": 3672, "timeLabel": "61:12", "characters": ["meera", "raj"], "topic": "Meera and Raj with peacock feather"},
     {"file": "frames/01-01-21_peacock-forest-61-21.jpg", "time": 3681, "timeLabel": "61:21", "characters": ["peacock"], "topic": "Peacock on forest path"},
     {"file": "frames/01-01-27_peacock-fan-closeup-61-27.jpg", "time": 3687, "timeLabel": "61:27", "characters": ["peacock"], "topic": "Peacock fan close-up eye spots"},
-    {"file": "frames/01-01-33_phoebus-card-61-33.jpg", "time": 3693, "timeLabel": "61:33", "characters": [], "topic": "PHOEBUS studio end card"}
+    {"file": "frames/01-01-33_phoebus-card-61-33.jpg", "time": 3693, "timeLabel": "61:33", "characters": [], "topic": "PHOEBUS studio end card"},
+    {"file": "frames/00-34-51_grid.jpg", "time": 2091, "timeLabel": "34:51", "characters": ["rishi_satya_vachan", "raj", "meera"], "topic": "Village attack: Rishi back view facing Raj and Meera"},
+    {"file": "frames/00-34-54_grid.jpg", "time": 2094, "timeLabel": "34:54", "characters": ["vizukama"], "topic": "Vizzukama leads the village cows at sunset"},
+    {"file": "frames/00-35-00_grid.jpg", "time": 2100, "timeLabel": "35:00", "characters": ["vizukama"], "topic": "Village cow close-up, Vizzukama's hand on its head"},
+    {"file": "frames/00-35-03_grid.jpg", "time": 2103, "timeLabel": "35:03", "characters": [], "topic": "Angry village cow close-up with rope halter"}
   ],
   "moments": [
     {"time": 42, "timeLabel": "00:42", "tile": 0, "cell": 4, "frame": 4, "frameFile": "frames/00-00-42_guide-raj-meera-climbing.jpg", "characters": ["raj", "meera", "bala"], "action": "Cold open rock climbing in Mossy Canyon with guide, Raj, Meera, Bala; black bird and grey beast nearby.", "animationNote": "Climber poses on vertical rock, reaching hands and ropes; camera pans up the cliff.", "confidence": "seen"},

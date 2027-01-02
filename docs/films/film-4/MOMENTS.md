@@ -159,14 +159,14 @@ The source video is open in the chat browser: <https://www.youtube.com/watch?v=N
 
 ---
 
-## Dense harvest addendum (1,663 frames in `frames/`)
+## Dense harvest addendum (1,664 frames in `frames/`)
 
 After the curated 163-frame set, the workflow was extended (commit `950ab78`) to harvest the whole film
 densely into the same folder: a **3-second grid across the entire 1:01:37** plus **1-second bursts** on the
 title sequence (2:18–3:10), Kaalicharan/jester intro (6:40–7:35), jester temple & Vizzukama meeting
 (12:58–15:50, 2 s), first Bhasma transform (21:35–22:20), Bhasma vs dragon (38:55–39:28), Vizzukama ropes
 (40:40–41:15), Kaka transform (44:40–45:25), Bhasma rematch (50:38–51:15), lake/underwater (52:58–54:22),
-Mayur transform (56:38–57:42) and the finale (59:58–61:37). Total **1,663 frames, 29.75 MB**; contact
+Mayur transform (56:38–57:42) and the finale (59:58–61:37). Total **1,664 frames, 29.78 MB**; contact
 sheets of every frame are in `_check/` (25 cells per sheet, `mm:ss` labels) with `_check/index.json`.
 
 What the denser frames add / correct:
@@ -184,6 +184,11 @@ What the denser frames add / correct:
   "RAJ" lettering of the `MY NAME IS RAJ` logo (`frames/00-02-56_burst.jpg`), not a creature.
 - **11:15–12:27 — jester's device:** the jester holds a green handheld **game-console** with a screen
   (Kaalicharan's face appears on it at 12:24–12:27); no flute is played anywhere in the temple scene.
+- **34:51–35:06 — Rishi back view and village livestock:** 34:51 shows Rishi from behind facing Raj and
+  Meera (`frames/00-34-51_grid.jpg`); 34:54–35:06 shows Vizzukama leading the village cows at sunset, a
+  cow close-up with his hand on its head (35:00) and an angry cow with a rope halter (35:03). The
+  animals are cows, not a donkey (`frames/00-34-54_grid.jpg`, `frames/00-35-00_grid.jpg`,
+  `frames/00-35-03_grid.jpg`).
 - **53:12–53:24 — underwater:** Bhasma sinks as a small dark figure; the giant green water serpent only
   resolves from 53:39 onward. No cobra-avatar (Naga) design appears.
 - **Full-grid + bursts re-check for missing canon characters:** **Avasta** still does not appear anywhere
