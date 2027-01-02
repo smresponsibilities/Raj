@@ -1,0 +1,9 @@
+{
+  "videoId": "GhTci8ntY1A",
+  "gridStart": 0,
+  "gridEnd": 4078,
+  "gridStep": 10,
+  "slug": "sweep",
+  "targetTotalBytes": 3000000,
+  "note": "Full-film 10 s sweep: adds one frame for every 10 s bin not already covered by a harvested frame; recompresses the whole frame set if needed to stay near 3 MB."
+}

@@ -1,0 +1,267 @@
+name: Film 2 full-film 10 s sweep (yt-dlp + ffmpeg)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [film-2-data]
+    paths:
+      - 'docs/films/film-2/sweep-requests.json'
+      - '.github/workflows/film-2-sweep.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: film-2-sweep-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    name: Sweep remaining 10 s frame bins for film 2
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout film-2-data
+        uses: actions/checkout@v4
+        with:
+          ref: film-2-data
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Setup yt-dlp (ffmpeg + aria2 + ejs-node)
+        uses: AnimMouse/setup-yt-dlp@v3
+
+      - name: Install Pillow and show tool versions
+        run: |
+          python3 -m pip install --no-cache-dir pillow
+          ffmpeg -version | head -1
+          yt-dlp --version
+
+      - name: Download Film 2 (GhTci8ntY1A)
+        run: |
+          set -euo pipefail
+          URL="https://www.youtube.com/watch?v=GhTci8ntY1A"
+          mkdir -p dl
+          try_yt() {
+            rm -f dl/film.mp4
+            yt-dlp --no-playlist --no-progress --retries 2 --fragment-retries 5 \
+              -f "bv*[ext=mp4][height<=480]+ba[ext=m4a]/b[ext=mp4][height<=480]/b[ext=mp4][height<=720]/b" \
+              --merge-output-format mp4 -o "dl/film.%(ext)s" "$@" "$URL" && [ -s dl/film.mp4 ]
+          }
+          if try_yt --extractor-args "youtube:player_client=android_vr" \
+             || try_yt --extractor-args "youtube:player_client=tv_simple" \
+             || try_yt --extractor-args "youtube:player_client=ios" \
+             || try_yt --extractor-args "youtube:player_client=mweb,web_creator"; then
+            cp dl/film.mp4 film.mp4
+            echo "downloaded with yt-dlp"
+          fi
+          if [ ! -s film.mp4 ]; then
+            echo "yt-dlp blocked; falling back to Invidious/Piped mirrors"
+            python3 - <<'PY'
+          import json, os, shutil, subprocess, sys, urllib.request
+
+          VID = "GhTci8ntY1A"
+          UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
+
+          def fetch_json(url, timeout=40):
+              req = urllib.request.Request(url, headers=UA)
+              with urllib.request.urlopen(req, timeout=timeout) as r:
+                  return json.loads(r.read().decode("utf-8", "replace"))
+
+          def valid(path):
+              if not os.path.exists(path) or os.path.getsize(path) < 2000000:
+                  return False
+              p = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                                  "-show_entries", "stream=width,height", "-of", "csv=p=0", path],
+                                 capture_output=True, text=True)
+              return p.returncode == 0 and bool(p.stdout.strip())
+
+          def download(url, dest, timeout=900):
+              req = urllib.request.Request(url, headers=UA)
+              total = 0
+              with urllib.request.urlopen(req, timeout=timeout) as r, open(dest, "wb") as fh:
+                  while True:
+                      chunk = r.read(1 << 20)
+                      if not chunk:
+                          break
+                      fh.write(chunk)
+                      total += len(chunk)
+              print("downloaded", total, "bytes from", url[:110], flush=True)
+
+          def invidious_candidates():
+              instances = ["https://yt.chocolatemoo53.com", "https://invidious.nerdvpn.de",
+                           "https://invidious.tiekoetter.com", "https://yewtu.be",
+                           "https://invidious.privacyredirect.com", "https://iv.melmac.space",
+                           "https://invidious.f5.si", "https://inv.tux.pizza",
+                           "https://iv.datura.network", "https://invidious.materialio.us"]
+              for base in instances:
+                  try:
+                      data = fetch_json(f"{base}/api/v1/videos/{VID}?local=true")
+                  except Exception as exc:
+                      print("instance api failed:", base, exc, flush=True)
+                      continue
+                  if not data.get("title"):
+                      continue
+                  cands = []
+                  for f in data.get("formatStreams") or []:
+                      u, h = f.get("url"), f.get("height") or 0
+                      if u and f.get("container") == "mp4":
+                          cands.append((0 if h <= 480 else 1, -min(h, 480), 0, u))
+                  for f in data.get("adaptiveFormats") or []:
+                      u, h = f.get("url"), f.get("height") or 0
+                      typ = f.get("type") or ""
+                      if u and typ.startswith("video/") and f.get("container") == "mp4" and 0 < h <= 480:
+                          cands.append((1, -h, 1, u))
+                  cands.sort()
+                  urls = []
+                  for *_, u in cands:
+                      urls.append(u)
+                      if "local=true" not in u:
+                          urls.append(u + ("&" if "?" in u else "?") + "local=true")
+                  for itag in (134, 135, 133, 18, 22):
+                      urls.append(f"{base}/latest_version?id={VID}&itag={itag}&local=true")
+                  yield urls
+
+          def piped_candidates():
+              apis = ["https://pipedapi.kavin.rocks", "https://pipedapi.adminforge.de",
+                      "https://api.piped.yt", "https://pipedapi.leptons.xyz"]
+              for base in apis:
+                  try:
+                      data = fetch_json(f"{base}/streams/{VID}")
+                  except Exception as exc:
+                      print("piped api failed:", base, exc, flush=True)
+                      continue
+                  cands = []
+                  for f in data.get("videoStreams") or []:
+                      u, h = f.get("url"), f.get("height") or 0
+                      if not u or not (f.get("mimeType") or "").startswith("video/mp4") or h > 480:
+                          continue
+                      cands.append((0 if not f.get("videoOnly") else 1, -h, u))
+                  cands.sort()
+                  yield [u for _, _, u in cands]
+
+          def main():
+              for source in (invidious_candidates, piped_candidates):
+                  for urls in source():
+                      for u in urls:
+                          try:
+                              download(u, "/tmp/film_dl.mp4")
+                          except Exception as exc:
+                              print("download failed:", exc, flush=True)
+                              continue
+                          if valid("/tmp/film_dl.mp4"):
+                              shutil.move("/tmp/film_dl.mp4", "film.mp4")
+                              print("OK mirror download", flush=True)
+                              return
+                          print("invalid video file from", u[:110], flush=True)
+              sys.exit("all download strategies failed")
+
+          main()
+          PY
+          fi
+          ls -lh film.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,codec_name -of default=nw=1 film.mp4
+
+      - name: Extract remaining 10 s sweep frames
+        run: |
+          python3 - <<'PY'
+          import json, shutil, subprocess, tempfile
+          from pathlib import Path
+          from PIL import Image
+
+          root = Path.cwd()
+          out = root / "docs/films/film-2"
+          frames = out / "frames"
+          video = root / "film.mp4"
+          req = json.loads((out / "sweep-requests.json").read_text())
+          film_path = out / "film.json"
+          film = json.loads(film_path.read_text())
+
+          def hms(t):
+              t = max(0, int(round(t)))
+              return f"{t // 3600:02d}-{t // 60 % 60:02d}-{t % 60:02d}"
+
+          def mmss(t):
+              t = max(0, int(round(t)))
+              return f"{t // 60}:{t % 60:02d}"
+
+          covered = set()
+          for f in film.get("frames", []):
+              covered.add(int(float(f["time"]) // 10))
+          step = int(req.get("gridStep", 10))
+          slug = req.get("slug", "sweep")
+          new_times = [t for t in range(int(req.get("gridStart", 0)), int(req.get("gridEnd", 4078)), step)
+                       if t // 10 not in covered]
+          print("sweep bins:", len(new_times), "already covered bins:", len(covered), flush=True)
+
+          tmp = Path(tempfile.mkdtemp())
+          added = 0
+          for t in new_times:
+              dest = frames / f"{hms(t)}_{slug}.jpg"
+              if dest.exists():
+                  continue
+              raw = tmp / "f.png"
+              if raw.exists():
+                  raw.unlink()
+              subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", f"{t:.3f}",
+                              "-i", str(video), "-frames:v", "1",
+                              "-vf", "scale=480:270:flags=lanczos", str(raw)], check=True)
+              with Image.open(raw) as im:
+                  im.convert("RGB").save(dest, quality=80, optimize=True)
+              film.setdefault("frames", []).append({
+                  "time": t, "slug": slug, "file": f"frames/{dest.name}",
+                  "timeLabel": mmss(t), "characters": [],
+                  "topic": "Full-film 10 s sweep frame"
+              })
+              added += 1
+          shutil.rmtree(tmp, ignore_errors=True)
+
+          film["frames"].sort(key=lambda f: float(f.get("time", 0)))
+          target = int(req.get("targetTotalBytes", 3000000))
+
+          def total_bytes():
+              return sum(p.stat().st_size for p in frames.glob("*.jpg"))
+
+          final_q = 80
+          if total_bytes() > target:
+              backup = Path("/tmp/frames_q80")
+              shutil.rmtree(backup, ignore_errors=True)
+              shutil.copytree(frames, backup)
+              for q in (78, 76, 74, 72, 70, 68, 66, 64, 62, 60, 58, 56, 54, 52):
+                  for src in backup.glob("*.jpg"):
+                      with Image.open(src) as im:
+                          im.convert("RGB").save(frames / src.name, quality=q, optimize=True)
+                  if total_bytes() <= target:
+                      final_q = q
+                      break
+              else:
+                  final_q = 52
+
+          film["frameSetBytes"] = total_bytes()
+          film["frameSetFiles"] = len(list(frames.glob("*.jpg")))
+          film["sweep"] = {
+              "gridStepSeconds": step,
+              "added": added,
+              "finalJpegQuality": final_q,
+              "targetTotalBytes": target,
+              "note": req.get("note", "")
+          }
+          film_path.write_text(json.dumps(film, ensure_ascii=False, indent=2) + "\n")
+          print(f"sweep added={added} total_files={film['frameSetFiles']} total_kb={film['frameSetBytes'] // 1024} final_q={final_q}")
+          PY
+
+      - name: Commit sweep frames to film-2-data
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/films/film-2/frames docs/films/film-2/film.json docs/films/film-2/sweep-requests.json
+          if git diff --cached --quiet; then
+            echo "Nothing new in film 2 sweep"
+            exit 0
+          fi
+          git commit -m "docs(film-2): full-film 10 s sweep frames [skip ci]"
+          git push origin HEAD:film-2-data
