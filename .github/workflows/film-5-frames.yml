@@ -47,6 +47,46 @@ jobs:
           ffmpeg -version | head -n 1
           yt-dlp --version
 
+      - name: Validate film-5 docs, frame list and links
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, re, sys
+          from pathlib import Path
+          base = Path("docs/films/film-5")
+          if not (base / "film.json").exists():
+              print("film.json not present yet; skipping validation")
+              raise SystemExit(0)
+          data = json.loads((base / "film.json").read_text())
+          frames_dir = base / "frames"
+          frame_files = {p.name for p in frames_dir.glob("*.jpg")}
+          listed = [f["file"] for f in data["frames"]]
+          errors = []
+          if len(listed) != len(set(listed)):
+              errors.append("duplicate frames entries")
+          for f in listed:
+              if f not in frame_files:
+                  errors.append(f"frames entry missing on disk: {f}")
+          for n in data["moments"]:
+              if n["frameFile"] not in frame_files:
+                  errors.append(f"moment frameFile missing: {n['frameFile']}")
+              if not Path(n["tileFile"]).exists():
+                  errors.append(f"moment tileFile missing: {n['tileFile']}")
+              exp = min(382, int(n["time"] // 10))
+              if n["frame"] != exp or n["tile"] != exp // 25 or n["cell"] != exp % 25:
+                  errors.append(f"tile/cell/frame mismatch at {n['timeLabel']}: {n['frame']} vs {exp}")
+          for md in ("MOMENTS.md", "CHARACTERS.md"):
+              text = (base / md).read_text()
+              for m in re.finditer(r"\]\((frames/[^)]+)\)", text):
+                  if not (base / m.group(1)).exists():
+                      errors.append(f"{md} link missing: {m.group(1)}")
+          print(f"film-5 validation: frames_listed={len(listed)} files_on_disk={len(frame_files)} moments={len(data['moments'])} errors={len(errors)}")
+          for e in errors:
+              print("ERR:", e)
+          if errors:
+              sys.exit(1)
+          PY
+
       - name: Restore cached Film 5 source
         id: film-cache
         uses: actions/cache@v4
