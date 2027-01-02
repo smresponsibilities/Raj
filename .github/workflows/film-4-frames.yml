@@ -338,6 +338,37 @@ jobs:
                   sheet.save(check_dir / f"check-{s_no:02d}.jpg", quality=75, optimize=True)
               (check_dir / "index.json").write_text(json.dumps(
                   {"count": len(built), "totalBytes": total, "frames": built}, indent=1))
+              catalog = []
+              for b in built:
+                  slug = Path(b["file"]).stem.split("_", 1)[1]
+                  kind = slug if slug in ("grid", "burst") else "curated"
+                  catalog.append({"file": b["file"], "time": b["time"], "timeLabel": b["timeLabel"],
+                                  "slug": slug, "kind": kind, "bytes": b["bytes"]})
+              (film_dir / "frames-catalog.json").write_text(json.dumps(
+                  {"count": len(catalog), "totalBytes": total, "gridSeconds": dense_step,
+                   "bursts": bursts, "frames": catalog}, indent=1))
+              if cfg.get("keepScanSheets"):
+                  scan_dir.mkdir(parents=True, exist_ok=True)
+                  for old in scan_dir.glob("*.jpg"):
+                      old.unlink()
+                  tmp2 = Path("/tmp/film4_scan2")
+                  shutil.rmtree(tmp2, ignore_errors=True)
+                  tmp2.mkdir(parents=True)
+                  run(["ffmpeg", "-nostdin", "-v", "error", "-i", video, "-an",
+                       "-vf", "fps=1/3,scale=256:144:force_original_aspect_ratio=decrease,pad=256:144:(ow-iw)/2:(oh-ih)/2",
+                       "-q:v", "3", tmp2 / "%06d.jpg"])
+                  sfiles = sorted(tmp2.glob("*.jpg"))
+                  for sheet_no, start in enumerate(range(0, len(sfiles), 25)):
+                      sheet = Image.new("RGB", (5 * 256, 5 * 160), "#111827")
+                      draw = ImageDraw.Draw(sheet)
+                      for slot, path in enumerate(sfiles[start:start + 25]):
+                          idx = start + slot
+                          x, y = (slot % 5) * 256, (slot // 5) * 160
+                          with Image.open(path) as fr:
+                              sheet.paste(fr.convert("RGB"), (x, y))
+                          draw.text((x + 4, y + 144 + 2), f"#{idx}  {hms(idx * 3)}", fill="#facc15")
+                      sheet.save(scan_dir / f"sheet-{sheet_no:02d}.jpg", quality=72, optimize=True)
+                  print(f"scan sheets: {(len(sfiles) + 24) // 25}")
               print(f"extract: {len(built)} frames, {total / 1024:.0f} KiB total")
               return "extract"
 
