@@ -33,8 +33,8 @@ Any other filename in `assets/raw/` fails preflight (typo protection).
 ## 2. Export requirements
 
 - **Geometry**: single character, neutral standing / A-pose, no ground plane, no
-  backdrop. ≤ 600k triangles (the importer collapse-decimates to 15,500; Gate C
-  caps at 18,000). Any topology is acceptable — triangles or quads.
+  backdrop. ≤ 600k triangles for raw imports. The importer targets 15,500 triangles
+  with QuadriFlow. The final character has no triangle cap. Any topology is acceptable — triangles or quads.
 - **Orientation**: glTF +Z forward, +Y up, metres. Blender's glTF importer maps
   +Z forward to Blender −Y, which is the pipeline convention. If your generator
   faces −Z or sideways, add `raw_yaw_deg` to the character spec (e.g. `180`).

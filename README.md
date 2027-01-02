@@ -91,7 +91,7 @@ scripts/validate-assets.mjs         Gate C validator (@gltf-transform/core + mes
 - **PBR atlas:** each asset uses one 1024×1024 atlas with four embedded maps (Albedo sRGB, packed ORM Non-Color, Normal Non-Color, Emissive sRGB) and one Principled BSDF. Emissive strength is exported through `KHR_materials_emissive_strength` for HDR glow under bloom.
 - **Rigging:** 22+ joints for humanoids (including Toe bones), 30+ for winged/fan/serpent/extras builds, 39 for Makad Singh's 8-leg arachnid rig, 21 for Naga (16-bone spine chain + flared hood rig). Weights are normalized to max 4 influences.
 - **Hybrid upgrade hook (`assets/raw/<id>.glb`):** every generator checks `assets/raw/<id>.glb` first. When present, the raw GLB is imported, oriented with the -Y/+Z (Blender -Y / glTF +Z) convention, normalized to the target height, cleaned (weld doubles, dissolve degenerate, recalc normals; optional QuadriFlow via `raw_quadremesh: true`), auto-weighted to the canonical skeleton with a deterministic nearest-bone fallback, given all NLA clips and exported. Existing PBR materials/textures are preserved. If absent, the procedural stylized mesh is built.
-- **Triangle budget:** authored geometry is measured, then clamped into the character's target range (collapse decimate above max; one subdivision + decimate below min) and hard-capped below 18,000 tris.
+- **Triangle counts** are reported for each character. Authored meshes retain their detail above the target range. Check rendering cost in the viewer and in combat.
 
 ## Three.js r188 loading
 
@@ -162,7 +162,7 @@ CI (`.github/workflows/ci.yml`) runs manifest generation + drift check, `tsc --n
 `scripts/validate-assets.mjs` reads every final GLB with `@gltf-transform/core` (all extensions + Meshopt decoder):
 
 - FAIL character if file > 3 MB, city > 5 MB.
-- FAIL character if `skins == 0`, joints < 14, `NORMAL` or `TEXCOORD_0` missing, any `NaN`/`Inf` vertex data, or triangles > 18,000.
+- FAIL character if `skins == 0`, joints < 14, `NORMAL` or `TEXCOORD_0` missing, any `NaN`/`Inf` vertex data, or fewer than 4,000 triangles.
 - FAIL if any required named animation clip is missing (standard 10 + character extras).
 - FAIL city if expected named nodes are missing (catches accidental flatten/join) or required attributes/UVs are absent.
 

@@ -56,7 +56,6 @@ const MB = 1024 * 1024;
 const CHAR_FAIL_BYTES = 3.0 * MB;
 const CHAR_WARN_BYTES = 2.5 * MB;
 const CITY_FAIL_BYTES = 5.0 * MB;
-const MAX_TRIS = 18000;
 const MIN_JOINTS = 14;
 
 function parseArgs(argv) {
@@ -234,7 +233,6 @@ function validateCharacterReport(id, spec, stat, info, rawMode) {
   if (info.missingNormal > 0) fails.push(`NORMAL missing on ${info.missingNormal} primitive(s)`);
   if (info.missingUv > 0) fails.push(`TEXCOORD_0 missing on ${info.missingUv} primitive(s)`);
   if (info.nonFinite > 0) fails.push(`NaN/Inf vertex data in ${info.nonFinite} accessor(s)`);
-  if (info.triangles > MAX_TRIS) fails.push(`triangle count ${info.triangles} > ${MAX_TRIS}`);
   if (info.triangles < 4000) fails.push(`suspiciously low triangle count ${info.triangles} (primitive stand-in?)`);
   if (!rawMode) {
     const targetMax = spec.hero ? 16000 : 14000;

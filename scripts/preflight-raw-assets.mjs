@@ -38,7 +38,7 @@ const CANON_HEIGHT = {
   zohak: 2.6,
 };
 
-/** Import-time budget (must stay under Gate C's 18,000 triangle hard cap). */
+/** QuadriFlow target for incoming raw sculpts only. */
 const IMPORT_TRIS_BUDGET = 15500;
 const HARD_MAX_TRIS = 600000;
 const MAX_TEXTURE_PX = 4096;

@@ -2453,22 +2453,7 @@ export class Game {
 
   private applyTransformCinematicCamera(): void {
     const t = 1 - clamp(this.transformCineTimer / Math.max(0.01, this.transformCineDuration), 0, 1);
-    const push = Math.sin(t * Math.PI);
-    const cam = this.ctx.camera;
-    const px = this.player.pos.x;
-    const py = this.player.pos.y;
-    const pz = this.player.pos.z;
-    const yaw = this.player.yaw;
-    const targetX = px + Math.sin(yaw) * 2.4 + Math.cos(yaw) * 0.6;
-    const targetY = py + 1.45;
-    const targetZ = pz + Math.cos(yaw) * 2.4 - Math.sin(yaw) * 0.6;
-    cam.position.x = lerp(cam.position.x, targetX, push * 0.85);
-    cam.position.y = lerp(cam.position.y, targetY, push * 0.85);
-    cam.position.z = lerp(cam.position.z, targetZ, push * 0.85);
-    _cineFocus.set(px, py + 1.05, pz);
-    cam.lookAt(_cineFocus);
-    cam.fov = lerp(this.springArm.baseFov, this.springArm.baseFov - 8, push);
-    cam.updateProjectionMatrix();
+    this.springArm.frameTransformation(this.player.pos, this.player.yaw, this.player.getCapsuleHeight(), t);
   }
 
   private applyUltimateCamera(): void {

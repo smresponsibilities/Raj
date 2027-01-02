@@ -1,3 +1,4 @@
+import { portrait } from './portrait-sculpt.mjs';
 import { CatmullRomCurve3, Vector3 } from 'three';
 
 // Sweep tapered strands and rolled edges in the same drawing space as the
@@ -21,7 +22,10 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
       const ring = [];
       for (let k = 0; k < sides; k++) {
         const a = (2 * Math.PI * k) / sides;
-        const normal = normals[i].clone().multiplyScalar(Math.cos(a)).addScaledVector(binormals[i], Math.sin(a));
+        const normal = normals[i]
+          .clone()
+          .multiplyScalar(Math.cos(a))
+          .addScaledVector(binormals[i], Math.sin(a));
         const p = center.clone().addScaledVector(normal, radius);
         ring.push(vertex(bone, p, normal, typeof color === 'function' ? color(t, k) : color));
       }
@@ -56,45 +60,50 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
   }
   if (lod) return;
   if (id === 'raj' || id === 'avasta') {
-    const raj = id === 'raj',
-      dy = raj ? 0 : 16,
-      hair = sample(c, raj ? 36 : 56);
-    // A raised forelock, temple locks and swept crown following the undercut.
-    for (let i = -2; i <= 2; i++) {
-      const x = i * 10,
-        h = Math.abs(i) * 3.6;
+    const raj = id === 'raj';
+    portrait(id, vertex, tri, sweep);
+    const flesh = raj ? [100, 93] : [99, 103];
+    for (const s of [-1, 1]) {
+      const hand = s > 0 ? 'Hand.L' : 'Hand.R';
+      const start = raj ? 201 : 206;
+      // Fingers roll into the palm progressively from index to little finger.
+      for (let j = 0; j < 4; j++) {
+        const h = start + [27, 29, 27, 23][j],
+          z = 5.2 - 3.5 * j;
+        sweep(
+          hand,
+          [
+            [s * 74, start + 6, z, 2.5],
+            [s * (76 + j * 0.5), start + 15, z, 2],
+            [s * (76 + j * 0.45), h - 5, z - 0.4, 1.72],
+            [s * (73 + j * 0.6), h - 1, z - 0.7, 1.43],
+            [s * (72 + j * 0.65), h, z - 0.8, 0.27],
+          ],
+          flesh,
+          11,
+          8,
+        );
+      }
       sweep(
-        'Head',
+        hand,
         [
-          [x - 4, 46 + h + dy, 23 - Math.abs(i) * 3, 3],
-          [x, 33 + h + dy, 15, 10],
-          [x + 3, 29 + h + dy, 2, 10],
-          [x + 4, 37 + h + dy, -17, 8],
-          [x, 51 + h + dy, -23, 2],
+          [71 * s, start, 2, 3],
+          [69 * s, start + 5, 6, 3.2],
+          [67 * s, start + 10, 8, 2.5],
+          [67 * s, start + 15, 9, 1.8],
+          [68 * s, start + 16, 9, 0.3],
         ],
-        hair,
-        10,
+        flesh,
+        12,
         8,
       );
     }
-    sweep(
-      'Head',
-      [
-        [-10, 40 + dy, 26, 4],
-        [-4, 45 + dy, 32, 3.4],
-        [0, 51 + dy, 33, 2.8],
-        [2, 56 + dy, 33, 2],
-        [-2, 58 + dy, 32, 0.3],
-      ],
-      hair,
-      12,
-    );
     for (const s of [-1, 1]) {
       const bone = s === 1 ? 'Thigh.L' : 'Thigh.R';
       const foot = s === 1 ? 'Foot.L' : 'Foot.R';
       if (raj) {
         // Hem, ankle cuff, cargo pocket flap and shoe welt.
-        loop(bone, s * 21, 245, 0, 15, 15.3, .75, [124, 248], true);
+
         loop(s === 1 ? 'Shin.L' : 'Shin.R', s * 23, 301, 0, 12, 12.5, 1.15, [121, 286], true);
         sweep(
           bone,
@@ -129,7 +138,7 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
     }
   }
   if (id === 'mahi') {
-    loop('Head', 0, 114, 51, 7, 7, 1.6, [97, 114]);
+    loop('Head', 0, 116, 46, 6, 6, 1.6, [97, 114]);
     for (const s of [-1, 1]) {
       for (let i = 0; i < 5; i++) {
         const x = s * (10 + 3 * i),
@@ -192,28 +201,49 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
       loop(s === 1 ? 'Hand.L' : 'Hand.R', s * 64, 207, 0, 8.7, 9.5, 2.8, [157, 205], true);
     }
   }
-  // Individual, slightly curled fingers attach to each palm.
-  if (!['mayur', 'makad_singh', 'naga', 'kaalicharan'].includes(id)) {
-    const palm = arm.at(-3),
-      end = arm.at(-1),
-      half = (palm[2] - palm[1]) / 2;
-    for (const s of [-1, 1])
-      for (let k = 0; k < 4; k++) {
-        const x = s * ((palm[1] + palm[2]) / 2 + (k - 1.5) * half * 0.43);
-        const y = end[0] + (k === 1 ? 1.4 : 0) - Math.abs(k - 1) * 1.4;
-        const radius = half * 0.26;
+  if (profile.handTrace) {
+    const [y, left, right, depth] = arm.at(-1);
+    const x = (left + right) / 2,
+      tip = profile.handTrace.at(-1)[0];
+    const color = [c + x, y - 4],
+      claw = ['naga', 'kaka', 'mayur'].includes(id);
+    for (const s of [-1, 1]) {
+      const bone = s === 1 ? 'Hand.L' : 'Hand.R';
+      // Knuckles fan across the depth of the hand. Bend each successive
+      // phalanx further inward, curling the little finger most.
+      for (let i = 0; i < 4; i++) {
+        const z = (1.5 - i) * depth * 0.51,
+          r = depth * 0.264;
+        const h = (tip - y) * [0.92, 1, 0.93, 0.78][i];
+        const bend = (right - left) * (0.32 + i * 0.07);
         sweep(
-          s === 1 ? 'Hand.L' : 'Hand.R',
+          bone,
           [
-            [x, palm[0] - 2, half * 0.36, radius],
-            [x, y - 5, half * 0.56, radius],
-            [x - s * 1.4, y, half * 0.35, radius * 0.79],
-            [x - s * 2, y + 0.4, 0, 0.45],
+            [s * x, y - 4, z, r * 1.45],
+            [s * (x + 1), y + 2, z, r * 1.13],
+            [s * (x + 1.6), y + h * 0.46, z * 1.06, r],
+            [s * (x - bend * 0.36), y + h * 0.85, z, r * 0.87],
+            [s * (x - bend), y + h, z * 0.93, r * 0.58],
+            [s * (x - bend - 1.8), y + h - (claw ? 2 : 0.3), z * 0.93, 0.15],
           ],
-          [c + (palm[1] + palm[2]) / 2, palm[0] - 1],
-          5,
-          5,
+          color,
+          13,
+          8,
         );
       }
+      sweep(
+        bone,
+        [
+          [s * (x - 2), y - 10, depth * 0.38, depth * 0.47],
+          [s * (left + 1), y - 5, depth * 0.74, depth * 0.45],
+          [s * (left - 2), y, depth, depth * 0.35],
+          [s * (left - 3), y + 5, depth * 0.93, depth * 0.28],
+          [s * (left - 1), y + 7, depth * 0.8, 0.14],
+        ],
+        color,
+        10,
+        8,
+      );
+    }
   }
 }

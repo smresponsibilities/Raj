@@ -182,6 +182,41 @@ export class SpringArm {
     this.camera.updateMatrixWorld();
   }
 
+  /** Move on an arc. A chord between opposite views cuts through the hero. */
+  frameTransformation(feet: THREE.Vector3, yaw: number, height: number, progress: number): void {
+    const t = Math.sin(Math.PI * clamp(progress, 0, 1)) ** 2;
+    if (t < 1e-6) return;
+    const cam = this.camera;
+    const dx = cam.position.x - feet.x, dz = cam.position.z - feet.z;
+    const start = Math.atan2(dx, dz);
+    const delta = yaw + 0.24 - start;
+    const turn = clamp(Math.atan2(Math.sin(delta), Math.cos(delta)), -0.92, 0.92);
+    const angle = start + turn * t;
+    const radius = Math.hypot(dx, dz);
+    const close = Math.min(radius, Math.max(2.65, height * 1.32));
+    const distance = radius + (close - radius) * t;
+    _desired.set(feet.x + Math.sin(angle) * distance,
+      cam.position.y + (feet.y + height * 0.76 - cam.position.y) * t,
+      feet.z + Math.cos(angle) * distance);
+    _target.copy(feet);
+    _target.y += height * 0.57;
+    _look.copy(this.lookTarget);
+    _look.y += 0.15;
+    _look.lerp(_target, t);
+    _dir.subVectors(_desired, _look);
+    const length = _dir.length();
+    _dir.normalize();
+    // Keep the collision-tested gameplay view if the arc runs behind a wall.
+    for (const box of this.obstacles) {
+      if (!box.isEmpty() && _rayBox(_look, _dir, box, length, _hit)) return;
+    }
+    cam.position.copy(_desired);
+    cam.lookAt(_look);
+    cam.fov = this.currentFov - 5 * t;
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+  }
+
   cameraForward(out: THREE.Vector3): THREE.Vector3 {
     this.getBasis(_forward, _right);
     return out.copy(_forward);

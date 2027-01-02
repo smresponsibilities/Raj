@@ -25,7 +25,9 @@ const clamp = (x) => Math.min(1, Math.max(0, x));
 const base = '85ce2ee45de53c02af78e74764b8d2eb8f837aab';
 const refs = pack + '/references/amerime_2d_turnarounds/';
 
-async function rebuild(id, profile, lod) {
+async function rebuild(id, source, lod) {
+  // Each LOD needs the original wrist and fingertip measurements.
+  const profile = { ...source, arm: source.arm.slice() };
   const path = 'public/assets/models/characters/' + id + (lod ? '_lod' + lod : '') + '.glb';
   const doc = await io.readBinary(execFileSync('git', ['show', base + ':' + path]));
   const root = doc.getRoot(),
@@ -39,7 +41,8 @@ async function rebuild(id, profile, lod) {
   const [ox, oy, oz] = bind(0);
   const { sheet, c, b, top, foot, head, torso, arm, leg, elbow, wrist, knee, ankle, hip } = profile;
   const scale = (id === 'makad_singh' ? 1.35 : 2) / (foot - top);
-  const image = (profile.aaa ? pack + '/references/aaa_3d_turnarounds/' : refs) + 'input_file_' + sheet + '.png';
+  const image =
+    (profile.aaa ? pack + '/references/aaa_3d_turnarounds/' : refs) + 'input_file_' + sheet + '.png';
   const rgba = await sharp(image).resize(672, 378).removeAlpha().raw().toBuffer();
   // Keep the UV seam inside the colored silhouette, away from the pale sheet background.
   function insetUV(u, v) {
@@ -101,16 +104,44 @@ async function rebuild(id, profile, lod) {
   ) {
     const n = Math.max(3, Math.round(segments * [1, 0.65, 0.42][lod])),
       rings = [];
-    for (let k = 0; k < rows.length; k++) {
-      const [y, left, right, r = ((right - left) * depth) / 2, offset = 0] = rows[k];
-      const row = [y, (left + right) * 0.5, (right - left) * 0.5, r, offset];
+    const controls = rows.map(([y, left, right, r = ((right - left) * depth) / 2, d = 0]) => [
+      y,
+      (left + right) * 0.5,
+      (right - left) * 0.5,
+      r,
+      d,
+    ]);
+    // Shape-preserving Hermite interpolation. Zero slopes at local extrema
+    // keep wrists, ankles and armor edges from bulging past the tracing.
+    const smooth = face || rows === arm || rows === leg || rows === torso;
+    function slope(i, j) {
+      const a = controls[i - 1],
+        b = controls[i],
+        c = controls[i + 1];
+      if (!a || !c || a[0] >= b[0] || b[0] >= c[0]) return 0;
+      const l = (b[j] - a[j]) / (b[0] - a[0]),
+        r = (c[j] - b[j]) / (c[0] - b[0]);
+      return l * r > 0 ? (2 * l * r) / (l + r) : 0;
+    }
+    controls.forEach((row, k) => {
       if (k) {
-        const a = rings.at(-1),
-          steps = Math.ceil((y - a[0]) / [5, 8, 14][lod]);
-        for (let l = 1; l < steps; l++) rings.push(row.map((v, j) => mix(a[j], v, l / steps)));
+        const a = controls[k - 1],
+          h = row[0] - a[0];
+        const steps = Math.ceil(h / [smooth ? 3 : 5, 8, 14][lod]);
+        for (let l = 1; l < steps; l++) {
+          const t = l / steps;
+          rings.push(
+            row.map((v, j) =>
+              !smooth || j === 0
+                ? mix(a[j], v, t)
+                : mix(a[j], v, t * t * (3 - 2 * t)) +
+                  h * t * (1 - t) * ((1 - t) * slope(k - 1, j) - t * slope(k, j)),
+            ),
+          );
+        }
       }
       rings.push(row);
-    }
+    });
     for (const sign of [1, -1]) {
       const start = position.length / 3;
       rings.forEach(([y, mid, rx, rz, d], k) => {
@@ -133,6 +164,11 @@ async function rebuild(id, profile, lod) {
             const abdomen = bell(h - 0.57, 0.21) * Math.cos(h * 45) * bell(Math.abs(s) - 0.3, 0.34);
             const power = ['mahi', 'asudhama', 'zohak', 'demon_scout'].includes(id) ? 1 : 0.45;
             forward += rz * power * f * (sign > 0 ? 0.17 * chest + 0.036 * abdomen : 0.12 * back);
+          }
+          if (rows === arm && y < wrist) {
+            const bicep = bell(y - mix(arm[0][0], elbow, 0.57), 0.24 * (elbow - arm[0][0]));
+            const flexor = bell(y - mix(elbow, wrist, 0.32), 0.26 * (wrist - elbow));
+            forward += rz * f * (sign > 0 ? 0.18 * bicep + 0.14 * flexor : 0.12 * bicep + 0.09 * flexor);
           }
           if (rows === leg && y < ankle && y > hip) {
             const calf = bell(y - knee - (ankle - knee) * 0.38, (ankle - knee) * 0.27);
@@ -176,6 +212,14 @@ async function rebuild(id, profile, lod) {
           }
           if (id === 'zohak' && rows === leg) tu = c + Math.abs(sx);
           if (id === 'bhasma' && rows === head && !rear && y < 70) tv = Math.max(y, 46);
+          if (hero && rows === arm && (y > wrist + 2 || (id === 'raj' && y > 154 && y < 186))) {
+            tu = c + 6 + s * 2;
+            tv = (id === 'raj' ? 92 : 104) + f;
+          }
+          if (id === 'raj' && rows === arm && y >= 185 && y <= wrist + 2) {
+            tu = 163 + s * 1.3;
+            tv = 192 + f;
+          }
           uv.push(tu / 672, tv / 378);
           weight(y, rig);
           if (k && i) {
@@ -207,7 +251,8 @@ async function rebuild(id, profile, lod) {
         [rings.length - 1, -sign],
       ]) {
         const j = start + k * (n + 1);
-        for (let l = 1; l < n; l++) indices.push(...(dir > 0 ? [j, j + l, j + l + 1] : [j, j + l + 1, j + l]));
+        for (let l = 1; l < n; l++)
+          indices.push(...(dir > 0 ? [j, j + l, j + l + 1] : [j, j + l + 1, j + l]));
       }
     }
   }
@@ -329,9 +374,44 @@ async function rebuild(id, profile, lod) {
       ? ['Body']
       : ['Chest', [hip - 48, 'Spine', 23], [hip - 12, 'Hips', 15]];
   const neck = snake ? 'NagaSpine16' : spider ? 'Body' : 'Neck';
+  const hero = ['raj', 'avasta'].includes(id);
   loft(torso, body, { segments: 16 });
-  loft(head, ['Head'], { segments: 17, face: true, z: profile.headZ || 0, back: !spider });
-  if (profile.neck) loft(profile.neck, [neck], { segments: 9 });
+  if (!hero) loft(head, ['Head'], { segments: 22, face: true, z: profile.headZ || 0, back: !spider });
+  if (hero) {
+    const delta = id === 'raj' ? 0 : 13;
+    loft(
+      [
+        [83 + delta, -10, 10],
+        [101 + delta, -9, 9],
+        [113 + delta, -13, 13],
+      ],
+      [neck],
+      {
+        segments: 12,
+        texture: (x) => [c + x * 0.34, 94 + delta],
+      },
+    );
+    arm.splice(
+      arm.findIndex((row) => row[0] > wrist),
+      arm.length,
+      [wrist + 8, 66, 80, 6],
+      [wrist + 15, 68, 81, 7.3],
+      [wrist + 21, 72, 79, 5],
+    );
+  } else if (profile.neck) loft(profile.neck, [neck], { segments: 9 });
+  // End the continuous skin at the knuckles. Keep the full drawing
+  // available to the digit sweeps for fingertip length and UV sampling.
+  if (!hero && !lod && !spider) {
+    profile.handTrace = arm.slice();
+    const tip = arm.at(-1)[0],
+      end = wrist + (tip - wrist) * 0.53;
+    const i = arm.findIndex((r) => r[0] > end);
+    const [y, a, b] = arm[i - 1],
+      [v, l, r] = arm[i];
+    const center = mix((a + b) / 2, (l + r) / 2, (end - y) / (v - y));
+    const width = Math.max(5, (b - a) * 0.39);
+    arm.splice(i, arm.length, [end, center - width, center + width, width * 1.13]);
+  }
   for (const side of [-1, 1]) {
     const suffix = side > 0 ? '.L' : '.R';
     const arms = snake
@@ -429,15 +509,27 @@ async function rebuild(id, profile, lod) {
   );
   // Zero-weight slots must not reference a live joint (including tail endpoints).
   for (let i = 0; i < bones.length; i++) if (weights[i] === 0) bones[i] = 0;
-  const attributes = { POSITION: position, NORMAL: normal, TEXCOORD_0: uv, JOINTS_0: bones, WEIGHTS_0: weights };
+  const attributes = {
+    POSITION: position,
+    NORMAL: normal,
+    TEXCOORD_0: uv,
+    JOINTS_0: bones,
+    WEIGHTS_0: weights,
+  };
   for (const [key, values] of Object.entries(attributes)) {
     const attr = p.getAttribute(key);
-    attr.setNormalized(false).setArray(key === 'JOINTS_0' ? new Uint8Array(values) : new Float32Array(values));
+    attr
+      .setNormalized(false)
+      .setArray(key === 'JOINTS_0' ? new Uint8Array(values) : new Float32Array(values));
   }
-  p.getIndices().setArray(new Uint16Array(indices));
+  const IndexArray = position.length / 3 > 65535 ? Uint32Array : Uint16Array;
+  p.getIndices().setArray(new IndexArray(indices));
   const mat = p.getMaterial();
 
-  const atlas = await sharp(image).resize(1024, 576).webp({ quality: 98, smartSubsample: true }).toBuffer();
+  const atlas = await sharp(image)
+    .resize(hero ? 1536 : 1024, hero ? 864 : 576)
+    .webp({ quality: 98, smartSubsample: true })
+    .toBuffer();
   mat.getBaseColorTexture().setImage(atlas);
   await bakeSurfaces(doc, mat, id, image);
   mat.getExtension('KHR_materials_emissive_strength')?.setEmissiveStrength(1);
@@ -468,7 +560,9 @@ async function rebuild(id, profile, lod) {
   const parent = node.getParentNode();
   if (parent) {
     const scene = root.listScenes().find((s) => s.listChildren().includes(parent));
-    const animated = root.listAnimations().some((a) => a.listChannels().some((c) => c.getTargetNode() === parent));
+    const animated = root
+      .listAnimations()
+      .some((a) => a.listChannels().some((c) => c.getTargetNode() === parent));
     if (!scene || animated || !new Matrix4().fromArray(parent.getMatrix()).equals(new Matrix4()))
       throw Error(id + ' requires explicit rig-space conversion');
     parent.removeChild(node);
@@ -501,3 +595,5 @@ for (const [id, [sheet, left, top, width]] of Object.entries(portraits)) {
     .webp({ quality: 92 })
     .toFile('public/assets/portraits/' + id + '.webp');
 }
+
+execFileSync(process.execPath, ['scripts/film-details.mjs', ...process.argv.slice(2)], { stdio: 'inherit' });

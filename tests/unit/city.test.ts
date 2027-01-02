@@ -73,3 +73,18 @@ it('cuts away the west pillar only when it blocks the view', () => {
   expect(blocksView(column, 2.18, 4.2, camera.clone().setZ(-2), target)).toBe(false);
   expect(blocksView(column, 2.18, 4.2, camera, target.clone().setY(7))).toBe(false);
 });
+
+it('keeps the transformation camera outside a hero facing away from the lens', () => {
+  const camera = new THREE.PerspectiveCamera(58);
+  const arm = new SpringArm(camera);
+  const feet = new THREE.Vector3(4, 0, -3);
+  arm.stepFixed(feet);
+  for (let frame = 0; frame <= 60; frame++) {
+    arm.stepFixed(feet);
+    arm.applyToCamera();
+    arm.frameTransformation(feet, Math.PI, 1.4, frame / 60);
+    expect(Math.hypot(camera.position.x - feet.x, camera.position.z - feet.z)).toBeGreaterThan(2.6);
+  }
+  expect(camera.position.distanceTo(arm.currentPosition)).toBeCloseTo(0);
+  expect(camera.fov).toBeCloseTo(58);
+});

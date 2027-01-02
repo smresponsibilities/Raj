@@ -1,6 +1,4 @@
-import { bakeCombatClips } from './combat-clips.mjs';
 // Overlay film fittings in bind space. Never resample the original skin or texture.
-import { execFileSync } from 'node:child_process';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, KHRMaterialsUnlit } from '@gltf-transform/extensions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
@@ -13,10 +11,11 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const gold = 0xffbc36, amber = 0xb85914, jade = 0x27efb0;
 for (const id of ['raj','kaka','bhasma','mahi','naga','makad_singh','mayur','avasta','kaalicharan','asudhama','zohak','vizukama','demon_scout','demon_scout_lod1','demon_scout_lod2']) {
   const path = 'public/assets/models/characters/' + id + '.glb';
-  const base = '824d4d1499fd849f55bbbbced7287b424ea625ba';
-  const doc = await io.readBinary(execFileSync('git',['show',base + ':' + path]));
+  if(process.argv.length>2 && !process.argv.slice(2).includes(id.replace(/_lod[12]$/, ''))) continue;
+  const doc = await io.read(path);
+  if(doc.getRoot().listMaterials().some(m=>m.getName().startsWith('Film_')))
+    throw Error('Already fitted. Run node scripts/build-v8-roster.mjs instead.');
   const root = doc.getRoot(), skin = root.listSkins()[0];
-  bakeCombatClips(doc, skin, id.replace(/_lod[12]$/, ''));
   if (id.startsWith('demon_scout')) {
     await io.write(path,doc);
     continue;
@@ -24,13 +23,14 @@ for (const id of ['raj','kaka','bhasma','mahi','naga','makad_singh','mayur','ava
   const attr = (type, data) => doc.createAccessor().setBuffer(root.listBuffers()[0]).setType(type).setArray(new Float32Array(data));
   const material = doc.createMaterial('Film_' + id).setMetallicFactor(0.46).setRoughnessFactor(0.29);
   if (id === 'bhasma') material.setExtension('KHR_materials_unlit', doc.createExtension(KHRMaterialsUnlit).createUnlit());
-  let xyz = [], normals = [], colors = [], indices = [];
+  let texcoords = [], xyz = [], normals = [], colors = [], indices = [];
   function add(geo, color) {
     const g = geo;
     const offset = xyz.length / 3;
     for (const index of g.index.array) indices.push(offset + index);
     const p = g.attributes.position;
     xyz.push(...p.array);
+    texcoords.push(...g.attributes.uv.array);
     // SphereGeometry duplicates its poles at the UV seam. Recomputing the
     // normals leaves two unused pole vertices with a zero-length normal.
     const normal=g.attributes.normal;
@@ -61,10 +61,11 @@ for (const id of ['raj','kaka','bhasma','mahi','naga','makad_singh','mayur','ava
     const prim = doc.createPrimitive().setMaterial(material)
       .setIndices(doc.createAccessor().setType('SCALAR').setBuffer(root.listBuffers()[0]).setArray(new Uint16Array(indices)))
       .setAttribute('POSITION',attr('VEC3',xyz)).setAttribute('NORMAL',attr('VEC3',normals))
+      .setAttribute('TEXCOORD_0',attr('VEC2',texcoords))
       .setAttribute('COLOR_0',attr('VEC3',colors));
     const node = doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(prim));
     skin.listJoints()[joint].addChild(doc.createNode(name+'_mount').setMatrix(local.elements).addChild(node));
-    xyz=[]; normals=[]; colors=[]; indices=[];
+    texcoords=[]; xyz=[]; normals=[]; colors=[]; indices=[];
     return node;
   }
   if (id === 'asudhama') {

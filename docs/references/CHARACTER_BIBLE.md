@@ -250,7 +250,7 @@
 4. **Materials**: crisp stylized PBR — flat base + subtle cel-gradient shading + rim accent + clean pattern detail. No waffle/perlin noise on skin or cloth. Emissive zones kept for eyes, runes, belt buckle and flame cores.
 5. **Foot grounding**: origin at feet, lowest vertex at `y = 0`, verify with `render_qa.py` floor grid and Rapier capsule height.
 6. **Belt buckle**: every hero carries the same Mystical Belt buckle geometry (gold outer ring, inner glowing disc, 4 engraved notches) mounted on the pelvis bone; Raj's is the largest and brightest.
-7. **Triangle budget**: ≤ 18,000 tris per character; 1024 px atlas max; export via `tools/blender/lib/character_builder.py` and `rig_lib.py` raw-asset drop-in path.
+7. **Triangle budget**: Review triangle counts alongside in-game frame times. Export via `tools/blender/lib/character_builder.py` and `rig_lib.py` raw-asset drop-in path.
 
 ---
 

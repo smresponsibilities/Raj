@@ -24,10 +24,10 @@ python scripts/film-review.py /tmp/raj-reference.html
 
 ## Model review
 
-The script below rebuilds the film pass from the pre-film GLBs at 824d4d1. Run it in a clean working tree as it overwrites the character outputs. No Blender rig rebuild is required. The review step needs a WebGL-capable Chromium installation.
+The script below rebuilds the film pass from the original rigs and current mesh profiles. Run it in a clean working tree as it overwrites the character outputs. No Blender rig rebuild is required. The review step needs a WebGL-capable Chromium installation.
 
 ```sh
-node scripts/film-details.mjs
+node scripts/build-v8-roster.mjs
 npm run manifest
 npm run check:models
 npm run review:models

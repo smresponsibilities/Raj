@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T05:54:25.200Z",
+  "generatedAt": "2027-01-02T11:48:53.827Z",
   "mode": "final",
   "summary": {
     "characters": 13,
@@ -13,8 +13,8 @@
       "kind": "char",
       "sourceType": "procedural-fallback",
       "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/aaa_3d_turnarounds/input_file_78.png",
-      "vertexCount": 7278,
-      "triangleCount": 13400,
+      "vertexCount": 18519,
+      "triangleCount": 33012,
       "boneCount": 22,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -24,7 +24,7 @@
         "emissive": false,
         "embeddedTextures": 3
       },
-      "fileSizeKB": 532,
+      "fileSizeKB": 983,
       "animationClipCount": 15,
       "minFootY": -1,
       "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
@@ -34,8 +34,8 @@
       "kind": "char",
       "sourceType": "procedural-fallback",
       "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_12.png",
-      "vertexCount": 7088,
-      "triangleCount": 13008,
+      "vertexCount": 12911,
+      "triangleCount": 23000,
       "boneCount": 26,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -45,7 +45,7 @@
         "emissive": false,
         "embeddedTextures": 3
       },
-      "fileSizeKB": 612,
+      "fileSizeKB": 783,
       "animationClipCount": 15,
       "minFootY": -0.9858,
       "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
@@ -55,8 +55,8 @@
       "kind": "char",
       "sourceType": "procedural-fallback",
       "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/aaa_3d_turnarounds/input_file_80.png",
-      "vertexCount": 5968,
-      "triangleCount": 11072,
+      "vertexCount": 13369,
+      "triangleCount": 23740,
       "boneCount": 22,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -66,7 +66,7 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 533,
+      "fileSizeKB": 775,
       "animationClipCount": 15,
       "minFootY": -1,
       "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
@@ -76,8 +76,8 @@
       "kind": "char",
       "sourceType": "procedural-fallback",
       "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_26.png",
-      "vertexCount": 5414,
-      "triangleCount": 9744,
+      "vertexCount": 10451,
+      "triangleCount": 18668,
       "boneCount": 32,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -87,7 +87,7 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 581,
+      "fileSizeKB": 709,
       "animationClipCount": 17,
       "minFootY": -0.9678,
       "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
@@ -97,8 +97,8 @@
       "kind": "char",
       "sourceType": "procedural-fallback",
       "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/aaa_3d_turnarounds/input_file_82.png",
-      "vertexCount": 7402,
-      "triangleCount": 13588,
+      "vertexCount": 12128,
+      "triangleCount": 21876,
       "boneCount": 33,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -108,7 +108,7 @@
         "emissive": false,
         "embeddedTextures": 3
       },
-      "fileSizeKB": 763,
+      "fileSizeKB": 909,
       "animationClipCount": 17,
       "minFootY": -0.4291,
       "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
@@ -118,8 +118,8 @@
       "kind": "char",
       "sourceType": "procedural-fallback",
       "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_21.png",
-      "vertexCount": 5858,
-      "triangleCount": 10276,
+      "vertexCount": 9319,
+      "triangleCount": 16676,
       "boneCount": 27,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -129,7 +129,7 @@
         "emissive": false,
         "embeddedTextures": 3
       },
-      "fileSizeKB": 706,
+      "fileSizeKB": 811,
       "animationClipCount": 17,
       "minFootY": -0.9862,
       "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
@@ -139,8 +139,8 @@
       "kind": "char",
       "sourceType": "procedural-fallback",
       "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/aaa_3d_turnarounds/input_file_84.png",
-      "vertexCount": 8280,
-      "triangleCount": 14564,
+      "vertexCount": 14101,
+      "triangleCount": 24780,
       "boneCount": 35,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -150,7 +150,7 @@
         "emissive": false,
         "embeddedTextures": 3
       },
-      "fileSizeKB": 861,
+      "fileSizeKB": 1028,
       "animationClipCount": 16,
       "minFootY": -0.9797,
       "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
@@ -160,8 +160,8 @@
       "kind": "char",
       "sourceType": "procedural-fallback",
       "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/aaa_3d_turnarounds/input_file_85.png",
-      "vertexCount": 5510,
-      "triangleCount": 10224,
+      "vertexCount": 17394,
+      "triangleCount": 30956,
       "boneCount": 22,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -171,7 +171,7 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 559,
+      "fileSizeKB": 1039,
       "animationClipCount": 15,
       "minFootY": -1,
       "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
@@ -181,8 +181,8 @@
       "kind": "char",
       "sourceType": "procedural-fallback",
       "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_20.png",
-      "vertexCount": 4790,
-      "triangleCount": 8780,
+      "vertexCount": 7822,
+      "triangleCount": 14552,
       "boneCount": 22,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -192,7 +192,7 @@
         "emissive": false,
         "embeddedTextures": 3
       },
-      "fileSizeKB": 469,
+      "fileSizeKB": 564,
       "animationClipCount": 15,
       "minFootY": -0.9907,
       "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
@@ -202,8 +202,8 @@
       "kind": "char",
       "sourceType": "procedural-fallback",
       "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_16.png",
-      "vertexCount": 5904,
-      "triangleCount": 10856,
+      "vertexCount": 12279,
+      "triangleCount": 21944,
       "boneCount": 31,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -213,7 +213,7 @@
         "emissive": false,
         "embeddedTextures": 3
       },
-      "fileSizeKB": 606,
+      "fileSizeKB": 778,
       "animationClipCount": 15,
       "minFootY": -0.9654,
       "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
@@ -223,8 +223,8 @@
       "kind": "char",
       "sourceType": "procedural-fallback",
       "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/amerime_2d_turnarounds/input_file_17.png",
-      "vertexCount": 5242,
-      "triangleCount": 9704,
+      "vertexCount": 9853,
+      "triangleCount": 18272,
       "boneCount": 31,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -234,7 +234,7 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 519,
+      "fileSizeKB": 662,
       "animationClipCount": 15,
       "minFootY": -0.879,
       "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
@@ -244,8 +244,8 @@
       "kind": "char",
       "sourceType": "procedural-fallback",
       "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/aaa_3d_turnarounds/input_file_88.png",
-      "vertexCount": 7826,
-      "triangleCount": 14648,
+      "vertexCount": 11568,
+      "triangleCount": 21600,
       "boneCount": 32,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -255,7 +255,7 @@
         "emissive": false,
         "embeddedTextures": 3
       },
-      "fileSizeKB": 676,
+      "fileSizeKB": 777,
       "animationClipCount": 15,
       "minFootY": -0.9434,
       "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"
@@ -265,8 +265,8 @@
       "kind": "char",
       "sourceType": "procedural-fallback",
       "provenanceUrl": "raj_v8_ultimate_all_in_one_pack/references/aaa_3d_turnarounds/input_file_89.png",
-      "vertexCount": 4988,
-      "triangleCount": 9208,
+      "vertexCount": 9623,
+      "triangleCount": 17532,
       "boneCount": 32,
       "uvCoverage": 1,
       "textureMapsPresent": {
@@ -276,7 +276,7 @@
         "emissive": true,
         "embeddedTextures": 4
       },
-      "fileSizeKB": 608,
+      "fileSizeKB": 730,
       "animationClipCount": 15,
       "minFootY": -0.9921,
       "warning": "procedural-fallback: replace primitive builders with MPFB2 / MCP / raw sculpt"

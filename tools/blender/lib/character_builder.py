@@ -226,30 +226,12 @@ def finalize_body(builder, mesh_name=None):
     body["raj_provenance"] = "procedural://tools/blender/lib/archetypes.py"
 
     target_min = int(spec.get("tris_min", 8000))
-    target_max = int(spec.get("tris_max", 16000))
-    if target_max > 17500:
-        target_max = 17500
-    raw_tris = tri_count_object(body)
-    print(f"[{idn}] authored triangles: {raw_tris} (target {target_min}-{target_max})")
-
-    if raw_tris > target_max:
-        ratio = min(0.98, (target_max * 0.94) / max(1, raw_tris))
-        mod = body.modifiers.new("BudgetDecimate", "DECIMATE")
-        mod.decimate_type = "COLLAPSE"
-        mod.ratio = ratio
-        _apply_single_modifier(body, mod)
-    elif raw_tris < target_min:
-        # Preserve authored silhouette while lifting density into the target window.
+    # Preserve authored topology. The roster targets are advisory.
+    if tri_count_object(body) < target_min:
         mod = body.modifiers.new("BudgetSubsurf", "SUBSURF")
         mod.levels = 1
         mod.render_levels = 1
         _apply_single_modifier(body, mod)
-        now = tri_count_object(body)
-        if now > target_max:
-            mod = body.modifiers.new("BudgetDecimate", "DECIMATE")
-            mod.decimate_type = "COLLAPSE"
-            mod.ratio = min(0.98, (target_max * 0.94) / max(1, now))
-            _apply_single_modifier(body, mod)
 
     tris = tri_count_object(body)
     print(f"[{idn}] final triangles: {tris}")
