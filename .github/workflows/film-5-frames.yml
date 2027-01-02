@@ -47,7 +47,15 @@ jobs:
           ffmpeg -version | head -n 1
           yt-dlp --version
 
+      - name: Restore cached Film 5 source
+        id: film-cache
+        uses: actions/cache@v4
+        with:
+          path: .film5
+          key: film-5-aKSn5Zmbp9s-720p-v2
+
       - name: Download Film 5 upload (yt-dlp + Invidious mirror fallback)
+        if: steps.film-cache.outputs.cache-hit != 'true'
         shell: bash
         env:
           PRIMARY_ID: aKSn5Zmbp9s
@@ -377,6 +385,26 @@ jobs:
                       print(f"frame {name} t={t:.3f} bytes={size}", flush=True)
               finally:
                   shutil.rmtree(tmp, ignore_errors=True)
+              REVIEW_DIR.mkdir(parents=True, exist_ok=True)
+              for old in REVIEW_DIR.glob("picked-*.jpg"):
+                  old.unlink()
+              cols, rows = 5, 5
+              cw, ch, lh = 320, 180, 18
+              font = load_font(13)
+              per_sheet = cols * rows
+              for sheet_i in range(0, len(records), per_sheet):
+                  chunk = records[sheet_i:sheet_i + per_sheet]
+                  sheet = Image.new("RGB", (cols * cw, rows * (ch + lh)), "#0b1020")
+                  draw = ImageDraw.Draw(sheet)
+                  for slot, rec in enumerate(chunk):
+                      cx, cy = (slot % cols) * cw, (slot // cols) * (ch + lh)
+                      with Image.open(FRAMES_DIR / rec["file"]) as im:
+                          im = im.convert("RGB").resize((cw, ch), Image.Resampling.LANCZOS)
+                          sheet.paste(im, (cx, cy))
+                      label = f'{short_label(rec["time"])} {rec["slug"]}'[:38]
+                      draw.rectangle([cx + 2, cy + 2, cx + 300, cy + 20], fill="#000000")
+                      draw.text((cx + 5, cy + 3), label, font=font, fill="#ffe27a")
+                  sheet.save(REVIEW_DIR / f"picked-{sheet_i // per_sheet:02d}.jpg", quality=84, optimize=True)
               write_json(REVIEW_DIR / "frames-build.json", {
                   "source": SOURCE_ID, "duration": DURATION,
                   "count": len(records), "total_bytes": total, "frames": records,
