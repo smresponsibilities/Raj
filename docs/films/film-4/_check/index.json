@@ -1,15 +1,7 @@
 {
- "count": 161,
- "totalBytes": 2953637,
+ "count": 163,
+ "totalBytes": 2978622,
  "frames": [
-  {
-   "file": "frames/00-00-00_copyright-disclaimer-card.jpg",
-   "time": 0.5,
-   "timeLabel": "00:00",
-   "width": 480,
-   "height": 270,
-   "bytes": 23703
-  },
   {
    "file": "frames/00-00-42_guide-raj-meera-climbing.jpg",
    "time": 42.0,
@@ -75,7 +67,7 @@
    "bytes": 15241
   },
   {
-   "file": "frames/00-02-45_village-sunset.jpg",
+   "file": "frames/00-02-45_title-raj-beast-leap.jpg",
    "time": 165.0,
    "timeLabel": "02:45",
    "width": 480,
@@ -107,7 +99,7 @@
    "bytes": 18866
   },
   {
-   "file": "frames/00-04-12_houses-burning-night.jpg",
+   "file": "frames/00-04-12_meera-bala-night-news.jpg",
    "time": 252.0,
    "timeLabel": "04:12",
    "width": 480,
@@ -171,7 +163,7 @@
    "bytes": 13292
   },
   {
-   "file": "frames/00-13-03_rishi-divine-appear.jpg",
+   "file": "frames/00-13-03_temple-light-beam-13-03.jpg",
    "time": 783.0,
    "timeLabel": "13:03",
    "width": 480,
@@ -547,7 +539,7 @@
    "bytes": 20318
   },
   {
-   "file": "frames/00-36-00_rishi-arms-raised-36-00.jpg",
+   "file": "frames/00-36-00_hillside-shrine-rishi-36-00.jpg",
    "time": 2160.0,
    "timeLabel": "36:00",
    "width": 480,
@@ -611,12 +603,20 @@
    "bytes": 15205
   },
   {
-   "file": "frames/00-39-15_bhasma-emerges-39-15.jpg",
+   "file": "frames/00-39-15_meera-reaction-39-15.jpg",
    "time": 2355.0,
    "timeLabel": "39:15",
    "width": 480,
    "height": 270,
    "bytes": 18079
+  },
+  {
+   "file": "frames/00-39-18_bhasma-fireblast-39-18.jpg",
+   "time": 2358.0,
+   "timeLabel": "39:18",
+   "width": 480,
+   "height": 270,
+   "bytes": 11763
   },
   {
    "file": "frames/00-39-30_bhasma-action-39-30.jpg",
@@ -811,12 +811,12 @@
    "bytes": 20307
   },
   {
-   "file": "frames/00-46-33_kaka-closeup-46-33.jpg",
-   "time": 2793.0,
-   "timeLabel": "46:33",
+   "file": "frames/00-46-27_kaka-running-46-27.jpg",
+   "time": 2787.0,
+   "timeLabel": "46:27",
    "width": 480,
    "height": 270,
-   "bytes": 18893
+   "bytes": 18780
   },
   {
    "file": "frames/00-47-21_kaalicharan-jester-47-21.jpg",
@@ -835,7 +835,15 @@
    "bytes": 15741
   },
   {
-   "file": "frames/00-48-30_yellow-creature-vs-vizzukama-48-30.jpg",
+   "file": "frames/00-48-24_yellow-creature-closeup-48-24.jpg",
+   "time": 2904.0,
+   "timeLabel": "48:24",
+   "width": 480,
+   "height": 270,
+   "bytes": 21866
+  },
+  {
+   "file": "frames/00-48-30_vizzukama-closeup-48-30.jpg",
    "time": 2910.0,
    "timeLabel": "48:30",
    "width": 480,
@@ -851,7 +859,15 @@
    "bytes": 19161
   },
   {
-   "file": "frames/00-50-30_kaalicharan-closeup-50-30.jpg",
+   "file": "frames/00-50-00_kaalicharan-closeup-50-00.jpg",
+   "time": 3000.0,
+   "timeLabel": "50:00",
+   "width": 480,
+   "height": 270,
+   "bytes": 15172
+  },
+  {
+   "file": "frames/00-50-30_jester-closeup-50-30.jpg",
    "time": 3030.0,
    "timeLabel": "50:30",
    "width": 480,
@@ -899,7 +915,7 @@
    "bytes": 16653
   },
   {
-   "file": "frames/00-51-24_vizzukama-water-orb-51-24.jpg",
+   "file": "frames/00-51-24_vizzukama-hand-51-24.jpg",
    "time": 3084.0,
    "timeLabel": "51:24",
    "width": 480,
@@ -907,7 +923,7 @@
    "bytes": 12950
   },
   {
-   "file": "frames/00-51-36_vizzukama-water-beam-51-36.jpg",
+   "file": "frames/00-51-36_bhasma-dodges-flames-51-36.jpg",
    "time": 3096.0,
    "timeLabel": "51:36",
    "width": 480,
@@ -947,7 +963,7 @@
    "bytes": 17629
   },
   {
-   "file": "frames/00-53-06_bhasma-falls-water-53-06.jpg",
+   "file": "frames/00-53-06_vizzukama-pillar-lake-53-06.jpg",
    "time": 3186.0,
    "timeLabel": "53:06",
    "width": 480,
@@ -1035,7 +1051,7 @@
    "bytes": 18392
   },
   {
-   "file": "frames/00-57-09_yantra-wheel-57-09.jpg",
+   "file": "frames/00-57-09_gold-burst-rays-57-09.jpg",
    "time": 3429.0,
    "timeLabel": "57:09",
    "width": 480,
@@ -1139,7 +1155,7 @@
    "bytes": 16286
   },
   {
-   "file": "frames/00-59-00_peacock-fan-closeup-59-00.jpg",
+   "file": "frames/00-59-00_vizzukama-closeup-59-00.jpg",
    "time": 3540.0,
    "timeLabel": "59:00",
    "width": 480,
