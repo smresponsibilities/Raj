@@ -1,0 +1,18 @@
+{
+  "videoId": "aKSn5Zmbp9s",
+  "fallbackVideoId": "LhSjZtN-XdI",
+  "mode": "review",
+  "review": {
+    "jobs": [
+      {
+        "prefix": "full",
+        "start": 0,
+        "fps": 1,
+        "cols": 10,
+        "rows": 10,
+        "cell_width": 192
+      }
+    ]
+  },
+  "frames": []
+}
