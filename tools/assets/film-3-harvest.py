@@ -7,6 +7,7 @@ Driven by docs/films/film-3/_job.json (or --mode):
                        dense sampling of chosen time windows -> _scan/win-<label>-NN.jpg
   {"mode": "extract", "picks": [{"time": "01:23:45", "slug": "yantra-wheel"}]}
                        exact frames at 480 px wide -> docs/films/film-3/frames/HH-MM-SS_<slug>.jpg
+  {"mode": "process"}  crop browser screenshots in docs/films/film-3/_raw/ to 480x270 frames
   {"mode": "noop"}     do nothing
 """
 import argparse
@@ -24,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FILM_DIR = ROOT / "docs/films/film-3"
 SCAN_DIR = FILM_DIR / "_scan"
 FRAMES_DIR = FILM_DIR / "frames"
+RAW_DIR = FILM_DIR / "_raw"
 JOB_FILE = FILM_DIR / "_job.json"
 PICKS_FILE = FILM_DIR / "_picks.json"
 VIDEO_ID = "rQZVwv5OL_4"
@@ -281,6 +283,36 @@ def do_extract(picks):
     print(f"extracted {len(report)} frames, {total / 1024:.0f} KB")
 
 
+def do_process():
+    """Crop browser screenshots of the 16:9 video canvas down to 480x270 frames."""
+    FRAMES_DIR.mkdir(parents=True, exist_ok=True)
+    raw_files = sorted(RAW_DIR.glob("*.jpg")) if RAW_DIR.exists() else []
+    if not raw_files:
+        print("no raw screenshots to process")
+        return
+    report = []
+    for raw in raw_files:
+        with Image.open(raw) as im:
+            im = im.convert("RGB")
+            w, h = im.size
+            frame_h = round(w * 9 / 16)
+            if h < frame_h:
+                raise SystemExit(f"{raw.name}: {w}x{h} is shorter than a 16:9 band")
+            top = (h - frame_h) // 2
+            frame = im.crop((0, top, w, top + frame_h))
+            frame = frame.resize((480, 270), Image.LANCZOS)
+        out = FRAMES_DIR / raw.name
+        frame.save(out, quality=80, optimize=True)
+        report.append({"file": raw.name, "bytes": out.stat().st_size})
+        raw.unlink()
+    try:
+        RAW_DIR.rmdir()
+    except OSError:
+        pass
+    (FRAMES_DIR / "_processed.json").write_text(json.dumps(report, indent=2))
+    print(f"processed {len(report)} frames, {sum(r['bytes'] for r in report) / 1024:.0f} KB")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", help="override _job.json mode")
@@ -291,6 +323,9 @@ def main():
     mode = args.mode or job.get("mode", "noop")
     print("mode:", mode)
     if mode == "noop":
+        return 0
+    if mode == "process":
+        do_process()
         return 0
     if mode == "extract":
         picks = job.get("picks")

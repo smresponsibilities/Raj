@@ -1,5 +1,4 @@
 {
-  "mode": "scan",
-  "step": 2,
-  "note": "2 s sampling of the full upload rQZVwv5OL_4 into labelled 5x5 contact sheets"
+  "mode": "process",
+  "note": "Crop browser screenshots in _raw/ to 480x270 frames in frames/"
 }
