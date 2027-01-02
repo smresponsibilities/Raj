@@ -230,6 +230,14 @@
   ],
   "frames": [
     {
+      "time": 0,
+      "slug": "sweep",
+      "file": "frames/00-00-00_sweep.jpg",
+      "timeLabel": "0:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 10,
       "slug": "avatar-silhouette-lineup",
       "characters": [
@@ -311,6 +319,134 @@
       "file": "frames/00-01-05_title-card-raj.jpg"
     },
     {
+      "time": 70,
+      "slug": "sweep",
+      "file": "frames/00-01-10_sweep.jpg",
+      "timeLabel": "1:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 80,
+      "slug": "sweep",
+      "file": "frames/00-01-20_sweep.jpg",
+      "timeLabel": "1:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 90,
+      "slug": "sweep",
+      "file": "frames/00-01-30_sweep.jpg",
+      "timeLabel": "1:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 100,
+      "slug": "sweep",
+      "file": "frames/00-01-40_sweep.jpg",
+      "timeLabel": "1:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 110,
+      "slug": "sweep",
+      "file": "frames/00-01-50_sweep.jpg",
+      "timeLabel": "1:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 120,
+      "slug": "sweep",
+      "file": "frames/00-02-00_sweep.jpg",
+      "timeLabel": "2:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 130,
+      "slug": "sweep",
+      "file": "frames/00-02-10_sweep.jpg",
+      "timeLabel": "2:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 140,
+      "slug": "sweep",
+      "file": "frames/00-02-20_sweep.jpg",
+      "timeLabel": "2:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 150,
+      "slug": "sweep",
+      "file": "frames/00-02-30_sweep.jpg",
+      "timeLabel": "2:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 160,
+      "slug": "sweep",
+      "file": "frames/00-02-40_sweep.jpg",
+      "timeLabel": "2:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 170,
+      "slug": "sweep",
+      "file": "frames/00-02-50_sweep.jpg",
+      "timeLabel": "2:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 180,
+      "slug": "sweep",
+      "file": "frames/00-03-00_sweep.jpg",
+      "timeLabel": "3:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 190,
+      "slug": "sweep",
+      "file": "frames/00-03-10_sweep.jpg",
+      "timeLabel": "3:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 200,
+      "slug": "sweep",
+      "file": "frames/00-03-20_sweep.jpg",
+      "timeLabel": "3:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 210,
+      "slug": "sweep",
+      "file": "frames/00-03-30_sweep.jpg",
+      "timeLabel": "3:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 220,
+      "slug": "sweep",
+      "file": "frames/00-03-40_sweep.jpg",
+      "timeLabel": "3:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 230,
       "slug": "maara-staff-door",
       "characters": [
@@ -321,6 +457,142 @@
       "file": "frames/00-03-50_maara-staff-door.jpg"
     },
     {
+      "time": 240,
+      "slug": "sweep",
+      "file": "frames/00-04-00_sweep.jpg",
+      "timeLabel": "4:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 250,
+      "slug": "sweep",
+      "file": "frames/00-04-10_sweep.jpg",
+      "timeLabel": "4:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 260,
+      "slug": "sweep",
+      "file": "frames/00-04-20_sweep.jpg",
+      "timeLabel": "4:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 270,
+      "slug": "sweep",
+      "file": "frames/00-04-30_sweep.jpg",
+      "timeLabel": "4:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 280,
+      "slug": "sweep",
+      "file": "frames/00-04-40_sweep.jpg",
+      "timeLabel": "4:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 290,
+      "slug": "sweep",
+      "file": "frames/00-04-50_sweep.jpg",
+      "timeLabel": "4:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 300,
+      "slug": "sweep",
+      "file": "frames/00-05-00_sweep.jpg",
+      "timeLabel": "5:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 310,
+      "slug": "sweep",
+      "file": "frames/00-05-10_sweep.jpg",
+      "timeLabel": "5:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 320,
+      "slug": "sweep",
+      "file": "frames/00-05-20_sweep.jpg",
+      "timeLabel": "5:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 330,
+      "slug": "sweep",
+      "file": "frames/00-05-30_sweep.jpg",
+      "timeLabel": "5:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 340,
+      "slug": "sweep",
+      "file": "frames/00-05-40_sweep.jpg",
+      "timeLabel": "5:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 350,
+      "slug": "sweep",
+      "file": "frames/00-05-50_sweep.jpg",
+      "timeLabel": "5:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 360,
+      "slug": "sweep",
+      "file": "frames/00-06-00_sweep.jpg",
+      "timeLabel": "6:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 370,
+      "slug": "sweep",
+      "file": "frames/00-06-10_sweep.jpg",
+      "timeLabel": "6:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 380,
+      "slug": "sweep",
+      "file": "frames/00-06-20_sweep.jpg",
+      "timeLabel": "6:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 390,
+      "slug": "sweep",
+      "file": "frames/00-06-30_sweep.jpg",
+      "timeLabel": "6:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 400,
+      "slug": "sweep",
+      "file": "frames/00-06-40_sweep.jpg",
+      "timeLabel": "6:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 415,
       "slug": "sage-closeup",
       "characters": [
@@ -329,6 +601,22 @@
       "topic": "Sage close-up night jungle",
       "timeLabel": "6:55",
       "file": "frames/00-06-55_sage-closeup.jpg"
+    },
+    {
+      "time": 420,
+      "slug": "sweep",
+      "file": "frames/00-07-00_sweep.jpg",
+      "timeLabel": "7:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 430,
+      "slug": "sweep",
+      "file": "frames/00-07-10_sweep.jpg",
+      "timeLabel": "7:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 445,
@@ -352,6 +640,14 @@
       "file": "frames/00-07-30_maara-ring-portal.jpg"
     },
     {
+      "time": 460,
+      "slug": "sweep",
+      "file": "frames/00-07-40_sweep.jpg",
+      "timeLabel": "7:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 470,
       "slug": "maara-ritual-portal",
       "characters": [
@@ -360,6 +656,38 @@
       "topic": "Maara ritual at green portal",
       "timeLabel": "7:50",
       "file": "frames/00-07-50_maara-ritual-portal.jpg"
+    },
+    {
+      "time": 480,
+      "slug": "sweep",
+      "file": "frames/00-08-00_sweep.jpg",
+      "timeLabel": "8:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 490,
+      "slug": "sweep",
+      "file": "frames/00-08-10_sweep.jpg",
+      "timeLabel": "8:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 500,
+      "slug": "sweep",
+      "file": "frames/00-08-20_sweep.jpg",
+      "timeLabel": "8:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 510,
+      "slug": "sweep",
+      "file": "frames/00-08-30_sweep.jpg",
+      "timeLabel": "8:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 520,
@@ -373,6 +701,38 @@
       "file": "frames/00-08-40_raj-meera-jungle-trail.jpg"
     },
     {
+      "time": 530,
+      "slug": "sweep",
+      "file": "frames/00-08-50_sweep.jpg",
+      "timeLabel": "8:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 540,
+      "slug": "sweep",
+      "file": "frames/00-09-00_sweep.jpg",
+      "timeLabel": "9:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 550,
+      "slug": "sweep",
+      "file": "frames/00-09-10_sweep.jpg",
+      "timeLabel": "9:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 560,
+      "slug": "sweep",
+      "file": "frames/00-09-20_sweep.jpg",
+      "timeLabel": "9:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 575,
       "slug": "bhasma-transform-midflash",
       "characters": [
@@ -384,6 +744,30 @@
       "file": "frames/00-09-35_bhasma-transform-midflash.jpg"
     },
     {
+      "time": 580,
+      "slug": "sweep",
+      "file": "frames/00-09-40_sweep.jpg",
+      "timeLabel": "9:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 590,
+      "slug": "sweep",
+      "file": "frames/00-09-50_sweep.jpg",
+      "timeLabel": "9:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 600,
+      "slug": "sweep",
+      "file": "frames/00-10-00_sweep.jpg",
+      "timeLabel": "10:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 610,
       "slug": "skeleton-soldiers-march",
       "characters": [
@@ -392,6 +776,14 @@
       "topic": "Skeleton soldiers march desert",
       "timeLabel": "10:10",
       "file": "frames/00-10-10_skeleton-soldiers-march.jpg"
+    },
+    {
+      "time": 620,
+      "slug": "sweep",
+      "file": "frames/00-10-20_sweep.jpg",
+      "timeLabel": "10:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 630,
@@ -415,6 +807,22 @@
       "file": "frames/00-10-40_bhasma-reveal.jpg"
     },
     {
+      "time": 650,
+      "slug": "sweep",
+      "file": "frames/00-10-50_sweep.jpg",
+      "timeLabel": "10:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 660,
+      "slug": "sweep",
+      "file": "frames/00-11-00_sweep.jpg",
+      "timeLabel": "11:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 670,
       "slug": "bhasma-fire-palm",
       "characters": [
@@ -423,6 +831,14 @@
       "topic": "Bhasma fire-palm strike pose",
       "timeLabel": "11:10",
       "file": "frames/00-11-10_bhasma-fire-palm.jpg"
+    },
+    {
+      "time": 680,
+      "slug": "sweep",
+      "file": "frames/00-11-20_sweep.jpg",
+      "timeLabel": "11:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 690,
@@ -436,6 +852,14 @@
       "file": "frames/00-11-30_bhasma-vs-tornado.jpg"
     },
     {
+      "time": 700,
+      "slug": "sweep",
+      "file": "frames/00-11-40_sweep.jpg",
+      "timeLabel": "11:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 715,
       "slug": "maara-dome-shield",
       "characters": [
@@ -447,6 +871,14 @@
       "file": "frames/00-11-55_maara-dome-shield.jpg"
     },
     {
+      "time": 720,
+      "slug": "sweep",
+      "file": "frames/00-12-00_sweep.jpg",
+      "timeLabel": "12:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 735,
       "slug": "raj-closeup-net",
       "characters": [
@@ -455,6 +887,46 @@
       "topic": "Raj close-up in blue net",
       "timeLabel": "12:15",
       "file": "frames/00-12-15_raj-closeup-net.jpg"
+    },
+    {
+      "time": 740,
+      "slug": "sweep",
+      "file": "frames/00-12-20_sweep.jpg",
+      "timeLabel": "12:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 750,
+      "slug": "sweep",
+      "file": "frames/00-12-30_sweep.jpg",
+      "timeLabel": "12:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 760,
+      "slug": "sweep",
+      "file": "frames/00-12-40_sweep.jpg",
+      "timeLabel": "12:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 770,
+      "slug": "sweep",
+      "file": "frames/00-12-50_sweep.jpg",
+      "timeLabel": "12:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 780,
+      "slug": "sweep",
+      "file": "frames/00-13-00_sweep.jpg",
+      "timeLabel": "13:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 790,
@@ -469,6 +941,62 @@
       "file": "frames/00-13-10_meera-raj-maara-dome.jpg"
     },
     {
+      "time": 800,
+      "slug": "sweep",
+      "file": "frames/00-13-20_sweep.jpg",
+      "timeLabel": "13:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 810,
+      "slug": "sweep",
+      "file": "frames/00-13-30_sweep.jpg",
+      "timeLabel": "13:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 820,
+      "slug": "sweep",
+      "file": "frames/00-13-40_sweep.jpg",
+      "timeLabel": "13:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 830,
+      "slug": "sweep",
+      "file": "frames/00-13-50_sweep.jpg",
+      "timeLabel": "13:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 840,
+      "slug": "sweep",
+      "file": "frames/00-14-00_sweep.jpg",
+      "timeLabel": "14:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 850,
+      "slug": "sweep",
+      "file": "frames/00-14-10_sweep.jpg",
+      "timeLabel": "14:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 860,
+      "slug": "sweep",
+      "file": "frames/00-14-20_sweep.jpg",
+      "timeLabel": "14:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 870,
       "slug": "maara-lava-lair",
       "characters": [
@@ -477,6 +1005,22 @@
       "topic": "Maara in lava cave with crystals",
       "timeLabel": "14:30",
       "file": "frames/00-14-30_maara-lava-lair.jpg"
+    },
+    {
+      "time": 880,
+      "slug": "sweep",
+      "file": "frames/00-14-40_sweep.jpg",
+      "timeLabel": "14:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 890,
+      "slug": "sweep",
+      "file": "frames/00-14-50_sweep.jpg",
+      "timeLabel": "14:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 900,
@@ -490,6 +1034,14 @@
       "file": "frames/00-15-00_village-night-skeletons.jpg"
     },
     {
+      "time": 910,
+      "slug": "sweep",
+      "file": "frames/00-15-10_sweep.jpg",
+      "timeLabel": "15:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 920,
       "slug": "maara-closeup",
       "characters": [
@@ -500,6 +1052,30 @@
       "file": "frames/00-15-20_maara-closeup.jpg"
     },
     {
+      "time": 930,
+      "slug": "sweep",
+      "file": "frames/00-15-30_sweep.jpg",
+      "timeLabel": "15:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 940,
+      "slug": "sweep",
+      "file": "frames/00-15-40_sweep.jpg",
+      "timeLabel": "15:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 950,
+      "slug": "sweep",
+      "file": "frames/00-15-50_sweep.jpg",
+      "timeLabel": "15:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 960,
       "slug": "maara-closeup-anger",
       "characters": [
@@ -508,6 +1084,14 @@
       "topic": "Maara angry close-up",
       "timeLabel": "16:00",
       "file": "frames/00-16-00_maara-closeup-anger.jpg"
+    },
+    {
+      "time": 970,
+      "slug": "sweep",
+      "file": "frames/00-16-10_sweep.jpg",
+      "timeLabel": "16:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 980,
@@ -538,6 +1122,14 @@
       "topic": "Mahi bull face close-up",
       "timeLabel": "16:30",
       "file": "frames/00-16-30_mahi-closeup.jpg"
+    },
+    {
+      "time": 1000,
+      "slug": "sweep",
+      "file": "frames/00-16-40_sweep.jpg",
+      "timeLabel": "16:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 1010,
@@ -572,6 +1164,54 @@
       "file": "frames/00-17-10_bala-closeup.jpg"
     },
     {
+      "time": 1040,
+      "slug": "sweep",
+      "file": "frames/00-17-20_sweep.jpg",
+      "timeLabel": "17:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1050,
+      "slug": "sweep",
+      "file": "frames/00-17-30_sweep.jpg",
+      "timeLabel": "17:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1060,
+      "slug": "sweep",
+      "file": "frames/00-17-40_sweep.jpg",
+      "timeLabel": "17:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1070,
+      "slug": "sweep",
+      "file": "frames/00-17-50_sweep.jpg",
+      "timeLabel": "17:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1080,
+      "slug": "sweep",
+      "file": "frames/00-18-00_sweep.jpg",
+      "timeLabel": "18:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1090,
+      "slug": "sweep",
+      "file": "frames/00-18-10_sweep.jpg",
+      "timeLabel": "18:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 1100,
       "slug": "night-car-drive",
       "characters": [
@@ -581,6 +1221,22 @@
       "topic": "Night car drive",
       "timeLabel": "18:20",
       "file": "frames/00-18-20_night-car-drive.jpg"
+    },
+    {
+      "time": 1110,
+      "slug": "sweep",
+      "file": "frames/00-18-30_sweep.jpg",
+      "timeLabel": "18:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1120,
+      "slug": "sweep",
+      "file": "frames/00-18-40_sweep.jpg",
+      "timeLabel": "18:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 1130,
@@ -594,6 +1250,22 @@
       "file": "frames/00-18-50_meera-cactus-dome.jpg"
     },
     {
+      "time": 1140,
+      "slug": "sweep",
+      "file": "frames/00-19-00_sweep.jpg",
+      "timeLabel": "19:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1150,
+      "slug": "sweep",
+      "file": "frames/00-19-10_sweep.jpg",
+      "timeLabel": "19:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 1160,
       "slug": "makad-singh-leap",
       "characters": [
@@ -602,6 +1274,22 @@
       "topic": "Makad Singh leaping attack",
       "timeLabel": "19:20",
       "file": "frames/00-19-20_makad-singh-leap.jpg"
+    },
+    {
+      "time": 1170,
+      "slug": "sweep",
+      "file": "frames/00-19-30_sweep.jpg",
+      "timeLabel": "19:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1180,
+      "slug": "sweep",
+      "file": "frames/00-19-40_sweep.jpg",
+      "timeLabel": "19:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 1195,
@@ -634,12 +1322,68 @@
       "file": "frames/00-20-05_maara-fullbody.jpg"
     },
     {
+      "time": 1210,
+      "slug": "sweep",
+      "file": "frames/00-20-10_sweep.jpg",
+      "timeLabel": "20:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1220,
+      "slug": "sweep",
+      "file": "frames/00-20-20_sweep.jpg",
+      "timeLabel": "20:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1230,
+      "slug": "sweep",
+      "file": "frames/00-20-30_sweep.jpg",
+      "timeLabel": "20:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1240,
+      "slug": "sweep",
+      "file": "frames/00-20-40_sweep.jpg",
+      "timeLabel": "20:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 1250,
       "slug": "desert-canyon-trails",
       "characters": [],
       "topic": "Desert canyon chase dust trails",
       "timeLabel": "20:50",
       "file": "frames/00-20-50_desert-canyon-trails.jpg"
+    },
+    {
+      "time": 1260,
+      "slug": "sweep",
+      "file": "frames/00-21-00_sweep.jpg",
+      "timeLabel": "21:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1270,
+      "slug": "sweep",
+      "file": "frames/00-21-10_sweep.jpg",
+      "timeLabel": "21:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1280,
+      "slug": "sweep",
+      "file": "frames/00-21-20_sweep.jpg",
+      "timeLabel": "21:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 1290,
@@ -653,6 +1397,30 @@
       "file": "frames/00-21-30_makad-down-canyon.jpg"
     },
     {
+      "time": 1300,
+      "slug": "sweep",
+      "file": "frames/00-21-40_sweep.jpg",
+      "timeLabel": "21:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1310,
+      "slug": "sweep",
+      "file": "frames/00-21-50_sweep.jpg",
+      "timeLabel": "21:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1320,
+      "slug": "sweep",
+      "file": "frames/00-22-00_sweep.jpg",
+      "timeLabel": "22:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 1330,
       "slug": "golden-bull-energy",
       "characters": [
@@ -661,6 +1429,14 @@
       "topic": "Golden bull energy silhouette burst",
       "timeLabel": "22:10",
       "file": "frames/00-22-10_golden-bull-energy.jpg"
+    },
+    {
+      "time": 1340,
+      "slug": "sweep",
+      "file": "frames/00-22-20_sweep.jpg",
+      "timeLabel": "22:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 1350,
@@ -673,6 +1449,30 @@
       "topic": "Raj, Roshan and Meera in desert",
       "timeLabel": "22:30",
       "file": "frames/00-22-30_raj-roshan-meera-desert.jpg"
+    },
+    {
+      "time": 1360,
+      "slug": "sweep",
+      "file": "frames/00-22-40_sweep.jpg",
+      "timeLabel": "22:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1370,
+      "slug": "sweep",
+      "file": "frames/00-22-50_sweep.jpg",
+      "timeLabel": "22:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1380,
+      "slug": "sweep",
+      "file": "frames/00-23-00_sweep.jpg",
+      "timeLabel": "23:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 1390,
@@ -716,6 +1516,14 @@
       "file": "frames/00-23-40_backwaters-houseboat-night.jpg"
     },
     {
+      "time": 1430,
+      "slug": "sweep",
+      "file": "frames/00-23-50_sweep.jpg",
+      "timeLabel": "23:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 1440,
       "slug": "bala-laptop-deck-night",
       "characters": [
@@ -726,6 +1534,46 @@
       "file": "frames/00-24-00_bala-laptop-deck-night.jpg"
     },
     {
+      "time": 1450,
+      "slug": "sweep",
+      "file": "frames/00-24-10_sweep.jpg",
+      "timeLabel": "24:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1460,
+      "slug": "sweep",
+      "file": "frames/00-24-20_sweep.jpg",
+      "timeLabel": "24:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1470,
+      "slug": "sweep",
+      "file": "frames/00-24-30_sweep.jpg",
+      "timeLabel": "24:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1480,
+      "slug": "sweep",
+      "file": "frames/00-24-40_sweep.jpg",
+      "timeLabel": "24:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1490,
+      "slug": "sweep",
+      "file": "frames/00-24-50_sweep.jpg",
+      "timeLabel": "24:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 1500,
       "slug": "kaalicharan-arms-spread",
       "characters": [
@@ -734,6 +1582,22 @@
       "topic": "Kaalicharan arms spread night forest",
       "timeLabel": "25:00",
       "file": "frames/00-25-00_kaalicharan-arms-spread.jpg"
+    },
+    {
+      "time": 1510,
+      "slug": "sweep",
+      "file": "frames/00-25-10_sweep.jpg",
+      "timeLabel": "25:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1520,
+      "slug": "sweep",
+      "file": "frames/00-25-20_sweep.jpg",
+      "timeLabel": "25:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 1530,
@@ -747,12 +1611,44 @@
       "file": "frames/00-25-30_yakshi-kaalicharan-claw.jpg"
     },
     {
+      "time": 1540,
+      "slug": "sweep",
+      "file": "frames/00-25-40_sweep.jpg",
+      "timeLabel": "25:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1550,
+      "slug": "sweep",
+      "file": "frames/00-25-50_sweep.jpg",
+      "timeLabel": "25:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 1560,
       "slug": "houseboat-hull-night",
       "characters": [],
       "topic": "Houseboat hull on night water",
       "timeLabel": "26:00",
       "file": "frames/00-26-00_houseboat-hull-night.jpg"
+    },
+    {
+      "time": 1570,
+      "slug": "sweep",
+      "file": "frames/00-26-10_sweep.jpg",
+      "timeLabel": "26:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1580,
+      "slug": "sweep",
+      "file": "frames/00-26-20_sweep.jpg",
+      "timeLabel": "26:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 1590,
@@ -763,6 +1659,46 @@
       "topic": "Giant zombie boatman thrall",
       "timeLabel": "26:30",
       "file": "frames/00-26-30_zombie-boatman.jpg"
+    },
+    {
+      "time": 1600,
+      "slug": "sweep",
+      "file": "frames/00-26-40_sweep.jpg",
+      "timeLabel": "26:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1610,
+      "slug": "sweep",
+      "file": "frames/00-26-50_sweep.jpg",
+      "timeLabel": "26:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1620,
+      "slug": "sweep",
+      "file": "frames/00-27-00_sweep.jpg",
+      "timeLabel": "27:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1630,
+      "slug": "sweep",
+      "file": "frames/00-27-10_sweep.jpg",
+      "timeLabel": "27:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1640,
+      "slug": "sweep",
+      "file": "frames/00-27-20_sweep.jpg",
+      "timeLabel": "27:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 1650,
@@ -786,6 +1722,22 @@
       "file": "frames/00-27-45_bhasma-stands-boat.jpg"
     },
     {
+      "time": 1670,
+      "slug": "sweep",
+      "file": "frames/00-27-50_sweep.jpg",
+      "timeLabel": "27:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1680,
+      "slug": "sweep",
+      "file": "frames/00-28-00_sweep.jpg",
+      "timeLabel": "28:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 1690,
       "slug": "zombie-boatman-closeup",
       "characters": [
@@ -796,12 +1748,28 @@
       "file": "frames/00-28-10_zombie-boatman-closeup.jpg"
     },
     {
+      "time": 1700,
+      "slug": "sweep",
+      "file": "frames/00-28-20_sweep.jpg",
+      "timeLabel": "28:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 1710,
       "slug": "night-river-whirlpool",
       "characters": [],
       "topic": "Night river whirlpool by houseboat",
       "timeLabel": "28:30",
       "file": "frames/00-28-30_night-river-whirlpool.jpg"
+    },
+    {
+      "time": 1720,
+      "slug": "sweep",
+      "file": "frames/00-28-40_sweep.jpg",
+      "timeLabel": "28:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 1730,
@@ -826,6 +1794,22 @@
       "file": "frames/00-29-05_yakshi-roshan-boat.jpg"
     },
     {
+      "time": 1750,
+      "slug": "sweep",
+      "file": "frames/00-29-10_sweep.jpg",
+      "timeLabel": "29:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1760,
+      "slug": "sweep",
+      "file": "frames/00-29-20_sweep.jpg",
+      "timeLabel": "29:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 1770,
       "slug": "raj-sunset-closeup",
       "characters": [
@@ -834,6 +1818,22 @@
       "topic": "Raj sunset backwater close-up",
       "timeLabel": "29:30",
       "file": "frames/00-29-30_raj-sunset-closeup.jpg"
+    },
+    {
+      "time": 1780,
+      "slug": "sweep",
+      "file": "frames/00-29-40_sweep.jpg",
+      "timeLabel": "29:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1790,
+      "slug": "sweep",
+      "file": "frames/00-29-50_sweep.jpg",
+      "timeLabel": "29:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 1800,
@@ -846,6 +1846,22 @@
       "file": "frames/00-30-00_yakshi-shrine-fire.jpg"
     },
     {
+      "time": 1810,
+      "slug": "sweep",
+      "file": "frames/00-30-10_sweep.jpg",
+      "timeLabel": "30:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1820,
+      "slug": "sweep",
+      "file": "frames/00-30-20_sweep.jpg",
+      "timeLabel": "30:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 1830,
       "slug": "bala-laptop-soul-pot",
       "characters": [
@@ -855,6 +1871,22 @@
       "topic": "Bala laptop shows glowing soul pot icon",
       "timeLabel": "30:30",
       "file": "frames/00-30-30_bala-laptop-soul-pot.jpg"
+    },
+    {
+      "time": 1840,
+      "slug": "sweep",
+      "file": "frames/00-30-40_sweep.jpg",
+      "timeLabel": "30:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1850,
+      "slug": "sweep",
+      "file": "frames/00-30-50_sweep.jpg",
+      "timeLabel": "30:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 1860,
@@ -876,6 +1908,62 @@
       "topic": "Yakshi green-eyed close-up",
       "timeLabel": "31:10",
       "file": "frames/00-31-10_yakshi-closeup.jpg"
+    },
+    {
+      "time": 1880,
+      "slug": "sweep",
+      "file": "frames/00-31-20_sweep.jpg",
+      "timeLabel": "31:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1890,
+      "slug": "sweep",
+      "file": "frames/00-31-30_sweep.jpg",
+      "timeLabel": "31:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1900,
+      "slug": "sweep",
+      "file": "frames/00-31-40_sweep.jpg",
+      "timeLabel": "31:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1910,
+      "slug": "sweep",
+      "file": "frames/00-31-50_sweep.jpg",
+      "timeLabel": "31:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1920,
+      "slug": "sweep",
+      "file": "frames/00-32-00_sweep.jpg",
+      "timeLabel": "32:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1930,
+      "slug": "sweep",
+      "file": "frames/00-32-10_sweep.jpg",
+      "timeLabel": "32:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1940,
+      "slug": "sweep",
+      "file": "frames/00-32-20_sweep.jpg",
+      "timeLabel": "32:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 1955,
@@ -910,6 +1998,22 @@
       "file": "frames/00-32-42_kaka-bala-jungle.jpg"
     },
     {
+      "time": 1970,
+      "slug": "sweep",
+      "file": "frames/00-32-50_sweep.jpg",
+      "timeLabel": "32:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 1980,
+      "slug": "sweep",
+      "file": "frames/00-33-00_sweep.jpg",
+      "timeLabel": "33:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 1990,
       "slug": "bala-closeup-scared",
       "characters": [
@@ -931,6 +2035,14 @@
       "file": "frames/00-33-20_kaka-dive-attack.jpg"
     },
     {
+      "time": 2010,
+      "slug": "sweep",
+      "file": "frames/00-33-30_sweep.jpg",
+      "timeLabel": "33:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2020,
       "slug": "zombie-grabs-bala",
       "characters": [
@@ -942,6 +2054,22 @@
       "file": "frames/00-33-40_zombie-grabs-bala.jpg"
     },
     {
+      "time": 2030,
+      "slug": "sweep",
+      "file": "frames/00-33-50_sweep.jpg",
+      "timeLabel": "33:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2040,
+      "slug": "sweep",
+      "file": "frames/00-34-00_sweep.jpg",
+      "timeLabel": "34:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2050,
       "slug": "kaka-closeup",
       "characters": [
@@ -950,6 +2078,14 @@
       "topic": "Kaka face close-up with yellow glasses",
       "timeLabel": "34:10",
       "file": "frames/00-34-10_kaka-closeup.jpg"
+    },
+    {
+      "time": 2060,
+      "slug": "sweep",
+      "file": "frames/00-34-20_sweep.jpg",
+      "timeLabel": "34:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 2070,
@@ -963,6 +2099,46 @@
       "file": "frames/00-34-30_kaka-carries-bala.jpg"
     },
     {
+      "time": 2080,
+      "slug": "sweep",
+      "file": "frames/00-34-40_sweep.jpg",
+      "timeLabel": "34:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2090,
+      "slug": "sweep",
+      "file": "frames/00-34-50_sweep.jpg",
+      "timeLabel": "34:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2100,
+      "slug": "sweep",
+      "file": "frames/00-35-00_sweep.jpg",
+      "timeLabel": "35:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2110,
+      "slug": "sweep",
+      "file": "frames/00-35-10_sweep.jpg",
+      "timeLabel": "35:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2120,
+      "slug": "sweep",
+      "file": "frames/00-35-20_sweep.jpg",
+      "timeLabel": "35:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2130,
       "slug": "chamgadar-closeup",
       "characters": [
@@ -971,6 +2147,22 @@
       "topic": "Chamgadar green goblin close-up",
       "timeLabel": "35:30",
       "file": "frames/00-35-30_chamgadar-closeup.jpg"
+    },
+    {
+      "time": 2140,
+      "slug": "sweep",
+      "file": "frames/00-35-40_sweep.jpg",
+      "timeLabel": "35:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2150,
+      "slug": "sweep",
+      "file": "frames/00-35-50_sweep.jpg",
+      "timeLabel": "35:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 2160,
@@ -983,6 +2175,22 @@
       "file": "frames/00-36-00_bala-porch-laptop.jpg"
     },
     {
+      "time": 2170,
+      "slug": "sweep",
+      "file": "frames/00-36-10_sweep.jpg",
+      "timeLabel": "36:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2180,
+      "slug": "sweep",
+      "file": "frames/00-36-20_sweep.jpg",
+      "timeLabel": "36:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2190,
       "slug": "bala-houseboat-fly",
       "characters": [
@@ -991,6 +2199,14 @@
       "topic": "Bala houseboat porch with spark",
       "timeLabel": "36:30",
       "file": "frames/00-36-30_bala-houseboat-fly.jpg"
+    },
+    {
+      "time": 2200,
+      "slug": "sweep",
+      "file": "frames/00-36-40_sweep.jpg",
+      "timeLabel": "36:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 2210,
@@ -1004,6 +2220,54 @@
       "file": "frames/00-36-50_houseboat-cabin.jpg"
     },
     {
+      "time": 2220,
+      "slug": "sweep",
+      "file": "frames/00-37-00_sweep.jpg",
+      "timeLabel": "37:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2230,
+      "slug": "sweep",
+      "file": "frames/00-37-10_sweep.jpg",
+      "timeLabel": "37:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2240,
+      "slug": "sweep",
+      "file": "frames/00-37-20_sweep.jpg",
+      "timeLabel": "37:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2250,
+      "slug": "sweep",
+      "file": "frames/00-37-30_sweep.jpg",
+      "timeLabel": "37:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2260,
+      "slug": "sweep",
+      "file": "frames/00-37-40_sweep.jpg",
+      "timeLabel": "37:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2270,
+      "slug": "sweep",
+      "file": "frames/00-37-50_sweep.jpg",
+      "timeLabel": "37:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2285,
       "slug": "raj-holds-soul-pot",
       "characters": [
@@ -1013,6 +2277,46 @@
       "topic": "Raj holds glowing golden soul pot",
       "timeLabel": "38:05",
       "file": "frames/00-38-05_raj-holds-soul-pot.jpg"
+    },
+    {
+      "time": 2290,
+      "slug": "sweep",
+      "file": "frames/00-38-10_sweep.jpg",
+      "timeLabel": "38:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2300,
+      "slug": "sweep",
+      "file": "frames/00-38-20_sweep.jpg",
+      "timeLabel": "38:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2310,
+      "slug": "sweep",
+      "file": "frames/00-38-30_sweep.jpg",
+      "timeLabel": "38:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2320,
+      "slug": "sweep",
+      "file": "frames/00-38-40_sweep.jpg",
+      "timeLabel": "38:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2330,
+      "slug": "sweep",
+      "file": "frames/00-38-50_sweep.jpg",
+      "timeLabel": "38:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 2340,
@@ -1027,6 +2331,22 @@
       "file": "frames/00-39-00_jungle-banyan-walk.jpg"
     },
     {
+      "time": 2350,
+      "slug": "sweep",
+      "file": "frames/00-39-10_sweep.jpg",
+      "timeLabel": "39:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2360,
+      "slug": "sweep",
+      "file": "frames/00-39-20_sweep.jpg",
+      "timeLabel": "39:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2370,
       "slug": "raj-stick-goblin",
       "characters": [
@@ -1038,6 +2358,30 @@
       "file": "frames/00-39-30_raj-stick-goblin.jpg"
     },
     {
+      "time": 2380,
+      "slug": "sweep",
+      "file": "frames/00-39-40_sweep.jpg",
+      "timeLabel": "39:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2390,
+      "slug": "sweep",
+      "file": "frames/00-39-50_sweep.jpg",
+      "timeLabel": "39:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2400,
+      "slug": "sweep",
+      "file": "frames/00-40-00_sweep.jpg",
+      "timeLabel": "40:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2410,
       "slug": "red-demon-grabs-goblin",
       "characters": [
@@ -1047,6 +2391,14 @@
       "topic": "Red demon brute grabs Chamgadar",
       "timeLabel": "40:10",
       "file": "frames/00-40-10_red-demon-grabs-goblin.jpg"
+    },
+    {
+      "time": 2420,
+      "slug": "sweep",
+      "file": "frames/00-40-20_sweep.jpg",
+      "timeLabel": "40:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 2430,
@@ -1081,12 +2433,28 @@
       "file": "frames/00-40-50_chamgadar-hands.jpg"
     },
     {
+      "time": 2460,
+      "slug": "sweep",
+      "file": "frames/00-41-00_sweep.jpg",
+      "timeLabel": "41:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2470,
       "slug": "soul-pot-underwater",
       "characters": [],
       "topic": "Soul matka pot underwater",
       "timeLabel": "41:10",
       "file": "frames/00-41-10_soul-pot-underwater.jpg"
+    },
+    {
+      "time": 2480,
+      "slug": "sweep",
+      "file": "frames/00-41-20_sweep.jpg",
+      "timeLabel": "41:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 2490,
@@ -1097,6 +2465,14 @@
       "topic": "Chamgadar holds soul pot underwater",
       "timeLabel": "41:30",
       "file": "frames/00-41-30_chamgadar-pot-underwater.jpg"
+    },
+    {
+      "time": 2500,
+      "slug": "sweep",
+      "file": "frames/00-41-40_sweep.jpg",
+      "timeLabel": "41:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 2510,
@@ -1158,6 +2534,22 @@
       "file": "frames/00-42-35_naga-reveal.jpg"
     },
     {
+      "time": 2560,
+      "slug": "sweep",
+      "file": "frames/00-42-40_sweep.jpg",
+      "timeLabel": "42:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2570,
+      "slug": "sweep",
+      "file": "frames/00-42-50_sweep.jpg",
+      "timeLabel": "42:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2585,
       "slug": "yakshi-closeup-daylight",
       "characters": [
@@ -1166,6 +2558,14 @@
       "topic": "Yakshi daylight close-up fanged",
       "timeLabel": "43:05",
       "file": "frames/00-43-05_yakshi-closeup-daylight.jpg"
+    },
+    {
+      "time": 2590,
+      "slug": "sweep",
+      "file": "frames/00-43-10_sweep.jpg",
+      "timeLabel": "43:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 2600,
@@ -1179,6 +2579,30 @@
       "file": "frames/00-43-20_bala-roshan-closeup.jpg"
     },
     {
+      "time": 2610,
+      "slug": "sweep",
+      "file": "frames/00-43-30_sweep.jpg",
+      "timeLabel": "43:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2620,
+      "slug": "sweep",
+      "file": "frames/00-43-40_sweep.jpg",
+      "timeLabel": "43:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2630,
+      "slug": "sweep",
+      "file": "frames/00-43-50_sweep.jpg",
+      "timeLabel": "43:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2640,
       "slug": "bala-pointing",
       "characters": [
@@ -1187,6 +2611,14 @@
       "topic": "Bala pointing up close-up",
       "timeLabel": "44:00",
       "file": "frames/00-44-00_bala-pointing.jpg"
+    },
+    {
+      "time": 2650,
+      "slug": "sweep",
+      "file": "frames/00-44-10_sweep.jpg",
+      "timeLabel": "44:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 2660,
@@ -1200,6 +2632,14 @@
       "file": "frames/00-44-20_kaalicharan-holds-goblin.jpg"
     },
     {
+      "time": 2670,
+      "slug": "sweep",
+      "file": "frames/00-44-30_sweep.jpg",
+      "timeLabel": "44:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2685,
       "slug": "kaalicharan-fire-arms",
       "characters": [
@@ -1208,6 +2648,22 @@
       "topic": "Kaalicharan arms spread on fire burst",
       "timeLabel": "44:45",
       "file": "frames/00-44-45_kaalicharan-fire-arms.jpg"
+    },
+    {
+      "time": 2690,
+      "slug": "sweep",
+      "file": "frames/00-44-50_sweep.jpg",
+      "timeLabel": "44:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2700,
+      "slug": "sweep",
+      "file": "frames/00-45-00_sweep.jpg",
+      "timeLabel": "45:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 2710,
@@ -1220,6 +2676,30 @@
       "file": "frames/00-45-10_kaalicharan-cave-fists.jpg"
     },
     {
+      "time": 2720,
+      "slug": "sweep",
+      "file": "frames/00-45-20_sweep.jpg",
+      "timeLabel": "45:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2730,
+      "slug": "sweep",
+      "file": "frames/00-45-30_sweep.jpg",
+      "timeLabel": "45:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2740,
+      "slug": "sweep",
+      "file": "frames/00-45-40_sweep.jpg",
+      "timeLabel": "45:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2750,
       "slug": "school-building",
       "characters": [],
@@ -1228,12 +2708,60 @@
       "file": "frames/00-45-50_school-building.jpg"
     },
     {
+      "time": 2760,
+      "slug": "sweep",
+      "file": "frames/00-46-00_sweep.jpg",
+      "timeLabel": "46:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2770,
+      "slug": "sweep",
+      "file": "frames/00-46-10_sweep.jpg",
+      "timeLabel": "46:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2780,
+      "slug": "sweep",
+      "file": "frames/00-46-20_sweep.jpg",
+      "timeLabel": "46:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2790,
       "slug": "valley-sunrise",
       "characters": [],
       "topic": "Mountain valley sunrise",
       "timeLabel": "46:30",
       "file": "frames/00-46-30_valley-sunrise.jpg"
+    },
+    {
+      "time": 2800,
+      "slug": "sweep",
+      "file": "frames/00-46-40_sweep.jpg",
+      "timeLabel": "46:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2810,
+      "slug": "sweep",
+      "file": "frames/00-46-50_sweep.jpg",
+      "timeLabel": "46:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2820,
+      "slug": "sweep",
+      "file": "frames/00-47-00_sweep.jpg",
+      "timeLabel": "47:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 2830,
@@ -1246,6 +2774,22 @@
       "file": "frames/00-47-10_raj-eyes-closed.jpg"
     },
     {
+      "time": 2840,
+      "slug": "sweep",
+      "file": "frames/00-47-20_sweep.jpg",
+      "timeLabel": "47:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2850,
+      "slug": "sweep",
+      "file": "frames/00-47-30_sweep.jpg",
+      "timeLabel": "47:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2860,
       "slug": "bala-room",
       "characters": [
@@ -1254,6 +2798,14 @@
       "topic": "Bala bedroom interior",
       "timeLabel": "47:40",
       "file": "frames/00-47-40_bala-room.jpg"
+    },
+    {
+      "time": 2870,
+      "slug": "sweep",
+      "file": "frames/00-47-50_sweep.jpg",
+      "timeLabel": "47:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 2880,
@@ -1266,6 +2818,14 @@
       "file": "frames/00-48-00_flashback-fanged-youth.jpg"
     },
     {
+      "time": 2890,
+      "slug": "sweep",
+      "file": "frames/00-48-10_sweep.jpg",
+      "timeLabel": "48:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2900,
       "slug": "kaalicharan-fullbody",
       "characters": [
@@ -1276,6 +2836,14 @@
       "file": "frames/00-48-20_kaalicharan-fullbody.jpg"
     },
     {
+      "time": 2910,
+      "slug": "sweep",
+      "file": "frames/00-48-30_sweep.jpg",
+      "timeLabel": "48:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2925,
       "slug": "kaalicharan-cast-pose",
       "characters": [
@@ -1284,6 +2852,14 @@
       "topic": "Kaalicharan casting pose in lava cave",
       "timeLabel": "48:45",
       "file": "frames/00-48-45_kaalicharan-cast-pose.jpg"
+    },
+    {
+      "time": 2930,
+      "slug": "sweep",
+      "file": "frames/00-48-50_sweep.jpg",
+      "timeLabel": "48:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 2945,
@@ -1306,6 +2882,14 @@
       "file": "frames/00-49-10_shin-warrior-leap.jpg"
     },
     {
+      "time": 2960,
+      "slug": "sweep",
+      "file": "frames/00-49-20_sweep.jpg",
+      "timeLabel": "49:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 2970,
       "slug": "kaka-speedlines",
       "characters": [
@@ -1316,6 +2900,22 @@
       "file": "frames/00-49-30_kaka-speedlines.jpg"
     },
     {
+      "time": 2980,
+      "slug": "sweep",
+      "file": "frames/00-49-40_sweep.jpg",
+      "timeLabel": "49:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 2990,
+      "slug": "sweep",
+      "file": "frames/00-49-50_sweep.jpg",
+      "timeLabel": "49:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 3000,
       "slug": "kaka-fullbody",
       "characters": [
@@ -1324,6 +2924,14 @@
       "topic": "Kaka full body pose",
       "timeLabel": "50:00",
       "file": "frames/00-50-00_kaka-fullbody.jpg"
+    },
+    {
+      "time": 3010,
+      "slug": "sweep",
+      "file": "frames/00-50-10_sweep.jpg",
+      "timeLabel": "50:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 3020,
@@ -1347,6 +2955,30 @@
       "file": "frames/00-50-35_kaka-falls-desert-cliff.jpg"
     },
     {
+      "time": 3040,
+      "slug": "sweep",
+      "file": "frames/00-50-40_sweep.jpg",
+      "timeLabel": "50:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3050,
+      "slug": "sweep",
+      "file": "frames/00-50-50_sweep.jpg",
+      "timeLabel": "50:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3060,
+      "slug": "sweep",
+      "file": "frames/00-51-00_sweep.jpg",
+      "timeLabel": "51:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 3070,
       "slug": "kaka-red-vortex",
       "characters": [
@@ -1355,6 +2987,62 @@
       "topic": "Kaka inside red vortex swirl",
       "timeLabel": "51:10",
       "file": "frames/00-51-10_kaka-red-vortex.jpg"
+    },
+    {
+      "time": 3080,
+      "slug": "sweep",
+      "file": "frames/00-51-20_sweep.jpg",
+      "timeLabel": "51:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3090,
+      "slug": "sweep",
+      "file": "frames/00-51-30_sweep.jpg",
+      "timeLabel": "51:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3100,
+      "slug": "sweep",
+      "file": "frames/00-51-40_sweep.jpg",
+      "timeLabel": "51:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3110,
+      "slug": "sweep",
+      "file": "frames/00-51-50_sweep.jpg",
+      "timeLabel": "51:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3120,
+      "slug": "sweep",
+      "file": "frames/00-52-00_sweep.jpg",
+      "timeLabel": "52:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3130,
+      "slug": "sweep",
+      "file": "frames/00-52-10_sweep.jpg",
+      "timeLabel": "52:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3140,
+      "slug": "sweep",
+      "file": "frames/00-52-20_sweep.jpg",
+      "timeLabel": "52:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 3150,
@@ -1367,6 +3055,22 @@
       "topic": "Karna's Kavach temple establishing shot",
       "timeLabel": "52:30",
       "file": "frames/00-52-30_karna-temple-establishing.jpg"
+    },
+    {
+      "time": 3160,
+      "slug": "sweep",
+      "file": "frames/00-52-40_sweep.jpg",
+      "timeLabel": "52:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3170,
+      "slug": "sweep",
+      "file": "frames/00-52-50_sweep.jpg",
+      "timeLabel": "52:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 3180,
@@ -1390,6 +3094,78 @@
       "file": "frames/00-53-10_shin-swordsman-pose.jpg"
     },
     {
+      "time": 3200,
+      "slug": "sweep",
+      "file": "frames/00-53-20_sweep.jpg",
+      "timeLabel": "53:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3210,
+      "slug": "sweep",
+      "file": "frames/00-53-30_sweep.jpg",
+      "timeLabel": "53:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3220,
+      "slug": "sweep",
+      "file": "frames/00-53-40_sweep.jpg",
+      "timeLabel": "53:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3230,
+      "slug": "sweep",
+      "file": "frames/00-53-50_sweep.jpg",
+      "timeLabel": "53:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3240,
+      "slug": "sweep",
+      "file": "frames/00-54-00_sweep.jpg",
+      "timeLabel": "54:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3250,
+      "slug": "sweep",
+      "file": "frames/00-54-10_sweep.jpg",
+      "timeLabel": "54:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3260,
+      "slug": "sweep",
+      "file": "frames/00-54-20_sweep.jpg",
+      "timeLabel": "54:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3270,
+      "slug": "sweep",
+      "file": "frames/00-54-30_sweep.jpg",
+      "timeLabel": "54:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3280,
+      "slug": "sweep",
+      "file": "frames/00-54-40_sweep.jpg",
+      "timeLabel": "54:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 3290,
       "slug": "raj-bala-meera-temple",
       "characters": [
@@ -1402,6 +3178,30 @@
       "file": "frames/00-54-50_raj-bala-meera-temple.jpg"
     },
     {
+      "time": 3300,
+      "slug": "sweep",
+      "file": "frames/00-55-00_sweep.jpg",
+      "timeLabel": "55:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3310,
+      "slug": "sweep",
+      "file": "frames/00-55-10_sweep.jpg",
+      "timeLabel": "55:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3320,
+      "slug": "sweep",
+      "file": "frames/00-55-20_sweep.jpg",
+      "timeLabel": "55:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 3330,
       "slug": "raj-closeup-determined",
       "characters": [
@@ -1410,6 +3210,22 @@
       "topic": "Raj determined close-up",
       "timeLabel": "55:30",
       "file": "frames/00-55-30_raj-closeup-determined.jpg"
+    },
+    {
+      "time": 3340,
+      "slug": "sweep",
+      "file": "frames/00-55-40_sweep.jpg",
+      "timeLabel": "55:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3350,
+      "slug": "sweep",
+      "file": "frames/00-55-50_sweep.jpg",
+      "timeLabel": "55:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 3360,
@@ -1422,6 +3238,22 @@
       "file": "frames/00-56-00_raj-closeup-smirk.jpg"
     },
     {
+      "time": 3370,
+      "slug": "sweep",
+      "file": "frames/00-56-10_sweep.jpg",
+      "timeLabel": "56:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3380,
+      "slug": "sweep",
+      "file": "frames/00-56-20_sweep.jpg",
+      "timeLabel": "56:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 3390,
       "slug": "meera-inscription-wall",
       "characters": [
@@ -1430,6 +3262,22 @@
       "topic": "Meera before carved inscription wall",
       "timeLabel": "56:30",
       "file": "frames/00-56-30_meera-inscription-wall.jpg"
+    },
+    {
+      "time": 3400,
+      "slug": "sweep",
+      "file": "frames/00-56-40_sweep.jpg",
+      "timeLabel": "56:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3410,
+      "slug": "sweep",
+      "file": "frames/00-56-50_sweep.jpg",
+      "timeLabel": "56:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 3420,
@@ -1442,12 +3290,76 @@
       "file": "frames/00-57-00_meera-closeup.jpg"
     },
     {
+      "time": 3430,
+      "slug": "sweep",
+      "file": "frames/00-57-10_sweep.jpg",
+      "timeLabel": "57:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3440,
+      "slug": "sweep",
+      "file": "frames/00-57-20_sweep.jpg",
+      "timeLabel": "57:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3450,
+      "slug": "sweep",
+      "file": "frames/00-57-30_sweep.jpg",
+      "timeLabel": "57:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 3460,
       "slug": "temple-sanctum-relief",
       "characters": [],
       "topic": "Temple sanctum with giant face relief",
       "timeLabel": "57:40",
       "file": "frames/00-57-40_temple-sanctum-relief.jpg"
+    },
+    {
+      "time": 3470,
+      "slug": "sweep",
+      "file": "frames/00-57-50_sweep.jpg",
+      "timeLabel": "57:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3480,
+      "slug": "sweep",
+      "file": "frames/00-58-00_sweep.jpg",
+      "timeLabel": "58:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3490,
+      "slug": "sweep",
+      "file": "frames/00-58-10_sweep.jpg",
+      "timeLabel": "58:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3500,
+      "slug": "sweep",
+      "file": "frames/00-58-20_sweep.jpg",
+      "timeLabel": "58:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3510,
+      "slug": "sweep",
+      "file": "frames/00-58-30_sweep.jpg",
+      "timeLabel": "58:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 3520,
@@ -1470,6 +3382,14 @@
       "file": "frames/00-58-50_shin-club-strike.jpg"
     },
     {
+      "time": 3540,
+      "slug": "sweep",
+      "file": "frames/00-59-00_sweep.jpg",
+      "timeLabel": "59:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 3550,
       "slug": "shin-aura-powerup",
       "characters": [
@@ -1480,6 +3400,14 @@
       "file": "frames/00-59-10_shin-aura-powerup.jpg"
     },
     {
+      "time": 3560,
+      "slug": "sweep",
+      "file": "frames/00-59-20_sweep.jpg",
+      "timeLabel": "59:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 3570,
       "slug": "shin-face-closeup",
       "characters": [
@@ -1488,6 +3416,14 @@
       "topic": "Shin warrior face close-up under hat",
       "timeLabel": "59:30",
       "file": "frames/00-59-30_shin-face-closeup.jpg"
+    },
+    {
+      "time": 3580,
+      "slug": "sweep",
+      "file": "frames/00-59-40_sweep.jpg",
+      "timeLabel": "59:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 3590,
@@ -1501,6 +3437,14 @@
       "file": "frames/00-59-50_temple-fight-staging.jpg"
     },
     {
+      "time": 3600,
+      "slug": "sweep",
+      "file": "frames/01-00-00_sweep.jpg",
+      "timeLabel": "60:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 3610,
       "slug": "red-horned-demon",
       "characters": [
@@ -1509,6 +3453,14 @@
       "topic": "Horned red demon brute close-up",
       "timeLabel": "60:10",
       "file": "frames/01-00-10_red-horned-demon.jpg"
+    },
+    {
+      "time": 3620,
+      "slug": "sweep",
+      "file": "frames/01-00-20_sweep.jpg",
+      "timeLabel": "60:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 3630,
@@ -1521,6 +3473,46 @@
       "file": "frames/01-00-30_lion-demon-minions.jpg"
     },
     {
+      "time": 3640,
+      "slug": "sweep",
+      "file": "frames/01-00-40_sweep.jpg",
+      "timeLabel": "60:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3650,
+      "slug": "sweep",
+      "file": "frames/01-00-50_sweep.jpg",
+      "timeLabel": "60:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3660,
+      "slug": "sweep",
+      "file": "frames/01-01-00_sweep.jpg",
+      "timeLabel": "61:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3670,
+      "slug": "sweep",
+      "file": "frames/01-01-10_sweep.jpg",
+      "timeLabel": "61:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3680,
+      "slug": "sweep",
+      "file": "frames/01-01-20_sweep.jpg",
+      "timeLabel": "61:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 3690,
       "slug": "lion-demon-closeup",
       "characters": [
@@ -1529,6 +3521,38 @@
       "topic": "Lion-faced demon close-up",
       "timeLabel": "61:30",
       "file": "frames/01-01-30_lion-demon-closeup.jpg"
+    },
+    {
+      "time": 3700,
+      "slug": "sweep",
+      "file": "frames/01-01-40_sweep.jpg",
+      "timeLabel": "61:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3710,
+      "slug": "sweep",
+      "file": "frames/01-01-50_sweep.jpg",
+      "timeLabel": "61:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3720,
+      "slug": "sweep",
+      "file": "frames/01-02-00_sweep.jpg",
+      "timeLabel": "62:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3730,
+      "slug": "sweep",
+      "file": "frames/01-02-10_sweep.jpg",
+      "timeLabel": "62:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 3740,
@@ -1561,6 +3585,14 @@
       "file": "frames/01-02-40_bala-closeup.jpg"
     },
     {
+      "time": 3770,
+      "slug": "sweep",
+      "file": "frames/01-02-50_sweep.jpg",
+      "timeLabel": "62:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 3780,
       "slug": "lion-demon-stairs",
       "characters": [
@@ -1569,6 +3601,14 @@
       "topic": "Lion-faced demon on temple stairs",
       "timeLabel": "63:00",
       "file": "frames/01-03-00_lion-demon-stairs.jpg"
+    },
+    {
+      "time": 3790,
+      "slug": "sweep",
+      "file": "frames/01-03-10_sweep.jpg",
+      "timeLabel": "63:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 3800,
@@ -1601,6 +3641,14 @@
       "file": "frames/01-03-40_fusion-demon-roof.jpg"
     },
     {
+      "time": 3830,
+      "slug": "sweep",
+      "file": "frames/01-03-50_sweep.jpg",
+      "timeLabel": "63:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 3840,
       "slug": "shin-chases-meera",
       "characters": [
@@ -1620,6 +3668,14 @@
       "topic": "Bala smiling close-up",
       "timeLabel": "64:10",
       "file": "frames/01-04-10_bala-closeup-smile.jpg"
+    },
+    {
+      "time": 3860,
+      "slug": "sweep",
+      "file": "frames/01-04-20_sweep.jpg",
+      "timeLabel": "64:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 3870,
@@ -1642,6 +3698,22 @@
       "file": "frames/01-04-40_giant-hand-golden-glow.jpg"
     },
     {
+      "time": 3890,
+      "slug": "sweep",
+      "file": "frames/01-04-50_sweep.jpg",
+      "timeLabel": "64:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3900,
+      "slug": "sweep",
+      "file": "frames/01-05-00_sweep.jpg",
+      "timeLabel": "65:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 3910,
       "slug": "raj-meera-bala-ruins",
       "characters": [
@@ -1654,6 +3726,14 @@
       "file": "frames/01-05-10_raj-meera-bala-ruins.jpg"
     },
     {
+      "time": 3920,
+      "slug": "sweep",
+      "file": "frames/01-05-20_sweep.jpg",
+      "timeLabel": "65:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 3930,
       "slug": "energy-silhouette-blast",
       "characters": [
@@ -1664,6 +3744,14 @@
       "file": "frames/01-05-30_energy-silhouette-blast.jpg"
     },
     {
+      "time": 3940,
+      "slug": "sweep",
+      "file": "frames/01-05-40_sweep.jpg",
+      "timeLabel": "65:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 3950,
       "slug": "lion-demon-action",
       "characters": [
@@ -1672,6 +3760,22 @@
       "topic": "Lion-faced demon action pose",
       "timeLabel": "65:50",
       "file": "frames/01-05-50_lion-demon-action.jpg"
+    },
+    {
+      "time": 3960,
+      "slug": "sweep",
+      "file": "frames/01-06-00_sweep.jpg",
+      "timeLabel": "66:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 3970,
+      "slug": "sweep",
+      "file": "frames/01-06-10_sweep.jpg",
+      "timeLabel": "66:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     },
     {
       "time": 3980,
@@ -1685,6 +3789,22 @@
       "file": "frames/01-06-20_golden-restored-figure.jpg"
     },
     {
+      "time": 3990,
+      "slug": "sweep",
+      "file": "frames/01-06-30_sweep.jpg",
+      "timeLabel": "66:30",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 4000,
+      "slug": "sweep",
+      "file": "frames/01-06-40_sweep.jpg",
+      "timeLabel": "66:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 4010,
       "slug": "kaalicharan-orb-credits",
       "characters": [
@@ -1695,6 +3815,30 @@
       "file": "frames/01-06-50_kaalicharan-orb-credits.jpg"
     },
     {
+      "time": 4020,
+      "slug": "sweep",
+      "file": "frames/01-07-00_sweep.jpg",
+      "timeLabel": "67:00",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 4030,
+      "slug": "sweep",
+      "file": "frames/01-07-10_sweep.jpg",
+      "timeLabel": "67:10",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 4040,
+      "slug": "sweep",
+      "file": "frames/01-07-20_sweep.jpg",
+      "timeLabel": "67:20",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
       "time": 4050,
       "slug": "credits-kaalicharan",
       "characters": [
@@ -1703,6 +3847,22 @@
       "topic": "End credits over Kaalicharan artwork",
       "timeLabel": "67:30",
       "file": "frames/01-07-30_credits-kaalicharan.jpg"
+    },
+    {
+      "time": 4060,
+      "slug": "sweep",
+      "file": "frames/01-07-40_sweep.jpg",
+      "timeLabel": "67:40",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
+    },
+    {
+      "time": 4070,
+      "slug": "sweep",
+      "file": "frames/01-07-50_sweep.jpg",
+      "timeLabel": "67:50",
+      "characters": [],
+      "topic": "Full-film 10 s sweep frame"
     }
   ],
   "moments": [
@@ -2949,6 +5109,13 @@
       "cell": 1
     }
   ],
-  "frameSetBytes": 1980495,
-  "frameSetFiles": 143
+  "frameSetBytes": 2930289,
+  "frameSetFiles": 413,
+  "sweep": {
+    "gridStepSeconds": 10,
+    "added": 270,
+    "finalJpegQuality": 52,
+    "targetTotalBytes": 3000000,
+    "note": "Full-film 10 s sweep: adds one frame for every 10 s bin not already covered by a harvested frame; recompresses the whole frame set if needed to stay near 3 MB."
+  }
 }
