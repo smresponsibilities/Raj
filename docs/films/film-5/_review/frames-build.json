@@ -1,8 +1,8 @@
 {
   "source": "aKSn5Zmbp9s",
   "duration": 3819.166667,
-  "count": 132,
-  "total_bytes": 1804549,
+  "count": 112,
+  "total_bytes": 1547021,
   "frames": [
     {
       "file": "00-00-09_return-of-zohak-title.jpg",
@@ -77,10 +77,10 @@
       "bytes": 13234
     },
     {
-      "file": "00-01-55_cand-zohak-first.jpg",
+      "file": "00-01-55_zohak-shadow-face-first.jpg",
       "time": 115.4,
       "seconds": 115,
-      "slug": "cand-zohak-first",
+      "slug": "zohak-shadow-face-first",
       "width": 480,
       "height": 270,
       "bytes": 8973
@@ -95,10 +95,10 @@
       "bytes": 12202
     },
     {
-      "file": "00-02-33_zohak-general-closeup.jpg",
+      "file": "00-02-33_zohak-general-closeup-title.jpg",
       "time": 153.4,
       "seconds": 153,
-      "slug": "zohak-general-closeup",
+      "slug": "zohak-general-closeup-title",
       "width": 480,
       "height": 270,
       "bytes": 12753
@@ -113,10 +113,10 @@
       "bytes": 11959
     },
     {
-      "file": "00-02-55_zohak-shadow-smoke-face.jpg",
+      "file": "00-02-55_zohak-shadow-general-split.jpg",
       "time": 175.0,
       "seconds": 175,
-      "slug": "zohak-shadow-smoke-face",
+      "slug": "zohak-shadow-general-split",
       "width": 480,
       "height": 270,
       "bytes": 12610
@@ -149,22 +149,13 @@
       "bytes": 15964
     },
     {
-      "file": "00-03-31_cand-bala-1.jpg",
+      "file": "00-03-31_bala-jungle-closeup.jpg",
       "time": 211.4,
       "seconds": 211,
-      "slug": "cand-bala-1",
+      "slug": "bala-jungle-closeup",
       "width": 480,
       "height": 270,
       "bytes": 15590
-    },
-    {
-      "file": "00-03-32_cand-bala-2.jpg",
-      "time": 212.4,
-      "seconds": 212,
-      "slug": "cand-bala-2",
-      "width": 480,
-      "height": 270,
-      "bytes": 14603
     },
     {
       "file": "00-03-46_meera-jungle-closeup.jpg",
@@ -176,64 +167,46 @@
       "bytes": 22850
     },
     {
-      "file": "00-03-55_roshan-guide-closeup.jpg",
-      "time": 235.4,
-      "seconds": 235,
-      "slug": "roshan-guide-closeup",
-      "width": 480,
-      "height": 270,
-      "bytes": 16270
-    },
-    {
-      "file": "00-04-05_cand-bala-3.jpg",
+      "file": "00-04-05_meera-and-bala-jungle.jpg",
       "time": 245.4,
       "seconds": 245,
-      "slug": "cand-bala-3",
+      "slug": "meera-and-bala-jungle",
       "width": 480,
       "height": 270,
       "bytes": 22571
     },
     {
-      "file": "00-04-06_cand-bala-4.jpg",
+      "file": "00-04-06_bala-laptop-hologram.jpg",
       "time": 246.4,
       "seconds": 246,
-      "slug": "cand-bala-4",
+      "slug": "bala-laptop-hologram",
       "width": 480,
       "height": 270,
       "bytes": 16909
     },
     {
-      "file": "00-04-07_cand-bala-5.jpg",
-      "time": 247.4,
-      "seconds": 247,
-      "slug": "cand-bala-5",
-      "width": 480,
-      "height": 270,
-      "bytes": 14704
-    },
-    {
-      "file": "00-04-35_cand-roshan-2.jpg",
+      "file": "00-04-35_roshan-guide-closeup.jpg",
       "time": 275.4,
       "seconds": 275,
-      "slug": "cand-roshan-2",
+      "slug": "roshan-guide-closeup",
       "width": 480,
       "height": 270,
       "bytes": 15805
     },
     {
-      "file": "00-04-45_cand-jungle-flyer-1.jpg",
+      "file": "00-04-45_jungle-winged-creature.jpg",
       "time": 285.4,
       "seconds": 285,
-      "slug": "cand-jungle-flyer-1",
+      "slug": "jungle-winged-creature",
       "width": 480,
       "height": 270,
       "bytes": 11369
     },
     {
-      "file": "00-05-18_cand-jungle-flyer-2.jpg",
+      "file": "00-05-18_roshan-and-jungle-flyer.jpg",
       "time": 318.4,
       "seconds": 318,
-      "slug": "cand-jungle-flyer-2",
+      "slug": "roshan-and-jungle-flyer",
       "width": 480,
       "height": 270,
       "bytes": 17152
@@ -248,31 +221,13 @@
       "bytes": 9217
     },
     {
-      "file": "00-05-52_cand-jungle-peacock-1.jpg",
-      "time": 352.4,
-      "seconds": 352,
-      "slug": "cand-jungle-peacock-1",
-      "width": 480,
-      "height": 270,
-      "bytes": 5838
-    },
-    {
-      "file": "00-05-53_cand-jungle-peacock-2.jpg",
+      "file": "00-05-53_jungle-peacock.jpg",
       "time": 353.4,
       "seconds": 353,
-      "slug": "cand-jungle-peacock-2",
+      "slug": "jungle-peacock",
       "width": 480,
       "height": 270,
       "bytes": 18157
-    },
-    {
-      "file": "00-05-54_cand-jungle-peacock-3.jpg",
-      "time": 354.4,
-      "seconds": 354,
-      "slug": "cand-jungle-peacock-3",
-      "width": 480,
-      "height": 270,
-      "bytes": 16561
     },
     {
       "file": "00-06-04_jungle-giant-snake.jpg",
@@ -320,15 +275,6 @@
       "bytes": 9898
     },
     {
-      "file": "00-13-58_cand-belt-glow.jpg",
-      "time": 838.4,
-      "seconds": 838,
-      "slug": "cand-belt-glow",
-      "width": 480,
-      "height": 270,
-      "bytes": 9602
-    },
-    {
       "file": "00-15-48_golden-winged-belt-emblem-orange.jpg",
       "time": 948.0,
       "seconds": 948,
@@ -365,10 +311,10 @@
       "bytes": 10631
     },
     {
-      "file": "00-16-00_yantra-wheel-selection.jpg",
+      "file": "00-16-00_yantra-wheel-avatar-select.jpg",
       "time": 960.0,
       "seconds": 960,
-      "slug": "yantra-wheel-selection",
+      "slug": "yantra-wheel-avatar-select",
       "width": 480,
       "height": 270,
       "bytes": 10442
@@ -536,28 +482,10 @@
       "bytes": 8363
     },
     {
-      "file": "00-25-43_cand-naga-venom-1.jpg",
-      "time": 1543.4,
-      "seconds": 1543,
-      "slug": "cand-naga-venom-1",
-      "width": 480,
-      "height": 270,
-      "bytes": 10255
-    },
-    {
-      "file": "00-25-44_cand-naga-venom-2.jpg",
-      "time": 1544.4,
-      "seconds": 1544,
-      "slug": "cand-naga-venom-2",
-      "width": 480,
-      "height": 270,
-      "bytes": 10468
-    },
-    {
-      "file": "00-27-50_avatar-lineup-mahi-mayur.jpg",
+      "file": "00-27-50_avatar-lineup-mayur-mahi-naga.jpg",
       "time": 1670.0,
       "seconds": 1670,
-      "slug": "avatar-lineup-mahi-mayur",
+      "slug": "avatar-lineup-mayur-mahi-naga",
       "width": 480,
       "height": 270,
       "bytes": 18758
@@ -588,15 +516,6 @@
       "width": 480,
       "height": 270,
       "bytes": 10052
-    },
-    {
-      "file": "00-32-50_cand-raj-closeup-1.jpg",
-      "time": 1970.4,
-      "seconds": 1970,
-      "slug": "cand-raj-closeup-1",
-      "width": 480,
-      "height": 270,
-      "bytes": 10627
     },
     {
       "file": "00-36-07_mayur-peacock-avatar-front.jpg",
@@ -644,40 +563,22 @@
       "bytes": 9990
     },
     {
-      "file": "00-40-14_corrupted-mahi-throne.jpg",
+      "file": "00-40-14_mahi-in-throne-room.jpg",
       "time": 2414.0,
       "seconds": 2414,
-      "slug": "corrupted-mahi-throne",
+      "slug": "mahi-in-throne-room",
       "width": 480,
       "height": 270,
       "bytes": 10630
     },
     {
-      "file": "00-46-04_cand-bhasma-1.jpg",
-      "time": 2764.4,
-      "seconds": 2764,
-      "slug": "cand-bhasma-1",
-      "width": 480,
-      "height": 270,
-      "bytes": 12287
-    },
-    {
-      "file": "00-46-05_cand-bhasma-2.jpg",
+      "file": "00-46-05_bhasma-flame-head-closeup.jpg",
       "time": 2765.4,
       "seconds": 2765,
-      "slug": "cand-bhasma-2",
+      "slug": "bhasma-flame-head-closeup",
       "width": 480,
       "height": 270,
       "bytes": 12113
-    },
-    {
-      "file": "00-46-07_cand-bhasma-3.jpg",
-      "time": 2767.4,
-      "seconds": 2767,
-      "slug": "cand-bhasma-3",
-      "width": 480,
-      "height": 270,
-      "bytes": 12129
     },
     {
       "file": "00-46-08_bhasma-fire-action.jpg",
@@ -698,22 +599,13 @@
       "bytes": 12667
     },
     {
-      "file": "00-47-25_cand-naga-corridor-1.jpg",
+      "file": "00-47-25_zohak-general-talking-closeup.jpg",
       "time": 2845.4,
       "seconds": 2845,
-      "slug": "cand-naga-corridor-1",
+      "slug": "zohak-general-talking-closeup",
       "width": 480,
       "height": 270,
       "bytes": 16778
-    },
-    {
-      "file": "00-47-27_cand-naga-corridor-2.jpg",
-      "time": 2847.4,
-      "seconds": 2847,
-      "slug": "cand-naga-corridor-2",
-      "width": 480,
-      "height": 270,
-      "bytes": 16631
     },
     {
       "file": "00-48-29_crystal-astral-cavern-wide.jpg",
@@ -725,37 +617,28 @@
       "bytes": 16155
     },
     {
-      "file": "00-48-36_crystal-spires-group.jpg",
+      "file": "00-48-36_crystal-astral-cavern-scale.jpg",
       "time": 2916.0,
       "seconds": 2916,
-      "slug": "crystal-spires-group",
+      "slug": "crystal-astral-cavern-scale",
       "width": 480,
       "height": 270,
       "bytes": 10175
     },
     {
-      "file": "00-50-27_cand-raj-closeup-2.jpg",
-      "time": 3027.4,
-      "seconds": 3027,
-      "slug": "cand-raj-closeup-2",
-      "width": 480,
-      "height": 270,
-      "bytes": 13274
-    },
-    {
-      "file": "00-50-28_cand-raj-closeup-3.jpg",
+      "file": "00-50-28_raj-confident-closeup.jpg",
       "time": 3028.4,
       "seconds": 3028,
-      "slug": "cand-raj-closeup-3",
+      "slug": "raj-confident-closeup",
       "width": 480,
       "height": 270,
       "bytes": 11994
     },
     {
-      "file": "00-52-02_jackal-guard-crystal-hall.jpg",
+      "file": "00-52-02_nimti-guard-crystal-hall.jpg",
       "time": 3122.0,
       "seconds": 3122,
-      "slug": "jackal-guard-crystal-hall",
+      "slug": "nimti-guard-crystal-hall",
       "width": 480,
       "height": 270,
       "bytes": 12911
@@ -878,15 +761,6 @@
       "bytes": 15221
     },
     {
-      "file": "00-58-56_cand-shadow-kaka-1.jpg",
-      "time": 3536.4,
-      "seconds": 3536,
-      "slug": "cand-shadow-kaka-1",
-      "width": 480,
-      "height": 270,
-      "bytes": 14547
-    },
-    {
       "file": "00-58-57_avasta-closeup-crystal-sanctum.jpg",
       "time": 3537.0,
       "seconds": 3537,
@@ -896,19 +770,10 @@
       "bytes": 16437
     },
     {
-      "file": "00-58-58_cand-shadow-kaka-2.jpg",
-      "time": 3538.4,
-      "seconds": 3538,
-      "slug": "cand-shadow-kaka-2",
-      "width": 480,
-      "height": 270,
-      "bytes": 15287
-    },
-    {
-      "file": "00-59-00_cand-shadow-kaka-3.jpg",
+      "file": "00-59-00_meera-bala-with-plaques.jpg",
       "time": 3540.4,
       "seconds": 3540,
-      "slug": "cand-shadow-kaka-3",
+      "slug": "meera-bala-with-plaques",
       "width": 480,
       "height": 270,
       "bytes": 16004
@@ -959,76 +824,58 @@
       "bytes": 15767
     },
     {
-      "file": "00-59-53_cand-shadow-kaka-4.jpg",
+      "file": "00-59-53_corrupted-shadow-kaka-attack.jpg",
       "time": 3593.4,
       "seconds": 3593,
-      "slug": "cand-shadow-kaka-4",
+      "slug": "corrupted-shadow-kaka-attack",
       "width": 480,
       "height": 270,
       "bytes": 15785
     },
     {
-      "file": "00-59-54_avasta-hand-raised.jpg",
-      "time": 3594.0,
-      "seconds": 3594,
-      "slug": "avasta-hand-raised",
-      "width": 480,
-      "height": 270,
-      "bytes": 14983
-    },
-    {
-      "file": "00-59-54_cand-shadow-kaka-5.jpg",
+      "file": "00-59-54_avasta-staff-guard-closeup.jpg",
       "time": 3594.4,
       "seconds": 3594,
-      "slug": "cand-shadow-kaka-5",
+      "slug": "avasta-staff-guard-closeup",
       "width": 480,
       "height": 270,
       "bytes": 14855
     },
     {
-      "file": "00-59-55_cand-shadow-kaka-6.jpg",
+      "file": "00-59-55_corrupted-shadow-kaka.jpg",
       "time": 3595.4,
       "seconds": 3595,
-      "slug": "cand-shadow-kaka-6",
+      "slug": "corrupted-shadow-kaka",
       "width": 480,
       "height": 270,
       "bytes": 14068
     },
     {
-      "file": "01-00-16_cand-purify-beam-1.jpg",
+      "file": "01-00-16_corrupted-shadow-mayur-flying.jpg",
       "time": 3616.4,
       "seconds": 3616,
-      "slug": "cand-purify-beam-1",
+      "slug": "corrupted-shadow-mayur-flying",
       "width": 480,
       "height": 270,
       "bytes": 15828
     },
     {
-      "file": "01-00-17_cand-purify-beam-2.jpg",
+      "file": "01-00-17_avasta-staff-ready.jpg",
       "time": 3617.4,
       "seconds": 3617,
-      "slug": "cand-purify-beam-2",
+      "slug": "avasta-staff-ready",
       "width": 480,
       "height": 270,
       "bytes": 14511
     },
     {
-      "file": "01-00-18_cand-purify-beam-3.jpg",
+      "file": "01-00-18_avasta-purifying-beam.jpg",
       "time": 3618.4,
       "seconds": 3618,
-      "slug": "cand-purify-beam-3",
+      "slug": "avasta-purifying-beam",
       "width": 480,
       "height": 270,
       "bytes": 15891
-    },
-    {
-      "file": "01-00-19_cand-purify-beam-4.jpg",
-      "time": 3619.4,
-      "seconds": 3619,
-      "slug": "cand-purify-beam-4",
-      "width": 480,
-      "height": 270,
-      "bytes": 14755
     },
     {
       "file": "01-00-25_corrupted-shadow-naga-mini.jpg",
@@ -1040,22 +887,13 @@
       "bytes": 14721
     },
     {
-      "file": "01-00-26_cand-purified-feather-1.jpg",
+      "file": "01-00-26_avasta-with-green-feather.jpg",
       "time": 3626.4,
       "seconds": 3626,
-      "slug": "cand-purified-feather-1",
+      "slug": "avasta-with-green-feather",
       "width": 480,
       "height": 270,
       "bytes": 17302
-    },
-    {
-      "file": "01-00-27_cand-purified-feather-2.jpg",
-      "time": 3627.4,
-      "seconds": 3627,
-      "slug": "cand-purified-feather-2",
-      "width": 480,
-      "height": 270,
-      "bytes": 17293
     },
     {
       "file": "01-00-37_golden-winged-belt-on-shadow-naga.jpg",
@@ -1085,28 +923,19 @@
       "bytes": 16214
     },
     {
-      "file": "01-01-20_avasta-transform-flash.jpg",
-      "time": 3680.0,
-      "seconds": 3680,
-      "slug": "avasta-transform-flash",
-      "width": 480,
-      "height": 270,
-      "bytes": 5926
-    },
-    {
-      "file": "01-01-20_cand-avasta-reveal-1.jpg",
+      "file": "01-01-20_avasta-full-body-crystal-hall.jpg",
       "time": 3680.4,
       "seconds": 3680,
-      "slug": "cand-avasta-reveal-1",
+      "slug": "avasta-full-body-crystal-hall",
       "width": 480,
       "height": 270,
       "bytes": 15168
     },
     {
-      "file": "01-01-21_cand-avasta-reveal-2.jpg",
+      "file": "01-01-21_roshan-bala-meera-closeup.jpg",
       "time": 3681.4,
       "seconds": 3681,
-      "slug": "cand-avasta-reveal-2",
+      "slug": "roshan-bala-meera-closeup",
       "width": 480,
       "height": 270,
       "bytes": 17485
@@ -1148,22 +977,13 @@
       "bytes": 14489
     },
     {
-      "file": "01-02-05_cand-bakra-farewell-1.jpg",
+      "file": "01-02-05_raj-farewell-closeup.jpg",
       "time": 3725.4,
       "seconds": 3725,
-      "slug": "cand-bakra-farewell-1",
+      "slug": "raj-farewell-closeup",
       "width": 480,
       "height": 270,
       "bytes": 11441
-    },
-    {
-      "file": "01-02-07_cand-bakra-farewell-2.jpg",
-      "time": 3727.4,
-      "seconds": 3727,
-      "slug": "cand-bakra-farewell-2",
-      "width": 480,
-      "height": 270,
-      "bytes": 11488
     },
     {
       "file": "01-02-22_sunrise-mountain-ending.jpg",
