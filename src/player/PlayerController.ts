@@ -308,6 +308,16 @@ export class PlayerController {
     return this.slot?.rig ?? null;
   }
 
+  /** R14-2-T2: point the active rig's eye bones at a world-space target. */
+  setFaceLookTarget(target: THREE.Vector3 | null): void {
+    this.currentRig?.setLookTarget(target);
+  }
+
+  /** R14-2-T2: drive jaw visemes for a transformation catchphrase / callout. */
+  speak(text: string, duration = 0.95): void {
+    this.currentRig?.speak(text, duration);
+  }
+
   getChestPosition(out: THREE.Vector3): THREE.Vector3 {
     const height = ASSETS[this.heroId].height * this.scaleTarget();
     return out.set(this.pos.x, this.pos.y + height * 0.62, this.pos.z);

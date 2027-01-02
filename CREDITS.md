@@ -63,6 +63,34 @@ films (2011-2018, Cartoon Network India) and verified YouTube full-movie / trans
 Only thumbnails, storyboard tiles and reference frame cutouts are harvested (CI, fair-use
 reference research); **no copyrighted video data is committed**.
 
+## Character provenance & film-accurate attachments (R14-2)
+
+Gate C refuses any character whose `raj_source` is not `raw-sculpt-trellis2`, `mpfb2-cc0` or
+`mcp-cc0-rerigged`; Gate C-Provenance (`scripts/verify-provenance.mjs`) enforces
+13/13 sourced characters with **zero procedural fallbacks** and cross-checks this file plus
+`docs/references/PROVENANCE.json`.
+
+| Character | Primary source ladder | Film-accurate attachments / rig notes |
+| --- | --- | --- |
+| `raj` | `raw-sculpt-trellis2` override → `mpfb2-cc0` (MakeHuman CC0) | Round gold Mystical Belt buckle + green gem, blue/white raglan tee, khaki cargos, blue sneakers, articulated 5-finger rig + Eye/Jaw |
+| `mahi` | `raw-sculpt-trellis2` override → `mpfb2-cc0` | Grey bull horns + gold nose ring, red bull hide, purple trousers, hooves, finger rig + Eye/Jaw |
+| `bhasma` | `raw-sculpt-trellis2` override → `mpfb2-cc0` | Black notched mask with yellow angular eyes, orange flame head, charcoal body, peach-tan fitted pants |
+| `kaka` | `raw-sculpt-trellis2` override → `mcp-cc0-rerigged` (Polyfork crow CC BY 4.0) | 3 sweeping forearm wing-blades, removable dark sunglasses, white dhoti + gold mala |
+| `makad_singh` | `raw-sculpt-trellis2` override → `mcp-cc0-rerigged` (Polyfork tarantula CC BY 4.0) | Golden chitin spider rig, 8 articulated legs, slate bracer plates, Eye bones |
+| `naga` | `raw-sculpt-trellis2` override → `mcp-cc0-rerigged` (Polyfork king cobra CC BY 4.0) | Emerald hood with magenta lining, V-vest, belly plates, Jaw + Eye bones |
+| `mayur` | `raw-sculpt-trellis2` override → `mcp-cc0-rerigged` (Mint peacock CC0 1.0) | Golden feather chest, teal eye-spot fan, teal shorts, white sneakers |
+| `avasta` | `raw-sculpt-trellis2` override → `mpfb2-cc0` | White jumpsuit + silver-grey V yoke, charcoal domino mask, Chakra Staff socketed to `Hand.R` |
+| `demon_scout` | `raw-sculpt-trellis2` override → `mpfb2-cc0` | Charcoal-purple horned hide armour, red slit eyes, curved scimitar |
+| `asudhama` | `raw-sculpt-trellis2` override → `mpfb2-cc0` | Oxblood/black-iron horned warlord armour, crimson cape, greatsword |
+| `kaalicharan` | `raw-sculpt-trellis2` override → `mpfb2-cc0` | Lich skull face, deathless crown, purple winged-shoulder hooded robe |
+| `vizukama` | `raw-sculpt-trellis2` override → `mpfb2-cc0` | Unhooded white/yellow split face, twin arms + tail, broadsword socketed to `Hand.R` |
+| `zohak` | `raw-sculpt-trellis2` override → `mpfb2-cc0` | Smoke skull head with red eyes, Nimti general collar/kilt, zero shoulder serpents, crystal spear socketed to `Hand.R` |
+
+Reference cutouts for the `raw-sculpt-trellis2` priority pass are selected from the five-film
+visual index (`docs/references/FILM_FRAME_ATLAS.json` → `docs/references/film_best_refs/`)
+by `tools/assets/cutout_qa.py`. Weapon sockets, ellipsoid face normals (`face_normals.py`) and
+finger/eye/jaw rig bone lists are generated in `tools/blender/lib/` and re-used by every build.
+
 ## Audio
 
 All SFX, foley, music beds and boss intros are synthesised at runtime by `src/audio/AudioEngine.ts` and `src/audio/FoleySpecs.ts` (Web Audio API). No recorded samples.

@@ -13,6 +13,7 @@
     "manifest:check": "node scripts/generate-manifest.mjs --check",
     "validate": "node scripts/validate-assets.mjs",
     "validate:lods": "node scripts/validate-lods.mjs",
+    "provenance": "node scripts/verify-provenance.mjs",
     "validate:raw": "node scripts/validate-assets.mjs --characters build/raw/characters --city build/raw/city",
     "preflight:raw": "node scripts/preflight-raw-assets.mjs",
     "fetch:polyhaven": "node tools/assets/fetch-polyhaven.mjs",

@@ -1,7 +1,32 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-31",
+  "updated": "2027-01-02",
   "policy": "Strict asset sourcing ladder. Only CC0-1.0 / CC BY 4.0 / OpenGame Free Game License assets may enter the repo. No ripped, NC, ND or unlicensed material. Every entry records the verified source URL and license; checksums are recorded once a file is actually fetched.",
+  "r14ProvenanceGate": {
+    "requiredSourceTypes": ["raw-sculpt-trellis2", "mpfb2-cc0", "mcp-cc0-rerigged"],
+    "proceduralFallbacksAllowed": 0,
+    "priorityLadder": [
+      "raw-sculpt-trellis2: assets/raw/<id>.glb converted from docs/references/film_best_refs/ cutouts (tools/assets/refs-to-3d.py) -> sanitized QuadriFlow retopology + CYCLES CPU normal/albedo bake + automatic rigging",
+      "mpfb2-cc0: MakeHuman CC0 system data + MPFB2 v2.0.18 anatomical body, fitted with film-accurate sculpted canon attachments",
+      "mcp-cc0-rerigged: Polyfork (CC BY 4.0) / Mint (CC0 1.0) species meshes re-rigged onto the canonical armature"
+    ],
+    "verifiedBy": "scripts/verify-provenance.mjs (Gate C + Gate C-Provenance in .github/workflows/assets-blender.yml; ledger check in ci.yml)",
+    "characters": {
+      "raj": { "sources": ["raw-sculpt-trellis2", "mpfb2-cc0"], "filmRefs": ["film-1", "film-2", "film-3", "film-4", "film-5"], "attachments": ["round gold Mystical Belt buckle with green gem", "blue/white raglan tee + khaki cargos", "blue sneakers"], "weaponSocket": null },
+      "mahi": { "sources": ["raw-sculpt-trellis2", "mpfb2-cc0"], "filmRefs": ["film-1", "film-3", "film-4", "film-5"], "attachments": ["grey bull horns + gold nose ring", "red bull-hide frame + purple trousers", "hooves"], "weaponSocket": null },
+      "bhasma": { "sources": ["raw-sculpt-trellis2", "mpfb2-cc0"], "filmRefs": ["film-1", "film-3", "film-4", "film-5"], "attachments": ["black notched mask with yellow angular eyes", "orange flame head + charcoal body", "peach-tan fitted pants"], "weaponSocket": null },
+      "kaka": { "sources": ["raw-sculpt-trellis2", "mcp-cc0-rerigged"], "filmRefs": ["film-1", "film-3", "film-4", "film-5"], "attachments": ["3 sweeping forearm wing-blades", "removable dark sunglasses", "white dhoti + gold bead mala"], "weaponSocket": null },
+      "makad_singh": { "sources": ["raw-sculpt-trellis2", "mcp-cc0-rerigged"], "filmRefs": ["film-1", "film-2", "film-3", "film-5"], "attachments": ["golden chitin spider rig with 8 articulated legs", "slate bracer plates + dark red abdomen mark"], "weaponSocket": null },
+      "naga": { "sources": ["raw-sculpt-trellis2", "mcp-cc0-rerigged"], "filmRefs": ["film-1", "film-2", "film-3", "film-5"], "attachments": ["emerald cobra hood with magenta lining", "magenta V-vest + yellow-green belly plates", "gold bangles"], "weaponSocket": null },
+      "mayur": { "sources": ["raw-sculpt-trellis2", "mcp-cc0-rerigged"], "filmRefs": ["film-4", "film-5"], "attachments": ["golden feather chest + teal eye-spot fan", "teal shorts + white sneakers", "peacock crest"], "weaponSocket": null },
+      "avasta": { "sources": ["raw-sculpt-trellis2", "mpfb2-cc0"], "filmRefs": ["film-5"], "attachments": ["white jumpsuit with silver-grey V chest yoke", "charcoal angular domino mask", "double-ring cyan Chakra Staff"], "weaponSocket": "Hand.R" },
+      "demon_scout": { "sources": ["raw-sculpt-trellis2", "mpfb2-cc0"], "filmRefs": ["film-1", "film-3", "film-5"], "attachments": ["charcoal-purple horned hide armour", "red slit eyes", "curved scimitar"], "weaponSocket": "Hand.R" },
+      "asudhama": { "sources": ["raw-sculpt-trellis2", "mpfb2-cc0"], "filmRefs": ["film-1"], "attachments": ["oxblood/black-iron horned warlord armour", "crimson tattered cape", "greatsword"], "weaponSocket": "Hand.R" },
+      "kaalicharan": { "sources": ["raw-sculpt-trellis2", "mpfb2-cc0"], "filmRefs": ["film-2", "film-3", "film-4"], "attachments": ["lich skull face + deathless crown", "purple winged-shoulder hooded robe"], "weaponSocket": null },
+      "vizukama": { "sources": ["raw-sculpt-trellis2", "mpfb2-cc0"], "filmRefs": ["film-4"], "attachments": ["unhooded white/yellow split face", "twin arms + tail", "broadsword"], "weaponSocket": "Hand.R" },
+      "zohak": { "sources": ["raw-sculpt-trellis2", "mpfb2-cc0"], "filmRefs": ["film-5"], "attachments": ["pale-grey smoke skull head with red eyes", "Nimti general collar/kilt with zero shoulder serpents", "crystal spear"], "weaponSocket": "Hand.R" }
+    }
+  },
   "characters": [
     {
       "id": "raj",

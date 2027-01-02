@@ -2,16 +2,16 @@ name: CI — manifest, typecheck, build, unit and Playwright E2E
 
 on:
   push:
-    branches: [main]
+    branches: [main, anim-refs-r14]
   pull_request:
-    branches: [main]
+    branches: [main, anim-refs-r14]
   # assets-blender.yml commits its rebuilt GLBs with GITHUB_TOKEN, and GitHub
   # suppresses downstream `push` workflows for token-authored commits. Without
   # this bridge CI stayed stuck validating the stale pre-build GLB roster.
   workflow_run:
     workflows: ["Build 3D Assets (Blender 5.2 LTS)"]
     types: [completed]
-    branches: [main]
+    branches: [main, anim-refs-r14]
   workflow_dispatch:
 
 permissions:
@@ -34,8 +34,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           # On workflow_run the triggering SHA is the pre-rebuild commit; land on
-          # main so the freshly auto-committed GLBs and manifest are what CI tests.
-          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
+          # the triggering branch so the freshly auto-committed sourced GLBs and
+          # manifest are what CI tests.
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref }}
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -49,6 +50,10 @@ jobs:
       - name: Regenerate typed asset manifest (used by typecheck/build/E2E)
         shell: bash
         run: npm run manifest
+
+      - name: Provenance ledger check (13 characters logged with sourced origins)
+        shell: bash
+        run: node scripts/verify-provenance.mjs --ledger-only
 
       - name: Typecheck (tsc --noEmit)
         shell: bash

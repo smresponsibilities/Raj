@@ -20,7 +20,7 @@ SPEC = {
     "tris_max": 14000,
     "extras": ["serpent"],
     "extras_clips": [],
-    "weapon": "none",
+    "weapon": "crystal_spear",
     "body": {
         "shoulder_w": 0.188, "hip_w": 0.096, "chest_w": 0.168, "waist_w": 0.134, "hip_body_w": 0.124,
         "chest_d": 0.120, "waist_d": 0.096, "hip_d": 0.104, "arm_r": 0.074, "forearm_r": 0.064,

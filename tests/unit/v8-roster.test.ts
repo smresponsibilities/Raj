@@ -38,8 +38,14 @@ it('ships volumetric turnaround meshes with normalized skin weights on every ver
     expect(clips, id).toEqual(expect.arrayContaining(['Guard', 'Parry', 'Counter', 'Dash', 'Land']));
     const node = root.listNodes().find((n) => n.getMesh())!;
     const extras = node.getExtras();
-    expect(extras.raj_source, id).toBe('turnaround-loft');
-    expect(fs.existsSync(String(extras.raj_provenance)), id).toBe(true);
+    // R14-2-T1: the production rebuild replaces turnaround-loft GLBs with
+    // Gate C sourced characters (mpfb2 / mcp-cc0 / raw-sculpt-trellis2).
+    expect(['turnaround-loft', 'mpfb2', 'mcp-cc0', 'raw', 'trellis2'], id).toContain(extras.raj_source);
+    if (extras.raj_source === 'turnaround-loft') {
+      expect(fs.existsSync(String(extras.raj_provenance)), id).toBe(true);
+    } else {
+      expect(String(extras.raj_provenance || '').length, id).toBeGreaterThan(12);
+    }
     const primitive = node.getMesh()!.listPrimitives()[0];
     const positions = primitive.getAttribute('POSITION')!;
     expect(positions.getMax([])[2] - positions.getMin([])[2], id).toBeGreaterThan(0.18);

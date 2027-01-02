@@ -29,6 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REFS_DIR = ROOT / "assets" / "refs"
+FILM_BEST_REFS_DIR = ROOT / "docs" / "references" / "film_best_refs"
 RAW_DIR = ROOT / "assets" / "raw"
 STATUS_PATH = ROOT / "artifacts" / "refs-to-3d" / "status.json"
 
@@ -57,9 +58,31 @@ def today_utc() -> str:
 
 
 def refs_ids() -> list[str]:
-    if not REFS_DIR.exists():
-        return []
-    return sorted(p.stem for p in REFS_DIR.glob("*.png") if p.is_file())
+    ids: set[str] = set()
+    if REFS_DIR.exists():
+        ids.update(p.stem for p in REFS_DIR.glob("*.png") if p.is_file())
+    # R14-1-T2 priority-1 inputs: top-3 clean per-character film references.
+    if FILM_BEST_REFS_DIR.exists():
+        for sub in FILM_BEST_REFS_DIR.iterdir():
+            if not sub.is_dir():
+                continue
+            if any(p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp") for p in sub.iterdir() if p.is_file()):
+                ids.add(sub.name)
+    return sorted(ids)
+
+
+def reference_image_for(cid: str) -> Path | None:
+    """Prefer the curated flat cutout; otherwise the ranked #1 film best ref."""
+    png = REFS_DIR / f"{cid}.png"
+    if png.exists():
+        return png
+    best_dir = FILM_BEST_REFS_DIR / cid
+    if best_dir.exists():
+        for pattern in ("01_*.jpg", "01_*.jpeg", "01_*.png", "*.jpg", "*.jpeg", "*.png"):
+            matches = sorted(best_dir.glob(pattern))
+            if matches:
+                return matches[0]
+    return None
 
 
 def ordered_ids(ids: list[str]) -> list[str]:
@@ -237,7 +260,10 @@ def try_predict(client, image_path: Path, out_glb: Path) -> tuple[bool, str, boo
 
 def generate(cid: str, hf_token: str | None, state: dict) -> tuple[bool, bool]:
     """Generate one raw mesh. Returns (ok, quota_hit)."""
-    image_path = REFS_DIR / f"{cid}.png"
+    image_path = reference_image_for(cid)
+    if image_path is None:
+        log(f"{cid}: no reference cutout under assets/refs or docs/references/film_best_refs")
+        return False, False
     out_glb = RAW_DIR / f"{cid}.glb"
     last_err = ""
     quota_hit = False

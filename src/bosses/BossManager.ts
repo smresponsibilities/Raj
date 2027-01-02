@@ -7,6 +7,7 @@ import { clamp, dampAngle } from '../engine/MathUtil';
 import type { CombatSystem, Damageable } from '../combat/CombatSystem';
 import type { VfxManager } from '../vfx/VfxManager';
 import { BOSS_CONFIGS, BOSS_ORDER, type BossConfig, type BossPattern } from './BossData';
+import { lodLevelForDistance, type CharacterLodLevel } from '../engine/SceneBudget';
 
 export { BOSS_CONFIGS, BOSS_ORDER };
 export type { BossConfig, BossPattern };
@@ -62,6 +63,7 @@ class BossRuntime implements Damageable {
   phaseFlash = 0;
   pendingPhaseAnnounce = 0;
   defeatNotified = false;
+  lodLevel: CharacterLodLevel = 0;
   readonly pending: PendingStrike[] = [];
 
   constructor(id: BossId) {
@@ -155,6 +157,7 @@ export class BossManager {
   private readonly vfx: VfxManager;
   private readonly hooks: BossHooks;
   private readonly loadTokens = new Map<BossId, Promise<void>>();
+  private readonly lodGeometries = new Map<BossId, THREE.BufferGeometry[][]>();
   private difficultyScale = 1;
 
   constructor(options: {
@@ -201,9 +204,47 @@ export class BossManager {
       this.scene.add(instance.root);
       boss.instance = instance;
       boss.rig = rig;
+      await this.loadBossLods(boss.id);
     })();
     this.loadTokens.set(boss.id, promise);
     await promise;
+  }
+
+  private async loadBossLods(id: BossId): Promise<void> {
+    const entry = ASSETS[id];
+    if (!entry.lods.length) return;
+    const base = await this.assets.load(id);
+    const levels: THREE.BufferGeometry[][] = [];
+    const collect = (root: THREE.Object3D): THREE.BufferGeometry[] => {
+      const out: THREE.BufferGeometry[] = [];
+      root.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (mesh.isMesh && mesh.geometry) out.push(mesh.geometry);
+      });
+      return out;
+    };
+    levels.push(collect(base.scene));
+    for (const lod of [...entry.lods].sort((a, b) => a.level - b.level)) {
+      const gltf = await this.assets.loadByPath(lod.path);
+      const geoms = collect(gltf.scene);
+      if (geoms.length) levels.push(geoms);
+    }
+    if (levels.length > 1) this.lodGeometries.set(id, levels);
+  }
+
+  private applyBossLod(boss: BossRuntime, playerPos: THREE.Vector3): void {
+    const levels = this.lodGeometries.get(boss.id);
+    if (!levels || !boss.instance || levels.length < 2) return;
+    const dist = Math.hypot(boss.pos.x - playerPos.x, boss.pos.z - playerPos.z);
+    const level = lodLevelForDistance(dist, levels.length > 1, levels.length > 2);
+    if (level === boss.lodLevel) return;
+    boss.lodLevel = level;
+    const source = levels[Math.min(level, levels.length - 1)];
+    for (let i = 0; i < boss.instance.meshes.length; i++) {
+      const mesh = boss.instance.meshes[i];
+      const geom = source[i] ?? source[0];
+      if (geom && mesh.geometry !== geom) mesh.geometry = geom;
+    }
   }
 
   async startBoss(id: BossId, options: { intro?: boolean; x?: number; z?: number } = {}): Promise<void> {
@@ -311,6 +352,7 @@ export class BossManager {
   fixedUpdate(dt: number, playerPos: THREE.Vector3, playerAlive: boolean): void {
     const boss = this.active;
     if (!boss || !boss.instance || !boss.rig) return;
+    this.applyBossLod(boss, playerPos);
     boss.prevPos.copy(boss.pos);
     boss.prevYaw = boss.yaw;
     if (boss.phaseFlash > 0) boss.phaseFlash -= dt;

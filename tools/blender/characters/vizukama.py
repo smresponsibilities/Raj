@@ -20,7 +20,7 @@ SPEC = {
     "tris_max": 13800,
     "extras": ["tail", "arm2"],
     "extras_clips": [],
-    "weapon": "none",
+    "weapon": "broadsword",
     "body": {
         "shoulder_w": 0.226, "hip_w": 0.116, "chest_w": 0.196, "waist_w": 0.154, "hip_body_w": 0.146,
         "chest_d": 0.140, "waist_d": 0.112, "hip_d": 0.118, "arm_r": 0.090, "forearm_r": 0.078,

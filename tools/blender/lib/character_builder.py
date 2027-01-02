@@ -295,6 +295,22 @@ def finalize_body(builder, mesh_name=None):
 def export_character(arm, body, spec, L, out_path, tris, source="procedural"):
     from anim_lib import attach_animations
 
+    # R14-3-T1: Guilty Gear Xrd style ellipsoid face normals (smooth cel wrap).
+    try:
+        from face_normals import apply_face_normal_edit
+        fn_info = apply_face_normal_edit(body, spec, L)
+        if fn_info.get("applied"):
+            print(f"[{spec['id']}] face normal edit applied ({fn_info})")
+    except Exception as exc:
+        print(f"[{spec['id']}] face normal edit skipped:", exc)
+
+    # R14-2-T2: detach hero/boss weapons into Hand.R sockets (no shoulder clipping).
+    try:
+        from weapons import attach_weapon_socket
+        attach_weapon_socket(arm, spec, L)
+    except Exception as exc:
+        print(f"[{spec['id']}] weapon socket skipped:", exc)
+
     clips = attach_animations(arm, spec, L)
 
     # R8-3-T2: overlay real CC0 Quaternius Universal Animation Library motion on

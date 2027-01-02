@@ -12,9 +12,10 @@ on:
           - 'true'
           - 'false'
   push:
-    branches: [main]
+    branches: [main, anim-refs-r14]
     paths:
       - 'assets/refs/**'
+      - 'docs/references/film_best_refs/**'
       - 'tools/assets/refs-to-3d.py'
 
 permissions:
@@ -33,7 +34,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name || 'main' }}
 
       - name: Setup Python 3.11
         uses: actions/setup-python@v5
@@ -86,7 +87,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git checkout -B main
+          git checkout -B "${GITHUB_REF_NAME:-main}"
           git add -f assets/raw/*.glb artifacts/refs-to-3d/status.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No new raw meshes to commit."
@@ -94,6 +95,6 @@ jobs:
           fi
           # No [skip ci]: this commit must trigger assets-blender.yml (paths: assets/raw/**)
           # so the new raw meshes are rigged, textured and optimized automatically.
-          git commit -m "feat(r8-2): trellis2 image-to-3d raw mesh generations"
-          git pull --rebase origin main || true
-          git push origin main
+          git commit -m "feat(r14-2): trellis2 raw sculpts from film_best_refs"
+          git pull --rebase origin "${GITHUB_REF_NAME:-main}" || true
+          git push origin "${GITHUB_REF_NAME:-main}"

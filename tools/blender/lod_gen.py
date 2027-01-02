@@ -29,6 +29,7 @@ def parse_args():
         "stats_dir": "build/stats",
         "ids": [],
         "ratios": [0.5, 0.25],
+        "max_tris": [],
     }
     i = 0
     while i < len(argv):
@@ -59,6 +60,15 @@ def parse_args():
             i -= 1
             if ratios:
                 args["ratios"] = ratios
+        elif a == "--max-tris":
+            i += 1
+            caps = []
+            while i < len(argv) and not argv[i].startswith("--"):
+                caps.append(int(argv[i]))
+                i += 1
+            i -= 1
+            if caps:
+                args["max_tris"] = caps
         i += 1
     return args
 
@@ -146,6 +156,7 @@ def export_lod(out_path, animated):
         export_cameras=False,
         export_lights=False,
         check_existing=False,
+        export_extras=True,
     )
     if animated:
         kwargs["export_animation_mode"] = "NLA_TRACKS"
@@ -157,10 +168,11 @@ def export_lod(out_path, animated):
         bpy.ops.export_scene.gltf(**kwargs)
 
 
-def generate_one(asset_id, raw_dir, out_dir, stats_dir, ratios):
+def generate_one(asset_id, raw_dir, out_dir, stats_dir, ratios, max_tris=None):
     raw_path = os.path.join(raw_dir, f"{asset_id}.glb")
     if not os.path.isfile(raw_path):
         raise RuntimeError(f"Missing raw GLB: {raw_path}")
+    max_tris = max_tris or []
     for idx, ratio in enumerate(ratios):
         level = idx + 1
         reset_scene()
@@ -176,8 +188,12 @@ def generate_one(asset_id, raw_dir, out_dir, stats_dir, ratios):
                 if obj.type == "ARMATURE":
                     ensure_nla_tracks(obj, actions)
         before = count_triangles(meshes)
+        budget = int(max_tris[idx]) if idx < len(max_tris) and max_tris[idx] > 0 else 0
+        effective_ratio = float(ratio)
+        if budget and before > 0:
+            effective_ratio = min(effective_ratio, budget / float(before))
         for mesh_obj in meshes:
-            decimate_mesh_object(mesh_obj, ratio)
+            decimate_mesh_object(mesh_obj, effective_ratio)
         after = count_triangles(meshes)
         if after <= 0:
             raise RuntimeError(f"LOD decimate produced an empty mesh for {asset_id} lod{level}")
@@ -185,6 +201,10 @@ def generate_one(asset_id, raw_dir, out_dir, stats_dir, ratios):
         if after > max_allowed:
             raise RuntimeError(
                 f"{asset_id} lod{level} triangle reduction too weak: {before} -> {after} (ratio {after / before:.2f})"
+            )
+        if budget and after > budget:
+            raise RuntimeError(
+                f"{asset_id} lod{level} exceeds absolute budget: {after} > {budget} tris"
             )
         os.makedirs(out_dir, exist_ok=True)
         out_path = os.path.join(out_dir, f"{asset_id}_lod{level}.glb")
@@ -196,6 +216,8 @@ def generate_one(asset_id, raw_dir, out_dir, stats_dir, ratios):
             "id": asset_id,
             "level": level,
             "target_ratio": ratio,
+            "effective_ratio": round(effective_ratio, 4),
+            "budget_tris": budget or None,
             "triangles_before": before,
             "triangles_after": after,
             "actual_ratio": round(after / max(1, before), 4),
@@ -218,7 +240,7 @@ def main():
     if not args["ids"]:
         raise RuntimeError("--ids is required with --generate-lods")
     for asset_id in args["ids"]:
-        generate_one(asset_id, args["raw_dir"], args["out_dir"], args["stats_dir"], args["ratios"])
+        generate_one(asset_id, args["raw_dir"], args["out_dir"], args["stats_dir"], args["ratios"], args["max_tris"])
     print("[LOD] --generate-lods completed for:", ", ".join(args["ids"]))
 
 

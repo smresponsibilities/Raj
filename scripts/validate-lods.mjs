@@ -3,9 +3,10 @@
  * Gate C-LOD validator for MY NAME IS RAJ.
  *
  * Verifies the optimized LOD1 / LOD2 GLBs produced by the Blender
- * --generate-lods pass: files exist, are smaller than the base asset, reduce
- * triangles within their budgets, and (for skinned characters) keep the skin
- * joints and the full animation clip set.
+ * --generate-lods pass (R14-2-T3 strict mobile-safe budgets):
+ *   - Every character: LOD0 <= 18,000 tris, LOD1 <= 8,000 tris, LOD2 <= 3,000 tris,
+ *     skin joints and the full animation clip set preserved.
+ *   - City kits: size/triangle ratio gates as before.
  */
 
 import fs from 'node:fs';
@@ -15,11 +16,22 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 
+const CHARACTER_IDS = [
+  'raj', 'mahi', 'bhasma', 'kaka', 'makad_singh', 'naga', 'mayur', 'avasta',
+  'demon_scout', 'asudhama', 'kaalicharan', 'vizukama', 'zohak',
+];
+
+const CHARACTER_LOD_BUDGETS = { lod0: 18000, lod1: 8000, lod2: 3000 };
+const CITY_LOD_ASSETS = ['temple_spire', 'city_blocks', 'city_props'];
+
 const LOD_ASSETS = [
-  { id: 'temple_spire', dir: 'city', skinned: false },
-  { id: 'city_blocks', dir: 'city', skinned: false },
-  { id: 'city_props', dir: 'city', skinned: false },
-  { id: 'demon_scout', dir: 'characters', skinned: true },
+  ...CITY_LOD_ASSETS.map((id) => ({ id, dir: 'city', skinned: false })),
+  ...CHARACTER_IDS.map((id) => ({
+    id,
+    dir: 'characters',
+    skinned: true,
+    budgets: CHARACTER_LOD_BUDGETS,
+  })),
 ];
 
 const BASE = path.join(process.cwd(), 'public/assets/models');
@@ -55,7 +67,10 @@ async function main() {
 
   let failed = 0;
   let checked = 0;
-  console.log('\n=== GATE C-LOD — LOD1 / LOD2 VALIDATION ===');
+  console.log('\n=== GATE C-LOD — LOD1 / LOD2 VALIDATION (R14-2-T3 mobile budgets) ===');
+  console.log(
+    `character budgets: LOD0 <= ${CHARACTER_LOD_BUDGETS.lod0} tris, LOD1 <= ${CHARACTER_LOD_BUDGETS.lod1} tris, LOD2 <= ${CHARACTER_LOD_BUDGETS.lod2} tris`,
+  );
   for (const spec of LOD_ASSETS) {
     const basePath = path.join(BASE, spec.dir, `${spec.id}.glb`);
     if (!fs.existsSync(basePath)) {
@@ -64,6 +79,10 @@ async function main() {
       continue;
     }
     const base = await inspect(io, basePath);
+    if (spec.budgets && base.triangles > spec.budgets.lod0) {
+      console.error(`[FAIL] ${spec.id}: LOD0 ${base.triangles} > ${spec.budgets.lod0} tris`);
+      failed += 1;
+    }
     let prevTris = base.triangles;
     for (const level of [1, 2]) {
       checked += 1;
@@ -77,9 +96,16 @@ async function main() {
       const ratio = lod.triangles / Math.max(1, base.triangles);
       const problems = [];
       if (lod.bytes >= base.bytes) problems.push(`size ${lod.bytes} >= base ${base.bytes}`);
-      if (level === 1 && (ratio < 0.25 || ratio > 0.72)) problems.push(`triangle ratio ${ratio.toFixed(2)} outside 0.25-0.72`);
-      if (level === 2 && (ratio < 0.08 || ratio > 0.48)) problems.push(`triangle ratio ${ratio.toFixed(2)} outside 0.08-0.48`);
       if (lod.triangles >= prevTris) problems.push(`not decimated below previous level (${prevTris} -> ${lod.triangles})`);
+      if (spec.budgets) {
+        const budget = level === 1 ? spec.budgets.lod1 : spec.budgets.lod2;
+        if (lod.triangles > budget) problems.push(`${lod.triangles} tris > LOD${level} budget ${budget}`);
+        if (level === 1 && ratio > 0.72) problems.push(`triangle ratio ${ratio.toFixed(2)} > 0.72`);
+        if (level === 2 && ratio > 0.48) problems.push(`triangle ratio ${ratio.toFixed(2)} > 0.48`);
+      } else {
+        if (level === 1 && (ratio < 0.25 || ratio > 0.72)) problems.push(`triangle ratio ${ratio.toFixed(2)} outside 0.25-0.72`);
+        if (level === 2 && (ratio < 0.08 || ratio > 0.48)) problems.push(`triangle ratio ${ratio.toFixed(2)} outside 0.08-0.48`);
+      }
       if (spec.skinned) {
         if (lod.joints < 14) problems.push(`joints ${lod.joints} < 14`);
         const missing = base.clips.filter((c) => !lod.clips.includes(c));

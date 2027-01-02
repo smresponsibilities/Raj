@@ -9,6 +9,7 @@ import type { VfxManager } from '../vfx/VfxManager';
 import type { CityWorldHandle } from '../world/MysticCityBuilder';
 import { WEAKNESS_MULTIPLIER } from '../combat/CombatRules';
 import type { ElementId } from '../assets/manifest';
+import { lodLevelForDistance } from '../engine/SceneBudget';
 
 const MAX_ENEMIES = 6;
 const ENEMY_HP = 78;
@@ -307,7 +308,11 @@ export class EnemyManager {
       enemy.pos.y - cameraPos.y,
       enemy.pos.z - cameraPos.z,
     );
-    const targetLevel = dist > 32 && this.lodGeometries[0].length > 2 ? 2 : dist > 18 && this.lodGeometries[0].length > 1 ? 1 : 0;
+    const targetLevel = lodLevelForDistance(
+      dist,
+      this.lodGeometries[0].length > 1,
+      this.lodGeometries[0].length > 2,
+    );
     if (targetLevel === enemy.lodLevel) return;
     enemy.lodLevel = targetLevel;
     const geometry = this.lodGeometries[0][targetLevel];

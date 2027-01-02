@@ -82,6 +82,7 @@ export interface GameDebugApi {
     pixelRatio: number;
     registryGeometries: number;
     registryTextures: number;
+    budget?: { pass: boolean; overDrawCalls: number; overTriangles: number; maxDrawCalls: number; maxTriangles: number };
   };
   setCameraOrbit(yawDeg: number, pitchDeg: number): void;
   probeScreen(ndcX: number, ndcY: number): { name: string; distance: number; x: number; y: number; z: number }[];

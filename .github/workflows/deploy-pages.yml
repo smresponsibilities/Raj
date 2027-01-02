@@ -2,7 +2,7 @@ name: Deploy GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, anim-refs-r14]
   # GITHUB_TOKEN pushes from assets-blender.yml never fire downstream `push`
   # workflows, so the live game and /audit/ gallery kept shipping pre-Blender
   # GLBs. Deploy once the asset rebuild finishes, from main with its new GLBs.

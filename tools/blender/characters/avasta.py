@@ -20,7 +20,7 @@ SPEC = {
     "tris_max": 15500,
     "extras": [],
     "extras_clips": [],
-    "weapon": "none",
+    "weapon": "chakra_staff",
     "body": {
         "shoulder_w": 0.132, "hip_w": 0.072, "chest_w": 0.118, "waist_w": 0.090, "hip_body_w": 0.096,
         "chest_d": 0.090, "waist_d": 0.070, "hip_d": 0.078, "arm_r": 0.044, "forearm_r": 0.040,

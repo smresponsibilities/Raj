@@ -2,12 +2,14 @@ name: Build 3D Assets (Blender 5.2 LTS)
 
 on:
   push:
-    branches: [main]
+    branches: [main, anim-refs-r14]
     paths:
       - 'tools/blender/**'
       - 'assets/raw/**'
       - 'assets/cc0_kits/animals/**'
       - 'scripts/validate-assets.mjs'
+      - 'scripts/validate-lods.mjs'
+      - 'scripts/verify-provenance.mjs'
       - '.github/workflows/assets-blender.yml'
   workflow_dispatch:
     inputs:
@@ -31,7 +33,7 @@ jobs:
   build-assets:
     name: Build, optimize and QA 13 characters + Mystic City kit
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 120
     env:
       BLENDER_VERSION: '5.2.6'
       BLENDER_URL: 'https://download.blender.org/release/Blender5.2/blender-5.2.6-linux-x64.tar.xz'
@@ -43,7 +45,7 @@ jobs:
       MPFB_SYSTEM_ASSETS_ZIP: '${{ github.workspace }}/.cache/mpfb2/makehuman_system_assets_cc0.zip'
       CHARACTER_IDS: 'raj mahi bhasma kaka makad_singh naga mayur avasta demon_scout asudhama kaalicharan vizukama zohak'
       CITY_IDS: 'temple_spire city_blocks destructible_pillar city_props'
-      LOD_IDS: 'temple_spire city_blocks city_props demon_scout'
+      CITY_LOD_IDS: 'temple_spire city_blocks city_props'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -333,7 +335,7 @@ jobs:
           fi
           exit $rc
 
-      - name: Generate LOD1 / LOD2 variants (Blender --generate-lods)
+      - name: Generate LOD1 / LOD2 variants (R14-2-T3 budgets: LOD1<=8k, LOD2<=3k per character)
         shell: bash
         run: |
           set -euo pipefail
@@ -341,8 +343,12 @@ jobs:
           "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
             --python tools/blender/lod_gen.py -- \
             --generate-lods --raw-dir build/raw --out-dir build/lods --stats-dir build/stats \
-            --ids $LOD_IDS --ratios 0.5 0.25
-          for id in $LOD_IDS; do
+            --ids $CITY_LOD_IDS --ratios 0.5 0.25
+          "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
+            --python tools/blender/lod_gen.py -- \
+            --generate-lods --raw-dir build/raw --out-dir build/lods --stats-dir build/stats \
+            --ids $CHARACTER_IDS --ratios 0.5 0.25 --max-tris 8000 3000
+          for id in $CITY_LOD_IDS $CHARACTER_IDS; do
             test -f "build/lods/${id}_lod1.glb" || { echo "Missing build/lods/${id}_lod1.glb"; exit 1; }
             test -f "build/lods/${id}_lod2.glb" || { echo "Missing build/lods/${id}_lod2.glb"; exit 1; }
           done
@@ -381,9 +387,9 @@ jobs:
         run: |
           set -euo pipefail
           GLTF="./node_modules/.bin/gltf-transform"
-          for id in $LOD_IDS; do
-            sub="city"
-            if [ "$id" = "demon_scout" ]; then sub="characters"; fi
+          for id in $CITY_LOD_IDS $CHARACTER_IDS; do
+            sub="characters"
+            case " $CITY_LOD_IDS " in *" $id "*) sub="city" ;; esac
             for lvl in 1 2; do
               echo "::group::Optimize LOD ${id} lod${lvl}"
               "$GLTF" optimize "build/lods/${id}_lod${lvl}.glb" "public/assets/models/${sub}/${id}_lod${lvl}.glb" \
@@ -394,11 +400,17 @@ jobs:
           done
           ls -lh public/assets/models/characters public/assets/models/city
 
-      - name: Gate C-LOD — LOD1 / LOD2 validation
+      - name: Gate C-LOD — LOD1 / LOD2 validation (13/13 characters + city kits)
         shell: bash
         run: |
           set -euo pipefail
           node scripts/validate-lods.mjs | tee artifacts/gate-c-lods.txt
+
+      - name: Gate C-Provenance — 13/13 sourced characters, zero procedural fallbacks
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/verify-provenance.mjs | tee artifacts/gate-c-provenance.txt
 
       - name: Render 6-angle character turnarounds and city contact sheets
         shell: bash
@@ -445,13 +457,14 @@ jobs:
             build/stats/*.json
 
       - name: Commit optimized GLBs and contact sheets
-        if: success() && github.event_name == 'workflow_dispatch' && github.event.inputs.commit_assets == 'true'
+        if: success() && (github.event.inputs.commit_assets == 'true' || github.event_name == 'push')
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git checkout -B main
+          BRANCH="${GITHUB_REF_NAME:-main}"
+          git checkout -B "$BRANCH"
           node scripts/generate-manifest.mjs
           cp artifacts/gate-c-evidence.json docs/evidence/models.json
           cp artifacts/asset-sheets/*.png public/audit-sheets/
@@ -460,11 +473,11 @@ jobs:
           cp artifacts/quaternius-status.json docs/evidence/quaternius.json 2>/dev/null || true
           git add -f docs/evidence public/assets/polyhaven/hdri public/assets/polyhaven/manifest.json public/assets/polyhaven/textures/cobblestone_floor_08
           git add -f docs/references/PROVENANCE.json 2>/dev/null || true
-          git add -f public/assets/models/characters public/assets/models/city artifacts/asset-sheets artifacts/gate-c-raw.txt artifacts/gate-c-final.txt artifacts/gate-c-lods.txt artifacts/gate-c-evidence.json artifacts/gate-c-evidence-raw.json src/assets/manifest.ts
+          git add -f public/assets/models/characters public/assets/models/city artifacts/asset-sheets artifacts/gate-c-raw.txt artifacts/gate-c-final.txt artifacts/gate-c-lods.txt artifacts/gate-c-provenance.txt artifacts/gate-c-evidence.json artifacts/gate-c-evidence-raw.json src/assets/manifest.ts
           if git diff --cached --quiet; then
             echo "No optimized asset, LOD, manifest or sheet changes to commit."
             exit 0
           fi
-          git commit -m "chore(assets): rebuild optimized glb roster, LODs, manifest and QA sheets [skip ci]"
-          git pull --rebase origin main
-          git push origin main
+          git commit -m "chore(assets): rebuild sourced glb roster, LODs, manifest and QA sheets [skip ci]"
+          git pull --rebase origin "$BRANCH"
+          git push origin "$BRANCH"

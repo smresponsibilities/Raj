@@ -171,6 +171,82 @@ def _extra_rig(spec, L):
     return out_bones
 
 
+def _face_and_finger_bones(spec, L):
+    """R14-2-T2: eye look-at bones, jaw viseme bone and articulated fingers.
+
+    Every biped (11/13 ids) gets Eye.L / Eye.R (independent look-at tracking),
+    Jaw (viseme lip-sync) and 5 three-joint finger chains per hand (Thumb, Index,
+    Middle, Ring, Pinky). The two non-biped archetypes (spider Makad Singh and
+    serpent Naga) receive the same Eye/Jaw face bones in their own rig builders.
+    """
+    H = float(L["H"])
+    head_w = float(L.get("head_w", 0.05 * H))
+    head_d = float(L.get("head_d", 0.056 * H))
+    head_h = float(L.get("head_h", 0.07 * H))
+    head_base_z = float(L.get("head_base_z", L.get("neck_z", 0.86 * H)))
+    head_top_z = float(L.get("head_top_z", H))
+    center_z = (head_base_z + head_top_z) * 0.5 + 0.01 * H
+    head_center = V(0.0, -0.005 * H, center_z)
+    L["head_center"] = head_center
+    L["face_ellipsoid"] = (head_w * 1.22, head_d * 1.22, max(0.06 * H, (head_top_z - head_base_z) * 0.62))
+
+    bones = []
+    eye_x = head_w * 0.42
+    eye_y = -head_d * 0.78
+    eye_z = center_z + head_h * 0.10
+    for side, sign in (("L", 1.0), ("R", -1.0)):
+        eye_head = V(sign * eye_x, eye_y, eye_z)
+        eye_tail = V(sign * eye_x, eye_y - 0.018 * H, eye_z)
+        L[f"eye_{side}"] = (eye_head, eye_tail)
+        bones.append({"name": f"Eye.{side}", "head": eye_head, "tail": eye_tail, "parent": "Head"})
+    jaw_head = V(0.0, -head_d * 0.28, center_z - head_h * 0.30)
+    jaw_tip = V(0.0, -head_d * 0.95, center_z - head_h * 0.58)
+    L["jaw"] = (jaw_head, jaw_tip)
+    bones.append({"name": "Jaw", "head": jaw_head, "tail": jaw_tip, "parent": "Head"})
+
+    if not spec.get("fingers", True):
+        return bones
+    # Articulated 3-joint fingers for both hands (Thumb, Index, Middle, Ring, Pinky).
+    finger_layout = [
+        ("Thumb", -0.78, 0.62, 0.42),
+        ("Index", -0.40, 1.00, 0.0),
+        ("Middle", -0.12, 1.06, 0.0),
+        ("Ring", 0.16, 1.00, 0.0),
+        ("Pinky", 0.42, 0.84, 0.0),
+    ]
+    for side, sign in (("L", 1.0), ("R", -1.0)):
+        wrist = L[f"wrist_{side}"]
+        hand_tip = L[f"hand_tip_{side}"]
+        d = (hand_tip - wrist).normalized()
+        span = max(0.02, (hand_tip - wrist).length)
+        palm = wrist + d * span * 0.42
+        spread = d.cross(V(0.0, -1.0, 0.0))
+        if spread.length < 1e-4:
+            spread = V(sign, 0.0, 0.0)
+        spread.normalize()
+        for fname, lateral, length_scale, forward_offset in finger_layout:
+            if fname == "Thumb":
+                base = wrist + d * span * (0.34 + forward_offset) + spread * (lateral * sign * hand_w_scale(L) * 0.42)
+                dir_f = (d * 0.55 + spread * (-lateral * sign) * 0.55).normalized()
+            else:
+                base = palm + spread * (lateral * sign * hand_w_scale(L) * 0.42)
+                dir_f = (d + spread * (lateral * sign * 0.16)).normalized()
+            total = span * 0.62 * length_scale
+            p1 = base + dir_f * total * 0.44
+            p2 = p1 + dir_f * total * 0.32 + V(0.0, 0.015 * H, 0.022 * H * (1.0 if fname in ("Index", "Middle") else 0.5))
+            p3 = p2 + dir_f * total * 0.24 + V(0.0, 0.0, 0.012 * H)
+            chain = [(base, p1), (p1, p2), (p2, p3)]
+            for j, (a, b) in enumerate(chain):
+                parent = f"Hand.{side}" if j == 0 else f"{fname}{j}.{side}"
+                bones.append({"name": f"{fname}{j + 1}.{side}", "head": a, "tail": b, "parent": parent})
+    return bones
+
+
+def hand_w_scale(L):
+    """Palm half-width in metres derived from the character's head width."""
+    return max(0.02, float(L.get("head_w", 0.055 * float(L["H"]))) * 0.55)
+
+
 def make_biped_rig(spec):
     """Create the canonical 22+ joint biped armature and return (armature, landmarks)."""
     name = spec["id"]
@@ -297,6 +373,7 @@ def make_biped_rig(spec):
         ])
     extra_bones = _extra_rig(spec, L)
     bones.extend(extra_bones)
+    bones.extend(_face_and_finger_bones(spec, L))
     arm = create_armature(name, bones)
     L["torso_centers"] = [
         ("Hips", (pelvis_z + spine_z) * 0.5),
@@ -360,6 +437,8 @@ def make_spider_rig(spec):
         tip = V(sign * 0.10 * s, -0.99 * s, 0.43 * s)
         L[f"mandible_{side}"] = [head, mid, tip]
         bones.append({"name": f"Mandible.{side}", "head": head, "tail": tip, "parent": "Head"})
+        eye_head = V(sign * 0.11 * s, -0.66 * s, 0.732 * s)
+        bones.append({"name": f"Eye.{side}", "head": eye_head, "tail": eye_head + V(0.0, -0.02 * s, 0.0), "parent": "Head"})
     arm = create_armature(name, bones)
     return arm, L
 
@@ -419,6 +498,9 @@ def make_naga_rig(spec):
         prev = bname
     bones.append({"name": "Head", "head": top, "tail": snout, "parent": "NagaSpine16"})
     bones.append({"name": "Jaw", "head": jaw_head, "tail": jaw_tip, "parent": "Head"})
+    for side, sign in (("L", 1.0), ("R", -1.0)):
+        eye_head = top + V(sign * 0.085 * scale, -0.055 * scale, 0.02 * scale)
+        bones.append({"name": f"Eye.{side}", "head": eye_head, "tail": eye_head + head_dir * 0.03 * scale, "parent": "Head"})
     bones.append({"name": "Hood.L", "head": hood_base, "tail": hood_l_tip, "parent": "NagaSpine16"})
     bones.append({"name": "Hood.R", "head": hood_base, "tail": hood_r_tip, "parent": "NagaSpine16"})
     arm = create_armature(name, bones)

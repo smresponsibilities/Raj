@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import type { CharacterInstance } from './AssetLoader';
 import { damp } from './MathUtil';
 import { SecondaryMotionLayer, decayImpulse, secondaryEnergyForClip } from './AnimationPolish';
+import { FaceRig } from './FaceRig';
 
 /**
  * One AnimationMixer + cached actions per character root with cross-fades.
@@ -15,6 +16,8 @@ export class AnimationRig {
   private readonly actions = new Map<string, THREE.AnimationAction>();
   private readonly clips = new Map<string, THREE.AnimationClip>();
   private readonly polish: SecondaryMotionLayer;
+  readonly face: FaceRig;
+  private lookTarget: THREE.Vector3 | null = null;
   private current: THREE.AnimationAction | null = null;
   private currentName = '';
   private currentOneShot = false;
@@ -29,6 +32,7 @@ export class AnimationRig {
     this.mixer = instance.mixer;
     this.mixer.timeScale = initialTimeScale;
     this.polish = new SecondaryMotionLayer(instance.model);
+    this.face = new FaceRig(instance.model);
     for (const clip of instance.animations) {
       this.clips.set(clip.name, clip);
       const action = this.mixer.clipAction(clip);
@@ -47,6 +51,16 @@ export class AnimationRig {
   setMotion(horizontal: number, vertical: number): void {
     this.motionSpeed = Number.isFinite(horizontal) ? Math.min(1.8, Math.max(0, horizontal)) : 0;
     this.motionVertical = Number.isFinite(vertical) ? Math.min(1.5, Math.max(-1.5, vertical)) : 0;
+  }
+
+  /** R14-2-T2: world-space look target for independent eye-bone tracking. */
+  setLookTarget(target: THREE.Vector3 | null): void {
+    this.lookTarget = target ? target.clone() : null;
+  }
+
+  /** R14-2-T2: lip-sync a transformation catchphrase or boss taunt to the jaw bone. */
+  speak(text: string, duration = 0.95): void {
+    this.face.speak(text, duration);
   }
 
   has(name: string): boolean {
@@ -110,6 +124,7 @@ export class AnimationRig {
       this.polishKick = decayImpulse(this.polishKick, scaled);
     }
     this.polish.apply(this.polishTime, this.polishEnergy, this.motionSpeed, this.motionVertical, this.polishKick);
+    this.face.update(step, this.lookTarget, this.lookTarget ? 1 : 0);
     if (this.currentOneShot) {
       this.oneShotRemaining -= step * this.mixer.timeScale;
       if (this.oneShotRemaining <= 1e-6) {

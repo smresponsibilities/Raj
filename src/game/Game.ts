@@ -73,10 +73,12 @@ import {
   ULTIMATE_CINEMATIC_MS,
   selectLockTarget,
 } from '../combat/ActionRules';
+import { evaluateCombatBudget } from '../engine/SceneBudget';
 
 const BOSS_ARENA_POS = { x: 0, z: -7.5 };
 const RADAR_RATE = 12;
 const _cineFocus = new THREE.Vector3();
+const _faceLook = new THREE.Vector3();
 
 function clampDelta(dt: number): number {
   return clamp(dt, 0, MAX_FRAME_DELTA);
@@ -1224,6 +1226,26 @@ export class Game {
     if (this.lockReticle) this.lockReticle.visible = false;
   }
 
+  private updateFaceTracking(): void {
+    if (!this.player || this.introActive || this.arenaMode) {
+      this.player?.setFaceLookTarget(null);
+      return;
+    }
+    if (this.photo.isPhoto) {
+      this.player.setFaceLookTarget(this.ctx.camera.position);
+      return;
+    }
+    if (this.lockTargetId !== null) {
+      const target = this.targetScratch.find((t) => t.targetId === this.lockTargetId && t.alive);
+      if (target) {
+        _faceLook.set(target.position.x, target.position.y + target.height * 0.72, target.position.z);
+        this.player.setFaceLookTarget(_faceLook);
+        return;
+      }
+    }
+    this.player.setFaceLookTarget(null);
+  }
+
   private updateLockOn(dtReal: number): void {
     if (this.lockTargetId === null || this.arenaMode) {
       if (this.lockReticle) this.lockReticle.visible = false;
@@ -1894,16 +1916,20 @@ export class Game {
     pixelRatio: number;
     registryGeometries: number;
     registryTextures: number;
+    budget: { pass: boolean; overDrawCalls: number; overTriangles: number; maxDrawCalls: number; maxTriangles: number };
   } {
     const info = this.ctx.renderer.info;
     const reg = this.loader.getRegistryStats();
     const renderInfo = info.render as { drawCalls?: number; calls: number; triangles: number };
+    const calls = this.ctx.lastFrameCalls;
+    const triangles = renderInfo.triangles;
+    const budgetReport = evaluateCombatBudget(calls, triangles);
     return {
       backend: this.rendererLabel,
       // Recorded at the end of the last pipeline.render(): per-frame draw calls,
       // unaffected by PMREM/env renders that happen between frames.
-      calls: this.ctx.lastFrameCalls,
-      triangles: renderInfo.triangles,
+      calls,
+      triangles,
       geometries: info.memory.geometries,
       textures: info.memory.textures,
       fps: Number(this.fps.toFixed(1)),
@@ -1913,6 +1939,13 @@ export class Game {
       pixelRatio: Number(this.ctx.renderer.getPixelRatio().toFixed(3)),
       registryGeometries: reg.geometries,
       registryTextures: reg.textures,
+      budget: {
+        pass: budgetReport.pass,
+        overDrawCalls: budgetReport.overDrawCalls,
+        overTriangles: budgetReport.overTriangles,
+        maxDrawCalls: 60,
+        maxTriangles: 195000,
+      },
     };
   }
 
@@ -1994,6 +2027,7 @@ export class Game {
     const cinematic = this.belt.cinematicTransform && this.belt.lastSwapMode === 'wheel' && !this.arenaMode;
     const callout = cinematic ? playable_heroes[newId].catchphrase : moveName;
     this.hud.toast(`${ASSETS[newId].name}${oldId === newId ? '' : ' — ' + callout}`);
+    this.player.speak(callout, cinematic ? 1.15 : 0.7);
     this.belt.setCurrentHero(newId);
     this.activeHeroId = newId;
     this.comboDisplayTimer = 2.4;
@@ -2041,6 +2075,7 @@ export class Game {
 
   private onBossPhaseChange(id: BossId, phase: number): void {
     this.hud.toast(`${ASSETS[id].name} enters Phase ${phase}`, true);
+    this.bosses.active?.rig?.speak(`${ASSETS[id].name} Phase ${phase}`, 1.0);
     this.audio.play('roar', 0.8);
     this.vfx.addShake(0.6, 0, 0);
     if (shouldAutoTriggerEclipse(id, phase)) {
@@ -2415,6 +2450,7 @@ export class Game {
     this.vfx.update(visualDt, this.ctx.camera);
     this.updateTrails(dtReal * (this.photo.frozen ? 0 : 1));
     this.city.update(visualDt);
+    this.updateFaceTracking();
     this.updateLockOn(dtReal);
     if (this.arenaMode) {
       this.arena.updateAnimations(dtReal * simScale);
