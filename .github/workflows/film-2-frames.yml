@@ -1,0 +1,155 @@
+name: Film 2 frame harvest (yt-dlp + ffmpeg)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [film-2-data]
+    paths:
+      - 'docs/films/film-2/frame_requests.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: film-2-frames-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  harvest:
+    name: Harvest film 2 review sheets and frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup yt-dlp (ffmpeg + aria2 + ejs-node)
+        uses: AnimMouse/setup-yt-dlp@v3
+
+      - name: Install Python imaging
+        run: python3 -m pip install pillow
+
+      - name: Cache film 2 video
+        uses: actions/cache@v4
+        with:
+          path: film2-cache
+          key: film2-video-GhTci8ntY1A-720p-v1
+
+      - name: Download film 2 upload (if not cached)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p film2-cache
+          if [ ! -s film2-cache/film2.mp4 ]; then
+            yt-dlp --no-playlist --no-progress --retries 3 --fragment-retries 5 \
+              --extractor-args "youtube:player_client=tv,web_safari,android" \
+              -f "bestvideo[height<=720][ext=mp4]/bestvideo[height<=720]/best" \
+              -o film2-cache/film2.mp4 "https://www.youtube.com/watch?v=GhTci8ntY1A"
+          fi
+          ls -la film2-cache
+          ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 film2-cache/film2.mp4
+
+      - name: Extract review sheets and picked frames
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, tempfile, re
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+
+          ROOT = Path.cwd()
+          VIDEO = ROOT / "film2-cache/film2.mp4"
+          OUT = ROOT / "docs/films/film-2"
+          SHEETS = OUT / "sheets"
+          FRAMES = OUT / "frames"
+          REQ = json.loads((OUT / "frame_requests.json").read_text())
+
+          def label(t):
+              t = max(0, int(round(t)))
+              return f"{t // 60}:{t % 60:02d}"
+
+          def hms(t):
+              t = max(0, int(round(t)))
+              return f"{t // 3600:02d}-{t // 60 % 60:02d}-{t % 60:02d}"
+
+          def grab(t, w, h, out_path):
+              subprocess.run([
+                  "ffmpeg", "-nostdin", "-v", "error", "-y",
+                  "-ss", f"{t:.2f}", "-i", str(VIDEO),
+                  "-frames:v", "1", "-vf", f"scale={w}:{h}:flags=lanczos",
+                  "-q:v", "2", str(out_path)
+              ], check=True, timeout=120)
+
+          # Scene cuts
+          if REQ.get("sceneCuts") and not (OUT / "scene-cuts.txt").exists():
+              p = subprocess.run([
+                  "ffmpeg", "-nostdin", "-v", "info", "-i", str(VIDEO),
+                  "-an", "-vf", "scale=320:180,select='gt(scene,0.3)',showinfo",
+                  "-f", "null", "-"
+              ], capture_output=True, text=True, timeout=3600)
+              cuts = []
+              for line in p.stderr.splitlines():
+                  m = re.search(r"pts_time:([0-9.]+)", line)
+                  if m:
+                      cuts.append(float(m.group(1)))
+              (OUT / "scene-cuts.txt").write_text(
+                  "\n".join(f"{c:.2f} {label(c)}" for c in sorted(cuts)) + "\n")
+              print("scene cuts:", len(cuts), flush=True)
+
+          # Review sheets
+          for spec in REQ.get("sheets", []):
+              name = spec["name"]
+              dest = SHEETS / f"{name}.jpg"
+              if dest.exists():
+                  continue
+              cols = spec.get("cols", 5)
+              rows = spec.get("rows", 5)
+              cw, ch, strip = 320, 180, 20
+              times = [round(spec["start"] + i * spec["step"], 2)
+                       for i in range(int((spec["end"] - spec["start"]) / spec["step"]) + 1)]
+              times = times[: spec.get("limit", cols * rows)]
+              page = Image.new("RGB", (cols * cw, rows * (ch + strip)), "#0b1020")
+              draw = ImageDraw.Draw(page)
+              with tempfile.TemporaryDirectory() as tmp:
+                  for i, t in enumerate(times):
+                      frame = Path(tmp) / f"{i:05d}.jpg"
+                      grab(t, cw, ch, frame)
+                      x = (i % cols) * cw
+                      y = (i // cols) * (ch + strip)
+                      with Image.open(frame) as im:
+                          page.paste(im.convert("RGB"), (x, y))
+                      draw.text((x + 6, y + ch + 4), label(t), fill="#dbe6ff")
+              SHEETS.mkdir(parents=True, exist_ok=True)
+              page.save(dest, quality=82)
+              print("sheet", name, len(times), flush=True)
+
+          # Picked frames
+          FRAMES.mkdir(parents=True, exist_ok=True)
+          for item in REQ.get("frames", []):
+              t = float(item["time"])
+              dest = FRAMES / f"{hms(t)}_{item['slug']}.jpg"
+              if dest.exists():
+                  continue
+              with tempfile.TemporaryDirectory() as tmp:
+                  raw = Path(tmp) / "raw.png"
+                  grab(t, 480, 270, raw)
+                  with Image.open(raw) as im:
+                      im.convert("RGB").save(dest, quality=80, optimize=True)
+              print("frame", dest.name, dest.stat().st_size, flush=True)
+          PY
+
+      - name: Commit harvested sheets and frames to film-2-data
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/films/film-2
+          if git diff --cached --quiet; then
+            echo "No new film 2 harvest output."
+            exit 0
+          fi
+          total=$(du -sk docs/films/film-2 | cut -f1)
+          echo "docs/films/film-2 size: ${total} KB"
+          git commit -m "docs(film-2): harvest review sheets and frames [skip ci]"
+          git push origin HEAD:${{ github.ref_name }}
