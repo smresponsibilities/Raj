@@ -83,3 +83,37 @@ describe('combat feedback', () => {
     combat.dispose();
   });
 });
+
+it('releases one arrow on the authored contact frame and cancels an interrupted draw', () => {
+  const rig = new AnimationRig({
+    mixer: new THREE.AnimationMixer(new THREE.Group()),
+    animations: [new THREE.AnimationClip('Attack1', 0.52, []), new THREE.AnimationClip('HitReact', 0.25, [])],
+  } as unknown as CharacterInstance);
+  const player = {
+    heroId: 'raj', currentRig: rig, pos: new THREE.Vector3(),
+    getChestPosition: (v: THREE.Vector3) => v.set(0, 1, 0),
+    getFacing: (v: THREE.Vector3) => v.set(0, 0, 1),
+    playMoveAnimation: (_slot: string, duration: number) => rig.play('Attack1', 0, true, 1, duration),
+  };
+  const hooks = { onSound: vi.fn(), getOutgoingDamageScale: () => 1, spendEnergy: () => true };
+  const combat = new CombatSystem({
+    scene: new THREE.Scene(), player: player as unknown as PlayerController,
+    hooks: hooks as unknown as CombatHooks, city: { arenaRadius: 20 } as CityWorldHandle,
+    getTargets: () => [], vfx: {} as VfxManager,
+  });
+  const count = () => combat.projectiles.filter(p => p.active).length;
+  for (const cancel of [true, false]) {
+    combat.clearCombat();
+    expect(combat.tryPlayerMove('attack1')).toBe(true);
+    rig.update(.1);
+    combat.updateFixed(.1);
+    expect(count()).toBe(0);
+    if (cancel) rig.play('HitReact', 0, true);
+    rig.update(.02);
+    combat.updateFixed(.02);
+    expect(count()).toBe(cancel ? 0 : 1);
+    combat.updateFixed(.01);
+    expect(count()).toBe(cancel ? 0 : 1);
+  }
+  combat.dispose();
+});

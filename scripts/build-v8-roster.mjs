@@ -174,7 +174,7 @@ async function rebuild(id, source, lod) {
             const calf = bell(y - knee - (ankle - knee) * 0.38, (ankle - knee) * 0.27);
             forward += f * rz * (sign < 0 ? 0.17 * calf : 0.12 * bell(y - knee, 8));
           }
-          if (face && sign > 0) {
+          if (face && sign > 0 && id !== 'kaka') {
             const v = (y - head[0][0]) / (head.at(-1)[0] - head[0][0]);
             const nose = Math.exp(-((s / 0.22) ** 2) - ((v - 0.68) / 0.105) ** 2);
             forward += nose * rx * (profile.snout || 0.24);
@@ -212,13 +212,29 @@ async function rebuild(id, source, lod) {
           }
           if (id === 'zohak' && rows === leg) tu = c + Math.abs(sx);
           if (id === 'bhasma' && rows === head && !rear && y < 70) tv = Math.max(y, 46);
-          if (hero && rows === arm && (y > wrist + 2 || (id === 'raj' && y > 154 && y < 186))) {
-            tu = c + 6 + s * 2;
-            tv = (id === 'raj' ? 92 : 104) + f;
+          if (id === 'raj' && rows === arm) {
+            // Use the real forearm island along its diagonal instead of
+            // interpolating across unrelated colors on the way to the palm.
+            if (y > 146) {
+              const q = 0.5 + 0.5 * Math.sin((y - 154) * 0.08);
+              tu = 148 + 7 * q + 2 * s;
+              tv = 166 + 11 * q;
+            } else {
+              tu = 125 + Math.max(0, y - 122) * 0.43 + 4.5 * s;
+              tv = Math.min(142, Math.max(123, y));
+            }
           }
-          if (id === 'raj' && rows === arm && y >= 185 && y <= wrist + 2) {
-            tu = 163 + s * 1.3;
-            tv = 192 + f;
+          if (id === 'avasta' && rows === arm && y > wrist + 2) {
+            tu = 166 + s * 1.5;
+            tv = 212 + f;
+          }
+          if (id === 'kaka' && rows === head) {
+            tu = b - sx * 0.65;
+            tv = 98 + (y - 98) * 0.48;
+          }
+          if (id === 'mahi' && rows === head && !rear && Math.abs(s) > 0.72) {
+            tu = c + Math.sign(s) * (15 + Math.abs(s));
+            tv = Math.max(104, Math.min(115, y));
           }
           uv.push(tu / 672, tv / 378);
           weight(y, rig);
@@ -376,7 +392,8 @@ async function rebuild(id, source, lod) {
   const neck = snake ? 'NagaSpine16' : spider ? 'Body' : 'Neck';
   const hero = ['raj', 'avasta'].includes(id);
   loft(torso, body, { segments: 16 });
-  if (!hero) loft(head, ['Head'], { segments: 22, face: true, z: profile.headZ || 0, back: !spider });
+  if (!hero && !spider)
+    loft(head, ['Head'], { segments: 22, face: true, z: profile.headZ || 0, back: !spider });
   if (hero) {
     const delta = id === 'raj' ? 0 : 13;
     loft(
@@ -490,10 +507,20 @@ async function rebuild(id, source, lod) {
     }
   }
   profile.extra?.({ loft, body, c, b, tube });
+  // Reserve the unused top margin of the turnaround for hard-surface
+  // finishes. Keep swatches away from each other when sampling mipmaps.
+  const swatches = new Map();
+  function paint(value) {
+    if (typeof value !== 'number') return value;
+    if (!swatches.has(value)) swatches.set(value, swatches.size);
+    if (swatches.size > 42) throw Error('Material strip full');
+    return [8 + 16 * swatches.get(value), 8];
+  }
   detailCharacter(
     id,
     profile,
-    (name, point, n, [x, y]) => {
+    (name, point, n, color) => {
+      const [x, y] = paint(color);
       const joint = names.indexOf(name);
       if (joint < 0) throw Error(id + ' needs ' + name);
       const index = position.length / 3;
@@ -517,6 +544,7 @@ async function rebuild(id, source, lod) {
     WEIGHTS_0: weights,
   };
   for (const [key, values] of Object.entries(attributes)) {
+    if (!values.every(Number.isFinite)) throw Error(id + ' non-finite ' + key);
     const attr = p.getAttribute(key);
     attr
       .setNormalized(false)
@@ -526,12 +554,26 @@ async function rebuild(id, source, lod) {
   p.getIndices().setArray(new IndexArray(indices));
   const mat = p.getMaterial();
 
-  const atlas = await sharp(image)
-    .resize(hero ? 1536 : 1024, hero ? 864 : 576)
-    .webp({ quality: 98, smartSubsample: true })
-    .toBuffer();
+  const width = hero || swatches.size ? 1344 : 1024;
+  const baseMap = sharp(image).resize(width, (width * 9) / 16);
+  if (swatches.size)
+    baseMap.composite(
+      [...swatches].map(([color, i]) => ({
+        input: {
+          create: {
+            width: 32,
+            height: 32,
+            channels: 3,
+            background: '#' + color.toString(16).padStart(6, '0'),
+          },
+        },
+        left: i * 32,
+        top: 0,
+      })),
+    );
+  const atlas = await baseMap.webp({ quality: 98, smartSubsample: true }).toBuffer();
   mat.getBaseColorTexture().setImage(atlas);
-  await bakeSurfaces(doc, mat, id, image);
+  await bakeSurfaces(doc, mat, id, swatches.size ? atlas : image);
   mat.getExtension('KHR_materials_emissive_strength')?.setEmissiveStrength(1);
   node.setExtras({ ...node.getExtras(), raj_source: 'turnaround-loft', raj_provenance: image });
   // Sockets are local to the original bone. Their Y axis points up in bind space.

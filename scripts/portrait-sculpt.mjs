@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { CatmullRomCurve3, Vector3 } from 'three';
 
 // Both versions of Raj share the same skull. The masked portrait is drawn
 // lower on its sheet and has a shorter chin.
@@ -23,6 +23,12 @@ export function portrait(id, vertex, tri, sweep) {
           .normalize()
           .multiplyScalar(flip ? -1 : 1);
         if (!n.lengthSq()) n.set(0, 1, 0);
+        // Blend local feature normals with the main facial plane. This
+        // keeps the cel shadow from bisecting the nose and the lower lip.
+        if (surface === front && p.z > 10) {
+          const guide = new Vector3(p.x * 0.036, (-p.y - dy - 72) * -0.021, 1).normalize();
+          n.lerp(guide, 0.58 * Math.min(1, (p.z - 10) / 8)).normalize();
+        }
         ring.push(vertex('Head', p, n, uv(u, v, p)));
         if (i && j) {
           const A = last[i - 1],
@@ -75,33 +81,35 @@ export function portrait(id, vertex, tri, sweep) {
       const cheek = bell(abs(x) - 11, 6);
       z +=
         f *
-        (cheek * (2.4 * bell(y - 80, 5) - 1.3 * bell(y - 74, 3) + 2.2 * bell(y - 69, 3)) +
-          bell(x, 2.1) * 3 * bell(y - 79, 6) +
-          bell(x, 3.4) * 3.3 * bell(y - 83, 1.9) +
+        (cheek * (1.85 * bell(y - 80, 5) - 1.35 * bell(y - 74, 4.6) + 1.35 * bell(y - 69, 2.2)) +
+          bell(abs(x) - 9.5, 4.2) * 2.5 * bell(y - 74, 3.4) +
+          bell(x, 2.1) * 2.4 * bell(y - 79, 6) +
+          bell(x, 3.4) * 2.7 * bell(y - 83, 1.9) +
           bell(x, 6) * (0.95 * bell(y - 89, 1.4) + 0.65 * bell(y - 91, 1.2)));
     }
     return point(x, y, z);
   }
-  // Split the jaw UV at the ear. A continuous UV here draws the entire
-  // face backwards across one polygon along the jawline.
+  // Terminate the portrait projection at the temples. The separate UV
+  // island for the side planes keeps brow and lip pixels off the jaw.
+  const skin = mask ? 0xc48b61 : 0xc58961;
+  const angle = 0.158;
+  const front = (u, v) => skull(0.5 + (2 * u - 1) * angle, v);
+  patch(52, 64, front, (u, v, p) => {
+    const y = -p.y - dy;
+    const limit = Math.max(3, 17.45 - Math.max(0, y - 84) * 0.85);
+    const forehead = mask && y < 65 && abs(p.x) < 6 ? (1 - abs(p.x) / 6) * Math.min(1, (65 - y) / 3) : 0;
+    return [
+      c + Math.max(-limit, Math.min(limit, p.x)),
+      Math.min(mask ? 108.5 : 97, y + dy) + forehead * (64 - y),
+    ];
+  });
   patch(
-    32,
-    44,
-    (u, v) => skull(0.25 + u * 0.5, v),
-    (u, v, p) => {
-      const y = -p.y - dy;
-      const limit = Math.max(4, 17.6 - Math.max(0, y - 85) * 0.78);
-      return [c + Math.max(-limit, Math.min(limit, p.x)), Math.min(mask ? 109 : 97, y + dy)];
-    },
+    64,
+    64,
+    (u, v) => skull(0.5 + angle + u * (1 - 2 * angle), v),
+    () => skin,
   );
-  patch(
-    32,
-    44,
-    (u, v) => skull(0.75 + u * 0.5, v),
-    (u, v) => [c + 4 + u, mask ? 104 : 93],
-  );
-  const skin = [c + 6, mask ? 102 : 93],
-    shadow = [c - 13, mask ? 103 : 92];
+  const shadow = 0x9d5640;
   for (const s of [-1, 1]) {
     patch(
       20,
@@ -110,9 +118,9 @@ export function portrait(id, vertex, tri, sweep) {
         const a = 2 * pi * u,
           b = (v - 0.5) * 3.13;
         return point(
-          s * (20.6 + 4.15 * sin(a) * cos(b) - 1.4 * sin(b)),
+          s * (21.5 + 4.8 * sin(a) * cos(b) - 1.4 * sin(b)),
           78 + 6.7 * sin(b),
-          1 + 3 * cos(a) * cos(b),
+          2 + 4.4 * cos(a) * cos(b),
         );
       },
       () => skin,
@@ -121,10 +129,10 @@ export function portrait(id, vertex, tri, sweep) {
     sweep(
       'Head',
       [
-        [20 * s, 81 + dy, 3, 0.3],
-        [23 * s, 76 + dy, 3, 1],
-        [22 * s, 74 + dy, 3, 0.7],
-        [20 * s, 76 + dy, 3, 0.1],
+        [21 * s, 82 + dy, 5.8, 0.2],
+        [24 * s, 77 + dy, 5.9, 1.15],
+        [23 * s, 74 + dy, 5.7, 1.1],
+        [21 * s, 76 + dy, 6, 0.25],
       ],
       shadow,
     );
@@ -136,82 +144,113 @@ export function portrait(id, vertex, tri, sweep) {
     (u, v) => {
       const a = 2 * pi * (u - 0.5),
         f = cos(a);
-      const bottom = 53 + 14 * (1 - f) + 9 * bell(f - 0.36, 0.21) + 4 * Math.max(0, -f);
+      const bottom = 51 + 14 * (1 - f) + 11 * bell(f - 0.43, 0.16) + 6 * Math.max(0, -f);
       const y = 31 + (bottom - 31) * v;
       const r = Math.sqrt(Math.max(0.001, 1 - ((y - 61) / 30.1) ** 2));
       return point(23.9 * sin(a) * r, y, 26 * f * r - 1);
     },
-    (u, v) => [c + 5 + 8 * sin(2 * pi * u), dy + 37 + 8 * v],
+    () => 0x402e2a,
   );
-  // Broad, ridged locks sweep from the hairline over the part. Each
-  // clump has its own flattened cross section, twist and tapered tip.
-  function lock(path, shade) {
+  // The locks share a swept parting, wrapping from the forehead toward
+  // the crown. A moving local frame keeps the tips flat against the scalp.
+  function lock(path, shade, thin = 0.6) {
+    const curve = new CatmullRomCurve3(path.map(([x, y, z]) => point(x, y, z)));
+    const pos = (t) => curve.getPoint(Math.max(0, Math.min(1, t)));
     patch(
-      18,
-      20,
+      26,
+      32,
       (u, v) => {
-        const t = v * (path.length - 1),
-          i = Math.min(path.length - 2, Math.max(0, Math.floor(t))),
+        const p = pos(v);
+        const tangent = pos(v + 0.002)
+          .sub(pos(v - 0.002))
+          .normalize();
+        const out = p
+          .clone()
+          .sub(point(0, 61, 0))
+          .normalize();
+        const lateral = tangent.clone().cross(out).normalize();
+        const up = lateral.clone().cross(tangent).normalize();
+        const a = u * 2 * pi;
+        const t = Math.max(0, Math.min(1, v)) * (path.length - 1),
+          i = Math.min(path.length - 2, Math.floor(t)),
           f = t - i;
-        const val = (k) => {
-          const a = path[Math.max(0, i - 1)][k],
-            b = path[i][k],
-            d = path[i + 1][k],
-            e = path[Math.min(i + 2, path.length - 1)][k];
-          return b + 0.5 * f * (d - a + f * (2 * a - 5 * b + 4 * d - e + f * (3 * (b - d) + e - a)));
-        };
-        const a = 2 * pi * u,
-          w = val(3) * (1 + 0.053 * cos(5 * a + v * 3)),
-          angle = val(4);
-        const h = w * sin(a),
-          l = w * 0.72 * cos(a);
-        return point(
-          val(0) + h * cos(angle),
-          val(1) + h * sin(angle) - l * sin(pi * v),
-          val(2) + l * cos(pi * v),
-        );
+        const w = path[i][3] + (path[i + 1][3] - path[i][3]) * (f * f * (3 - 2 * f));
+        const ridge = 1 + 0.055 * sin(a * 5 - 3 * v) + 0.032 * cos(a * 9 + v * 6);
+        return p.addScaledVector(lateral, cos(a) * w).addScaledVector(up, sin(a) * thin * w * ridge);
       },
-      (u, v) => [c + shade + 2 * sin(u * 2 * pi), dy + 38 + 3 * cos(u * 2 * pi) + 2 * v],
-      true,
+      () => shade,
     );
   }
   for (const s of [-1, 1]) {
-    for (let i = 0; i < 3; i++) {
-      const y = 56 - i * 3,
-        x = 19 - i * 6;
+    const wave = (p, col) =>
       lock(
-        [
-          [s * x, y, 20 - i, 0.4, s * 0.65],
-          [s * (x + 3), y - 5, 20, 6 + i, s * 0.5],
-          [s * (22 - 4 * i), y - 8 - i * 3, 7, 7 + i, s * 0.53],
-          [s * (19 - i * 3), y - 7 - i * 4, -12, 7, s * 0.55],
-          [s * (15 - i * 3), y + 5, -24, 0.12, 0],
-        ],
-        s * (9 + i),
+        p.map(([x, y, z, w]) => [s * x, y, z, w]),
+        col,
       );
-    }
+    wave(
+      [
+        [17, 58, 13, 0.3],
+        [22, 52, 10, 6],
+        [24, 51, 1, 6],
+        [23, 53, -12, 5],
+        [19, 60, -19, 0.12],
+      ],
+      0x35231e,
+    );
+    wave(
+      [
+        [13, 53, 17, 0.25],
+        [20, 47, 14, 6],
+        [23, 45, 5, 7],
+        [21, 46, -9, 6],
+        [23, 51, -19, 0.12],
+      ],
+      0x49332b,
+    );
+    wave(
+      [
+        [5, 53, 22, 0.25],
+        [14, 44, 20, 8],
+        [19, 39, 11, 8],
+        [18, 37, -3, 7],
+        [19, 42, -14, 6],
+        [15, 46, -24, 0.05],
+      ],
+      0x39261f,
+    );
+    wave(
+      [
+        [0, 52, 21, 1],
+        [8, 43, 22, 7],
+        [12, 34, 12, 8],
+        [12, 33, 1, 7],
+        [12, 37, -12, 7],
+        [7, 42, -23, 0.15],
+      ],
+      0x4b342b,
+    );
   }
   lock(
     [
-      [0, 54, 22, 1, 0],
-      [-3, 44, 23, 9, 0.2],
-      [1, 35, 9, 12, 0.25],
-      [5, 33, -7, 9, 0.15],
-      [11, 37, -21, 0.2, 0],
+      [1, 54, 23, 0.8],
+      [-3, 44, 23, 8],
+      [-4, 34, 15, 10],
+      [1, 31, 2, 10],
+      [5, 34, -10, 8],
+      [11, 34, -19, 0.1],
     ],
-    0,
+    0x402c24,
+    0.68,
   );
-  sweep(
-    'Head',
+  lock(
     [
-      [2, 44 + dy, 22, 3],
-      [-2, 51 + dy, 25, 4],
-      [-3, 56 + dy, 27, 3],
-      [0.5, 59 + dy, 27, 2],
-      [4, 56 + dy, 26, 0.12],
-    ],
-    [c - 5, dy + 41],
-    18,
-    10,
+      [1, 42, 23, 0.5],
+      [-2, 49, 25, 3.65],
+      [-3, 55, 27, 3.6],
+      [1, 59, 27, 2.6],
+      [5, 55, 26, 0.1],
+    ].map(([x, y, z, w]) => [x, mask ? y + 4 : y, z, w]),
+    0x301e1a,
+    0.84,
   );
 }

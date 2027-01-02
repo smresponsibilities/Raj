@@ -143,6 +143,7 @@ export class CombatSystem {
   private comboCount = 0;
   private comboHookCooldown = 0;
   private dashFxTimer = 0;
+  private contact: { hero: HeroId; move: MoveSpec; action: THREE.AnimationAction } | null = null;
 
   constructor(options: {
     scene: THREE.Object3D;
@@ -269,8 +270,9 @@ export class CombatSystem {
     this.cooldowns.clear();
   }
 
-  /** Deactivates only in-flight projectiles; called on boss / quest spawn transitions. */
+  /** Cancel the pending strike and any projectiles when a new encounter starts. */
   clearActiveProjectiles(): void {
+    this.contact = null;
     for (const p of this.projectiles) {
       if (!p.active) continue;
       p.active = false;
@@ -338,7 +340,14 @@ export class CombatSystem {
     this.player.playMoveAnimation(slot, move.clipDuration);
     onStart?.(move);
     if (slot === 'ultimate') this.hooks.onUltimateStart(heroId, baseMove);
-    this.executePlayerMove(move, heroId);
+    // Attack1 is authored with one contact at 180 ms in clip space.
+    // The mixer already accounts for playback speed, hitstop and retiming.
+    // Counters, traversal moves and ascended kits keep their own timing.
+    const rig = this.player.currentRig;
+    const action = slot === 'attack1' && !this.ascended && rig?.clipName === 'Attack1'
+      ? rig.getAction('Attack1') : null;
+    this.contact = action ? { hero: heroId, move, action } : null;
+    if (!action) this.executePlayerMove(move, heroId);
     return true;
   }
 
@@ -992,6 +1001,16 @@ export class CombatSystem {
 
     this.updateProjectiles(dt);
     this.updateEffects(dt);
+    const pending = this.contact;
+    if (!pending) return;
+    const rig = this.player.currentRig;
+    if (pending.hero !== heroId || this.player.dead || this.player.cinematic ||
+        rig?.clipName !== 'Attack1' || rig.getAction('Attack1') !== pending.action) {
+      this.contact = null;
+    } else if (pending.action.time >= 0.18 - 1e-6) {
+      this.contact = null;
+      this.executePlayerMove(pending.move, heroId);
+    }
   }
 
   private updateProjectiles(dt: number): void {

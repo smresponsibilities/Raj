@@ -181,32 +181,6 @@ export const profiles = {
       [334, 22, 49, 20, 7],
       [337, 28, 46, 15, 7],
     ],
-    pair({ loft, side, arms }) {
-      loft(
-        [
-          [44, 26, 27],
-          [55, 26, 30],
-          [64, 28, 36],
-          [71, 33, 42],
-          [77, 34, 44],
-          [82, 13, 43, 7],
-          [87, 11, 34, 6],
-          [89, 12, 20],
-        ],
-        ['Head'],
-        { side, segments: 9, z: 6 },
-      );
-      loft(
-        [
-          [210, 63, 72],
-          [219, 61, 71],
-          [230, 60, 65],
-          [232, 60, 62],
-        ],
-        arms,
-        { side, segments: 6, z: 6, back: false },
-      );
-    },
     extra({ loft }) {
       loft(
         center([
@@ -393,19 +367,6 @@ export const profiles = {
         ],
         arms,
         { side, back: false, segments: 5 },
-      );
-    },
-    extra({ loft }) {
-      loft(
-        center([
-          [105, 3, 6, 6],
-          [111, 12, 13, 12],
-          [119, 9, 13, 17],
-          [129, 3, 8, 21],
-          [133, 1, 2, 24],
-        ]),
-        ['Head'],
-        { z: 21, back: false, segments: 10 },
       );
     },
   },

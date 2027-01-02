@@ -1,3 +1,4 @@
+import { creature } from './creature-sculpt.mjs';
 import { portrait } from './portrait-sculpt.mjs';
 import { CatmullRomCurve3, Vector3 } from 'three';
 
@@ -5,7 +6,7 @@ import { CatmullRomCurve3, Vector3 } from 'three';
 // anatomical profiles. Sample each material from the corresponding sheet.
 export function detailCharacter(id, profile, vertex, tri, lod) {
   const { c, arm, wrist } = profile;
-  const sample = (x, y) => [x, y];
+
   function sweep(bone, path, color, steps = 9, sides = 6, closed = false) {
     const curve = new CatmullRomCurve3(
       path.map(([x, y, z]) => new Vector3(x, -y, z)),
@@ -59,6 +60,7 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
     );
   }
   if (lod) return;
+  creature(id, vertex, tri, sweep, loop);
   if (id === 'raj' || id === 'avasta') {
     const raj = id === 'raj';
     portrait(id, vertex, tri, sweep);
@@ -134,11 +136,45 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
     if (raj) {
       loop('Chest', 0, 115, 0, 14, 13, 1.65, [94, 126], true);
       loop('Hips', 0, 191, 0, 28, 20, 1.7, [110, 191], true, 28);
-      loop('Forearm.L', 69, 193, 0, 6.9, 7.3, 1.5, [163, 193], true, 14);
+      for (const s of [-1, 1]) {
+        const side = s === 1 ? '.L' : '.R';
+        sweep(
+          'Forearm' + side,
+          [
+            [s * 65, 186, 0, 7.8],
+            [s * 66, 187, 0, 8.2],
+            [s * 69, 193, 0, 8.1],
+            [s * 69.5, 194, 0, 7.8],
+          ],
+          0x242635,
+          10,
+          20,
+        );
+        sweep(
+          'UpperArm' + side,
+          [
+            [s * 40, 142, 0, 10.8],
+            [s * 42, 145, 0, 11.3],
+            [s * 43, 147, 0, 11],
+          ],
+          0xf1efeb,
+          6,
+          20,
+        );
+        sweep(
+          'UpperArm' + side,
+          [
+            [s * 42.8, 146, 0, 11.25],
+            [s * 43, 147, 0, 11.25],
+          ],
+          0x334982,
+          3,
+          20,
+        );
+      }
     }
   }
   if (id === 'mahi') {
-    loop('Head', 0, 116, 46, 6, 6, 1.6, [97, 114]);
     for (const s of [-1, 1]) {
       for (let i = 0; i < 5; i++) {
         const x = s * (10 + 3 * i),
@@ -180,18 +216,29 @@ export function detailCharacter(id, profile, vertex, tri, lod) {
     }
   }
   if (id === 'kaka') {
-    for (let k = -4; k <= 4; k++) {
-      const x = k * 6;
+    // Follow the chest instead of suspending isolated beads above it.
+    const arc = [
+      [-31, 137, 19, 1.3],
+      [-25, 148, 31, 1.4],
+      [-14, 162, 40, 1.4],
+      [0, 169, 43, 1.6],
+      [14, 162, 40, 1.4],
+      [25, 148, 31, 1.4],
+      [31, 137, 19, 1.3],
+    ];
+    sweep('Chest', arc, 0xc78926, 38, 8);
+    for (const [x, y, z] of arc.slice(1, -1)) {
       sweep(
         'Chest',
         [
-          [x, 166 - 2 * k * k, 43 - Math.abs(x) * 0.29, 1],
-          [x, 169 - 2 * k * k, 43 - Math.abs(x) * 0.29, 4],
-          [x, 173 - 2 * k * k, 43 - Math.abs(x) * 0.29, 1],
+          [x, y - 3, z, 0.8],
+          [x, y - 2, z + 1, 3.4],
+          [x, y + 1, z + 1, 3.7],
+          [x, y + 3, z, 0.8],
         ],
-        [99, 178],
-        5,
-        8,
+        0xf2bd48,
+        9,
+        10,
       );
     }
   }

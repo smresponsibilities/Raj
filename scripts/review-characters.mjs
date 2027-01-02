@@ -5,7 +5,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 const source = process.env.MODEL_DIR || 'public/assets/models/characters';
-const dest = process.env.REVIEW_DIR || 'artifacts/review';
+const detail = process.env.DETAIL_VIEW || '';
+if (!['', 'head', 'torso', 'legs', 'strike'].includes(detail))
+  throw Error('Choose head, torso, legs or strike');
+const dest = path.join(process.env.REVIEW_DIR || 'artifacts/review', detail);
 const ids = process.argv.slice(2);
 if (!ids.length)
   ids.push(
@@ -32,7 +35,9 @@ try {
     executablePath: process.env.CHROMIUM_PATH,
     args: [
       '--enable-unsafe-swiftshader',
-      ...(process.env.RAJ_MESA === '1' ? ['--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist'] : []),
+      ...(process.env.RAJ_MESA === '1'
+        ? ['--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist']
+        : []),
     ],
   });
   const page = await browser.newPage();
@@ -40,11 +45,12 @@ try {
     if (msg.type() === 'error') console.error(msg.text().slice(0, 500));
   });
   await page.goto(server.resolvedUrls.local[0] + 'review-page');
-  await page.evaluate(async () => {
+  await page.evaluate(async (detail) => {
     const T = await import('/node_modules/three/build/three.webgpu.js');
     const { finishCharacter } = await import('/src/engine/CharacterFinish.ts');
     const { GLTFLoader } = await import('/node_modules/three/examples/jsm/loaders/GLTFLoader.js');
-    const { MeshoptDecoder } = await import('/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js');
+    const { MeshoptDecoder } =
+      await import('/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js');
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const renderer = new T.WebGPURenderer({ forceWebGL: true, antialias: true });
     await renderer.init();
@@ -69,20 +75,28 @@ try {
       const size = bounds.getSize(new T.Vector3());
       await finishCharacter(root, async (path) => (await loader.loadAsync('/' + path)).scene);
       camera.zoom = 1.64 / Math.max(size.y, size.x * 1.2, size.z * 1.2);
+      if (detail && detail !== 'strike') {
+        center.y += size.y * (detail === 'head' ? 0.378 : detail === 'legs' ? -0.27 : 0.1);
+        camera.zoom *= detail === 'head' ? 4.1 : 2.15;
+      }
       camera.updateProjectionMatrix();
       let guardPalette;
       const frames = [],
         mixer = new T.AnimationMixer(root);
-      for (const [angle, name, t] of [
-        [0],
-        [0.72],
-        [Math.PI / 2],
-        [Math.PI],
-        [0.38, 'Guard', 0],
-        [-0.48, 'Attack1', 0.18],
-        [0.63, 'Special', 0.41],
-        [-0.75, 'Counter', 0.13],
-      ]) {
+      const views =
+        detail === 'strike'
+          ? [0, 0.045, 0.09, 0.135, 0.18, 0.24, 0.34, 0.46].map((t) => [-0.64, 'Attack1', t])
+          : [
+              [0],
+              [0.72],
+              [Math.PI / 2],
+              [Math.PI],
+              [0.38, 'Guard', 0],
+              [-0.48, 'Attack1', 0.18],
+              [0.63, 'Special', 0.41],
+              [-0.75, 'Counter', 0.13],
+            ];
+      for (const [angle, name, t] of views) {
         mixer.stopAllAction();
         if (name) {
           const clip = T.AnimationClip.findByName(animations, name);
@@ -97,8 +111,13 @@ try {
         renderer.render(scene, camera);
         // Guard and strike must produce different skin matrices on the GPU.
         const skin = root.getObjectByProperty('isSkinnedMesh', true);
-        if (name === 'Guard') guardPalette = skin.skeleton.boneMatrices.slice();
-        if (name === 'Attack1' && !skin.skeleton.boneMatrices.some((v, i) => Math.abs(v - guardPalette[i]) > 0.01))
+        if (name === 'Guard' || (name === 'Attack1' && t === 0))
+          guardPalette = skin.skeleton.boneMatrices.slice();
+        if (
+          name === 'Attack1' &&
+          t === 0.18 &&
+          !skin.skeleton.boneMatrices.some((v, i) => Math.abs(v - guardPalette[i]) > 0.01)
+        )
           throw Error('Frozen skin at attack contact');
         frames.push(renderer.domElement.toDataURL().split(',')[1]);
       }
@@ -114,7 +133,7 @@ try {
       });
       return frames;
     };
-  });
+  }, detail);
   for (const id of ids) {
     if (!/^[a-z0-9_]+$/.test(id)) throw Error('Invalid id');
     const frames = await page.evaluate(
