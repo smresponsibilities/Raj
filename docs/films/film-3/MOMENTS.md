@@ -240,3 +240,27 @@ listed in `film.json`). The most useful additions:
 Also noted from the second pass: the 00:16 title card shows three jester demons in red, purple
 and yellow-green (same jester body as Aflatoon), and the 55:34 rower is a grey-hooded
 Kaalicharan in disguise (not the Gypsy Sorceress).
+
+## Third pass — every-10s grid of the whole film (354 frames total)
+
+A third pass added 150 more frames on a uniform 10 s grid across all original-film footage
+(00:00–25:50 and 45:15–70:06), so `frames/` now holds **354 frames** and the timeline above is
+covered end to end. Key corrections/additions from this pass:
+
+- **Kaka is in the story** (not title-card only): 00:22:30 front pose
+  (`00-22-30_kaka-story-front.jpg`), 00:22:40 Aflatoon dives at him, 00:23:00 Kaka flying, plus a
+  01:07:30 close-up (`01-07-30_kaka-closeup-sky.jpg`) and end-credits crow art (01:09:20).
+- **Splice boundary update:** the foreign-cartoon intercut **persists sporadically to ~45:50**
+  (a foreign-car frame at 00:45:50, `00-45-50_spliced-foreign-car.jpg`), and the end credits at
+  01:09:50 also roll over foreign-cartoon art (`01-09-50_credits-spliced-cartoon-art.jpg`).
+  Original footage is dominant from ~45:17 onward apart from these remnants.
+- **New villain/arena references:** Kaalicharan's throne (00:25:50), the lava court wide with
+  guards and imps (00:25:20, 00:25:40), Kaalicharan in the green cave (01:03:10) and the green
+  cavern with the sorceress on the arcane circle (01:06:30), the green cyclops ogre full-body
+  (00:12:20), the arena ruler standing (00:13:40), the game's VILLAIN/HERO roster cards
+  (00:06:40), the game loading screen (00:23:40), the ruins map cursor (00:21:30).
+- **New action/character beats:** Raj hanging upside-down from a rope and the clay demons hoisting
+  and being tied up (01:01:00–01:02:50), the ghoul crone's jail-window grab and spoon beats
+  (01:03:50–01:05:40), kids asleep with the sleep vortex at the window (00:50:40), the Nightmare
+  Realm arguing lineup (00:54:00), the sorceress shocked close-up (01:08:20), and four
+  end-credits art cards (01:09:10–01:10:00).

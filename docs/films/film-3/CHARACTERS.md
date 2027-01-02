@@ -60,12 +60,16 @@ document the note came from; `[FLAG]` = difference/uncertainty to resolve.
   transformation mechanics inferred.
 
 ### Kaka — asset id `kaka`
-- **First appearance / only appearance in this upload:** 00:00:50 title card
-  ([00-00-50_kaka-title-card.jpg](frames/00-00-50_kaka-title-card.jpg)).
-- **Outfit / palette `[SEEN]`:** chubby dark-grey crow-man, curved beak, glowing red/white eyes,
-  wings spread in flight, white dhoti, gold necklace, red tie, gold bangles.
-- **`[FLAG]`** No story scene survives — the archived uploads intercut the middle act. The crow
-  emblem also sits on the Yantra wheels (00:48, 61:31).
+- **First appearance:** 00:00:50 title card ([00-00-50_kaka-title-card.jpg](frames/00-00-50_kaka-title-card.jpg));
+  **story appearance 00:22:30** ([00-22-30_kaka-story-front.jpg](frames/00-22-30_kaka-story-front.jpg)).
+- **Outfit / palette `[SEEN]`:** chubby dark-grey crow-man, curved grey beak, **black glasses**,
+  **yellow collar and red tie**, **large gold bead mala with a gold pendant**, gold arm band,
+  white gloves, white dhoti; wing-spread flight frame at 00:23:00
+  ([00-23-00_kaka-flying-sky.jpg](frames/00-23-00_kaka-flying-sky.jpg)).
+- **Story beats `[SEEN]`:** confronts Aflatoon in the sky (22:30–23:00,
+  [00-22-40_aflatoon-dives-kaka.jpg](frames/00-22-40_aflatoon-dives-kaka.jpg)), close-up at
+  01:07:30 ([01-07-30_kaka-closeup-sky.jpg](frames/01-07-30_kaka-closeup-sky.jpg)) and the
+  end-credits crow art (01:09:20). The crow emblem also sits on the Yantra wheels (00:48, 61:31).
 
 ### Makad Singh — asset id `makad_singh`
 - **First appearance:** 00:00:52 title card ([00-00-52_makad-singh-title-card.jpg](frames/00-00-52_makad-singh-title-card.jpg)) —
