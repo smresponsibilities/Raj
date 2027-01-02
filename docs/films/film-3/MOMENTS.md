@@ -195,3 +195,48 @@ laughing) cross-cuts to the kids' town. No frames harvested here.
 - **Timing:** seconds are from VhyftpRL1bU (1:10:06.8). Frames were pulled at exact
   `currentTime` values in the browser player; the 10 s tile/cell/frame numbers in `film.json`
   use the `docs/references/show_frames/movie-3` grid (from `rQZVwv5OL_4`).
+
+## Second full-film pass — additional frames (204 frames total)
+
+A second full re-watch of the same upload added 115 more picked frames (all in `frames/`,
+listed in `film.json`). The most useful additions:
+
+- **00:00–00:20** — Cartoon Network Presents card (00:06, broadcast print), Raj run title (00:11),
+  music-director card with the three colour-coded jester demons (00:16), belt-crest over the
+  Hindi title (00:36), **Makad Singh title card (00:52)** — now the fifth confirmed avatar
+  (title-card only), with the star Yantra wheel's spider medallion.
+- **04:00–08:00** — Meera laugh close-up (04:22), Bala beats (04:44–05:12), delivery man (05:30),
+  red booklet (05:48), laptop game screens (06:05, 06:25), **VILLAIN/HERO roster cards in the
+  game menu (07:15)**, juice-stall and street frames (07:36, 07:50).
+- **08:20–15:26** — Divine Belt portal hall (08:22), Aflatoon full-body in the corridor (08:45),
+  intercom/hourglass wall (09:45), colosseum ruler on throne (10:50, 11:40), colosseum gate and
+  crowd (11:05), Mahi-vs-ogre leap (13:05), ogre close-up (13:29, 14:40), **clean belt-buckle
+  crest close-up (13:55)**, ogre holding Meera (14:20), Raj boulder swing (14:30), "LOSE THE
+  ROUND" UI (14:55), Aflatoon on-screen (15:05), game menu cards (15:26).
+- **15:34–20:25** — furnace and gear-hall frames (15:34, 16:00, 16:20, 17:05), Aflatoon with the
+  silver hourglass (16:45), molten-gold chase (17:32), conveyor (17:55), Aflatoon doorway
+  (18:02), horned stone monster face (18:38), dragon sun silhouette (18:48), ruins gate and
+  fireball courtyard (19:06, 19:36), clipboard (20:15), Bala at desk (20:25, 21:10),
+  Aflatoon full-body in stone corridor (22:00).
+- **24:00–25:45** — kids group (24:00), Kaalicharan back-to-Aflatoon and hands-spread frames
+  (24:33, 24:42, 25:15), Aflatoon floating poses (25:06, 25:30, 25:45).
+- **45:17–48:50** — coast aerial (45:17), island fortress cliff (45:41), moon orb (46:09), kids
+  courtyard full-body (46:17), fortress braziers gate (46:33), Gypsy Sorceress staff-raised
+  (47:28), demon guard close-up (47:44), **Kaalicharan bust with arms spread (48:22)**, Gypsy
+  Sorceress pointing (48:30).
+- **48:50–58:46** — Bala at computer (48:50), kids doorway (49:55), night street (50:15), green
+  sleep vortex (51:15), kids on the nightmare plain and full-body lineup (51:42, 53:15), bearded
+  rider close-up (52:26), owl (53:52), hooded Sorceress close-up (54:15), dead-tree lake (55:22),
+  boat with grey-hooded rower and Raj (55:34), serpent coil (56:13), transformation energy sphere
+  (56:18), Naga underwater swim (56:31), boat staff and fist-raised taunts (57:20, 57:41),
+  Bala/Meera forest close-up (58:08).
+- **58:46–69:00** — mansion gate and hall (58:46, 59:10), ghoul profile and cauldron stir
+  (60:06, 60:34), clay demons hoisting Raj (61:16), **Bhasma flame-head reveal (62:12)**,
+  ghoul potion by the cage (64:30), Bala/Raj corridor (65:20), Raj eyes-shut (66:08), Sorceress
+  back view (66:20), sky explosion (67:10), golden-energy hand (67:16), **giant ogre full-body
+  (67:42)**, Sorceress floating with shadow claws (68:02), green vortex (68:46), Roshan worried
+  and smiling (68:52, 69:00).
+
+Also noted from the second pass: the 00:16 title card shows three jester demons in red, purple
+and yellow-green (same jester body as Aflatoon), and the 55:34 rower is a grey-hooded
+Kaalicharan in disguise (not the Gypsy Sorceress).

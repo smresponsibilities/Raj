@@ -28,8 +28,10 @@ document the note came from; `[FLAG]` = difference/uncertainty to resolve.
 - **Reference frames:** [00-01-03_raj-running-fullbody.jpg](frames/00-01-03_raj-running-fullbody.jpg),
   [00-00-40_raj-transform-silhouette.jpg](frames/00-00-40_raj-transform-silhouette.jpg),
   [00-56-16_belt-buckle-closeup.jpg](frames/00-56-16_belt-buckle-closeup.jpg),
+  [00-13-55_belt-buckle-crest-closeup.jpg](frames/00-13-55_belt-buckle-crest-closeup.jpg),
   [00-62-24_golden-belt-crest.jpg](frames/00-62-24_golden-belt-crest.jpg),
   [00-14-15_raj-arena-fight.jpg](frames/00-14-15_raj-arena-fight.jpg),
+  [00-14-30_raj-boulder-swing.jpg](frames/00-14-30_raj-boulder-swing.jpg),
   [00-65-52_raj-determined.jpg](frames/00-65-52_raj-determined.jpg).
 - **Canon notes:** `CANON_ROSTER_SPEC_V6.json` — same hair, blue/white raglan with white "5",
   khaki cargos, wristband. `MOVES_AND_TRANSFORMATIONS_ALL_5_MOVIES.json` — Yantra stages and
@@ -64,6 +66,14 @@ document the note came from; `[FLAG]` = difference/uncertainty to resolve.
   wings spread in flight, white dhoti, gold necklace, red tie, gold bangles.
 - **`[FLAG]`** No story scene survives — the archived uploads intercut the middle act. The crow
   emblem also sits on the Yantra wheels (00:48, 61:31).
+
+### Makad Singh — asset id `makad_singh`
+- **First appearance:** 00:00:52 title card ([00-00-52_makad-singh-title-card.jpg](frames/00-00-52_makad-singh-title-card.jpg)) —
+  **title-card avatar only** in this upload.
+- **Outfit / palette `[SEEN]`:** yellow six-armed spider avatar with black-and-yellow striped
+  limbs, dark abdomen, green eyes, beside the star Yantra wheel with the spider medallion.
+- **`[FLAG]`** No story scene survives (the archived uploads intercut the middle act). The spider
+  emblem also sits on the Yantra wheel outer points (00:48, 61:31).
 
 ### Naga — asset id `naga`
 - **First appearance:** 00:00:54 title card ([00-00-54_naga-title-card.jpg](frames/00-00-54_naga-title-card.jpg));
@@ -238,7 +248,6 @@ document the note came from; `[FLAG]` = difference/uncertainty to resolve.
 | Character | Status in this upload |
 | --- | --- |
 | **Mayur** (`mayur`) | Only a tiny peacock emblem among the outer Yantra-wheel emblems (00:48, 61:31). No story appearance or transformation survives; likely in the intercut/spliced middle act (25:52–45:15). |
-| **Kaka** (`kaka`) | Title-card avatar only (00:50) + crow emblem on the Yantra wheel. No story scene. |
 | **Nidrasur** | Not seen. The sleep spell is cast by the Gypsy Sorceress with her staff. |
 | **Netran** | Not identified on screen; the mansion ghoul crone is the closest visual match (unconfirmed). |
 | **Andu / Pandu / Mandu** | The three grey-tan clay goblin-demons match the clay-demon slot; the names are not spoken/confirmed in harvested frames. |
