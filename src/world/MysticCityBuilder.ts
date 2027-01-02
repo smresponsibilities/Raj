@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
-import { ASSETS } from '../assets/manifest';
+import { filmLandmarks } from './FilmLandmarks';
+import { ASSETS, type BossId } from '../assets/manifest';
 import type { AssetLoader, CityNodeData } from '../engine/AssetLoader';
 import type { PhysicsWorld } from '../engine/PhysicsWorld';
 import { blocksView } from '../engine/SpringArm';
@@ -57,7 +58,7 @@ export interface CityWorldHandle {
   breakPillarsNear(position: THREE.Vector3, radius: number, impulse: THREE.Vector3, force: number): number;
   breakDestructiblesNear(position: THREE.Vector3, radius: number, impulse: THREE.Vector3, force: number): number;
   resetPillars(): void;
-  update(dtReal: number, simulationDt?: number): void;
+  update(dtReal: number, simulationDt?: number, boss?: BossId): void;
   updateLods(camera: THREE.Camera, lighting?: LightingMode, weather?: WeatherMode, target?: THREE.Vector3): void;
   getPillarStates(): { total: number; broken: number; debris: number; destructiblesBroken: number; destructiblesTotal: number };
   getPillarViews(): CityPillarView[];
@@ -1115,6 +1116,8 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
     });
   }
 
+  const landmarks = filmLandmarks(assets, group);
+  generated.push(landmarks);
   const horizon = createCityHorizon();
   assets.trackGenerated(horizon.mesh.geometry);
   assets.trackGenerated(horizon.mesh.material);
@@ -1461,7 +1464,8 @@ export async function buildMysticCity(assets: AssetLoader, physics: PhysicsWorld
 
   let wind = 1;
   let windPhase = 0;
-  const update = (dtReal: number, simulationDt = dtReal): void => {
+  const update = (dtReal: number, simulationDt = dtReal, boss?: BossId): void => {
+    landmarks.update(elapsedTime, boss);
     windPhase += dtReal * (2.4 + wind);
     const cloth = clothGeo.attributes.position;
     for (let i = 0; i < cloth.count; i++) {

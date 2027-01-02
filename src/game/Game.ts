@@ -496,6 +496,7 @@ export class Game {
     this.belt.setCurrentHero('raj');
 
     this.sideQuests = new SideQuestManager({
+      physics: this.physics,
       assets: this.loader,
       scene: this.ctx.scene,
       city: this.city,
@@ -1511,6 +1512,13 @@ export class Game {
     this.hud.showSettings(false);
     // Quest spawn transition: clear stale projectiles before ambush / captain spawns.
     this.combat.clearActiveProjectiles();
+    if (id === 'kavach') {
+      if (this.player.dead) return false;
+      this.player.teleport(0, 0, 12);
+      this.springArm.yaw = 0;
+      this.springArm.pitch = 0.36;
+      this.springArm.reset();
+    }
     if (id === 'blitz') this.city.resetPillars();
     const ok = this.sideQuests.startQuest(id);
     if (ok) {
@@ -2336,7 +2344,7 @@ export class Game {
         this.intro.skip();
       }
       this.bosses.fixedUpdate(dtReal, this.player.pos, false);
-      this.city.update(dtReal, 0);
+      this.city.update(dtReal, 0, this.bosses.active?.id);
       this.weather.update(dtReal, this.ctx.camera.position);
       this.hudTimer += dtReal;
       if (this.hudTimer > 0.08) {
@@ -2417,7 +2425,7 @@ export class Game {
     const visualDt = this.photo.frozen ? 0 : overlaysPaused ? dtReal * 0.25 : dtReal;
     this.vfx.update(visualDt, this.ctx.camera);
     this.updateTrails(dtReal * (this.photo.frozen ? 0 : 1));
-    this.city.update(visualDt, simulatedSeconds);
+    this.city.update(visualDt, simulatedSeconds, this.bosses.active?.id);
     this.updateLockOn(dtReal);
     if (this.arenaMode) {
       this.arena.updateAnimations(dtReal * simScale);
@@ -2576,6 +2584,11 @@ export class Game {
     if (this.input.takePressed('belt')) {
       this.belt.toggleWheel();
     }
+    if (this.input.takeBeltHoldRelease() && this.belt.open) {
+      const wheel = this.belt.getWheelState();
+      if (HERO_ORDER[wheel.selectedIndex] === wheel.currentHero) this.belt.closeWheel();
+      else this.belt.confirmSelection();
+    }
     if (this.input.takePressed('lockOn')) {
       this.cycleLockTarget();
     }
@@ -2612,7 +2625,7 @@ export class Game {
     this.player.fixedUpdate(dt, this.input);
     this.enemies.fixedUpdate(dt, this.player.pos, !this.player.dead);
     this.bosses.fixedUpdate(dt, this.player.pos, !this.player.dead);
-    this.sideQuests.fixedUpdate(dt, this.player.pos, this.player.heroId);
+    this.sideQuests.fixedUpdate(dt, this.player.pos, this.player.heroId, this.player.grounded);
     this.updateCanonAvatars(dt);
     this.rebuildTargets();
     this.combat.updateFixed(dt);

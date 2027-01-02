@@ -144,3 +144,23 @@ it('publishes all thirteen eight-view sheets with hashes of the actual GLBs', as
     expect(fs.readFileSync(gallery + id + '.webp').toString('ascii', 8, 12)).toBe('WEBP');
   }
 });
+
+it('keeps all nine Mayur plumes and Bhasma’s two fire palms animated', async () => {
+  await MeshoptDecoder.ready;
+  const io = new NodeIO()
+    .registerExtensions(ALL_EXTENSIONS)
+    .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  for (const id of ['mayur', 'bhasma']) {
+    const doc = await io.read('public/assets/models/characters/' + id + '.glb');
+    const clip = doc.getRoot().listAnimations().find(a => a.getName() === 'Special')!;
+    const expected = id === 'mayur'
+      ? Array.from({length: 9}, (_,i) => 'Fan_0' + (i+1))
+      : ['FirePalm_L', 'FirePalm_R', 'FlameCrown'];
+    for (const name of expected) {
+      const channel = clip.listChannels().find(c => c.getTargetNode()?.getName() === name)!;
+      const output = channel.getSampler()!.getOutput()!;
+      const start = output.getElement(0, []);
+      expect(output.getArray()!.some((v: number, i: number) => Math.abs(v - start[i % start.length]) > 0.01), name).toBe(true);
+    }
+  }
+});

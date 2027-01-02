@@ -240,7 +240,7 @@ describe('Weather rules', () => {
 
 describe('Side quest rules', () => {
   it('defines all four living-city quests with timers and objectives', () => {
-    expect(QUEST_ORDER).toEqual(['rings', 'rescue', 'bounty', 'blitz']);
+    expect(QUEST_ORDER).toEqual(['rings', 'rescue', 'bounty', 'blitz', 'kavach']);
     for (const id of QUEST_ORDER) {
       expect(QUESTS[id].id).toBe(id);
       expect(QUESTS[id].name.length).toBeGreaterThan(4);

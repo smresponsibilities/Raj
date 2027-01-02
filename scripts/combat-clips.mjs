@@ -184,4 +184,104 @@ export function bakeCombatClips(doc, skin, id) {
     [0.14, stance(23, 43, 4, -44, 24)],
     [0.28, dash],
   ]);
+  // Film 2 silhouettes. The gameplay clip player rescales these keys to the move duration.
+  if (id === 'kaka') {
+    const spread = (sweep, bend) => {
+      const p = stance(15, 18, 0, 20, bend);
+      for (const s of [-1,1]) {
+        const side = s === 1 ? '.L' : '.R';
+        p['UpperArm'+side] = [-30, -s*12, s*sweep];
+        p['Forearm'+side] = [-bend, 0, -s*10];
+      }
+      return p;
+    };
+    clip('Special', [[0,guard],[.25,spread(68,26)],[.41,spread(46,50)],[.56,spread(-11,66)],[.98,ready]]);
+    const glide = (sweep) => ({
+      ...spread(sweep,12), drop:0, Spine:[24,0,0], Chest:[15,0,0], Head:[-35,0,0],
+      'Thigh.L':[24,0,7], 'Thigh.R':[24,0,-7],
+    });
+    clip('Fly', [[0,glide(50)],[.21,glide(65)],[.51,glide(32)],[.86,glide(50)]]);
+  }
+  if (id === 'mahi') {
+    const slam = stance(41, 54, 0, 10, 15);
+    const lift = stance(14,-12,0,130,32);
+    clip('Special', [[0,guard],[.25,lift],[.41,slam],[.54,slam],[.76,stance(30,28,0,6,21)],[.98,ready]]);
+    clip('Attack1', [[0,ready],[.09,stance(32,14,0,-26,60)],[.18,stance(22,46,0,-35,42)],
+      [.29,stance(9,17,0,-19,61)],[.52,ready]]);
+  }
+  if (id === 'bhasma') {
+    const thrust = stance(12, 14, -20, 12, 56, 1);
+    thrust['Hand.R'] = [-26, 0, 12];
+    thrust['Forearm.L'] = [-48, 0, 0];
+    clip('Attack1', [[0,ready],[.09,stance(19,6,30,-10,93)],[.18,thrust],[.27,thrust],[.52,ready]]);
+    clip('Special', [[0,guard],[.22,stance(29,25,0,22,115)],[.41,stance(8,-9,0,101,22)],
+      [.62,stance(15,4,0,68,18)],[.98,ready]]);
+  }
+  if (id === 'raj') {
+    const pulse = stance(19,9,-21,39,52);
+    pulse['UpperArm.L'] = [15,0,14];
+    pulse['UpperArm.R'] = [-48,-12,-17];
+    clip('Special', [[0,ready],[.24,stance(24,23,0,2,76)],[.41,pulse],[.59,pulse],[.98,ready]]);
+  }
+  if (id === 'naga') {
+    const spit = stance(0,28,0,15,33);
+    spit.Jaw = [27,0,0];
+    spit.Head = [-20,0,0];
+    clip('Attack1', [[0,ready],[.1,stance(0,-14,0,26,67)],[.18,spit],[.25,spit],[.52,ready]]);
+    clip('Special', [[0,guard],[.21,stance(0,17,39,22,112)],[.41,stance(0,26,-34,52,48)],
+      [.6,stance(0,16,-14,24,96)],[.98,ready]]);
+  }
+  if (id === 'makad_singh') {
+    const burst = stance(0,22,0,68,29);
+    for (const s of [-1,1]) {
+      const side = s === 1 ? '.L' : '.R';
+      burst['Leg1_Upper'+side] = [-50,0,s*19];
+      burst['Leg2_Upper'+side] = [-20,0,s*22];
+    }
+    clip('Special', [[0,ready],[.24,stance(0,30,0,27,105)],[.41,burst],[.58,burst],[.98,ready]]);
+  }
+  if (id === 'mayur') {
+    function dance(phase, spread, turn) {
+      const p = stance(13, 5, turn, 19, 52);
+      for (let i = 1; i <= 9; i++) {
+        const side = (i - 5) / 4;
+        p['Fan_0'+i] = [-6*spread, 5*Math.sin(i + phase), -side*spread*14+6*Math.sin(phase+i*.7)];
+      }
+      p['UpperArm.L'] = [-20, 0, 34+turn*.5];
+      p['UpperArm.R'] = [-20, 0, -34+turn*.5];
+      return p;
+    }
+    clip('Special', [[0,ready],[.14,dance(1,-.8,23)],[.31,dance(3,1,-24)],
+      [.44,dance(5,.9,19)],[.57,dance(7,1,-16)],[.73,dance(9,.6,11)],[.98,ready]]);
+  }
+  if (id === 'avasta') {
+    const focus = stance(16,13,-22,51,65,.9);
+    focus['UpperArm.R'] = [-69,0,-6];
+    focus['Forearm.R'] = [-22,0,0];
+    focus['Hand.R'] = [25,0,0];
+    focus['UpperArm.L'] = [-49,24,4];
+    clip('Ultimate', [[0,guard],[.19,stance(26,7,23,26,78,.3)],[.32,focus],[.82,focus],[1,ready]]);
+  }
+  if (id === 'asudhama' || id === 'kaalicharan') {
+    const cast = stance(12,-8,-15,75,49);
+    cast['UpperArm.L'] = [-73,0,31];
+    cast['UpperArm.R'] = [-73,0,-31];
+    cast.Head = [12,0,0];
+    const charge = stance(22,19,15,14,92);
+    clip('Special', [[0,ready],[.21,charge],[.41,cast],[.66,cast],[.98,ready]]);
+    if (id === 'kaalicharan') clip('Attack1', [[0,ready],[.08,charge],[.18,cast],[.37,cast],[.52,ready]]);
+  }
+  if (id === 'vizukama' || id === 'zohak') {
+    const cut = stance(19,19,-32,42,77,.87);
+    const high = stance(22,6,33,57,73,.4);
+    high['UpperArm.R'] = [-117,0,-24];
+    high['Forearm.R'] = [-49,0,0];
+    high['Hand.R'] = [103,0,4];
+    cut['Hand.R'] = [id === 'zohak' ? -25 : 16,0,13];
+    clip('Attack2', [[0,ready],[.23,high],[.42,cut],[.58,cut],[.84,ready]]);
+  }
+  if (id === 'demon_scout') {
+    clip('Attack1', [[0,stance(14,17,0,26,33)],[.1,stance(24,11,-27,4,94)],
+      [.18,stance(19,24,29,44,72,.7)],[.32,stance(25,23,5,18,43)],[.52,ready]]);
+  }
 }

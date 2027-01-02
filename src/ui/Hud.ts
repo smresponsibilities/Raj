@@ -1,3 +1,4 @@
+import { yantraDial } from './Yantra';
 import { PerspectiveCamera, Vector3 } from 'three/webgpu';
 import { ASSETS, BOSS_IDS, type BossId, type ElementId, type HeroId } from '../assets/manifest';
 import { HERO_ORDER } from '../combat/Movesets';
@@ -252,6 +253,7 @@ export class Hud {
         <div class="belt-overlay" data-ref="belt-overlay">
           <div class="time-dilation-badge">Time Dilation · 0.25×</div>
           <div class="belt-wheel" data-ref="belt-wheel">
+            ${yantraDial()}
             <div class="belt-center">
               <span class="belt-hero" data-ref="belt-hero">Raj</span>
               <span class="belt-hint" data-ref="belt-hint">Release Q / Tab to transform</span>
@@ -533,6 +535,7 @@ export class Hud {
               <button class="btn btn-small" type="button" data-quest-start="rescue">Villager Rescue</button>
               <button class="btn btn-small" type="button" data-quest-start="bounty">Mini-Boss Bounty</button>
               <button class="btn btn-small" type="button" data-quest-start="blitz">Pillar Smash Blitz</button>
+              <button class="btn btn-small" type="button" data-quest-start="kavach">Kavach Temple Steps</button>
             </div>
           </div>
           <div class="menu-actions">
@@ -592,7 +595,7 @@ export class Hud {
         <div class="menu-panel glass" style="width:min(640px,94vw)">
           <div class="result-kicker">Living City</div>
           <h2 class="menu-title">SIDE QUESTS</h2>
-          <p class="menu-sub">Four trials across Mystic City · medals are saved</p>
+          <p class="menu-sub">Five trials across Mystic City · medals are saved</p>
           <div class="quest-grid" data-quest-grid></div>
           <div class="menu-actions">
             <button class="btn" type="button" data-quest-cancel="1">Abandon Active Quest</button>
@@ -1305,6 +1308,7 @@ export class Hud {
     }
     if (!state.open) return;
     const selectedId = HERO_ORDER[state.selectedIndex];
+    this.refs.beltWheel.style.setProperty('--yantra-bearing', `${360 * state.selectedIndex / HERO_ORDER.length}deg`);
     this.refs.beltHero.textContent = ASSETS[selectedId].name;
     this.refs.beltCost.textContent = state.masterControl
       ? 'Master Control · Free'

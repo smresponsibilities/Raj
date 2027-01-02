@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import {
   materialMetalness,
   materialColor,
+  diffuseColor,
   normalView,
   output,
   positionViewDirection,
@@ -24,6 +25,7 @@ function shade(source: THREE.Material): THREE.Material {
   const result = new THREE.MeshStandardNodeMaterial({
     name: m.name,
     color: m.color,
+    vertexColors: m.vertexColors,
     map: m.map,
     metalness: m.metalness,
     metalnessMap: m.metalnessMap,
@@ -46,9 +48,10 @@ function shade(source: THREE.Material): THREE.Material {
   const streak = normalView.y.add(normalView.x.mul(0.23)).sub(0.38).abs().mul(6).saturate().oneMinus().pow(2);
   const grain = m.metalnessMap ? sin(uv().y.mul(1650)).mul(0.12).add(0.88) : 0.88;
   const brushed = materialMetalness.mul(streak).mul(grain).mul(0.72);
-  const lit = output.rgb.mul(0.56).add(materialColor.rgb.mul(0.52)).mul(light);
+  const base = m.vertexColors ? diffuseColor.rgb : materialColor.rgb;
+  const lit = output.rgb.mul(0.56).add(base.mul(0.52)).mul(light);
   result.outputNode = vec4(
-    lit.add(vec3(0.12, 0.31, 0.57).mul(rim)).add(vec3(1, 0.9, 0.72).mul(brushed)),
+    lit.add(vec3(0.12, 0.31, 0.57).mul(rim)).add(vec3(1, 0.9, 0.72).mul(brushed).mul(m.vertexColors ? base : 1)),
     output.a,
   );
   return result;

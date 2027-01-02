@@ -56,7 +56,7 @@ describe('SaveManager persistence', () => {
     expect(data.unlockedHeroes).toEqual(START_HEROES);
     expect(data.masterControlUnlocked).toBe(false);
     expect(data.mahashaktiUnlocked).toBe(false);
-    expect(data.questMedals).toEqual({ rings: 0, rescue: 0, bounty: 0, blitz: 0 });
+    expect(data.questMedals).toEqual({ rings: 0, rescue: 0, bounty: 0, blitz: 0, kavach: 0 });
     expect(data.bestCombo).toBe(0);
     expect(data.bestDps).toBe(0);
     expect(data.settings).toEqual(defaultSettings());
@@ -108,7 +108,7 @@ describe('SaveManager persistence', () => {
     expect(parsed.unlockedMissions).toBe(3);
     expect(parsed.unlockedHeroes).toEqual(['raj', 'mahi', 'bhasma', 'kaka', 'naga', 'makad_singh']);
     expect(parsed.masterControl).toBe(false);
-    expect(parsed.questMedals).toEqual({ rings: 5, rescue: 0, bounty: 0, blitz: 1 });
+    expect(parsed.questMedals).toEqual({ rings: 5, rescue: 0, bounty: 0, blitz: 1, kavach: 0 });
     expect(parsed.bestCombo).toBe(0);
     expect(parsed.bestDps).toBe(1201);
     expect(parsed.mahashaktiUnlocked).toBe(false);
@@ -171,7 +171,7 @@ describe('SaveManager persistence', () => {
     expect(manager.awardQuestMedal('blitz')).toBe(2);
     expect(manager.data.questMedals.blitz).toBe(2);
     expect(manager.awardQuestMedal('rings')).toBe(1);
-    expect(parseSaveData(storage.getItem(SAVE_KEY_V2)).questMedals).toEqual({ rings: 1, rescue: 0, bounty: 0, blitz: 2 });
+    expect(parseSaveData(storage.getItem(SAVE_KEY_V2)).questMedals).toEqual({ rings: 1, rescue: 0, bounty: 0, blitz: 2, kavach: 0 });
   });
 
   it('persists merged settings and merges partial patches', () => {

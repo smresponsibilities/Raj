@@ -35,6 +35,7 @@ export interface Damageable {
       burnDuration?: number;
     },
   ): { applied: number; killed: boolean };
+  interruptDanceTarget?(): boolean;
   /** Optional: HypnoDance mind control (demon scouts only). */
   applyMindControl?(seconds: number): boolean;
 }
@@ -483,11 +484,15 @@ export class CombatSystem {
           const duration = mayurMindControlDuration(this.ascended);
           let converted = 0;
           for (const target of this.getTargets()) {
-            if (!target.alive || target.targetKind !== 'enemy') continue;
+            if (!target.alive) continue;
             const dx = target.position.x - this.player.pos.x;
             const dz = target.position.z - this.player.pos.z;
             if (Math.hypot(dx, dz) > move.radius + target.radius) continue;
-            if (target.applyMindControl?.(duration)) {
+            if (target.interruptDanceTarget?.()) {
+              this.vfx.spawnSonicRing(target.position, 0x42e6b3, flat);
+              this.vfx.spawnFlash(target.position, 0xffdb53, 0.35, 1.8, 0.35);
+              this.hooks.onSound('stun', 0.75);
+            } else if (target.targetKind === 'enemy' && target.applyMindControl?.(duration)) {
               converted += 1;
               this.vfx.spawnShockwave(target.position, 0x36f0d0, 2.2, 0.5, 0, 0.3);
               this.vfx.spawnFlash(target.position, 0x36f0d0, 0.4, 1.8, 0.3);
@@ -1280,9 +1285,13 @@ export class CombatSystem {
               const dz = -fx.dir.x * s + fx.dir.z * c;
               fx.dir.set(dx, 0, dz).normalize();
             }
+            // The visible beam and its hit test share the animated staff tip.
+            if (fx.heroId === 'avasta' && this.player.heroId === 'avasta') {
+              const staff = this.player.getRoot()?.getObjectByName('chakra_staff');
+              if (staff) staff.localToWorld(fx.origin.set(0, 0.71, 0));
+            }
             this.hitLine(fx.origin, fx.dir, spec.range, width, spec, null);
             _v1.copy(fx.origin);
-            _v1.y = 0.6;
             this.vfx.spawnBeam(_v1, fx.dir, spec.range, spec.radius, spec.color, 0.4);
             this.vfx.spawnParticles(fx.origin, spec.color, 18, 10, 0.5, 0.5, fx.dir);
             _v2.copy(fx.origin).addScaledVector(fx.dir, Math.min(spec.range * 0.55, 10));

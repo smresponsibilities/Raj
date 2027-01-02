@@ -3579,3 +3579,36 @@ body {
 }
 .enemy-health.windup b { font-size: 20px; color: #ffde62; }
 .enemy-health.windup i { background: #ffde62; }
+
+/* Yantra — Film 2 */
+.belt-overlay.is-open {
+  background: radial-gradient(circle, #ff940979, #7c180f89 31%, #13061bda 73%),
+    repeating-conic-gradient(from 2deg, #f7a32c30 0deg 1deg, transparent 2deg 9deg);
+}
+.belt-wheel {
+  background: radial-gradient(circle, #9b310f 20%, #781512bf 44%, #240d1cc9 66%, transparent 67%);
+  border: 0;
+  box-shadow: none;
+}
+.belt-wheel::before { display: none; }
+.yantra-dial { position: absolute; inset: 0; width: 100%; pointer-events: none; }
+.yantra-pointer {
+  transform-origin: 50% 50%;
+  transform: rotate(var(--yantra-bearing, 0deg));
+  transition: transform .16s ease-out;
+  filter: drop-shadow(0 0 4px #ffaf00);
+}
+.belt-center {
+  width: 31%;
+  height: 31%;
+  background: radial-gradient(circle at 50% 25%, #5b271c, #260e1b 76%);
+}
+.belt-slot { border: 2px solid #d98633; }
+.belt-slot.is-selected {
+  border-color: #fff997;
+  box-shadow: 0 0 0 3px #c2520f, 0 0 22px #ffb511;
+}
+.quest-card[data-quest-pick="kavach"] { grid-column: 1 / -1; border-color: #d98d42; }
+@media (prefers-reduced-motion: reduce) {
+  .yantra-pointer { transition: none; }
+}

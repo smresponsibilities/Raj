@@ -1,3 +1,5 @@
+import { KavachTrial, STONES } from './KavachTrial';
+import type { PhysicsWorld } from '../engine/PhysicsWorld';
 import * as THREE from 'three/webgpu';
 import type { AssetLoader, CharacterInstance } from '../engine/AssetLoader';
 import { AnimationRig } from '../engine/AnimationRig';
@@ -115,12 +117,14 @@ export class SideQuestManager implements Damageable {
   private captainYaw = 0;
   private elapsed = 0;
   private initialized = false;
+  private readonly trial: KavachTrial;
   private ringRun: RingRunState | null = null;
 
   constructor(options: {
     assets: AssetLoader;
     scene: THREE.Object3D;
     city: CityWorldHandle;
+    physics: PhysicsWorld;
     vfx: VfxManager;
     hooks: SideQuestHooks;
   }) {
@@ -130,6 +134,8 @@ export class SideQuestManager implements Damageable {
     this.vfx = options.vfx;
     this.hooks = options.hooks;
     this.group.name = 'living_city';
+    this.trial = new KavachTrial(options.physics);
+    this.group.add(this.trial.group);
     this.scene.add(this.group);
   }
 
@@ -269,6 +275,7 @@ export class SideQuestManager implements Damageable {
     this.cancelQuest();
     if (id === 'bounty' && !this.captainRoot) return false;
     this.activeQuest = id;
+    if (id === 'kavach') this.trial.start();
     const def = QUESTS[id];
     this.duration = def.duration;
     this.timeLeft = def.duration;
@@ -308,12 +315,13 @@ export class SideQuestManager implements Damageable {
     } else {
       this.deactivateCaptain();
     }
-    this.hooks.onToast(`Side quest: ${def.name}`);
+    this.hooks.onToast(id === 'kavach' ? def.objective : `Side quest: ${def.name}`);
     this.hooks.onSound('belt', 0.7);
     return true;
   }
 
   cancelQuest(): void {
+    this.trial.stop();
     this.activeQuest = null;
     this.timeLeft = 0;
     this.ringRun = null;
@@ -371,6 +379,7 @@ export class SideQuestManager implements Damageable {
     const score = scoreOverride ?? Math.round(Math.max(0, this.timeLeft) * 100);
     this.lastMedal = medal;
     const name = QUESTS[id].name;
+    this.trial.stop();
     this.activeQuest = null;
     this.hooks.onComplete(id, medal, score);
     this.hooks.onToast(`${name} complete — ${medal.toUpperCase()} medal!`);
@@ -384,6 +393,7 @@ export class SideQuestManager implements Damageable {
   private failActiveQuest(): void {
     if (!this.activeQuest) return;
     const name = QUESTS[this.activeQuest].name;
+    this.trial.stop();
     this.activeQuest = null;
     this.timeLeft = 0;
     this.ringRun = null;
@@ -425,7 +435,7 @@ export class SideQuestManager implements Damageable {
     }
   }
 
-  fixedUpdate(dt: number, playerPos: THREE.Vector3, heroId: HeroId): void {
+  fixedUpdate(dt: number, playerPos: THREE.Vector3, heroId: HeroId, grounded = false): void {
     this.elapsed += dt;
     this.updateAmbient();
     this.updateRingVisuals();
@@ -442,6 +452,14 @@ export class SideQuestManager implements Damageable {
       return;
     }
     switch (this.activeQuest) {
+      case 'kavach': {
+        if (this.trial.step(playerPos, grounded, this.elapsed)) {
+          this.vfx.spawnShockwave(playerPos.clone(), 0xffcc54, 1.6, 0.35, 0, 0.32);
+          this.hooks.onSound('quest', 0.6);
+          if (this.trial.progress === STONES.length) this.complete('kavach');
+        }
+        break;
+      }
       case 'rescue': {
         for (let i = 0; i < MAX_VILLAGERS; i++) {
           if (this.villagerFreedFlags[i]) continue;
@@ -734,6 +752,9 @@ export class SideQuestManager implements Damageable {
     } else if (this.activeQuest === 'bounty') {
       progress = Math.max(0, Math.round(this.captainMaxHp - this.captainHp));
       total = this.captainMaxHp;
+    } else if (this.activeQuest === 'kavach') {
+      progress = this.trial.progress;
+      total = STONES.length;
     } else if (this.activeQuest === 'blitz') {
       progress = pillarStates.broken;
       total = pillarStates.total;
@@ -757,6 +778,7 @@ export class SideQuestManager implements Damageable {
   }
 
   dispose(): void {
+    this.trial.dispose();
     this.group.removeFromParent();
     for (const res of this.owned) res.dispose();
     this.owned.length = 0;

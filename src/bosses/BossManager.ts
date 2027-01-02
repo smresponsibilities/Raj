@@ -137,6 +137,17 @@ class BossRuntime implements Damageable {
     return { applied, killed: false };
   }
 
+  // Mayur can break Vizzukama's windup without switching his allegiance.
+  interruptDanceTarget(): boolean {
+    if (this.id !== 'vizukama' || this.state !== 'windup' || !this.alive || this.introActive) return false;
+    this.clearPending();
+    this.state = 'idle';
+    this.staggerTimer = 1.4;
+    this.timer = 0.6;
+    this.rig?.play('HitReact', 0.09, true, 1, 0.75);
+    return true;
+  }
+
   clearPending(): void {
     for (const p of this.pending) p.active = false;
   }
@@ -567,6 +578,19 @@ export class BossManager {
       if (strike.timer > 0) continue;
       strike.active = false;
       const center = new THREE.Vector3(strike.x, 0, strike.z);
+      if (_boss.id === 'kaalicharan') {
+        const up = new THREE.Vector3(0, 1, 0);
+        this.vfx.spawnBeam(center, up, 5, 0.52, 0xff4923, 0.46);
+        this.vfx.spawnBeam(center, up, 4, 0.23, 0xffd040, 0.31);
+        this.vfx.spawnDecal('scorch', center, strike.radius * 0.8);
+      } else if (_boss.id === 'asudhama') {
+        const eyes = _boss.pos.clone();
+        eyes.y += _boss.height * 0.85;
+        const gaze = center.clone().sub(eyes);
+        this.vfx.spawnBeam(eyes, gaze, gaze.length(), 0.09, 0xff183d, 0.24);
+      } else if (_boss.id === 'zohak') {
+        this.vfx.spawnParticles(center, 0x52ecff, 22, 9, 0.6, 0.7, undefined, -10);
+      }
       this.vfx.spawnShockwave(center, strike.color, strike.radius, 0.42, 0, 0.35);
       this.vfx.spawnFlash(center, strike.color, 0.5, strike.radius * 0.6, 0.28);
       this.vfx.spawnParticles(center, strike.color, 14, 7, 0.45, strike.radius * 0.3);

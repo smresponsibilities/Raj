@@ -18,6 +18,7 @@ export interface QuestMedals {
   rescue: number;
   bounty: number;
   blitz: number;
+  kavach: number;
 }
 
 export interface SaveData {
@@ -59,7 +60,7 @@ export function defaultSaveData(): SaveData {
     masterControlUnlocked: false,
     masterControl: false,
     mahashaktiUnlocked: false,
-    questMedals: { rings: 0, rescue: 0, bounty: 0, blitz: 0 },
+    questMedals: { rings: 0, rescue: 0, bounty: 0, blitz: 0, kavach: 0 },
     bestCombo: 0,
     bestDps: 0,
     settings: defaultSettings(),
@@ -129,6 +130,7 @@ export function parseSaveData(raw: string | null | undefined): SaveData {
     rings: clampInt(medalsRaw.rings, 0, 999),
     rescue: clampInt(medalsRaw.rescue, 0, 999),
     bounty: clampInt(medalsRaw.bounty, 0, 999),
+    kavach: clampInt(medalsRaw.kavach, 0, 999),
     blitz: clampInt(medalsRaw.blitz, 0, 999),
   };
   return {

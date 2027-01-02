@@ -78,6 +78,8 @@ export class InputController {
   private readonly virtualDown = new Set<GameAction>();
   private readonly pressed = new Set<GameAction>();
   private readonly released = new Set<GameAction>();
+  private beltDownAt = 0;
+  private beltHoldReleased = false;
   private joyX = 0;
   private joyY = 0;
   private lookX = 0;
@@ -126,6 +128,10 @@ export class InputController {
     if (PREVENT_DEFAULT_KEYS.has(ev.code)) ev.preventDefault();
     if (ev.repeat) return;
     if (!this.down.has(action)) {
+      if (action === 'belt') {
+        this.beltDownAt = ev.timeStamp;
+        this.beltHoldReleased = false;
+      }
       this.down.add(action);
       this.pressed.add(action);
     }
@@ -134,7 +140,16 @@ export class InputController {
   private onKeyUp(ev: KeyboardEvent): void {
     const action = KEY_TO_ACTION[ev.code];
     if (!action) return;
-    if (this.down.delete(action)) this.released.add(action);
+    if (this.down.delete(action)) {
+      this.released.add(action);
+      if (action === 'belt') this.beltHoldReleased = ev.timeStamp - this.beltDownAt >= 230;
+    }
+  }
+
+  takeBeltHoldRelease(): boolean {
+    const held = this.beltHoldReleased;
+    this.beltHoldReleased = false;
+    return held;
   }
 
   private onPointerDown(ev: PointerEvent): void {
@@ -185,6 +200,7 @@ export class InputController {
   flushPresses(): void {
     this.pressed.clear();
     this.released.clear();
+    this.beltHoldReleased = false;
     this.lookX = 0;
     this.lookY = 0;
   }

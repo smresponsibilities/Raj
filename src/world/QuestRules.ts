@@ -1,4 +1,4 @@
-export type QuestId = 'rings' | 'rescue' | 'bounty' | 'blitz';
+export type QuestId = 'rings' | 'rescue' | 'bounty' | 'blitz' | 'kavach';
 
 export type QuestMedal = 'gold' | 'silver' | 'bronze' | 'none';
 
@@ -32,6 +32,13 @@ export const QUESTS: Record<QuestId, QuestDef> = {
     duration: 90,
     objective: 'Break the Captain guard and defeat him',
   },
+  kavach: {
+    id: 'kavach',
+    name: 'Kavach Temple Steps',
+    description: 'Cross the seven temple stones before the seal closes.',
+    duration: 42,
+    objective: 'Jump onto the gold seals in order',
+  },
   blitz: {
     id: 'blitz',
     name: 'Pillar Smash Blitz',
@@ -41,7 +48,7 @@ export const QUESTS: Record<QuestId, QuestDef> = {
   },
 };
 
-export const QUEST_ORDER: readonly QuestId[] = ['rings', 'rescue', 'bounty', 'blitz'];
+export const QUEST_ORDER: readonly QuestId[] = ['rings', 'rescue', 'bounty', 'blitz', 'kavach'];
 
 export const SPEED_RING_COUNT = 6;
 export const VILLAGER_COUNT = 3;
@@ -85,7 +92,7 @@ export function questTimerFraction(remaining: number, duration: number): number 
 }
 
 export function isQuestId(value: string): value is QuestId {
-  return value === 'rings' || value === 'rescue' || value === 'bounty' || value === 'blitz';
+  return value === 'rings' || value === 'rescue' || value === 'bounty' || value === 'blitz' || value === 'kavach';
 }
 
 export type RingRunStatus = 'active' | 'completed' | 'failed';
