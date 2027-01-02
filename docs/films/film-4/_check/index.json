@@ -1,7 +1,15 @@
 {
- "count": 1663,
- "totalBytes": 29752697,
+ "count": 1664,
+ "totalBytes": 29776400,
  "frames": [
+  {
+   "file": "frames/00-00-00_copyright-disclaimer-card.jpg",
+   "time": 0.5,
+   "timeLabel": "00:00",
+   "width": 480,
+   "height": 270,
+   "bytes": 23703
+  },
   {
    "file": "frames/00-00-03_grid.jpg",
    "time": 3.0,
