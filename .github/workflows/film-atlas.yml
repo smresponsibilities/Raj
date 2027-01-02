@@ -1,0 +1,154 @@
+name: Film Atlas + Capture Gap Patch (R14-1)
+
+on:
+  push:
+    branches: [anim-refs-r14, main]
+    paths:
+      - 'tools/assets/build-film-atlas.py'
+      - 'tools/assets/cutout_qa.py'
+      - 'tools/assets/apply-film-gap-requests.py'
+      - 'docs/films/gap-requests/**'
+      - '.github/workflows/film-atlas.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: film-atlas-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  atlas:
+    name: Index all 5 film branches into FILM_FRAME_ATLAS + film_best_refs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Pillow
+        run: python3 -m pip install --quiet pillow
+
+      - name: Fetch all five film-data branches
+        run: |
+          set -euo pipefail
+          for n in 1 2 3 4 5; do
+            git fetch origin "film-${n}-data:refs/remotes/origin/film-${n}-data"
+          done
+
+      - name: Check out film frames into .film-data/
+        run: |
+          set -euo pipefail
+          rm -rf .film-data
+          mkdir -p .film-data
+          for n in 1 2 3 4 5; do
+            git worktree add --detach ".film-data/film-${n}" "origin/film-${n}-data"
+          done
+
+      - name: Build structured 5-film visual atlas and best refs
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          python3 tools/assets/build-film-atlas.py \
+            --film-root .film-data \
+            --out docs/references/FILM_FRAME_ATLAS.json \
+            --refs-out docs/references/film_best_refs \
+            --max-per-char 3 --palettes-per-film 5 | tee artifacts/film-atlas-build.txt
+
+      - name: Validate atlas (13/13 characters, 5/5 films, tags)
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          python3 tools/assets/build-film-atlas.py --check \
+            --out docs/references/FILM_FRAME_ATLAS.json \
+            --refs-out docs/references/film_best_refs | tee artifacts/film-atlas-check.txt
+
+      - name: Upload atlas evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: film-frame-atlas
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            docs/references/FILM_FRAME_ATLAS.json
+            docs/references/film_best_refs/**
+            artifacts/film-atlas-*.txt
+
+      - name: Commit atlas and best references
+        if: success() && github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/references/FILM_FRAME_ATLAS.json docs/references/film_best_refs
+          if git diff --cached --quiet; then
+            echo "Atlas unchanged."
+            exit 0
+          fi
+          git commit -m "docs(references): rebuild 5-film frame atlas and best refs [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+  gap-patch:
+    name: Queue missing Film 1, 3 and 5 captures on the film branches
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch all five film-data branches
+        run: |
+          set -euo pipefail
+          for n in 1 2 3 4 5; do
+            git fetch origin "film-${n}-data:refs/remotes/origin/film-${n}-data"
+          done
+
+      - name: Apply gap requests to film branches and queue harvesters
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          for n in 1 3 5; do
+            req="docs/films/gap-requests/film-${n}.json"
+            [ -f "$req" ] || continue
+            wt=".film-patch/film-${n}"
+            rm -rf "$wt"
+            git worktree add -B "gap-patch-film-${n}" "$wt" "origin/film-${n}-data"
+            python3 tools/assets/apply-film-gap-requests.py \
+              --film-dir "$wt/docs/films/film-${n}" --requests "$req"
+            (
+              cd "$wt"
+              git add -A docs/films/film-${n}
+              if git diff --cached --quiet; then
+                echo "film-${n}: gap requests already present"
+              else
+                git commit -m "docs(film-${n}): apply R14-1 gap capture requests"
+                git push origin "HEAD:film-${n}-data"
+              fi
+            )
+            case "$n" in
+              1) wf="film-1-frames.yml" ;;
+              3) wf="film-3-frames.yml" ;;
+              5) wf="film-5-frames.yml" ;;
+            esac
+            if gh workflow run "$wf" --ref "film-${n}-data"; then
+              echo "queued ${wf} on film-${n}-data"
+            else
+              echo "::warning::could not dispatch ${wf} on film-${n}-data"
+            fi
+          done

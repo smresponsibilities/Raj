@@ -1,0 +1,28 @@
+{
+  "film": "film-1",
+  "branch": "film-1-data",
+  "target": "docs/films/film-1/harvest-plan.json",
+  "format": "frames",
+  "sourceVideoId": "hTIR5zI9WNk",
+  "mirrorExtractor": "dailymotion",
+  "mirrorId": "x8yqcv6",
+  "note": "R14-1-T1 patch for Film 1 (Raj aur Asudhama Ki Ladai): closes the remaining gaps around the Mystical Belt close-up, Pali Nagar mela / Kanika's circus tent, Dr. Jung's forest fight, Asudhama's cave shrine, the red-eye petrifying beam, the mirror reflection defeat and the red blood-imp spawns. All times are within the verified scene windows already recorded in docs/films/film-1/film.json (same Dailymotion mirror x8yqcv6 cut).",
+  "picks": [
+    { "time": "00:36.4", "slug": "raj-mystical-belt-title-crest" },
+    { "time": "46:00.6", "slug": "raj-mystical-belt-buckle-closeup" },
+    { "time": "58:28.4", "slug": "raj-mystical-belt-tap-cave" },
+    { "time": "07:15.0", "slug": "kanika-circus-tent-mela" },
+    { "time": "09:40.0", "slug": "pali-nagar-mela-circus-tent-wide" },
+    { "time": "15:37.6", "slug": "pali-nagar-mela-ferris-wheel" },
+    { "time": "32:12.0", "slug": "dr-jung-forest-fight" },
+    { "time": "32:46.0", "slug": "dr-jung-monster-fight" },
+    { "time": "53:00.0", "slug": "asudhama-cave-shrine-niche" },
+    { "time": "53:30.0", "slug": "asudhama-cave-shrine-throne" },
+    { "time": "60:27.5", "slug": "asudhama-red-eye-petrifying-beam" },
+    { "time": "60:31.5", "slug": "asudhama-red-eye-beam-closeup" },
+    { "time": "60:39.0", "slug": "meera-mirror-reflection-defeat" },
+    { "time": "60:41.6", "slug": "asudhama-petrified-stone-defeat" },
+    { "time": "59:31.0", "slug": "asudhama-blood-imp-spawn-drop" },
+    { "time": "59:36.0", "slug": "blood-imp-swarm-red-spawns" }
+  ]
+}

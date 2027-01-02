@@ -1,0 +1,40 @@
+{
+  "film": "film-3",
+  "branch": "film-3-data",
+  "target": "docs/films/film-3/_job.json",
+  "format": "job",
+  "sourceVideoId": "rQZVwv5OL_4",
+  "alternateSourceVideoId": "VhyftpRL1bU",
+  "splice": {
+    "start": "25:52",
+    "end": "45:15",
+    "persistsTo": "45:50",
+    "cause": "Both known uploads intercut the same foreign cartoon (large man in a pink/purple sun-logo singlet with kids in numbered vests) across the middle act.",
+    "resolution": "Exclude spliced ranges from best-ref scoring, harvest the short original-film snippets inside the window, and bridge the 19-minute gap with the source scenes already documented (Divine Belt game arena, clay trio, nightmare realm/flute). A clean alternate upload search is queued in alternateUploads and verified by the film-3 harvester when one passes the title/runtime/language screen.",
+    "alternateUploads": [
+      { "query": "My Name is Raj 3 Attack of the Demons full movie Hindi", "channelHints": ["Swooper Music", "Kishu Explain 7", "Mr. Dream"], "verified": false }
+    ]
+  },
+  "note": "R14-1-T1 patch for Film 3 (Attack of the Demons): queues the exact missing capture picks in the branch's _job.json extract mode (tools/assets/film-3-harvest.py reads _picks.json or _job.json picks).",
+  "picks": [
+    { "time": "08:15", "slug": "aflatoon-divine-belt-arena-entry" },
+    { "time": "08:52", "slug": "aflatoon-divine-belt-arena-taunt" },
+    { "time": "12:42", "slug": "netran-arena-side-blindspot" },
+    { "time": "12:55", "slug": "netran-mahi-blindspot-flank" },
+    { "time": "13:05", "slug": "mahi-blindspot-counter-ogre" },
+    { "time": "26:09", "slug": "splice-original-snippet-valley-dragons" },
+    { "time": "27:05", "slug": "splice-original-snippet-bala-home" },
+    { "time": "31:20", "slug": "splice-original-snippet-clay-goblins" },
+    { "time": "31:45", "slug": "ret-danav-clay-trio-lineup" },
+    { "time": "35:10", "slug": "splice-original-snippet-bala-meera" },
+    { "time": "38:40", "slug": "splice-original-snippet-raj-bala-meera" },
+    { "time": "45:20", "slug": "gap-resume-coast-aerial" },
+    { "time": "51:08", "slug": "nidrasur-nightmare-flute-window" },
+    { "time": "51:16", "slug": "nidrasur-sleep-flute-aoe" },
+    { "time": "53:10", "slug": "nightmare-realm-flute-pier" },
+    { "time": "54:48", "slug": "nightmare-realm-flute-bridge" },
+    { "time": "61:16", "slug": "ret-danav-clay-trio-grab-raj" },
+    { "time": "62:02", "slug": "ret-danav-clay-trio-dissolve-water" },
+    { "time": "62:15", "slug": "ret-danav-clay-trio-dissolved" }
+  ]
+}
