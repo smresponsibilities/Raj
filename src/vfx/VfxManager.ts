@@ -651,6 +651,14 @@ export class VfxManager {
     this.spawnParticles(position, color, heavy ? 16 : 8, heavy ? 7.5 : 5.2, 0.42, 0.9);
   }
 
+  /** R14-3-T3: Guilty Gear style finisher smear / squash burst. */
+  spawnSmearBurst(position: THREE.Vector3, color: number, size = 2.6): void {
+    this.spawnFlash(position, color, size * 0.18, size, 0.16, 0.32);
+    this.spawnShockwave(position, color, size, 0.3, 0, 0.24);
+    this.spawnShockwave(position, 0xffffff, size * 0.62, 0.24, 0.05, 0.18);
+    this.spawnParticles(position, color, 10, size * 2.4, 0.3, 0.45);
+  }
+
   setTrail(index: number, anchor: THREE.Object3D | null, color = 0xffffff, width = 0.16, offset?: THREE.Vector3): void {
     const trail = this.trails[index];
     if (!trail) return;

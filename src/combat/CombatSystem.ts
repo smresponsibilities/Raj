@@ -11,6 +11,7 @@ import type { VfxManager } from '../vfx/VfxManager';
 import type { DecalKind } from '../vfx/decalRules';
 import type { CityWorldHandle } from '../world/MysticCityBuilder';
 import { Rng, clamp } from '../engine/MathUtil';
+import { finisherHitstopFor } from './CombatFeel';
 
 export interface Damageable {
   readonly targetId: number;
@@ -55,6 +56,8 @@ export interface CombatHooks {
   onParry(x: number, z: number, reflected: boolean): void;
   onAirHit(): void;
   onUltimateStart(heroId: HeroId, move: MoveSpec): void;
+  /** R14-3-T3: fired on every successful player cast (smear/snap feel). */
+  onMoveCast?(heroId: HeroId, slot: MoveSlot, move: MoveSpec): void;
 }
 
 export interface CooldownInfo {
@@ -337,6 +340,7 @@ export class CombatSystem {
     this.player.playMoveAnimation(slot, move.clipDuration);
     onStart?.(move);
     if (slot === 'ultimate') this.hooks.onUltimateStart(heroId, baseMove);
+    this.hooks.onMoveCast?.(heroId, slot, move);
     this.executePlayerMove(move, heroId);
     return true;
   }
@@ -744,7 +748,7 @@ export class CombatSystem {
     }
     this.vfx.addShake(move.slot === 'ultimate' ? 0.8 : 0.55, flatDir.x, flatDir.z);
     if (hits > 0) {
-      this.hooks.onHitstop(move.hitstopMs);
+      this.hooks.onHitstop(finisherHitstopFor(move));
     }
     return hits;
   }
@@ -875,7 +879,7 @@ export class CombatSystem {
       calc.crit || calc.weaknessMultiplier > 1,
     );
     this.hooks.onSound(calc.amount >= 32 ? 'heavy' : 'hit', 0.6);
-    if (calc.amount >= 24) this.hooks.onHitstop(move.hitstopMs);
+    if (calc.amount >= 24) this.hooks.onHitstop(finisherHitstopFor(move));
     this.hooks.onShake(calc.amount >= 32 ? 0.4 : 0.2, dirX, dirZ);
     if (result.applied > 0) {
       this.comboCount += 1;
@@ -1288,7 +1292,7 @@ export class CombatSystem {
             _v2.copy(fx.origin).addScaledVector(fx.dir, Math.min(spec.range * 0.55, 10));
             this.vfx.spawnDecal(this.decalKindFor(fx.heroId ?? 'avasta', spec), _v2, Math.max(1.5, spec.radius * 0.9));
             this.vfx.addShake(0.5, fx.dir.x, fx.dir.z);
-            this.hooks.onHitstop(spec.hitstopMs);
+            this.hooks.onHitstop(finisherHitstopFor(spec));
             if (spec.breakPillars || spec.slot === 'ultimate') this.city.breakPillarsNear(fx.origin, spec.range * 0.5, fx.dir, 5.5);
             this.city.breakDestructiblesNear(fx.origin, spec.range * 0.45, fx.dir, 5.5);
             if (fx.remaining <= 0) fx.active = false;
@@ -1326,7 +1330,7 @@ export class CombatSystem {
                 }
                 if (fx.heroId) this.vfx.spawnDecal(this.decalKindFor(fx.heroId, spec), _v2, Math.max(1.5, spec.radius * 0.45));
                 this.vfx.addShake(0.65, fx.dir.x, fx.dir.z);
-                this.hooks.onHitstop(spec.hitstopMs);
+                this.hooks.onHitstop(finisherHitstopFor(spec));
                 if (spec.breakPillars) this.city.breakPillarsNear(_v2, spec.radius, fx.dir, 7);
                 this.city.breakDestructiblesNear(_v2, spec.radius, fx.dir, 7);
                 this.hooks.onSound('explosion', 0.7);

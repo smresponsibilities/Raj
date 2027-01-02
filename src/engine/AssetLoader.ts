@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
 import { ASSETS, type AssetEntry, type AssetId } from '../assets/manifest';
 import { DisposalRegistry, type DisposableResource, type RegistryStats } from './DisposalRegistry';
+import { applyCelShading, profileForCharacter, type CelShadingStats } from './CelShading';
 
 type GltfResult = Awaited<ReturnType<GLTFLoader['loadAsync']>>;
 
@@ -18,6 +19,7 @@ export interface CharacterInstance {
   mixer: THREE.AnimationMixer;
   heightScale: number;
   meshes: THREE.Mesh[];
+  celStats?: CelShadingStats;
 }
 
 export interface CityNodeData {
@@ -229,6 +231,14 @@ export class AssetLoader {
     const clipMap = new Map<string, THREE.AnimationClip>();
     for (const clip of gltf.animations) clipMap.set(clip.name, clip);
 
+    // R14-3-T2: Guilty Gear cel treatment. Hero/boss models keep the subtle
+    // inverted-hull ink outline; pooled demon scouts stay outline-free to keep
+    // the combat draw-call budget under 60.
+    const celStats = applyCelShading(model, profileForCharacter(id), {
+      outline: id !== 'demon_scout',
+      lodLevel: 0,
+    });
+
     return {
       id,
       asset: entry,
@@ -239,6 +249,7 @@ export class AssetLoader {
       mixer,
       heightScale,
       meshes,
+      celStats,
     };
   }
 

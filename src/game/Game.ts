@@ -74,6 +74,7 @@ import {
   selectLockTarget,
 } from '../combat/ActionRules';
 import { evaluateCombatBudget } from '../engine/SceneBudget';
+import { finisherSmearFor } from '../combat/CombatFeel';
 
 const BOSS_ARENA_POS = { x: 0, z: -7.5 };
 const RADAR_RATE = 12;
@@ -421,6 +422,7 @@ export class Game {
         onParry: (x, z, reflected) => this.onParry(x, z, reflected),
         onAirHit: () => this.onAirHit(),
         onUltimateStart: (heroId, move) => this.onUltimateStart(heroId, move),
+        onMoveCast: (heroId, slot, move) => this.onPlayerMoveCast(heroId, slot, move),
       },
       getTargets: () => this.targetScratch,
     });
@@ -1439,6 +1441,17 @@ export class Game {
     this.hitstopMs = Math.max(this.hitstopMs, 45);
     this.airFovTimer = 0.32;
     this.audio.play('swing', 0.5);
+  }
+
+  /** R14-3-T3: finisher smear burst + stepped keyframe snap for canon heavy moves. */
+  private onPlayerMoveCast(heroId: HeroId, slot: MoveSlot, _move: MoveSpec): void {
+    const smear = finisherSmearFor(heroId, slot);
+    if (!smear) return;
+    this.player.currentRig?.triggerKeyframeSnap(smear.snapFps, smear.durationMs / 1000);
+    const root = this.player.getRoot();
+    if (root) this.vfx.setTrail(0, root, smear.color, 0.16, new THREE.Vector3(0, 1.0, 0));
+    this.vfx.spawnSmearBurst(this.player.pos, smear.color, smear.smearScale);
+    this.dashTrailTimer = Math.max(this.dashTrailTimer, 0.3);
   }
 
   private onUltimateStart(heroId: HeroId, move: MoveSpec): void {

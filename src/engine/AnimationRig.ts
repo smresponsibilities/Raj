@@ -3,6 +3,7 @@ import type { CharacterInstance } from './AssetLoader';
 import { damp } from './MathUtil';
 import { SecondaryMotionLayer, decayImpulse, secondaryEnergyForClip } from './AnimationPolish';
 import { FaceRig } from './FaceRig';
+import { steppedSnapStep } from '../combat/CombatFeel';
 
 /**
  * One AnimationMixer + cached actions per character root with cross-fades.
@@ -27,6 +28,9 @@ export class AnimationRig {
   private polishKick = 0;
   private motionSpeed = 0;
   private motionVertical = 0;
+  private snapRemaining = 0;
+  private snapFps = 12;
+  private snapAccum = 0;
 
   constructor(instance: CharacterInstance, initialTimeScale = 1) {
     this.mixer = instance.mixer;
@@ -61,6 +65,13 @@ export class AnimationRig {
   /** R14-2-T2: lip-sync a transformation catchphrase or boss taunt to the jaw bone. */
   speak(text: string, duration = 0.95): void {
     this.face.speak(text, duration);
+  }
+
+  /** R14-3-T3: stepped combat keyframe snap window (12-15 fps held impact poses). */
+  triggerKeyframeSnap(fps = 12, duration = 0.12): void {
+    this.snapFps = fps;
+    this.snapRemaining = Math.max(this.snapRemaining, duration);
+    this.snapAccum = 0;
   }
 
   has(name: string): boolean {
@@ -113,7 +124,15 @@ export class AnimationRig {
 
   /** Advances the mixer and returns true on the frame a one-shot clip ends. */
   update(dt: number): boolean {
-    const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
+    let step = Number.isFinite(dt) && dt > 0 ? dt : 0;
+    if (this.snapRemaining > 0 && step > 0) {
+      this.snapRemaining = Math.max(0, this.snapRemaining - step);
+      const snapped = steppedSnapStep(step, this.snapAccum, this.snapFps, 1);
+      this.snapAccum = snapped.remainder;
+      step = snapped.advance;
+    } else {
+      this.snapAccum = 0;
+    }
     this.polish.restore();
     this.mixer.update(step);
     this.polish.capture();
