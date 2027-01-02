@@ -1,0 +1,114 @@
+name: Film 2 capture crop v2 (Pillow)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [film-2-data]
+    paths:
+      - 'docs/films/film-2/captures-v2.json'
+      - 'docs/films/film-2/raw/**'
+      - 'docs/films/film-2/film.json'
+      - '.github/workflows/film-2-crop2.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: film-2-crop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  crop:
+    name: Crop captured frames to 480x270 JPEG
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Python imaging
+        run: python3 -m pip install pillow
+
+      - name: Crop 2x2 captures and normalise film.json
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+
+          OUT = Path("docs/films/film-2")
+          RAW = OUT / "raw"
+          FRAMES = OUT / "frames"
+          FRAMES.mkdir(parents=True, exist_ok=True)
+          data = json.loads((OUT / "captures-v2.json").read_text())
+
+          def hms(t):
+              t = max(0, int(round(t)))
+              return f"{t // 3600:02d}-{t // 60 % 60:02d}-{t % 60:02d}"
+
+          def mmss(t):
+              t = max(0, int(round(t)))
+              return f"{t // 60}:{t % 60:02d}"
+
+          made = []
+          for batch in data["batches"]:
+              src = RAW / f"{batch['batch']}.jpg"
+              if not src.exists():
+                  print("missing", src)
+                  continue
+              with Image.open(src) as sheet:
+                  sheet = sheet.convert("RGB")
+                  scale = sheet.width / 1280.0
+                  cw, ch = round(640 * scale), round(360 * scale)
+                  for cell in batch["cells"]:
+                      i = int(cell["cell"])
+                      col, row = i % 2, i // 2
+                      box = (col * cw, row * ch, col * cw + cw, row * ch + ch)
+                      frame = sheet.crop(box).resize((480, 270), Image.LANCZOS)
+                      dest = FRAMES / f"{hms(cell['time'])}_{cell['slug']}.jpg"
+                      frame.save(dest, quality=80, optimize=True)
+                      made.append(dest)
+
+          film_path = OUT / "film.json"
+          if film_path.exists():
+              film = json.loads(film_path.read_text())
+              for f in film.get("frames", []):
+                  t = float(f["time"])
+                  f["timeLabel"] = mmss(t)
+                  if f.get("slug"):
+                      f["file"] = f"frames/{hms(t)}_{f['slug']}.jpg"
+              for m in film.get("moments", []):
+                  t = float(m["time"])
+                  fr = max(0, min(408, int(round(t)) // 10))
+                  m["timeLabel"] = mmss(t)
+                  m["frame"] = fr
+                  m["tile"] = fr // 25
+                  m["cell"] = fr % 25
+                  if m.get("frameFile"):
+                      m["frameFile"] = "frames/" + Path(m["frameFile"]).name
+              total = sum(p.stat().st_size for p in FRAMES.glob("*.jpg"))
+              film["frameSetBytes"] = total
+              film["frameSetFiles"] = len(list(FRAMES.glob("*.jpg")))
+              film_path.write_text(json.dumps(film, ensure_ascii=False, indent=2) + "\n")
+              print(f"film.json normalised: frames={len(film.get('frames', []))} moments={len(film.get('moments', []))}")
+
+          total = sum(p.stat().st_size for p in FRAMES.glob("*.jpg"))
+          print(f"frames={len(made)} total_kb={total // 1024}")
+          PY
+
+      - name: Commit cropped frames to film-2-data
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/films/film-2/frames docs/films/film-2/captures-v2.json docs/films/film-2/film.json
+          if git diff --cached --quiet; then
+            echo "No new film 2 frames."
+            exit 0
+          fi
+          total=$(du -sk docs/films/film-2/frames | cut -f1)
+          echo "docs/films/film-2/frames size: ${total} KB"
+          git commit -m "docs(film-2): crop captured frames into film 2 frame set [skip ci]"
+          git push origin HEAD:${{ github.ref_name }}

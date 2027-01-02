@@ -1,0 +1,233 @@
+{
+  "sourceVideoId": "GhTci8ntY1A",
+  "capture": "2x2 grid of 640x360 CSS-px frames at 1280x720 inside a 1280x800 browser screenshot (saved at 2560x1600 device pixels)",
+  "batches": [
+    { "batch": "batch-a", "cells": [
+      { "cell": 0, "time": 10, "slug": "avatar-silhouette-lineup" },
+      { "cell": 1, "time": 20, "slug": "raj-roshan-home" },
+      { "cell": 2, "time": 30, "slug": "hat-warrior-leap-title" },
+      { "cell": 3, "time": 40, "slug": "transformation-lightning-silhouette" }
+    ]},
+    { "batch": "batch-b", "cells": [
+      { "cell": 0, "time": 50, "slug": "yantra-wheel-kaka-emblem" },
+      { "cell": 1, "time": 55, "slug": "naga-yantra-wheel" },
+      { "cell": 2, "time": 60, "slug": "transformation-lightning-flash" },
+      { "cell": 3, "time": 65, "slug": "title-card-raj" }
+    ]},
+    { "batch": "batch-c", "cells": [
+      { "cell": 1, "time": 470, "slug": "maara-ritual-portal" },
+      { "cell": 2, "time": 520, "slug": "raj-meera-jungle-trail" },
+      { "cell": 3, "time": 575, "slug": "bhasma-transform-midflash" }
+    ]},
+    { "batch": "batch-d", "cells": [
+      { "cell": 0, "time": 610, "slug": "skeleton-soldiers-march" },
+      { "cell": 1, "time": 630, "slug": "meera-vs-skeleton" },
+      { "cell": 2, "time": 640, "slug": "bhasma-reveal" },
+      { "cell": 3, "time": 670, "slug": "bhasma-fire-palm" }
+    ]},
+    { "batch": "batch-e", "cells": [
+      { "cell": 0, "time": 690, "slug": "bhasma-vs-tornado" },
+      { "cell": 1, "time": 715, "slug": "maara-dome-shield" },
+      { "cell": 2, "time": 735, "slug": "raj-closeup-net" },
+      { "cell": 3, "time": 790, "slug": "meera-raj-maara-dome" }
+    ]},
+    { "batch": "batch-f", "cells": [
+      { "cell": 0, "time": 870, "slug": "maara-lava-lair" },
+      { "cell": 1, "time": 900, "slug": "village-night-skeletons" },
+      { "cell": 2, "time": 920, "slug": "maara-closeup" },
+      { "cell": 3, "time": 960, "slug": "maara-closeup-anger" }
+    ]},
+    { "batch": "batch-g", "cells": [
+      { "cell": 0, "time": 980, "slug": "mahi-night-village" },
+      { "cell": 2, "time": 1020, "slug": "roshan-carries-raj" },
+      { "cell": 3, "time": 1100, "slug": "night-car-drive" }
+    ]},
+    { "batch": "batch-h", "cells": [
+      { "cell": 0, "time": 1130, "slug": "meera-cactus-dome" },
+      { "cell": 1, "time": 1160, "slug": "makad-singh-leap" },
+      { "cell": 2, "time": 1205, "slug": "maara-fullbody" },
+      { "cell": 3, "time": 1250, "slug": "desert-canyon-trails" }
+    ]},
+    { "batch": "batch-i", "cells": [
+      { "cell": 0, "time": 1290, "slug": "makad-down-canyon" },
+      { "cell": 1, "time": 1330, "slug": "golden-bull-energy" },
+      { "cell": 2, "time": 1350, "slug": "raj-roshan-meera-desert" },
+      { "cell": 3, "time": 1390, "slug": "village-elders-gathering" }
+    ]},
+    { "batch": "batch-j", "cells": [
+      { "cell": 0, "time": 1400, "slug": "kaalicharan-cave-orb" },
+      { "cell": 1, "time": 1410, "slug": "kaalicharan-closeup" },
+      { "cell": 2, "time": 1420, "slug": "backwaters-houseboat-night" },
+      { "cell": 3, "time": 1440, "slug": "bala-laptop-deck-night" }
+    ]},
+    { "batch": "batch-k", "cells": [
+      { "cell": 0, "time": 1500, "slug": "kaalicharan-arms-spread" },
+      { "cell": 1, "time": 1530, "slug": "yakshi-kaalicharan-claw" },
+      { "cell": 2, "time": 1560, "slug": "houseboat-hull-night" },
+      { "cell": 3, "time": 1590, "slug": "zombie-boatman" }
+    ]},
+    { "batch": "batch-l", "cells": [
+      { "cell": 1, "time": 1650, "slug": "bhasma-boat-fireball" },
+      { "cell": 2, "time": 1665, "slug": "bhasma-stands-boat" },
+      { "cell": 3, "time": 1690, "slug": "zombie-boatman-closeup" }
+    ]},
+    { "batch": "batch-m", "cells": [
+      { "cell": 0, "time": 1710, "slug": "night-river-whirlpool" },
+      { "cell": 1, "time": 1730, "slug": "raj-water-oar" },
+      { "cell": 2, "time": 1745, "slug": "yakshi-roshan-boat" },
+      { "cell": 3, "time": 1770, "slug": "raj-sunset-closeup" }
+    ]},
+    { "batch": "batch-n", "cells": [
+      { "cell": 0, "time": 1800, "slug": "yakshi-shrine-fire" },
+      { "cell": 2, "time": 1830, "slug": "bala-laptop-soul-pot" },
+      { "cell": 3, "time": 1860, "slug": "yakshi-shrine-entrance" }
+    ]},
+    { "batch": "batch-o", "cells": [
+      { "cell": 0, "time": 1870, "slug": "yakshi-closeup" },
+      { "cell": 2, "time": 1955, "slug": "raj-bala-backwater-bank" }
+    ]},
+    { "batch": "batch-p", "cells": [
+      { "cell": 0, "time": 1990, "slug": "bala-closeup-scared" },
+      { "cell": 1, "time": 2000, "slug": "kaka-dive-attack" },
+      { "cell": 2, "time": 2020, "slug": "zombie-grabs-bala" },
+      { "cell": 3, "time": 2050, "slug": "kaka-closeup" }
+    ]},
+    { "batch": "batch-q", "cells": [
+      { "cell": 0, "time": 2070, "slug": "kaka-carries-bala" },
+      { "cell": 2, "time": 2130, "slug": "chamgadar-closeup" },
+      { "cell": 3, "time": 2160, "slug": "bala-porch-laptop" }
+    ]},
+    { "batch": "batch-r", "cells": [
+      { "cell": 0, "time": 2190, "slug": "bala-houseboat-fly" },
+      { "cell": 1, "time": 2210, "slug": "houseboat-cabin" },
+      { "cell": 3, "time": 2285, "slug": "raj-holds-soul-pot" }
+    ]},
+    { "batch": "batch-s", "cells": [
+      { "cell": 1, "time": 2340, "slug": "jungle-banyan-walk" },
+      { "cell": 2, "time": 2370, "slug": "raj-stick-goblin" },
+      { "cell": 3, "time": 2410, "slug": "red-demon-grabs-goblin" }
+    ]},
+    { "batch": "batch-t", "cells": [
+      { "cell": 0, "time": 2430, "slug": "demon-bala-green-aura" },
+      { "cell": 1, "time": 2450, "slug": "chamgadar-hands" },
+      { "cell": 2, "time": 2470, "slug": "soul-pot-underwater" },
+      { "cell": 3, "time": 2490, "slug": "chamgadar-pot-underwater" }
+    ]},
+    { "batch": "batch-u", "cells": [
+      { "cell": 0, "time": 2510, "slug": "raj-snake-tail-bank" },
+      { "cell": 1, "time": 2530, "slug": "underwater-swim" },
+      { "cell": 2, "time": 2555, "slug": "naga-reveal" },
+      { "cell": 3, "time": 2600, "slug": "bala-roshan-closeup" }
+    ]},
+    { "batch": "batch-v", "cells": [
+      { "cell": 0, "time": 2640, "slug": "bala-pointing" },
+      { "cell": 1, "time": 2660, "slug": "kaalicharan-holds-goblin" },
+      { "cell": 2, "time": 2685, "slug": "kaalicharan-fire-arms" },
+      { "cell": 3, "time": 2710, "slug": "kaalicharan-cave-fists" }
+    ]},
+    { "batch": "batch-w", "cells": [
+      { "cell": 0, "time": 2750, "slug": "school-building" },
+      { "cell": 1, "time": 2790, "slug": "valley-sunrise" },
+      { "cell": 2, "time": 2830, "slug": "raj-eyes-closed" },
+      { "cell": 3, "time": 2860, "slug": "bala-room" }
+    ]},
+    { "batch": "batch-x", "cells": [
+      { "cell": 0, "time": 2880, "slug": "flashback-fanged-youth" },
+      { "cell": 1, "time": 2900, "slug": "kaalicharan-fullbody" },
+      { "cell": 2, "time": 2925, "slug": "kaalicharan-cast-pose" },
+      { "cell": 3, "time": 2945, "slug": "shin-warrior-closeup" }
+    ]},
+    { "batch": "batch-y", "cells": [
+      { "cell": 0, "time": 2950, "slug": "shin-warrior-leap" },
+      { "cell": 1, "time": 2970, "slug": "kaka-speedlines" },
+      { "cell": 2, "time": 3000, "slug": "kaka-fullbody" },
+      { "cell": 3, "time": 3020, "slug": "sacred-drum" }
+    ]},
+    { "batch": "batch-z", "cells": [
+      { "cell": 1, "time": 3070, "slug": "kaka-red-vortex" }
+    ]},
+    { "batch": "batch-aa", "cells": [
+      { "cell": 0, "time": 3180, "slug": "bhasma-vs-warrior-temple" },
+      { "cell": 1, "time": 3190, "slug": "shin-swordsman-pose" }
+    ]},
+    { "batch": "batch-ab", "cells": [
+      { "cell": 0, "time": 3290, "slug": "raj-bala-meera-temple" },
+      { "cell": 1, "time": 3330, "slug": "raj-closeup-determined" },
+      { "cell": 2, "time": 3360, "slug": "raj-closeup-smirk" },
+      { "cell": 3, "time": 3390, "slug": "meera-inscription-wall" }
+    ]},
+    { "batch": "batch-ac", "cells": [
+      { "cell": 0, "time": 3420, "slug": "meera-closeup" },
+      { "cell": 1, "time": 3460, "slug": "temple-sanctum-relief" },
+      { "cell": 2, "time": 3520, "slug": "shin-warrior-stance" },
+      { "cell": 3, "time": 3530, "slug": "shin-club-strike" }
+    ]},
+    { "batch": "batch-ad", "cells": [
+      { "cell": 0, "time": 3550, "slug": "shin-aura-powerup" },
+      { "cell": 1, "time": 3570, "slug": "shin-face-closeup" },
+      { "cell": 2, "time": 3590, "slug": "temple-fight-staging" },
+      { "cell": 3, "time": 3610, "slug": "red-horned-demon" }
+    ]},
+    { "batch": "batch-ae", "cells": [
+      { "cell": 0, "time": 3630, "slug": "lion-demon-minions" },
+      { "cell": 2, "time": 3690, "slug": "lion-demon-closeup" },
+      { "cell": 3, "time": 3740, "slug": "shin-trio-pillars" }
+    ]},
+    { "batch": "batch-af", "cells": [
+      { "cell": 0, "time": 3750, "slug": "shin-face-hat" },
+      { "cell": 1, "time": 3780, "slug": "lion-demon-stairs" },
+      { "cell": 2, "time": 3800, "slug": "glowing-hand-closeup" },
+      { "cell": 3, "time": 3810, "slug": "shin-trio-aura-stance" }
+    ]},
+    { "batch": "batch-ag", "cells": [
+      { "cell": 0, "time": 3820, "slug": "fusion-demon-roof" },
+      { "cell": 1, "time": 3850, "slug": "bala-closeup-smile" },
+      { "cell": 2, "time": 3880, "slug": "giant-hand-golden-glow" },
+      { "cell": 3, "time": 3910, "slug": "raj-meera-bala-ruins" }
+    ]},
+    { "batch": "batch-ah", "cells": [
+      { "cell": 0, "time": 3930, "slug": "energy-silhouette-blast" },
+      { "cell": 1, "time": 3950, "slug": "lion-demon-action" },
+      { "cell": 2, "time": 3980, "slug": "golden-restored-figure" },
+      { "cell": 3, "time": 4010, "slug": "kaalicharan-orb-credits" }
+    ]},
+    { "batch": "batch-ai", "cells": [
+      { "cell": 1, "time": 4050, "slug": "credits-kaalicharan" }
+    ]},
+    { "batch": "batch-aj", "cells": [
+      { "cell": 0, "time": 230, "slug": "maara-staff-door" },
+      { "cell": 2, "time": 415, "slug": "sage-closeup" }
+    ]},
+    { "batch": "batch-ak", "cells": [
+      { "cell": 0, "time": 445, "slug": "raj-meera-closeup" },
+      { "cell": 1, "time": 450, "slug": "maara-ring-portal" }
+    ]},
+    { "batch": "batch-al", "cells": [
+      { "cell": 0, "time": 990, "slug": "mahi-closeup" },
+      { "cell": 1, "time": 1010, "slug": "mahi-fullbody" },
+      { "cell": 2, "time": 1030, "slug": "bala-closeup" },
+      { "cell": 3, "time": 1958, "slug": "yantra-emblem-flash" }
+    ]},
+    { "batch": "batch-am", "cells": [
+      { "cell": 0, "time": 1962, "slug": "kaka-bala-jungle" },
+      { "cell": 1, "time": 2520, "slug": "yantra-wheel-closeup" },
+      { "cell": 2, "time": 2540, "slug": "naga-underwater-swim" },
+      { "cell": 3, "time": 2445, "slug": "raj-captures-chamgadar" }
+    ]},
+    { "batch": "batch-an", "cells": [
+      { "cell": 0, "time": 1195, "slug": "maara-staff-closeup" },
+      { "cell": 1, "time": 1200, "slug": "makad-impact-slam" },
+      { "cell": 2, "time": 3870, "slug": "fusion-demon-firebreath" }
+    ]},
+    { "batch": "batch-ao", "cells": [
+      { "cell": 0, "time": 3035, "slug": "kaka-falls-desert-cliff" },
+      { "cell": 2, "time": 985, "slug": "roshan-closeup" }
+    ]},
+    { "batch": "batch-ap", "cells": [
+      { "cell": 0, "time": 2585, "slug": "yakshi-closeup-daylight" },
+      { "cell": 1, "time": 3150, "slug": "karna-temple-establishing" },
+      { "cell": 2, "time": 3760, "slug": "bala-closeup" },
+      { "cell": 3, "time": 3840, "slug": "shin-chases-meera" }
+    ]}
+  ]
+}
