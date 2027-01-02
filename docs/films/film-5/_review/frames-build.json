@@ -1,0 +1,1034 @@
+{
+  "source": "aKSn5Zmbp9s",
+  "duration": 3819.166667,
+  "count": 114,
+  "total_bytes": 1510107,
+  "frames": [
+    {
+      "file": "00-00-09_return-of-zohak-title.jpg",
+      "time": 9.0,
+      "seconds": 9,
+      "slug": "return-of-zohak-title",
+      "width": 480,
+      "height": 270,
+      "bytes": 14820
+    },
+    {
+      "file": "00-00-16_nimti-pyramid-temple.jpg",
+      "time": 16.0,
+      "seconds": 16,
+      "slug": "nimti-pyramid-temple",
+      "width": 480,
+      "height": 270,
+      "bytes": 11466
+    },
+    {
+      "file": "00-00-26_nimti-crystal-throne-hall.jpg",
+      "time": 26.0,
+      "seconds": 26,
+      "slug": "nimti-crystal-throne-hall",
+      "width": 480,
+      "height": 270,
+      "bytes": 14400
+    },
+    {
+      "file": "00-00-31_sukhi-golden-plaque-guardian.jpg",
+      "time": 31.0,
+      "seconds": 31,
+      "slug": "sukhi-golden-plaque-guardian",
+      "width": 480,
+      "height": 270,
+      "bytes": 10595
+    },
+    {
+      "file": "00-00-37_dukhi-dark-plaque-guardian.jpg",
+      "time": 37.0,
+      "seconds": 37,
+      "slug": "dukhi-dark-plaque-guardian",
+      "width": 480,
+      "height": 270,
+      "bytes": 9829
+    },
+    {
+      "file": "00-01-17_plaque-guardians-pair.jpg",
+      "time": 77.0,
+      "seconds": 77,
+      "slug": "plaque-guardians-pair",
+      "width": 480,
+      "height": 270,
+      "bytes": 12409
+    },
+    {
+      "file": "00-01-25_glowing-temple-orb.jpg",
+      "time": 85.0,
+      "seconds": 85,
+      "slug": "glowing-temple-orb",
+      "width": 480,
+      "height": 270,
+      "bytes": 8692
+    },
+    {
+      "file": "00-01-44_nimti-temple-floating-island.jpg",
+      "time": 104.0,
+      "seconds": 104,
+      "slug": "nimti-temple-floating-island",
+      "width": 480,
+      "height": 270,
+      "bytes": 13234
+    },
+    {
+      "file": "00-02-22_golden-winged-belt-emblem.jpg",
+      "time": 142.0,
+      "seconds": 142,
+      "slug": "golden-winged-belt-emblem",
+      "width": 480,
+      "height": 270,
+      "bytes": 9561
+    },
+    {
+      "file": "00-02-33_zohak-general-closeup.jpg",
+      "time": 153.0,
+      "seconds": 153,
+      "slug": "zohak-general-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 14150
+    },
+    {
+      "file": "00-02-46_zohak-general-title-desert.jpg",
+      "time": 166.0,
+      "seconds": 166,
+      "slug": "zohak-general-title-desert",
+      "width": 480,
+      "height": 270,
+      "bytes": 11959
+    },
+    {
+      "file": "00-02-55_zohak-shadow-smoke-face.jpg",
+      "time": 175.0,
+      "seconds": 175,
+      "slug": "zohak-shadow-smoke-face",
+      "width": 480,
+      "height": 270,
+      "bytes": 12610
+    },
+    {
+      "file": "00-03-04_raj-full-body-blue-tee.jpg",
+      "time": 184.0,
+      "seconds": 184,
+      "slug": "raj-full-body-blue-tee",
+      "width": 480,
+      "height": 270,
+      "bytes": 13115
+    },
+    {
+      "file": "00-03-07_avasta-title-montage.jpg",
+      "time": 187.0,
+      "seconds": 187,
+      "slug": "avasta-title-montage",
+      "width": 480,
+      "height": 270,
+      "bytes": 15651
+    },
+    {
+      "file": "00-03-17_raj-avasta-dual-panel.jpg",
+      "time": 197.0,
+      "seconds": 197,
+      "slug": "raj-avasta-dual-panel",
+      "width": 480,
+      "height": 270,
+      "bytes": 15964
+    },
+    {
+      "file": "00-03-34_bala-jungle-closeup.jpg",
+      "time": 214.0,
+      "seconds": 214,
+      "slug": "bala-jungle-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 14354
+    },
+    {
+      "file": "00-03-46_meera-jungle-closeup.jpg",
+      "time": 226.0,
+      "seconds": 226,
+      "slug": "meera-jungle-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 22850
+    },
+    {
+      "file": "00-03-55_roshan-guide-closeup.jpg",
+      "time": 235.0,
+      "seconds": 235,
+      "slug": "roshan-guide-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 16265
+    },
+    {
+      "file": "00-04-44_jungle-winged-creature.jpg",
+      "time": 284.0,
+      "seconds": 284,
+      "slug": "jungle-winged-creature",
+      "width": 480,
+      "height": 270,
+      "bytes": 7663
+    },
+    {
+      "file": "00-05-45_golden-talisman-jungle.jpg",
+      "time": 345.0,
+      "seconds": 345,
+      "slug": "golden-talisman-jungle",
+      "width": 480,
+      "height": 270,
+      "bytes": 9217
+    },
+    {
+      "file": "00-05-54_jungle-peacock.jpg",
+      "time": 354.0,
+      "seconds": 354,
+      "slug": "jungle-peacock",
+      "width": 480,
+      "height": 270,
+      "bytes": 16445
+    },
+    {
+      "file": "00-06-04_jungle-giant-snake.jpg",
+      "time": 364.0,
+      "seconds": 364,
+      "slug": "jungle-giant-snake",
+      "width": 480,
+      "height": 270,
+      "bytes": 16823
+    },
+    {
+      "file": "00-08-39_nimti-golden-fort-sunset.jpg",
+      "time": 519.0,
+      "seconds": 519,
+      "slug": "nimti-golden-fort-sunset",
+      "width": 480,
+      "height": 270,
+      "bytes": 11871
+    },
+    {
+      "file": "00-09-47_golden-winged-belt-buckle-closeup.jpg",
+      "time": 587.0,
+      "seconds": 587,
+      "slug": "golden-winged-belt-buckle-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 9522
+    },
+    {
+      "file": "00-09-56_zohak-shadow-face-temple.jpg",
+      "time": 596.0,
+      "seconds": 596,
+      "slug": "zohak-shadow-face-temple",
+      "width": 480,
+      "height": 270,
+      "bytes": 8862
+    },
+    {
+      "file": "00-13-12_bakra-reveal-closeup.jpg",
+      "time": 792.0,
+      "seconds": 792,
+      "slug": "bakra-reveal-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 9898
+    },
+    {
+      "file": "00-13-58_golden-winged-belt-buckle-glow.jpg",
+      "time": 838.0,
+      "seconds": 838,
+      "slug": "golden-winged-belt-buckle-glow",
+      "width": 480,
+      "height": 270,
+      "bytes": 11322
+    },
+    {
+      "file": "00-15-48_golden-winged-belt-emblem-orange.jpg",
+      "time": 948.0,
+      "seconds": 948,
+      "slug": "golden-winged-belt-emblem-orange",
+      "width": 480,
+      "height": 270,
+      "bytes": 13403
+    },
+    {
+      "file": "00-15-51_mayur-peacock-head-closeup.jpg",
+      "time": 951.0,
+      "seconds": 951,
+      "slug": "mayur-peacock-head-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 11168
+    },
+    {
+      "file": "00-15-55_yantra-wheel-ignite.jpg",
+      "time": 955.0,
+      "seconds": 955,
+      "slug": "yantra-wheel-ignite",
+      "width": 480,
+      "height": 270,
+      "bytes": 7836
+    },
+    {
+      "file": "00-15-59_yantra-wheel-peacock-icon.jpg",
+      "time": 959.0,
+      "seconds": 959,
+      "slug": "yantra-wheel-peacock-icon",
+      "width": 480,
+      "height": 270,
+      "bytes": 10631
+    },
+    {
+      "file": "00-16-00_yantra-wheel-bull-icon.jpg",
+      "time": 960.0,
+      "seconds": 960,
+      "slug": "yantra-wheel-bull-icon",
+      "width": 480,
+      "height": 270,
+      "bytes": 10442
+    },
+    {
+      "file": "00-16-04_yantra-wheel-spider-icon.jpg",
+      "time": 963.5,
+      "seconds": 964,
+      "slug": "yantra-wheel-spider-icon",
+      "width": 480,
+      "height": 270,
+      "bytes": 9185
+    },
+    {
+      "file": "00-16-04_mayur-peacock-head-closeup-bridge.jpg",
+      "time": 964.5,
+      "seconds": 964,
+      "slug": "mayur-peacock-head-closeup-bridge",
+      "width": 480,
+      "height": 270,
+      "bytes": 11876
+    },
+    {
+      "file": "00-16-06_mahi-red-bull-avatar-bridge.jpg",
+      "time": 965.5,
+      "seconds": 966,
+      "slug": "mahi-red-bull-avatar-bridge",
+      "width": 480,
+      "height": 270,
+      "bytes": 16075
+    },
+    {
+      "file": "00-16-08_raj-full-body-bridge.jpg",
+      "time": 968.0,
+      "seconds": 968,
+      "slug": "raj-full-body-bridge",
+      "width": 480,
+      "height": 270,
+      "bytes": 15336
+    },
+    {
+      "file": "00-16-09_kaka-crow-avatar-bridge.jpg",
+      "time": 969.0,
+      "seconds": 969,
+      "slug": "kaka-crow-avatar-bridge",
+      "width": 480,
+      "height": 270,
+      "bytes": 16792
+    },
+    {
+      "file": "00-16-14_makad-singh-spider-avatar-bridge.jpg",
+      "time": 973.5,
+      "seconds": 974,
+      "slug": "makad-singh-spider-avatar-bridge",
+      "width": 480,
+      "height": 270,
+      "bytes": 18119
+    },
+    {
+      "file": "00-16-14_bhasma-flame-avatar-bridge.jpg",
+      "time": 974.5,
+      "seconds": 974,
+      "slug": "bhasma-flame-avatar-bridge",
+      "width": 480,
+      "height": 270,
+      "bytes": 11800
+    },
+    {
+      "file": "00-16-16_mayur-peacock-fan-bridge.jpg",
+      "time": 976.0,
+      "seconds": 976,
+      "slug": "mayur-peacock-fan-bridge",
+      "width": 480,
+      "height": 270,
+      "bytes": 17108
+    },
+    {
+      "file": "00-16-18_mayur-peacock-face-closeup-bridge.jpg",
+      "time": 978.0,
+      "seconds": 978,
+      "slug": "mayur-peacock-face-closeup-bridge",
+      "width": 480,
+      "height": 270,
+      "bytes": 15836
+    },
+    {
+      "file": "00-22-31_zohak-general-full-body-tower.jpg",
+      "time": 1351.0,
+      "seconds": 1351,
+      "slug": "zohak-general-full-body-tower",
+      "width": 480,
+      "height": 270,
+      "bytes": 10046
+    },
+    {
+      "file": "00-22-33_zohak-general-closeup-angry.jpg",
+      "time": 1353.0,
+      "seconds": 1353,
+      "slug": "zohak-general-closeup-angry",
+      "width": 480,
+      "height": 270,
+      "bytes": 10672
+    },
+    {
+      "file": "00-22-38_zohak-with-jackal-guards.jpg",
+      "time": 1358.0,
+      "seconds": 1358,
+      "slug": "zohak-with-jackal-guards",
+      "width": 480,
+      "height": 270,
+      "bytes": 20680
+    },
+    {
+      "file": "00-22-48_bhasma-flame-action-backstory.jpg",
+      "time": 1368.0,
+      "seconds": 1368,
+      "slug": "bhasma-flame-action-backstory",
+      "width": 480,
+      "height": 270,
+      "bytes": 13472
+    },
+    {
+      "file": "00-22-59_mahi-red-bull-avatar-roar.jpg",
+      "time": 1379.0,
+      "seconds": 1379,
+      "slug": "mahi-red-bull-avatar-roar",
+      "width": 480,
+      "height": 270,
+      "bytes": 3696
+    },
+    {
+      "file": "00-23-07_jackal-guards-phalanx.jpg",
+      "time": 1387.0,
+      "seconds": 1387,
+      "slug": "jackal-guards-phalanx",
+      "width": 480,
+      "height": 270,
+      "bytes": 18886
+    },
+    {
+      "file": "00-23-09_jackal-guard-closeup.jpg",
+      "time": 1389.0,
+      "seconds": 1389,
+      "slug": "jackal-guard-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 11401
+    },
+    {
+      "file": "00-23-11_zohak-on-golden-throne.jpg",
+      "time": 1391.0,
+      "seconds": 1391,
+      "slug": "zohak-on-golden-throne",
+      "width": 480,
+      "height": 270,
+      "bytes": 13853
+    },
+    {
+      "file": "00-23-20_mahi-punch-impact.jpg",
+      "time": 1400.0,
+      "seconds": 1400,
+      "slug": "mahi-punch-impact",
+      "width": 480,
+      "height": 270,
+      "bytes": 14348
+    },
+    {
+      "file": "00-23-24_jackal-guard-cyan-spear.jpg",
+      "time": 1404.0,
+      "seconds": 1404,
+      "slug": "jackal-guard-cyan-spear",
+      "width": 480,
+      "height": 270,
+      "bytes": 16378
+    },
+    {
+      "file": "00-25-07_golden-winged-belt-buckle-tap.jpg",
+      "time": 1507.0,
+      "seconds": 1507,
+      "slug": "golden-winged-belt-buckle-tap",
+      "width": 480,
+      "height": 270,
+      "bytes": 7374
+    },
+    {
+      "file": "00-25-35_naga-cobra-reveal.jpg",
+      "time": 1535.0,
+      "seconds": 1535,
+      "slug": "naga-cobra-reveal",
+      "width": 480,
+      "height": 270,
+      "bytes": 8363
+    },
+    {
+      "file": "00-25-42_naga-venom-blast.jpg",
+      "time": 1542.0,
+      "seconds": 1542,
+      "slug": "naga-venom-blast",
+      "width": 480,
+      "height": 270,
+      "bytes": 10589
+    },
+    {
+      "file": "00-27-46_avatar-emblem-frames.jpg",
+      "time": 1666.0,
+      "seconds": 1666,
+      "slug": "avatar-emblem-frames",
+      "width": 480,
+      "height": 270,
+      "bytes": 9982
+    },
+    {
+      "file": "00-27-50_avatar-lineup-panel.jpg",
+      "time": 1670.0,
+      "seconds": 1670,
+      "slug": "avatar-lineup-panel",
+      "width": 480,
+      "height": 270,
+      "bytes": 18758
+    },
+    {
+      "file": "00-28-14_mahi-closeup-red-bull.jpg",
+      "time": 1694.0,
+      "seconds": 1694,
+      "slug": "mahi-closeup-red-bull",
+      "width": 480,
+      "height": 270,
+      "bytes": 12906
+    },
+    {
+      "file": "00-31-08_guru-sage-arrival.jpg",
+      "time": 1868.0,
+      "seconds": 1868,
+      "slug": "guru-sage-arrival",
+      "width": 480,
+      "height": 270,
+      "bytes": 13572
+    },
+    {
+      "file": "00-32-32_raj-confident-closeup.jpg",
+      "time": 1952.0,
+      "seconds": 1952,
+      "slug": "raj-confident-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 10052
+    },
+    {
+      "file": "00-36-07_mayur-peacock-avatar-front.jpg",
+      "time": 2167.0,
+      "seconds": 2167,
+      "slug": "mayur-peacock-avatar-front",
+      "width": 480,
+      "height": 270,
+      "bytes": 12799
+    },
+    {
+      "file": "00-36-10_mayur-full-fan-tail.jpg",
+      "time": 2170.0,
+      "seconds": 2170,
+      "slug": "mayur-full-fan-tail",
+      "width": 480,
+      "height": 270,
+      "bytes": 15040
+    },
+    {
+      "file": "00-36-13_mayur-fan-spread-hero.jpg",
+      "time": 2173.0,
+      "seconds": 2173,
+      "slug": "mayur-fan-spread-hero",
+      "width": 480,
+      "height": 270,
+      "bytes": 15949
+    },
+    {
+      "file": "00-36-18_mayur-peacock-avatar-corridor.jpg",
+      "time": 2178.0,
+      "seconds": 2178,
+      "slug": "mayur-peacock-avatar-corridor",
+      "width": 480,
+      "height": 270,
+      "bytes": 12997
+    },
+    {
+      "file": "00-36-24_mayur-flying-dive.jpg",
+      "time": 2184.0,
+      "seconds": 2184,
+      "slug": "mayur-flying-dive",
+      "width": 480,
+      "height": 270,
+      "bytes": 9990
+    },
+    {
+      "file": "00-40-09_nimti-golden-temple-day.jpg",
+      "time": 2409.0,
+      "seconds": 2409,
+      "slug": "nimti-golden-temple-day",
+      "width": 480,
+      "height": 270,
+      "bytes": 13176
+    },
+    {
+      "file": "00-40-14_corrupted-mahi-throne.jpg",
+      "time": 2414.0,
+      "seconds": 2414,
+      "slug": "corrupted-mahi-throne",
+      "width": 480,
+      "height": 270,
+      "bytes": 10630
+    },
+    {
+      "file": "00-40-24_zohak-throne-jackal-guards.jpg",
+      "time": 2424.0,
+      "seconds": 2424,
+      "slug": "zohak-throne-jackal-guards",
+      "width": 480,
+      "height": 270,
+      "bytes": 10715
+    },
+    {
+      "file": "00-45-57_bhasma-flame-avatar-closeup.jpg",
+      "time": 2757.0,
+      "seconds": 2757,
+      "slug": "bhasma-flame-avatar-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 12777
+    },
+    {
+      "file": "00-45-59_bhasma-flame-head-closeup.jpg",
+      "time": 2759.0,
+      "seconds": 2759,
+      "slug": "bhasma-flame-head-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 15077
+    },
+    {
+      "file": "00-46-08_bhasma-fire-action.jpg",
+      "time": 2768.0,
+      "seconds": 2768,
+      "slug": "bhasma-fire-action",
+      "width": 480,
+      "height": 270,
+      "bytes": 12567
+    },
+    {
+      "file": "00-47-14_bhasma-vs-zohak.jpg",
+      "time": 2834.0,
+      "seconds": 2834,
+      "slug": "bhasma-vs-zohak",
+      "width": 480,
+      "height": 270,
+      "bytes": 12667
+    },
+    {
+      "file": "00-47-26_naga-cobra-corridor.jpg",
+      "time": 2846.0,
+      "seconds": 2846,
+      "slug": "naga-cobra-corridor",
+      "width": 480,
+      "height": 270,
+      "bytes": 16639
+    },
+    {
+      "file": "00-48-29_crystal-astral-cavern-wide.jpg",
+      "time": 2909.0,
+      "seconds": 2909,
+      "slug": "crystal-astral-cavern-wide",
+      "width": 480,
+      "height": 270,
+      "bytes": 16155
+    },
+    {
+      "file": "00-48-36_crystal-spires-group.jpg",
+      "time": 2916.0,
+      "seconds": 2916,
+      "slug": "crystal-spires-group",
+      "width": 480,
+      "height": 270,
+      "bytes": 10175
+    },
+    {
+      "file": "00-52-02_shadow-creatures-attack.jpg",
+      "time": 3122.0,
+      "seconds": 3122,
+      "slug": "shadow-creatures-attack",
+      "width": 480,
+      "height": 270,
+      "bytes": 12911
+    },
+    {
+      "file": "00-53-14_chakra-staff-reveal-closeup.jpg",
+      "time": 3194.0,
+      "seconds": 3194,
+      "slug": "chakra-staff-reveal-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 9929
+    },
+    {
+      "file": "00-53-25_raj-staff-light-transformation.jpg",
+      "time": 3205.0,
+      "seconds": 3205,
+      "slug": "raj-staff-light-transformation",
+      "width": 480,
+      "height": 270,
+      "bytes": 13200
+    },
+    {
+      "file": "00-53-29_raj-staff-energy-burst.jpg",
+      "time": 3209.0,
+      "seconds": 3209,
+      "slug": "raj-staff-energy-burst",
+      "width": 480,
+      "height": 270,
+      "bytes": 12115
+    },
+    {
+      "file": "00-55-31_golden-winged-belt-floating.jpg",
+      "time": 3331.0,
+      "seconds": 3331,
+      "slug": "golden-winged-belt-floating",
+      "width": 480,
+      "height": 270,
+      "bytes": 15107
+    },
+    {
+      "file": "00-55-45_avasta-transform-light.jpg",
+      "time": 3345.0,
+      "seconds": 3345,
+      "slug": "avasta-transform-light",
+      "width": 480,
+      "height": 270,
+      "bytes": 12033
+    },
+    {
+      "file": "00-55-47_avasta-mask-reveal.jpg",
+      "time": 3347.0,
+      "seconds": 3347,
+      "slug": "avasta-mask-reveal",
+      "width": 480,
+      "height": 270,
+      "bytes": 10639
+    },
+    {
+      "file": "00-55-59_avasta-first-reveal-closeup.jpg",
+      "time": 3359.0,
+      "seconds": 3359,
+      "slug": "avasta-first-reveal-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 14410
+    },
+    {
+      "file": "00-56-01_avasta-three-quarter.jpg",
+      "time": 3361.0,
+      "seconds": 3361,
+      "slug": "avasta-three-quarter",
+      "width": 480,
+      "height": 270,
+      "bytes": 16700
+    },
+    {
+      "file": "00-56-03_avasta-front-closeup.jpg",
+      "time": 3363.0,
+      "seconds": 3363,
+      "slug": "avasta-front-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 14253
+    },
+    {
+      "file": "00-56-15_avasta-action-closeup.jpg",
+      "time": 3375.0,
+      "seconds": 3375,
+      "slug": "avasta-action-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 12558
+    },
+    {
+      "file": "00-56-09_corrupted-shadow-mahi.jpg",
+      "time": 3369.0,
+      "seconds": 3369,
+      "slug": "corrupted-shadow-mahi",
+      "width": 480,
+      "height": 270,
+      "bytes": 14881
+    },
+    {
+      "file": "00-56-49_corrupted-shadow-mahi-crouch.jpg",
+      "time": 3409.0,
+      "seconds": 3409,
+      "slug": "corrupted-shadow-mahi-crouch",
+      "width": 480,
+      "height": 270,
+      "bytes": 14683
+    },
+    {
+      "file": "00-56-59_avasta-chakra-ring-attack.jpg",
+      "time": 3419.0,
+      "seconds": 3419,
+      "slug": "avasta-chakra-ring-attack",
+      "width": 480,
+      "height": 270,
+      "bytes": 13684
+    },
+    {
+      "file": "00-57-01_avasta-staff-vs-shadow-mahi.jpg",
+      "time": 3421.0,
+      "seconds": 3421,
+      "slug": "avasta-staff-vs-shadow-mahi",
+      "width": 480,
+      "height": 270,
+      "bytes": 15826
+    },
+    {
+      "file": "00-57-17_golden-winged-belt-floating-closeup.jpg",
+      "time": 3437.0,
+      "seconds": 3437,
+      "slug": "golden-winged-belt-floating-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 14527
+    },
+    {
+      "file": "00-58-47_zohak-smoke-head-transformation.jpg",
+      "time": 3527.0,
+      "seconds": 3527,
+      "slug": "zohak-smoke-head-transformation",
+      "width": 480,
+      "height": 270,
+      "bytes": 15221
+    },
+    {
+      "file": "00-58-57_corrupted-shadow-kaka.jpg",
+      "time": 3537.0,
+      "seconds": 3537,
+      "slug": "corrupted-shadow-kaka",
+      "width": 480,
+      "height": 270,
+      "bytes": 16437
+    },
+    {
+      "file": "00-58-59_avasta-blocks-shadow-bird.jpg",
+      "time": 3539.0,
+      "seconds": 3539,
+      "slug": "avasta-blocks-shadow-bird",
+      "width": 480,
+      "height": 270,
+      "bytes": 14643
+    },
+    {
+      "file": "00-59-26_avasta-closeup-mask.jpg",
+      "time": 3566.0,
+      "seconds": 3566,
+      "slug": "avasta-closeup-mask",
+      "width": 480,
+      "height": 270,
+      "bytes": 17598
+    },
+    {
+      "file": "00-59-28_zohak-shadow-over-avasta.jpg",
+      "time": 3568.0,
+      "seconds": 3568,
+      "slug": "zohak-shadow-over-avasta",
+      "width": 480,
+      "height": 270,
+      "bytes": 12502
+    },
+    {
+      "file": "00-59-33_corrupted-shadow-mayur-closeup.jpg",
+      "time": 3573.0,
+      "seconds": 3573,
+      "slug": "corrupted-shadow-mayur-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 17282
+    },
+    {
+      "file": "00-59-34_avasta-vs-shadow-mayur.jpg",
+      "time": 3574.0,
+      "seconds": 3574,
+      "slug": "avasta-vs-shadow-mayur",
+      "width": 480,
+      "height": 270,
+      "bytes": 9662
+    },
+    {
+      "file": "00-59-35_corrupted-shadow-mayur-fan.jpg",
+      "time": 3575.0,
+      "seconds": 3575,
+      "slug": "corrupted-shadow-mayur-fan",
+      "width": 480,
+      "height": 270,
+      "bytes": 14440
+    },
+    {
+      "file": "00-59-42_shadow-feather-blades.jpg",
+      "time": 3582.0,
+      "seconds": 3582,
+      "slug": "shadow-feather-blades",
+      "width": 480,
+      "height": 270,
+      "bytes": 15767
+    },
+    {
+      "file": "00-59-54_corrupted-shadow-kaka-bird-closeup.jpg",
+      "time": 3594.0,
+      "seconds": 3594,
+      "slug": "corrupted-shadow-kaka-bird-closeup",
+      "width": 480,
+      "height": 270,
+      "bytes": 14983
+    },
+    {
+      "file": "01-00-17_avasta-purifying-beam.jpg",
+      "time": 3617.0,
+      "seconds": 3617,
+      "slug": "avasta-purifying-beam",
+      "width": 480,
+      "height": 270,
+      "bytes": 15335
+    },
+    {
+      "file": "01-00-25_purified-mayur-feather.jpg",
+      "time": 3625.0,
+      "seconds": 3625,
+      "slug": "purified-mayur-feather",
+      "width": 480,
+      "height": 270,
+      "bytes": 14721
+    },
+    {
+      "file": "01-00-37_golden-winged-belt-on-shadow-naga.jpg",
+      "time": 3637.0,
+      "seconds": 3637,
+      "slug": "golden-winged-belt-on-shadow-naga",
+      "width": 480,
+      "height": 270,
+      "bytes": 15363
+    },
+    {
+      "file": "01-00-45_zohak-shadow-giant-over-avasta.jpg",
+      "time": 3645.0,
+      "seconds": 3645,
+      "slug": "zohak-shadow-giant-over-avasta",
+      "width": 480,
+      "height": 270,
+      "bytes": 14719
+    },
+    {
+      "file": "01-01-09_avasta-golden-winged-belt-glow.jpg",
+      "time": 3669.0,
+      "seconds": 3669,
+      "slug": "avasta-golden-winged-belt-glow",
+      "width": 480,
+      "height": 270,
+      "bytes": 16214
+    },
+    {
+      "file": "01-01-20_avasta-re-transform.jpg",
+      "time": 3680.0,
+      "seconds": 3680,
+      "slug": "avasta-re-transform",
+      "width": 480,
+      "height": 270,
+      "bytes": 5926
+    },
+    {
+      "file": "01-01-23_avasta-palm-beams.jpg",
+      "time": 3683.0,
+      "seconds": 3683,
+      "slug": "avasta-palm-beams",
+      "width": 480,
+      "height": 270,
+      "bytes": 17666
+    },
+    {
+      "file": "01-01-34_team-with-avasta-portal.jpg",
+      "time": 3694.0,
+      "seconds": 3694,
+      "slug": "team-with-avasta-portal",
+      "width": 480,
+      "height": 270,
+      "bytes": 19067
+    },
+    {
+      "file": "01-01-38_nimti-golden-temple-return.jpg",
+      "time": 3698.0,
+      "seconds": 3698,
+      "slug": "nimti-golden-temple-return",
+      "width": 480,
+      "height": 270,
+      "bytes": 16723
+    },
+    {
+      "file": "01-01-42_portal-jungle-return.jpg",
+      "time": 3702.0,
+      "seconds": 3702,
+      "slug": "portal-jungle-return",
+      "width": 480,
+      "height": 270,
+      "bytes": 14489
+    },
+    {
+      "file": "01-02-03_bakra-farewell.jpg",
+      "time": 3723.0,
+      "seconds": 3723,
+      "slug": "bakra-farewell",
+      "width": 480,
+      "height": 270,
+      "bytes": 10646
+    },
+    {
+      "file": "01-02-22_sunrise-nimti-valley.jpg",
+      "time": 3742.0,
+      "seconds": 3742,
+      "slug": "sunrise-nimti-valley",
+      "width": 480,
+      "height": 270,
+      "bytes": 9427
+    },
+    {
+      "file": "01-02-32_phoebus-credits-logo.jpg",
+      "time": 3752.0,
+      "seconds": 3752,
+      "slug": "phoebus-credits-logo",
+      "width": 480,
+      "height": 270,
+      "bytes": 5672
+    },
+    {
+      "file": "01-03-25_credits-cn-watermark.jpg",
+      "time": 3805.0,
+      "seconds": 3805,
+      "slug": "credits-cn-watermark",
+      "width": 480,
+      "height": 270,
+      "bytes": 16613
+    }
+  ]
+}
