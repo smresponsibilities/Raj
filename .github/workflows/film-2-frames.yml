@@ -1,180 +1,87 @@
-name: Film 2 frame harvest (yt-dlp + ffmpeg)
+name: Film 2 capture crop (Pillow)
 
 on:
   workflow_dispatch:
   push:
     branches: [film-2-data]
     paths:
-      - 'docs/films/film-2/frame_requests.json'
+      - 'docs/films/film-2/captures.json'
+      - 'docs/films/film-2/raw/**'
       - '.github/workflows/film-2-frames.yml'
 
 permissions:
   contents: write
 
 concurrency:
-  group: film-2-frames-${{ github.ref }}
+  group: film-2-crop-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  harvest:
-    name: Harvest film 2 review sheets and frames
+  crop:
+    name: Crop captured frames to 480x270 JPEG
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup yt-dlp (ffmpeg + aria2 + ejs-node)
-        uses: AnimMouse/setup-yt-dlp@v3
-
       - name: Install Python imaging
         run: python3 -m pip install pillow
 
-      - name: Cache film 2 video
-        uses: actions/cache@v4
-        with:
-          path: film2-cache
-          key: film2-video-GhTci8ntY1A-720p-v1
-
-      - name: Download film 2 upload (if not cached)
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p film2-cache
-          if [ ! -s film2-cache/film2.mp4 ]; then
-            ok=0
-            for client in android_vr ios tv_simply mweb web_embedded android; do
-              echo "== yt-dlp player_client=$client"
-              rm -f film2-cache/film2.mp4
-              if yt-dlp --no-playlist --no-progress --retries 1 --fragment-retries 2 \
-                  --extractor-args "youtube:player_client=$client" \
-                  -f "bestvideo[height<=720][ext=mp4]/bestvideo[height<=720]/best" \
-                  -o film2-cache/film2.mp4 "https://www.youtube.com/watch?v=GhTci8ntY1A"; then
-                ok=1
-                break
-              fi
-            done
-            if [ "$ok" != 1 ]; then
-              for inst in inv.nadeko.net yewtu.be invidious.nerdvpn.de inv.tux.pizza invidious.privacyredirect.com; do
-                for itag in 22 18; do
-                  echo "== invidious $inst itag $itag"
-                  rm -f film2-cache/film2.mp4
-                  if curl -fL --retry 1 --max-time 1200 -o film2-cache/film2.mp4 \
-                      "https://$inst/latest_version?id=GhTci8ntY1A&itag=$itag"; then
-                    if ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 film2-cache/film2.mp4 >/dev/null 2>&1; then
-                      ok=1
-                      break 2
-                    fi
-                  fi
-                done
-              done
-            fi
-            test "$ok" = 1
-          fi
-          ls -la film2-cache
-          ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 film2-cache/film2.mp4
-
-      - name: Extract review sheets and picked frames
+      - name: Crop 2x2 captures into film frames
         shell: bash
         run: |
           python3 - <<'PY'
-          import json, subprocess, tempfile, re
+          import json
           from pathlib import Path
-          from PIL import Image, ImageDraw
+          from PIL import Image
 
-          ROOT = Path.cwd()
-          VIDEO = ROOT / "film2-cache/film2.mp4"
-          OUT = ROOT / "docs/films/film-2"
-          SHEETS = OUT / "sheets"
+          OUT = Path("docs/films/film-2")
+          RAW = OUT / "raw"
           FRAMES = OUT / "frames"
-          REQ = json.loads((OUT / "frame_requests.json").read_text())
-
-          def label(t):
-              t = max(0, int(round(t)))
-              return f"{t // 60}:{t % 60:02d}"
+          FRAMES.mkdir(parents=True, exist_ok=True)
+          data = json.loads((OUT / "captures.json").read_text())
 
           def hms(t):
               t = max(0, int(round(t)))
               return f"{t // 3600:02d}-{t // 60 % 60:02d}-{t % 60:02d}"
 
-          def grab(t, w, h, out_path):
-              subprocess.run([
-                  "ffmpeg", "-nostdin", "-v", "error", "-y",
-                  "-ss", f"{t:.2f}", "-i", str(VIDEO),
-                  "-frames:v", "1", "-vf", f"scale={w}:{h}:flags=lanczos",
-                  "-q:v", "2", str(out_path)
-              ], check=True, timeout=120)
-
-          # Scene cuts
-          if REQ.get("sceneCuts") and not (OUT / "scene-cuts.txt").exists():
-              p = subprocess.run([
-                  "ffmpeg", "-nostdin", "-v", "info", "-i", str(VIDEO),
-                  "-an", "-vf", "scale=320:180,select='gt(scene,0.3)',showinfo",
-                  "-f", "null", "-"
-              ], capture_output=True, text=True, timeout=3600)
-              cuts = []
-              for line in p.stderr.splitlines():
-                  m = re.search(r"pts_time:([0-9.]+)", line)
-                  if m:
-                      cuts.append(float(m.group(1)))
-              (OUT / "scene-cuts.txt").write_text(
-                  "\n".join(f"{c:.2f} {label(c)}" for c in sorted(cuts)) + "\n")
-              print("scene cuts:", len(cuts), flush=True)
-
-          # Review sheets
-          for spec in REQ.get("sheets", []):
-              name = spec["name"]
-              dest = SHEETS / f"{name}.jpg"
-              if dest.exists():
+          made = []
+          for batch in data["batches"]:
+              src = RAW / f"{batch['batch']}.jpg"
+              if not src.exists():
+                  print("missing", src)
                   continue
-              cols = spec.get("cols", 5)
-              rows = spec.get("rows", 5)
-              cw, ch, strip = 320, 180, 20
-              times = [round(spec["start"] + i * spec["step"], 2)
-                       for i in range(int((spec["end"] - spec["start"]) / spec["step"]) + 1)]
-              times = times[: spec.get("limit", cols * rows)]
-              page = Image.new("RGB", (cols * cw, rows * (ch + strip)), "#0b1020")
-              draw = ImageDraw.Draw(page)
-              with tempfile.TemporaryDirectory() as tmp:
-                  for i, t in enumerate(times):
-                      frame = Path(tmp) / f"{i:05d}.jpg"
-                      grab(t, cw, ch, frame)
-                      x = (i % cols) * cw
-                      y = (i // cols) * (ch + strip)
-                      with Image.open(frame) as im:
-                          page.paste(im.convert("RGB"), (x, y))
-                      draw.text((x + 6, y + ch + 4), label(t), fill="#dbe6ff")
-              SHEETS.mkdir(parents=True, exist_ok=True)
-              page.save(dest, quality=82)
-              print("sheet", name, len(times), flush=True)
+              with Image.open(src) as sheet:
+                  sheet = sheet.convert("RGB")
+                  for cell in batch["cells"]:
+                      i = int(cell["cell"])
+                      col, row = i % 2, i // 2
+                      box = (col * 640, row * 360, col * 640 + 640, row * 360 + 360)
+                      frame = sheet.crop(box).resize((480, 270), Image.LANCZOS)
+                      dest = FRAMES / f"{hms(cell['time'])}_{cell['slug']}.jpg"
+                      frame.save(dest, quality=80, optimize=True)
+                      made.append(dest)
 
-          # Picked frames
-          FRAMES.mkdir(parents=True, exist_ok=True)
-          for item in REQ.get("frames", []):
-              t = float(item["time"])
-              dest = FRAMES / f"{hms(t)}_{item['slug']}.jpg"
-              if dest.exists():
-                  continue
-              with tempfile.TemporaryDirectory() as tmp:
-                  raw = Path(tmp) / "raw.png"
-                  grab(t, 480, 270, raw)
-                  with Image.open(raw) as im:
-                      im.convert("RGB").save(dest, quality=80, optimize=True)
-              print("frame", dest.name, dest.stat().st_size, flush=True)
+          total = sum(p.stat().st_size for p in FRAMES.glob("*.jpg"))
+          print(f"frames={len(made)} total_kb={total // 1024}")
+          biggest = sorted(FRAMES.glob("*.jpg"), key=lambda p: p.stat().st_size, reverse=True)[:5]
+          for p in biggest:
+              print(p.name, p.stat().st_size)
           PY
 
-      - name: Commit harvested sheets and frames to film-2-data
+      - name: Commit cropped frames to film-2-data
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add docs/films/film-2
+          git add docs/films/film-2/frames docs/films/film-2/captures.json
           if git diff --cached --quiet; then
-            echo "No new film 2 harvest output."
+            echo "No new film 2 frames."
             exit 0
           fi
-          total=$(du -sk docs/films/film-2 | cut -f1)
-          echo "docs/films/film-2 size: ${total} KB"
-          git commit -m "docs(film-2): harvest review sheets and frames [skip ci]"
+          total=$(du -sk docs/films/film-2/frames | cut -f1)
+          echo "docs/films/film-2/frames size: ${total} KB"
+          git commit -m "docs(film-2): crop captured frames into film 2 frame set [skip ci]"
           git push origin HEAD:${{ github.ref_name }}
