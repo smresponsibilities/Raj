@@ -6,6 +6,7 @@ on:
     branches: [film-2-data]
     paths:
       - 'docs/films/film-2/frame_requests.json'
+      - '.github/workflows/film-2-frames.yml'
 
 permissions:
   contents: write
@@ -41,10 +42,34 @@ jobs:
           set -euo pipefail
           mkdir -p film2-cache
           if [ ! -s film2-cache/film2.mp4 ]; then
-            yt-dlp --no-playlist --no-progress --retries 3 --fragment-retries 5 \
-              --extractor-args "youtube:player_client=tv,web_safari,android" \
-              -f "bestvideo[height<=720][ext=mp4]/bestvideo[height<=720]/best" \
-              -o film2-cache/film2.mp4 "https://www.youtube.com/watch?v=GhTci8ntY1A"
+            ok=0
+            for client in android_vr ios tv_simply mweb web_embedded android; do
+              echo "== yt-dlp player_client=$client"
+              rm -f film2-cache/film2.mp4
+              if yt-dlp --no-playlist --no-progress --retries 1 --fragment-retries 2 \
+                  --extractor-args "youtube:player_client=$client" \
+                  -f "bestvideo[height<=720][ext=mp4]/bestvideo[height<=720]/best" \
+                  -o film2-cache/film2.mp4 "https://www.youtube.com/watch?v=GhTci8ntY1A"; then
+                ok=1
+                break
+              fi
+            done
+            if [ "$ok" != 1 ]; then
+              for inst in inv.nadeko.net yewtu.be invidious.nerdvpn.de inv.tux.pizza invidious.privacyredirect.com; do
+                for itag in 22 18; do
+                  echo "== invidious $inst itag $itag"
+                  rm -f film2-cache/film2.mp4
+                  if curl -fL --retry 1 --max-time 1200 -o film2-cache/film2.mp4 \
+                      "https://$inst/latest_version?id=GhTci8ntY1A&itag=$itag"; then
+                    if ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 film2-cache/film2.mp4 >/dev/null 2>&1; then
+                      ok=1
+                      break 2
+                    fi
+                  fi
+                done
+              done
+            fi
+            test "$ok" = 1
           fi
           ls -la film2-cache
           ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 film2-cache/film2.mp4
